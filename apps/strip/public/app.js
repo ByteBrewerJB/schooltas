@@ -112,10 +112,10 @@ function textSvg(text, bw, bh, maxSize, o = {}) {
 /* ================= tekenen van items ================= */
 const artCache = new Map();
 function getArt(it) {
-  const key = it.type === 'person' ? 'p' + JSON.stringify(it.p) : it.type === 'animal' ? `a${it.kind}|${it.expr}|${it.color}` : `o${it.kind}|${it.color}`;
+  const key = it.type === 'person' ? 'p' + JSON.stringify(it.p) : it.type === 'animal' ? `a${it.kind}|${it.expr}|${it.color}|${it.pose || ''}` : `o${it.kind}|${it.color}|${JSON.stringify(it.opt || {})}`;
   let a = artCache.get(key);
   if (!a) {
-    a = it.type === 'person' ? ART.person(it.p) : it.type === 'animal' ? ART.animal(it.kind, it.expr, it.color) : ART.object(it.kind, it.color);
+    a = it.type === 'person' ? ART.person(it.p) : it.type === 'animal' ? ART.animal(it.kind, it.expr, it.color, it.pose) : ART.object(it.kind, it.color, it.opt);
     if (artCache.size > 400) artCache.clear();
     artCache.set(key, a);
   }
@@ -499,7 +499,10 @@ function propsHTML() {
     h += `<h3>Extra's</h3><div class="chips">${ART.ACCS.map(([k, n]) => `<button class="chip ${(P.acc || []).includes(k) ? 'sel' : ''}" data-pacc="${k}">${n}</button>`).join('')}</div>`;
     h += `<h3>Kleur van pet / cape / masker</h3>${swatches(ART.COLORS, P.accColor || '#d6334a', 'paccc')}`;
   } else if (it.type === 'animal') {
+    const pose = it.pose || 'staan';
+    h += `<h3>Houding</h3><div class="grid small">` + ART.ANIMAL_POSES.map(([k, n]) => `<div class="pal ${pose === k ? 'sel' : ''}" data-apose="${k}">${mini('-20 -40 240 250', getArt({ type: 'animal', kind: it.kind, expr: it.expr, color: it.color, pose: k }).svg)}<span>${n}</span></div>`).join('') + '</div>';
     h += `<h3>Gezicht</h3><div class="grid small">` + ART.EXPRS.map(([k, n]) => `<div class="pal ${it.expr === k ? 'sel' : ''}" data-ap="${k}">${mini('0 0 200 200', ART.animal(it.kind, k, it.color).svg)}<span>${n}</span></div>`).join('') + '</div>';
+    if (pose === 'slapen') h += `<p class="note">Bij slapen zijn de ogen altijd dicht.</p>`;
     h += `<h3>Kleur</h3>${swatches([ART.ANIMALS.find(a => a.id === it.kind).c, ...ART.COLORS], it.color || ART.ANIMALS.find(a => a.id === it.kind).c, 'acolor')}`;
   } else if (it.type === 'bubble') {
     h += `<h3>Wat zegt hij/zij?</h3><textarea class="textedit" data-text="1" placeholder="Typ hier je tekst…">${esc(it.text || '')}</textarea>`;
@@ -515,6 +518,10 @@ function propsHTML() {
   } else if (it.type === 'object') {
     const o = ART.OBJ_MAP[it.kind];
     h += `<h3>${esc(o.n)}</h3>${mini(`-10 -10 ${o.vb[0] + 20} ${o.vb[1] + 20}`, getArt(it).svg).replace('<svg', '<svg style="height:120px;width:100%"')}`;
+    for (const [k, naam, keuzes] of (o.opts || [])) {
+      const cur = ((it.opt || {})[k]) || keuzes[0][0], vb = `-10 -10 ${o.vb[0] + 20} ${o.vb[1] + 20}`;
+      h += `<h3>${esc(naam)}</h3><div class="grid small">` + keuzes.map(([v, n]) => `<div class="pal ${cur === v ? 'sel' : ''}" data-oopt='${JSON.stringify({ [k]: v })}'>${mini(vb, getArt({ type: 'object', kind: it.kind, color: it.color, opt: Object.assign({}, it.opt, { [k]: v }) }).svg)}<span>${esc(n)}</span></div>`).join('') + '</div>';
+    }
     h += `<h3>Kleur</h3>${swatches([o.c, ...ART.COLORS.filter(c => c !== o.c)], it.color || o.c, 'ocolor')}`;
   } else if (it.type === 'draw') {
     h += `<h3>Getekende streep</h3><h3>Kleur</h3>${swatches(DRAWCOLORS, it.color, 'drcolor')}`;
@@ -527,7 +534,7 @@ function propsHTML() {
 
 /* ---- klikken in de zijbalk ---- */
 function onSideClick(e) {
-  const t = e.target.closest('button, [data-layout], [data-pp], [data-ap], [data-bkind], [data-bg]'); if (!t) return;
+  const t = e.target.closest('button, [data-layout], [data-pp], [data-ap], [data-apose], [data-oopt], [data-bkind], [data-bg]'); if (!t) return;
   const d = t.dataset;
   if (d.tab) { showTab(d.tab); return; }
   if (d.layout) { snapshot(); curPage().layout = d.layout; const n = layoutRects(curPage()).length; if (activePanel >= n) activePanel = 0; if (sel && sel.pi >= n) sel = null; render(); renderSide(); markDirty(); return; }
@@ -568,6 +575,8 @@ function onSideClick(e) {
   if (d.paccc) return change(() => it.p.accColor = d.paccc);
   if (d.pacc) return change(() => { const a = new Set(it.p.acc || []); a.has(d.pacc) ? a.delete(d.pacc) : a.add(d.pacc); it.p.acc = [...a]; });
   if (d.ap) return change(() => it.expr = d.ap);
+  if (d.apose) return change(() => { if (d.apose === 'staan') delete it.pose; else it.pose = d.apose; });
+  if (d.oopt) return change(() => { it.opt = Object.assign({}, it.opt, JSON.parse(d.oopt)); });
   if (d.acolor) return change(() => it.color = d.acolor);
   if (d.ocolor) return change(() => it.color = d.ocolor);
   if (d.drcolor) return change(() => it.color = d.drcolor);
