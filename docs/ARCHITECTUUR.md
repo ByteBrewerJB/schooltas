@@ -44,6 +44,13 @@ Bewuste keuzes:
   stem als die er is); in de Stripmaker alleen op "Mijn strips", in de editor komt er een rood stipje op de
   terugknop. Ouders krijgen alleen het stipje en zien de lijst via de knop 📣. Wat gezien is staat per
   gebruiker in `data/nieuws-gezien.json`, dus het werkt op elk apparaat.
+- **Voorlezen**: alle voorleesknoppen (startscherm, Wat is er nieuw?, Stripmaker, Raadsels) gaan via
+  `start/spraak.js` (`<script src="../spraak.js">` na `i18n.js`): `Spraak.zeg(tekst, { rate, pitch, klaar })`,
+  `Spraak.stop()`, `Spraak.bezig()`, `Spraak.heeftStem()`. Het werkt om bekende tabletproblemen heen: stemmen
+  die later binnenkomen (`voiceschanged`), `nl_NL`-taalcodes, geen Nederlandse stem (dan de standaardstem),
+  Chrome op Android die een zin direct na `cancel()` laat vallen, lange teksten (per zin), een `onend` die
+  niet komt en een pagina die naar de achtergrond gaat. Ziet het ouderscherm geen Nederlandse stem, dan staat
+  daar uitleg hoe je er een installeert (Android en iPad).
 - **Letters**: `start/letters.js` (gedeeld, `<script src="../letters.js">`) zet `@font-face` voor de letters in
   `start/fonts/` (woff2, eigen server, lang gecachet) en de CSS-variabelen `--lees` (gekozen leesletter) en
   `--kop` (koppen, Comic Neue). De keuze per gebruiker staat in `data/instellingen.json`

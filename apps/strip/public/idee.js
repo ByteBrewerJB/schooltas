@@ -71,7 +71,7 @@ window.Idee = (() => {
   function open() {
     toe = null; $('#ideeModal').classList.remove('hidden'); gooi();
   }
-  function dicht() { $('#ideeModal').classList.add('hidden'); if (window.speechSynthesis) speechSynthesis.cancel(); }
+  function dicht() { $('#ideeModal').classList.add('hidden'); if (window.Spraak) Spraak.stop(); }
   async function maak() {
     const z = zinnen(), keus = toe; dicht();
     if (strip && dirty) await save(true);

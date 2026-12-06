@@ -29,23 +29,14 @@
   const stijl = document.createElement('style'); stijl.textContent = css; document.head.appendChild(stijl);
 
   /* ---------- voorlezen ---------- */
-  const spraak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+  // via Spraak (spraak.js): werkt ook op tablets
+  const spraak = !!(window.Spraak && Spraak.kan);
   const zonderEmoji = t => t.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim();
-  // Stem in de taal van de gebruiker (bcp47 uit de taal, bijvoorbeeld nl-NL): eerst precies, dan alleen de taal.
-  const stemTaal = () => (window.I18N && I18N.bcp47) || 'nl-NL';
-  const stem = () => {
-    const vs = speechSynthesis.getVoices(), b = stemTaal().toLowerCase().replace('_', '-'), kort = b.split('-')[0];
-    return vs.find(v => v.lang.toLowerCase().replace('_', '-') === b) || vs.find(v => v.lang.toLowerCase().split(/[-_]/)[0] === kort) || null;
-  };
-  if (spraak) speechSynthesis.getVoices(); // Chrome laadt de stemmen pas na de eerste vraag
   function voorlezen(tekst, knop) {
     if (!spraak) return;
-    if (speechSynthesis.speaking) { speechSynthesis.cancel(); return; }
-    const u = new SpeechSynthesisUtterance(zonderEmoji(tekst));
-    u.lang = stemTaal(); const v = stem(); if (v) u.voice = v; // geen stem in deze taal? dan kiest de browser zelf
-    u.rate = 0.85; u.pitch = 1.05;
-    if (knop) { knop.textContent = T('stop'); u.onend = u.onerror = () => { knop.textContent = T('voorlezen'); }; }
-    speechSynthesis.speak(u);
+    if (Spraak.bezig()) { Spraak.stop(); return; }
+    if (knop) knop.textContent = T('stop');
+    Spraak.zeg(zonderEmoji(tekst), { rate: 0.85, pitch: 1.05, klaar: () => { if (knop) knop.textContent = T('voorlezen'); } });
   }
 
   /* ---------- toestand ---------- */
@@ -91,7 +82,7 @@
     const dicht = async () => {
       if (!open) return;
       open = false;
-      if (spraak) speechSynthesis.cancel();
+      if (spraak) Spraak.stop();
       ov.remove();
       const ids = tonen.filter(b => !b.gezien).map(b => b.id);
       zetStip(aantalOngezien - ids.length);

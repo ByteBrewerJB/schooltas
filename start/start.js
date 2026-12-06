@@ -170,7 +170,7 @@ function ouderScherm() {
   const kids = site.gebruikers.filter(u => u.rol === 'kind'), ouders = site.gebruikers.filter(u => u.rol === 'ouder');
   let av = AVATARS[0];
   $('#scherm').innerHTML = `<h1>${esc(tr('school.ouderscherm.titel'))}</h1>
-    <p class="sub">${esc(tr('school.ouderscherm.uitleg'))}</p>
+    <p class="sub">${esc(tr('school.ouderscherm.uitleg'))}</p><div id="spraakTip"></div>
     <h2>${esc(tr('school.ouderscherm.kinderen'))}</h2><div class="lijst">${kids.map(rij).join('') || `<p>${esc(tr('school.ouderscherm.geenKinderen'))}</p>`}</div>
     <h2>${esc(tr('school.ouderscherm.kindToevoegen'))}</h2>
     <div class="toevoegen"><input id="nieuwNaam" placeholder="${esc(tr('school.ouderscherm.naam'))}" maxlength="30">
@@ -178,6 +178,13 @@ function ouderScherm() {
       <button class="knop" id="toevoegen">${esc(tr('school.ouderscherm.toevoegen'))}</button></div>
     <h2>${esc(tr('school.ouderscherm.ouders'))}</h2><div class="lijst">${ouders.map(rij).join('')}</div>`;
   const s = $('#scherm');
+  // Voorlezen: werkt het niet op dit apparaat, of is er geen Nederlandse stem? Dan uitleg voor de ouder.
+  const spraakTip = soort => {
+    const el = $('#spraakTip'); if (!el) return;
+    el.innerHTML = `<div class="spraaktip"><b>${esc(tr('school.ouderscherm.spraak.titel'))}</b><p>${esc(tr('school.ouderscherm.spraak.' + soort))}</p>${soort === 'geenStem' ? `<p>${esc(tr('school.ouderscherm.spraak.android'))}</p><p>${esc(tr('school.ouderscherm.spraak.ipad'))}</p>` : ''}</div>`;
+  };
+  if (!window.Spraak || !Spraak.kan) spraakTip('geen');
+  else Spraak.opStemmen(() => { if (Spraak.heeftStem() === false) spraakTip('geenStem'); });
   s.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { av = b.dataset.av; s.querySelectorAll('[data-av]').forEach(x => x.classList.toggle('aan', x === b)); });
   s.querySelectorAll('[data-code]').forEach(b => b.onclick = () => {
     const u = site.gebruikers.find(x => x.id === b.dataset.code);

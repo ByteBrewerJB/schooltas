@@ -17,16 +17,8 @@ async function api(method, url, body) {
 }
 
 /* ---------- voorlezen, geluidjes, meldingen ---------- */
-const spraak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-if (spraak) speechSynthesis.getVoices(); // Chrome laadt de stemmen pas na de eerste vraag
-function spreek(t) {
-  if (!spraak || !t) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(t), taal = (window.I18N && I18N.bcp47) || 'nl-NL', kort = taal.toLowerCase().split(/[-_]/)[0];
-  const vs = speechSynthesis.getVoices(), v = vs.find(x => x.lang.toLowerCase().replace('_', '-') === taal.toLowerCase()) || vs.find(x => x.lang.toLowerCase().split(/[-_]/)[0] === kort);
-  if (v) u.voice = v; u.lang = taal; u.rate = 0.9;
-  speechSynthesis.speak(u);
-}
+// via Spraak (../spraak.js): één plek die ook op tablets werkt
+function spreek(t) { if (window.Spraak) Spraak.zeg(t, { rate: 0.9, pitch: 1 }); }
 let audio = null;
 function toon(noten, soort = 'sine') {
   try {
@@ -122,7 +114,7 @@ async function wereldScherm(id) {
 }
 
 /* ---------- scherm 3: een puzzel ---------- */
-function stopPuzzel() { huidig = null; bord = null; clearTimeout(hintTimer); if (spraak) speechSynthesis.cancel(); }
+function stopPuzzel() { huidig = null; bord = null; clearTimeout(hintTimer); if (window.Spraak) Spraak.stop(); }
 
 async function puzzelScherm(wereld, level) {
   overzicht = overzicht || await api('GET', 'api/overzicht');

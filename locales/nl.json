@@ -102,6 +102,13 @@
       "ouders": "Ouders",
       "rolKind": "kind",
       "rolOuder": "ouder",
+      "spraak": {
+        "android": "Android: Instellingen > Google-spraakservices (of Tekst-naar-spraak) > Taal > Nederlands, en download de stem. Herstart daarna de browser.",
+        "geen": "Deze browser kan niet voorlezen. Probeer Chrome, Safari of Edge.",
+        "geenStem": "Op dit apparaat is geen Nederlandse voorleesstem gevonden. De apps lezen dan voor met een andere stem, of blijven stil.",
+        "ipad": "iPad: Instellingen > Toegankelijkheid > Gesproken materiaal > Stemmen > Nederlands, en download een stem.",
+        "titel": "🔊 Voorlezen"
+      },
       "taalVoor": "Taal voor {naam}",
       "titel": "Ouderscherm",
       "toevoegen": "Toevoegen",

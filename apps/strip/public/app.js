@@ -385,17 +385,12 @@ function inBeeld() {
 
 /* ---- voorlezen ----
    Houd een knop even vast (of tik op 🔊): dan zegt de computer wat het is. Zo kan een kind dat nog leert
-   lezen alles zelf vinden. Met de spraak van de browser, in de taal van de app. */
-const spraak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-if (spraak) speechSynthesis.getVoices(); // Chrome laadt de stemmen pas na de eerste vraag
+   lezen alles zelf vinden. Met de spraak van de browser, in de taal van de app.
+   Het echte voorlezen doet Spraak (../spraak.js), dat ook op tablets werkt. */
 function zeg(tekst) {
-  if (!spraak || !tekst) return;
+  if (!window.Spraak || !tekst) return;
   const t = String(tekst).replace(/<[^>]*>/g, ' ').replace(/\p{Extended_Pictographic}|\u{FE0F}|\u{200D}|…/gu, ' ').replace(/\s+/g, ' ').trim(); if (!t) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(t), taal = (window.I18N && I18N.bcp47) || 'nl-NL', kort = taal.toLowerCase().split(/[-_]/)[0];
-  const vs = speechSynthesis.getVoices(), v = vs.find(x => x.lang.toLowerCase().replace('_', '-') === taal.toLowerCase()) || vs.find(x => x.lang.toLowerCase().split(/[-_]/)[0] === kort);
-  u.lang = taal; if (v) u.voice = v; u.rate = 0.9; u.pitch = 1.05;
-  speechSynthesis.speak(u);
+  Spraak.zeg(t, { rate: 0.9, pitch: 1.05 });
 }
 const ZEG_DOEL = '[data-zeg], .tab, .groep, .pal, .thema, .sfxbtn, .sb, .zb, .chip';
 let lang = null, langGedrukt = false;
