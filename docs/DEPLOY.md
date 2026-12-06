@@ -64,6 +64,8 @@ Wat `deploy.py` doet:
    `<imageNaam>:<commit>` (en `:latest`).
 3. **Back-up**: `server.dataRoot` wordt ingepakt naar `server.backupMap/school-<tijd>-voor-<commit>.tar.gz`.
    Alleen de laatste `server.backupsBewaren` (standaard 14) blijven bewaard.
+   Wordt er tijdens het inpakken net een strip opgeslagen (tar: "file changed as we read it"), dan probeert
+   de deploy het na 3 seconden opnieuw, tot 5 keer. Elke andere fout bij de back-up stopt de deploy meteen.
 4. **Wisselen**: de Portainer-stack krijgt `deploy/docker-compose.yml` (zonder `build:`) en variabelen
    uit de configuratie, met `SCHOOL_IMAGE` op de nieuwe image.
 5. **Controleren** (maximaal 2,5 minuut): de container is `healthy` op de nieuwe image,

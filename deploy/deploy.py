@@ -103,11 +103,20 @@ sys.exit(p.returncode)
 '''
 
 SCRIPT_BACKUP = r'''
-import json, glob, os, subprocess, sys
+import json, glob, os, subprocess, sys, time
 v = json.load(sys.stdin)
 os.makedirs(v['backups'], mode=0o700, exist_ok=True)
 doel = v['backups'] + '/school-' + v['tijd'] + '-voor-' + v['sha'] + '.tar.gz'
-subprocess.run(['tar', '-czf', doel, '-C', os.path.dirname(v['data']), os.path.basename(v['data'])], check=True)
+# Slaat een kind net een strip op terwijl tar leest, dan meldt tar "file changed as we read it". Dan even wachten
+# en opnieuw (tot 5 keer); elke andere fout van tar stopt meteen.
+for poging in range(1, 6):
+    p = subprocess.run(['tar', '-czf', doel, '-C', os.path.dirname(v['data']), os.path.basename(v['data'])], capture_output=True, text=True)
+    if p.returncode == 0: break
+    regels = [r for r in p.stderr.splitlines() if r.strip()]
+    veranderd = bool(regels) and all('file changed as we read it' in r for r in regels)
+    print(p.stderr.strip()[-1000:])
+    if not veranderd or poging == 5: raise subprocess.CalledProcessError(p.returncode, p.args, p.stdout, p.stderr)
+    print(f'er werd net iets opgeslagen; over 3 seconden opnieuw (poging {poging + 1} van 5)'); time.sleep(3)
 os.chmod(doel, 0o600)
 n = len(subprocess.run(['tar', '-tzf', doel], capture_output=True, text=True, check=True).stdout.splitlines())
 print(f'BACKUP {doel} ({n} items, {os.path.getsize(doel)//1024} KB)')
