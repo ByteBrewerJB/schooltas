@@ -1,0 +1,34 @@
+# Documentatie
+
+[← Terug naar de README](../README.md)
+
+## Voor wie School gebruikt
+
+| Pagina | Over |
+|--------|------|
+| [Startscherm en inloggen](apps/startscherm-en-inloggen.md) | Tegels per kind, plaatjescode, de apps |
+| [Stripmaker](apps/stripmaker.md) | Strips maken: editor, personen, dieren, spullen met opties, bekijken, mailen |
+| [Ouderscherm](apps/ouderscherm.md) | Codes instellen, meekijken, kinderen toevoegen |
+| [Wat is er nieuw?](apps/wat-is-er-nieuw.md) | Berichtjes voor de kinderen, met voorlezen |
+
+## Voor wie aan School werkt
+
+| Pagina | Over |
+|--------|------|
+| [ARCHITECTUUR.md](ARCHITECTUUR.md) | Server, apps, API, opslag, configuratie, gegevensmodel |
+| [DEPLOY.md](DEPLOY.md) | Een nieuwe versie op de server zetten, terugdraaien, back-ups |
+| [ROADMAP.md](ROADMAP.md) | Wat er nog komt |
+| [AGENTS.md](../AGENTS.md) | Afspraken, berichtjes schrijven, een nieuwe app toevoegen |
+
+## Screenshots
+
+De plaatjes in `docs/img/` worden gemaakt met:
+
+```powershell
+node tools/screenshots.js
+```
+
+Dat start een losse server op deze computer met een tijdelijke datamap en **verzonnen** gebruikers
+(Sam, Noor, Papa, Mama), maakt een demo-strip van de ingebouwde tekeningen en fotografeert de schermen
+met Chrome of Edge zonder venster. De echte configuratie en data worden nooit gebruikt. De publiek-check
+(`node tools/check-publiek.js`) keurt afbeeldingen in `docs/` af die niet door dit script gemaakt zijn.

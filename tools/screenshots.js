@@ -1,0 +1,178 @@
+// Maakt de screenshots voor de documentatie (docs/img/*.png), altijd met DEMO-gegevens:
+// een losse server op deze computer met een tijdelijke datamap en verzonnen namen (Sam, Noor, Papa, Mama),
+// en een demo-strip van de ingebouwde tekeningen. Jouw echte configuratie en data worden niet gebruikt.
+//
+//   node tools/screenshots.js            (Chrome of Edge nodig; geen npm-pakketten)
+//
+// Werkt via het Chrome DevTools-protocol met de WebSocket die in Node 22+ zit.
+'use strict';
+const { spawn } = require('child_process');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const ROOT = path.join(__dirname, '..');
+const UIT = path.join(ROOT, 'docs', 'img');
+const POORT = 8899, DEBUG = 9339;
+const BASIS = `http://127.0.0.1:${POORT}`;
+const W = 1280, H = 800;
+
+const DEMO = {
+  titel: 'School',
+  gebruikers: [
+    { id: 'sam', naam: 'Sam', rol: 'kind', avatar: '🦖', kleur: '#ff8c42' },
+    { id: 'noor', naam: 'Noor', rol: 'kind', avatar: '🦄', kleur: '#ff7eb6' },
+    { id: 'papa', naam: 'Papa', rol: 'ouder', avatar: '🧔', kleur: '#3498db' },
+    { id: 'mama', naam: 'Mama', rol: 'ouder', avatar: '👩', kleur: '#9b59b6' },
+  ],
+};
+const OUDERCODE = [0, 1, 2, 3], KINDCODE = [1, 2, 3];
+
+function zoekBrowser() {
+  const kandidaten = [
+    process.env.CHROME,
+    'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+    'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+    'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+    '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  ].filter(Boolean);
+  const b = kandidaten.find(p => fs.existsSync(p));
+  if (!b) throw new Error('Geen Chrome of Edge gevonden (zet het pad in de omgevingsvariabele CHROME)');
+  return b;
+}
+const wacht = ms => new Promise(r => setTimeout(r, ms));
+async function wachtOp(url, pogingen = 50) {
+  for (let i = 0; i < pogingen; i++) { try { const r = await fetch(url); if (r.ok) return r; } catch { } await wacht(200); }
+  throw new Error('Geen antwoord van ' + url);
+}
+
+// Heel klein CDP-clientje
+async function cdp(wsUrl) {
+  const ws = new WebSocket(wsUrl);
+  await new Promise((ok, fout) => { ws.onopen = ok; ws.onerror = fout; });
+  let id = 0; const wachtend = new Map(), luisteraars = [];
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.id && wachtend.has(m.id)) { const { ok, fout } = wachtend.get(m.id); wachtend.delete(m.id); m.error ? fout(new Error(m.error.message)) : ok(m.result); }
+    else if (m.method) luisteraars.forEach(l => l(m));
+  };
+  const stuur = (method, params = {}) => new Promise((ok, fout) => { const i = ++id; wachtend.set(i, { ok, fout }); ws.send(JSON.stringify({ id: i, method, params })); });
+  const eenmaal = naam => new Promise(ok => { const l = m => { if (m.method === naam) { luisteraars.splice(luisteraars.indexOf(l), 1); ok(m.params); } }; luisteraars.push(l); });
+  return {
+    stuur, sluit: () => ws.close(),
+    async ga(url) { const klaar = eenmaal('Page.loadEventFired'); await stuur('Page.navigate', { url }); await klaar; await wacht(900); },
+    async js(code) {
+      const r = await stuur('Runtime.evaluate', { expression: `(async () => { ${code} })()`, awaitPromise: true, returnByValue: true });
+      if (r.exceptionDetails) throw new Error('JS-fout: ' + (r.exceptionDetails.exception && r.exceptionDetails.exception.description || r.exceptionDetails.text));
+      return r.result.value;
+    },
+    async foto(naam) {
+      await wacht(500);
+      const { data } = await stuur('Page.captureScreenshot', { format: 'png' });
+      fs.writeFileSync(path.join(UIT, naam + '.png'), Buffer.from(data, 'base64'));
+      console.log('  docs/img/' + naam + '.png');
+    },
+  };
+}
+
+// In de Stripmaker: een demo-strip bouwen met de ingebouwde tekeningen (draait in de pagina).
+const DEMO_STRIP = `
+  openStrip(newStrip(), true); document.activeElement.blur();
+  strip.title = 'De ufo in het park'; strip.author = 'Sam'; syncInputs();
+  curPage().layout = '4'; render();
+  const zet = (pi, data, fx, fy, extra) => { const r = layoutRects(curPage())[pi]; const it = addFromPalette(data, pi, { x: r.w * fx, y: r.h * fy }); Object.assign(it, extra || {}); return it; };
+  const bg = (pi, id) => { curPage().panels[pi].bg = { type: 'scene', id }; };
+  const praat = (pi, kind, tekst, fx, fy) => { const it = zet(pi, { type: 'bubble', kind }, fx, fy); it.text = tekst; return it; };
+  bg(0, 'park'); bg(1, 'nacht'); bg(2, 'ruimte'); bg(3, 'kamer');
+  const p1 = zet(0, { type: 'person', preset: 'sam' }, 0.3, 0.62); p1.p.pose = 'zwaaien';
+  zet(0, { type: 'animal', kind: 'hond' }, 0.72, 0.74, { pose: 'rennen' });
+  praat(0, 'spraak', 'Kom mee, hond!', 0.5, 0.18);
+  zet(1, { type: 'object', kind: 'ufo' }, 0.55, 0.3, { opt: { straal: 'aan', alien: 'ja' } });
+  const p2 = zet(1, { type: 'person', preset: 'noor' }, 0.22, 0.68); p2.p.expr = 'verbaasd';
+  praat(1, 'roep', 'Een ufo!', 0.28, 0.14);
+  zet(2, { type: 'object', kind: 'raket' }, 0.32, 0.5, { opt: { plek: 'vliegen' } });
+  zet(2, { type: 'animal', kind: 'alien' }, 0.72, 0.62, { pose: 'zwaaien' });
+  zet(2, { type: 'pow', text: 'ZOEF!', color: '#5ec4e8' }, 0.66, 0.16);
+  zet(3, { type: 'animal', kind: 'kat' }, 0.62, 0.7, { pose: 'slapen' });
+  zet(3, { type: 'object', kind: 'maan' }, 0.2, 0.25, { opt: { gezicht: 'slapen', sterren: 'ja' } });
+  praat(3, 'verteller', 'En toen werd ik wakker…', 0.5, 0.12);
+  sel = null; activePanel = 0; render(); showTab('dieren');
+  await save(true);
+  return strip.id;
+`;
+
+async function main() {
+  fs.mkdirSync(UIT, { recursive: true });
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'school-demo-'));
+  const env = {
+    ...process.env, PORT: String(POORT), DATA_DIR: path.join(tmp, 'data'),
+    SCHOOL_CONFIG: path.join(tmp, 'geen-config.json'), // nooit de echte configuratie
+    SCHOOL_SITE_B64: Buffer.from(JSON.stringify(DEMO)).toString('base64'), SCHOOL_TITEL: 'School',
+  };
+  const server = spawn(process.execPath, [path.join(ROOT, 'server.js')], { env, stdio: 'ignore' });
+  let browser = null;
+  try {
+    await wachtOp(BASIS + '/health');
+    // codes instellen via de API (als Papa)
+    let cookie = '';
+    const api = async (method, url, body) => {
+      const r = await fetch(BASIS + url, { method, headers: { 'Content-Type': 'application/json', cookie }, body: JSON.stringify(body) });
+      const sc = r.headers.get('set-cookie'); if (sc) cookie = sc.split(';')[0];
+      if (!r.ok) throw new Error(url + ': ' + r.status + ' ' + await r.text());
+    };
+    await api('POST', '/api/setup', { id: 'papa', code: OUDERCODE });
+    await api('POST', '/api/login', { id: 'papa', code: OUDERCODE });
+    for (const [id, code] of [['sam', KINDCODE], ['noor', KINDCODE], ['mama', OUDERCODE]]) await api('POST', '/api/ouders/code', { id, code });
+
+    browser = spawn(zoekBrowser(), [`--remote-debugging-port=${DEBUG}`, `--user-data-dir=${path.join(tmp, 'browser')}`, '--headless=new',
+      '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--hide-scrollbars', '--mute-audio', `--window-size=${W},${H}`, 'about:blank'], { stdio: 'ignore' });
+    await wachtOp(`http://127.0.0.1:${DEBUG}/json/version`);
+    const doel = await (await fetch(`http://127.0.0.1:${DEBUG}/json/new?about:blank`, { method: 'PUT' })).json();
+    const b = await cdp(doel.webSocketDebuggerUrl);
+    await b.stuur('Page.enable');
+    await b.stuur('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
+
+    console.log('Screenshots (demo-gegevens):');
+    await b.ga(BASIS + '/');
+    await b.foto('start-wie-ben-jij');
+    await b.js(`document.querySelector('[data-login="sam"]').click(); await new Promise(r => setTimeout(r, 300));
+      for (const i of [1, 2]) document.querySelector('#codeGrid [data-i="' + i + '"]').click();`);
+    await b.foto('start-plaatjescode');
+    await b.js(`await fetch('api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: 'sam', code: ${JSON.stringify(KINDCODE)} }) });`);
+    await b.ga(BASIS + '/');
+    await b.foto('wat-is-er-nieuw');
+    await b.js(`document.querySelector('.nws-overlay [data-ok]').click();
+      const { berichten } = await (await fetch('api/nieuws')).json();
+      await fetch('api/nieuws/gezien', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: berichten.map(x => x.id) }) });`);
+    await b.ga(BASIS + '/');
+    await b.foto('start-apps');
+
+    await b.ga(BASIS + '/strip/');
+    await b.js(DEMO_STRIP);
+    await wacht(800);
+    await b.foto('stripmaker-editor');
+    await b.js(`const it = curPage().panels[1].items.find(i => i.kind === 'ufo'); sel = { pi: 1, id: it.id }; activePanel = 1; render(); showTab('aanpassen');
+      await new Promise(r => setTimeout(r, 200)); const h = [...document.querySelectorAll('#tabBody h3, .tabbody h3')].find(x => x.textContent === 'Straal'); if (h) h.scrollIntoView({ block: 'start' });`);
+    await b.foto('stripmaker-opties');
+    await b.js(`sel = null; render(); openViewer('blad'); await new Promise(r => setTimeout(r, 400)); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' })); await new Promise(r => setTimeout(r, 900)); if (window.MUSIC) MUSIC.stop();`);
+    await b.foto('stripmaker-bekijken');
+    await b.js(`Kijker.close(); openMail(); await new Promise(r => setTimeout(r, 2500)); document.querySelector('[data-msoort="filmpje"]').click(); await new Promise(r => setTimeout(r, 2500));`);
+    await b.foto('stripmaker-mailen');
+    await b.js(`closeMail(); await showGallery();`);
+    await b.foto('stripmaker-mijn-strips');
+
+    await b.js(`await fetch('../api/logout', { method: 'POST' }); await fetch('../api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: 'papa', code: ${JSON.stringify(OUDERCODE)} }) });`);
+    await b.ga(BASIS + '/');
+    await b.js(`document.querySelector('.nws-overlay [data-ok]')?.click(); document.querySelector('#ouderscherm').click(); await new Promise(r => setTimeout(r, 500));`);
+    await b.foto('ouderscherm');
+    b.sluit();
+  } finally {
+    if (browser) browser.kill();
+    server.kill();
+    await wacht(800);
+    try { fs.rmSync(tmp, { recursive: true, force: true }); } catch { }
+  }
+}
+main().then(() => console.log('Klaar.'), e => { console.error('Mislukt:', e.message); process.exit(1); });

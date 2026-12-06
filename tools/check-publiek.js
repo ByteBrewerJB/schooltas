@@ -56,9 +56,19 @@ function zoek(tekst, waar, vondsten) {
 
 const vondsten = [];
 const bestanden = git('ls-files', '--cached', '--others', '--exclude-standard', '-z').split('\0').filter(Boolean);
+// Afbeeldingen kun je niet op tekst controleren. Screenshots in docs/img/ mogen daarom alleen van het
+// demo-script komen (tools/screenshots.js, verzonnen namen); de metadata van elk plaatje wordt wel doorzocht.
+const DEMO_FOTOS = (() => { try { return new Set([...fs.readFileSync(path.join(REPO, 'tools', 'screenshots.js'), 'utf8').matchAll(/foto\('([\w-]+)'\)/g)].map(m => m[1])); } catch { return new Set(); } })();
 for (const f of bestanden) {
   const vol = path.join(REPO, f);
-  if (!fs.existsSync(vol) || /\.(png|jpg|jpeg|gif|webp|ico)$/i.test(f)) continue;
+  if (!fs.existsSync(vol)) continue;
+  if (/\.(png|jpg|jpeg|gif|webp|ico)$/i.test(f)) {
+    zoek(f, '(bestandsnaam)', vondsten);
+    const m = /^docs\/img\/([\w-]+)\.png$/.exec(f);
+    if (/^docs\//.test(f) && !(m && DEMO_FOTOS.has(m[1]))) vondsten.push(`${f}: afbeelding in docs/ die niet door tools/screenshots.js (demo-gegevens) gemaakt is`);
+    for (const p of WOORDEN) if (p.re.test(fs.readFileSync(vol, 'latin1'))) vondsten.push(`${f}: ${p.naam} in de metadata van het plaatje`), p.re.lastIndex = 0;
+    continue;
+  }
   zoek(fs.readFileSync(vol, 'utf8'), f, vondsten);
   zoek(f, '(bestandsnaam)', vondsten);
 }

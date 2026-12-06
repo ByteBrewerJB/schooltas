@@ -1,11 +1,30 @@
 # School – schoolapps voor kinderen
 
-Een eigen startpunt voor school- en leerapps voor kinderen: elk kind tikt op zijn eigen tegel en logt in
-met een geheime **plaatjescode**, en krijgt dan zijn eigen apps en zijn eigen werk. De eerste app is de
-**Stripmaker** (strips tekenen en vertellen). Ouders hebben een ouderscherm voor codes en meekijken.
+Een eigen startpunt voor school- en leerapps voor kinderen. Elk kind tikt op zijn eigen tegel, logt in
+met een geheime **plaatjescode** en krijgt zijn eigen apps en zijn eigen werk. De eerste app is de
+**Stripmaker**: strips tekenen en vertellen, met muziek en geluidjes.
 
+![Het startscherm](docs/img/start-apps.png)
+
+| | |
+|---|---|
+| ![Stripmaker](docs/img/stripmaker-editor.png) | ![Bekijken](docs/img/stripmaker-bekijken.png) |
+| **[Stripmaker](docs/apps/stripmaker.md)**: personen, dieren met houdingen, 60 spullen met opties, achtergronden, wolkjes, muziek en geluid | **Bekijken** op het hele scherm, en mailen als plaatje of als filmpje |
+
+## Wat zit erin?
+
+- **[Startscherm en inloggen](docs/apps/startscherm-en-inloggen.md)**: een tegel per kind, inloggen met plaatjes, eigen werk per kind
+- **[Stripmaker](docs/apps/stripmaker.md)**: de strip-editor, bekijken, printen, mailen
+- **[Ouderscherm](docs/apps/ouderscherm.md)**: codes instellen, meekijken bij een kind, kinderen toevoegen
+- **[Wat is er nieuw?](docs/apps/wat-is-er-nieuw.md)**: berichtjes over nieuwe dingen, met voorlezen
+
+Alle documentatie: [docs/README.md](docs/README.md).
+
+## Techniek in het kort
+
+- Node.js (18 of nieuwer), **geen npm-pakketten**; alle tekeningen zijn eigen SVG, muziek en geluid
+  worden live gemaakt (Web Audio)
 - Draait als Docker-container op een eigen server, achter Traefik, alleen bereikbaar op het thuisnetwerk
-- Geen npm-pakketten: alleen Node.js (18 of nieuwer)
 - Alle eigen gegevens (server, domein, namen van kinderen en ouders) staan in `config/school.config.json`,
   dat **niet** in Git staat. Begin met het voorbeeld:
 
@@ -33,6 +52,7 @@ Dubbelklik **School.vbs** (of de snelkoppeling "School" op het bureaublad). Je k
 | Deploy proberen (dry-run) | Alles controleren zonder iets te veranderen |
 | Deploy naar server | De gecommitte versie live zetten (vraagt eerst om bevestiging) |
 | Publiek-check | Controleert of er geen privégegevens in Git staan |
+| Screenshots maken (demo) | Maakt de plaatjes in `docs/img/` opnieuw, met verzonnen namen |
 | Configuratie openen | Opent `config/school.config.json` |
 
 De knoppen komen uit `tools/menu.json`; een nieuwe knop is één regel erbij.
@@ -53,6 +73,7 @@ Details over de deploy: [docs/DEPLOY.md](docs/DEPLOY.md).
 | [docs/ARCHITECTUUR.md](docs/ARCHITECTUUR.md) | Hoe het in elkaar zit: server, apps, API, opslag, configuratie |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | Hoe een nieuwe versie op de server komt, terugdraaien, back-ups |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Wat er nog komt |
+| [docs/apps/](docs/README.md) | Een pagina per app, met screenshots (gemaakt met `node tools/screenshots.js`, alleen demo-gegevens) |
 | [AGENTS.md](AGENTS.md) | Afspraken voor wie (of welke AI) aan de code werkt, en hoe je een app toevoegt |
 
 ## Waar staat alles?
@@ -66,7 +87,7 @@ apps/strip/             de Stripmaker: public/ (browser), api.js (server), maile
 config/                 school.config.example.json (uitleg); je eigen school.config.json (niet in Git)
 data/                   NIET in Git: data per app, bijvoorbeeld data/strip/ (strips, plaatjes, prullenbak, mail.json)
 deploy/                 deploy.py, docker-compose.yml (Portainer-stack)
-tools/                  School-menu, menu.json, check-publiek.js, icoon
+tools/                  School-menu, menu.json, check-publiek.js, screenshots.js, icoon
 ```
 
 Zonder menu kan het ook: `node server.js` (andere poort: `$env:PORT=9000`).
