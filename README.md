@@ -68,6 +68,9 @@ docker run -d --name schooltas -p 8800:8800 \
 Open daarna http://localhost:8800/ en volg [Eerste keer inloggen](#eerste-keer-inloggen). Zonder Docker kan
 het ook: Node.js 18 of nieuwer en `node server.js`.
 
+Liever `docker compose`? Zie [Zelf hosten met Docker Compose](docs/zelf-hosten.md), met een voorbeeld en
+hoe je bijwerkt naar een nieuwe versie.
+
 Zet Schooltas op je eigen netwerk of achter je eigen login, niet zomaar open op internet
 (zie [SECURITY.md](SECURITY.md)).
 
