@@ -117,7 +117,8 @@ const server = http.createServer(async (req, res) => {
       if (rel === '') return redirect(res, '/' + seg + '/' + url.search);
       // Apps alleen na inloggen. Een ouder die "meekijkt" werkt in de data van dat kind.
       if (!s) {
-        if (rel === '/' || rel.endsWith('.html')) return redirect(res, '/');
+        // 302 (tijdelijk): na het inloggen moet dezelfde url wel naar de app gaan.
+        if (rel === '/' || rel.endsWith('.html')) return redirect(res, '/', 302);
         if (rel.startsWith('/api/') || rel.startsWith('/plaatjes/')) return send(res, 401, { error: 'Eerst inloggen' });
         return serveStatic(res, app.pub, rel); // css/js mogen zonder login
       }
