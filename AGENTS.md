@@ -14,7 +14,9 @@
   Credentials staan in de private beheermap uit de configuratie, nooit in deze repo.
 - De repo heet **Schooltas** en staat openbaar op GitHub (AGPL-3.0). Na de deploy ook `git push`;
   GitHub draait dan de publiek-check, `node tools/rooktest.js` en een Docker-build. Draai de rooktest
-  ook zelf vóór een commit. Zie `CONTRIBUTING.md` voor de afspraken met andere bijdragers
+  ook zelf vóór een commit. GitHub draait ook **ESLint** (alleen de aanbevolen regels, `eslint.config.js`);
+  lokaal: zie "Lint" in `docs/DEPLOY.md`. ESLint is alleen gereedschap: de app blijft zonder npm-pakketten.
+  Zie `CONTRIBUTING.md` voor de afspraken met andere bijdragers
   (eigen werk, geen namaak van bestaande apps, zelf hosten).
 - Meldingen van GitHub (code scanning, Dependabot, secret scanning): zie de tabel in `SECURITY.md`.
   Echte problemen oplossen; een melding sluiten alleen met reden en na akkoord van de eigenaar.

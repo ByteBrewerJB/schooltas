@@ -14,7 +14,7 @@ const SEG = 'abcdefg';
 function tokens(som) {
   const t = [];
   for (const deel of som) {
-    if (Array.isArray(deel)) for (const _ of deel) t.push('c');
+    if (Array.isArray(deel)) t.push(...deel.map(() => 'c'));
     else t.push(deel === '=' ? '=' : 'o');
   }
   return t;

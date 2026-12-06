@@ -64,10 +64,10 @@ async function sendMail({ to, van, subject, text, png, filename, html, htmlName 
   const conn = await smtpSession(s);
   const me = 'stripmaker.' + (os.hostname() || 'local').toLowerCase().replace(/[^a-z0-9.-]/g, '');
   await conn.cmd(null, /^220/m);
-  let ehlo = await conn.cmd('EHLO ' + me, /^250/m);
+  const ehlo = await conn.cmd('EHLO ' + me, /^250/m);
   if (Number(s.poort || s.port || 465) !== 465) {
     if (!/STARTTLS/i.test(ehlo)) throw new Error('SMTP: no STARTTLS');
-    await conn.cmd('STARTTLS', /^220/m); await conn.upgrade(); ehlo = await conn.cmd('EHLO ' + me, /^250/m);
+    await conn.cmd('STARTTLS', /^220/m); await conn.upgrade(); await conn.cmd('EHLO ' + me, /^250/m);
   }
   await conn.cmd('AUTH PLAIN ' + Buffer.from('\0' + s.gebruiker + '\0' + s.wachtwoord).toString('base64'), /^235/m);
   await conn.cmd(`MAIL FROM:<${c.van}>`, /^250/m);

@@ -49,7 +49,7 @@
   }
 
   /* ---------- toestand ---------- */
-  let opts = null, laatste = null, versie = null, timer = null, bezig = false, laatstGekeken = 0, open = false;
+  let opts = null, versie = null, timer = null, bezig = false, laatstGekeken = 0, open = false;
   const knoppen = () => (opts && opts.knoppen ? [].concat(typeof opts.knoppen === 'function' ? opts.knoppen() : opts.knoppen) : []).filter(Boolean);
   const zetStip = n => knoppen().forEach(k => k.classList.toggle('nws-stip', n > 0));
 
@@ -65,7 +65,6 @@
     bezig = true; laatstGekeken = Date.now();
     try {
       const d = await haal();
-      laatste = d;
       if (versie && d.versie && d.versie !== versie && opts.opNieuweVersie) { if (opts.opNieuweVersie(d.versie) === true) return; }
       if (d.versie) versie = d.versie;
       const ongezien = (d.berichten || []).filter(b => !b.gezien);
@@ -108,7 +107,6 @@
   async function knop() {
     if (open) return;
     let d; try { d = await haal(); } catch { return; }
-    laatste = d;
     const lijst = d.berichten || [];
     toon(lijst.slice(0, 5), lijst.filter(b => !b.gezien).length);
   }

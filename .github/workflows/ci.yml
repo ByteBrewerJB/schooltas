@@ -1,4 +1,4 @@
-# Controle bij elke push en pull request: geen privégegevens, alles te parsen, server start, Docker-image bouwt.
+# Controle bij elke push en pull request: geen privégegevens, alles te parsen, server start, lint, Docker-image bouwt.
 name: CI
 
 on:
@@ -27,6 +27,20 @@ jobs:
         run: node tools/rooktest.js
       - name: Vertaal-check (ontbrekende sleutels)
         run: node tools/check-i18n.js
+
+  lint:
+    name: Lint (ESLint, aanbevolen regels)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # Alleen hier: de app zelf heeft geen npm-pakketten. Vaste versies, zie eslint.config.js.
+      - name: ESLint installeren
+        run: npm install --no-save --no-package-lock --no-audit --no-fund eslint@10.16.0 @eslint/js@10.0.1 globals@17.15.0
+      - name: Lint
+        run: npx --no-install eslint .
 
   docker:
     name: Docker-image bouwen

@@ -390,7 +390,7 @@ const spraak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in wind
 if (spraak) speechSynthesis.getVoices(); // Chrome laadt de stemmen pas na de eerste vraag
 function zeg(tekst) {
   if (!spraak || !tekst) return;
-  const t = String(tekst).replace(/<[^>]*>/g, ' ').replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}…]/gu, ' ').replace(/\s+/g, ' ').trim(); if (!t) return;
+  const t = String(tekst).replace(/<[^>]*>/g, ' ').replace(/\p{Extended_Pictographic}|\u{FE0F}|\u{200D}|…/gu, ' ').replace(/\s+/g, ' ').trim(); if (!t) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(t), taal = (window.I18N && I18N.bcp47) || 'nl-NL', kort = taal.toLowerCase().split(/[-_]/)[0];
   const vs = speechSynthesis.getVoices(), v = vs.find(x => x.lang.toLowerCase().replace('_', '-') === taal.toLowerCase()) || vs.find(x => x.lang.toLowerCase().split(/[-_]/)[0] === kort);
@@ -739,7 +739,7 @@ function dingNaam(it) {
     case 'person': { const pp = it.preset && ART.PEOPLE.find(p => p.id === it.preset); return pp ? naam('p', pp.id, pp.n) : tr('strip.aanpassen.poppetje'); }
     case 'animal': { const a = ART.ANIMALS.find(x => x.id === it.kind); return a ? naam('a', a.id, a.n) : ''; }
     case 'object': { const o = ART.OBJ_MAP[it.kind]; return o ? naam('o', it.kind, o.n) : ''; }
-    case 'bubble': return (BUBBLES.find(b => b[0] === it.kind) || [, tr('strip.tab.praten')])[1];
+    case 'bubble': return (BUBBLES.find(b => b[0] === it.kind) || [null, tr('strip.tab.praten')])[1];
     case 'text': return tr('strip.tab.tekst');
     case 'draw': return tr('strip.aanpassen.streep');
     case 'image': return tr('strip.aanpassen.plaatje');
@@ -1180,7 +1180,7 @@ async function showGallery() {
   $('#editor').classList.add('hidden'); $('#gallery').classList.remove('hidden');
   if (location.hash) history.replaceState(null, '', location.pathname);
   const list = $('#stripList'); list.innerHTML = `<p>${esc(tr('strip.evenLaden'))}</p>`;
-  let strips = [];
+  let strips;
   try { strips = await api('GET', 'api/strips'); } catch { list.innerHTML = `<p>${esc(tr('strip.galerij.geenServer'))}</p>`; return; }
   const fmt = t => I18N.datum(t, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   list.innerHTML = `<div class="card new" data-new="1"><div class="plus">＋</div>${esc(tr('strip.galerij.nieuw'))}</div><div class="card new idee" data-idee="1"><div class="plus">💡</div>${esc(tr('strip.galerij.idee'))}</div>` + strips.map(s => `

@@ -23,7 +23,7 @@ en `git push` (ook via het School-menu: **Naar GitHub pushen**). Op GitHub draai
 
 - **CI** (`.github/workflows/ci.yml`, bij elke push en pull request): de publiek-check inclusief de hele
   geschiedenis, de vertaal-check (`tools/check-i18n.js`), `tools/rooktest.js` (syntax van alle JS, geldige JSON, server starten met de
-  voorbeeldconfiguratie) en een Docker-build met gezondheidscontrole. Op GitHub is er geen
+  voorbeeldconfiguratie), lint met ESLint (zie hieronder) en een Docker-build met gezondheidscontrole. Op GitHub is er geen
   `school.config.json`, dus daar controleert de publiek-check alleen de algemene patronen; de check met je
   eigen privéwoorden draait lokaal en in `deploy.py`.
 - **Release** (`.github/workflows/release.yml`, bij een tag `v*`): bouwt de image en zet die op
@@ -41,6 +41,23 @@ git push origin v0.2.0
 - **Dependabot** houdt de GitHub Actions en het Docker-basisimage bij (er zijn geen npm-pakketten).
 
 GitHub kan de eigen server niet bereiken en deployt dus niets; dat blijft `deploy.py` op de laptop doen.
+
+## Lint
+
+ESLint controleert alle JavaScript met alleen de **aanbevolen regels** (geen opmaakregels, geen Prettier):
+onbekende namen, ongebruikte variabelen en echte foutjes. De config staat in `eslint.config.js`. De
+browserbestanden zijn gewone `<script>`s die samen één globale ruimte delen; de config leest daarom de
+`index.html`-pagina's en geeft elk script de namen die de andere scripts op dezelfde pagina maken.
+
+ESLint is alleen gereedschap voor CI: het staat niet in Git (geen `package.json`), niet in de Docker-image en
+de app gebruikt het niet. Lokaal draaien (eenmalig installeren in `node_modules/`, dat in `.gitignore` staat):
+
+```bash
+npm install --no-save --no-package-lock eslint@10.16.0 @eslint/js@10.0.1 globals@17.15.0
+npx eslint .
+```
+
+Een nieuwe browserpagina? Zet hem in `PAGINAS` in `eslint.config.js`.
 
 ## Deployen
 

@@ -133,7 +133,7 @@
 
   function render() {
     const d = v.data, s = v.slides[v.i], box = $('slide');
-    let h = '';
+    let h;
     if (s.kind === 'title') h = `<div class="vtitle"><div class="vt1">${esc(d.title || T('mijnStrip'))}</div>${d.author ? `<div class="vt2">${esc(T('door', { auteur: d.author }))}</div>` : ''}<div class="vt3">${esc(T('begin'))}</div></div>`;
     else if (s.kind === 'end') h = `<div class="vtitle"><div class="vt1">${esc(T('einde'))}</div><div class="vt2">🎉 👏 🎉</div><div class="vt3"><button class="vbtn" data-v="again">${esc(T('nogEenKeer'))}</button>${v.onClose ? ` <button class="vbtn" data-v="close">${esc(T('terugNaarMaken'))}</button>` : ''}</div></div>`;
     else {

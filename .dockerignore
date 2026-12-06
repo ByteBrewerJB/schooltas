@@ -11,3 +11,4 @@ backups
 *.md
 node_modules
 config/school.config.json
+eslint.config.js
