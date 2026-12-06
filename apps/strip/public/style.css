@@ -373,3 +373,17 @@ body:not(.tel) .tabbody { grid-column: 2; min-height: 0; }
 .tel .modal-box p { font-size: 20px; }
 .tel .modal-box.mailbox { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
 .tel .mclose { width: 44px; height: 44px; top: 4px; right: 4px; }
+
+/* ---- beweging (anim.js): de knop bovenaan en de tegels met een bewegend voorbeeld ---- */
+.tb.beweegknop.aan { background: #fff; color: var(--paars-d); box-shadow: 0 0 0 3px var(--geel) inset; }
+.tb.beweegknop.aan::after { content: '✓'; font-weight: 900; color: var(--groen); margin-left: 2px; }
+.animmini { width: 100%; height: 76px; display: flex; align-items: center; justify-content: center; overflow: hidden; pointer-events: none; border-radius: 8px; }
+.animmini .bw, .animmini .b0, .animmini .b1, .animmini .b2, .animmini .b3 { display: flex; align-items: center; justify-content: center; }
+.animmini .b4 { width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 34px; }
+.animmini svg, .animmini img { width: 64px !important; height: 64px !important; object-fit: contain; }
+.grid.beweeg .pal { cursor: pointer; }
+.grid.beweeg .pal.sel { box-shadow: 0 0 0 3px var(--groen) inset; border-color: var(--groen); }
+.grid.weer .pal { cursor: pointer; }
+.grid.weer .pal svg { border-radius: 8px; }
+.beweegaan { margin-bottom: 4px; }
+@media (max-width: 1500px) { body:not(.tel) .tb.beweegknop span { display: none; } }

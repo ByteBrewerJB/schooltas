@@ -6,8 +6,12 @@ const path = require('path');
 const PUB = path.join(__dirname, '..', 'apps', 'strip', 'public');
 global.window = global;
 global.fetch = () => Promise.reject(new Error('geen netwerk in de test'));
-for (const f of ['art.js', 'anim.js']) require(path.join(PUB, f));
-const { ANIM } = global;
+// Alles laden zoals de pagina dat doet: de tekeningen, de pakketten (die tekeningen toevoegen) en dan anim.js.
+const fs = require('fs');
+for (const f of ['art.js', 'music.js', 'sfx.js', 'pakketten/pakket.js']) require(path.join(PUB, f));
+for (const f of fs.readdirSync(path.join(PUB, 'pakketten')).sort()) if (f !== 'pakket.js' && f.endsWith('.js')) require(path.join(PUB, 'pakketten', f));
+require(path.join(PUB, 'anim.js'));
+const { ANIM, ART } = global;
 
 let fouten = 0;
 const check = (naam, goed, extra = '') => { if (!goed) { fouten++; console.log(`  FOUT ${naam} ${extra}`); } };
@@ -35,6 +39,53 @@ const check = (naam, goed, extra = '') => { if (!goed) { fouten++; console.log(`
   check('een kind praat hoger dan een volwassene', van('w1').stem.hoog > van('w2').stem.hoog);
   check('een knalwoord wordt niet voorgelezen', van('k').soort === 'tekst' && !van('k').stem);
   check('een leeg vakje geeft geen beurten', ANIM.beurten({ items: [] }).length === 0 && ANIM.beurten(null).length === 0);
+}
+
+// ---------- bewegen: elke tekening heeft een regel, en alles wat genoemd wordt bestaat ----------
+{
+  const nl = JSON.parse(fs.readFileSync(path.join(PUB, '..', 'locales', 'nl.json'), 'utf8')).strip;
+  const ids = Object.keys(ANIM.LIJST);
+  // 1. Elk spul en elk dier (ook uit de pakketten) staat in de tabel, desnoods met een lege lijst.
+  const nodig = [...ART.OBJECTS.map(o => 'o:' + o.id), ...ART.ANIMALS.map(a => 'a:' + a.id), 'p', 'i', 'd',
+    ...['spraak', 'denk', 'roep', 'fluister', 'verteller'].map(k => 'w:' + k), ...['gewoon', 'vet', 'knal'].map(k => 't:' + k)];
+  for (const k of nodig) check(`'${k}' heeft geen regel in PAST (anim.js): zet erbij wat past, of een lege lijst`, Array.isArray(ANIM.PAST[k]));
+  // 2. Geen regels voor tekeningen die niet (meer) bestaan, en geen onbekende bewegingen.
+  for (const [k, lijst] of Object.entries(ANIM.PAST)) {
+    check(`PAST heeft een regel voor '${k}', maar die tekening bestaat niet`, nodig.includes(k));
+    for (const id of lijst) check(`PAST['${k}'] noemt de onbekende beweging '${id}'`, ids.includes(id));
+    check(`PAST['${k}'] heeft twee bewegingen dubbel`, new Set(lijst).size === lijst.length);
+  }
+  for (const id of ANIM.GEK) check(`GEK noemt de onbekende beweging '${id}'`, ids.includes(id));
+  // 3. Elke beweging en elk weer heeft een naam (locales) en opmaak (CSS).
+  for (const id of ids) {
+    check(`beweging '${id}' heeft geen naam in nl.json (strip.anim.${id})`, typeof nl.anim[id] === 'string');
+    check(`beweging '${id}' heeft geen opmaak in ANIM.CSS`, ANIM.CSS.includes('.a-' + id + ' '));
+    check(`beweging '${id}' heeft een onbekende laag`, ['pad', 'hop', 'kantel', 'maat', 'licht'].includes(ANIM.LIJST[id].laag));
+  }
+  for (const id of ANIM.WEER) {
+    check(`weer '${id}' heeft geen naam in nl.json (strip.weer.${id})`, typeof nl.weer[id] === 'string');
+    check(`weer '${id}' tekent niets`, ANIM.weer([id], 400, 300, {}).length > 100 && ANIM.weer([id], 400, 300, { beweeg: true }).includes('a-w-' + id));
+    check(`weer '${id}' beweegt in een stilstaand plaatje`, !ANIM.weer([id], 400, 300, {}).includes('class="a-w '));
+  }
+  // 4. Kiezen: per laag één beweging, nog een tik zet hem uit, en wat samen kan blijft samen.
+  const zelfde = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  check('zet: aan', zelfde(ANIM.zet(undefined, 'zweef'), ['zweef']));
+  check('zet: uit', zelfde(ANIM.zet(['zweef'], 'zweef'), []));
+  check('zet: zelfde laag vervangt', zelfde(ANIM.zet(['zweef', 'klop'], 'stuiter'), ['klop', 'stuiter']));
+  check('zet: andere lagen blijven', zelfde(ANIM.zet(['rijd', 'tril'], 'klop'), ['rijd', 'tril', 'klop']));
+  check('zet: een beweging met twee lagen maakt beide vrij', zelfde(ANIM.zet(['zweef', 'wiebel', 'klop'], 'dobber'), ['klop', 'dobber']));
+  check('zet: onbekende beweging uit een oude strip verdwijnt', zelfde(ANIM.zet(['bestaatniet', 'klop'], 'zweef'), ['klop', 'zweef']));
+  // 5. Elk ding krijgt keuzes, en 'past' en 'gek' overlappen niet.
+  for (const it of [{ type: 'object', kind: 'auto' }, { type: 'animal', kind: 'vis' }, { type: 'person' }, { type: 'bubble', kind: 'roep' }, { type: 'text', style: 'knal' }, { type: 'image' }, { type: 'draw' }, { type: 'object', kind: 'bestaat-niet' }]) {
+    const v = ANIM.voor(it);
+    check(`voor(${JSON.stringify(it)}) geeft geen keuzes`, v.past.length + v.gek.length >= ANIM.GEK.length && !v.past.some(id => v.gek.includes(id)));
+  }
+  // 6. De maten: een gespiegeld ding rijdt de andere kant op; zonder bewegingen geen klassen.
+  const m = ANIM.maten({ id: 'x', x: 100, y: 100, w: 60, h: 80 }, { w: 400, h: 300 }, 0), ms = ANIM.maten({ id: 'x', x: 100, y: 100, w: 60, h: 80, flip: true }, { w: 400, h: 300 }, 0);
+  check('maten: rijden van links naar rechts', /--r0:-150px;--r1:350px/.test(m), m);
+  check('maten: gespiegeld rijdt terug', /--r0:350px;--r1:-150px/.test(ms), ms);
+  check('klassen', ANIM.klassen({ anim: ['zweef', 'bestaatniet', 'klop'] }) === 'a-zweef a-klop' && ANIM.klassen({}) === '');
+  console.log(`  ${nodig.length} tekeningen en soorten hebben een regel, ${ids.length} bewegingen, ${ANIM.WEER.length} soorten weer.`);
 }
 
 if (fouten) { console.log(`Beweging: ${fouten} fout(en).`); process.exit(1); }

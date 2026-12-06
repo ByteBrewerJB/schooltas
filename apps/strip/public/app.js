@@ -241,7 +241,22 @@ function renderItemInner(it) {
   return hit + `<g transform="scale(${it.flip ? -1 : 1} 1)"><svg x="${f(-it.w / 2)}" y="${f(-it.h / 2)}" width="${f(it.w)}" height="${f(it.h)}" viewBox="0 0 ${vb[0]} ${vb[1]}" preserveAspectRatio="none" overflow="visible">${svg}</svg></g>`;
 }
 // De binnenste groep (bw) is er voor beweging: daar kan de kijker iets laten opkomen of meewippen zonder dat de plek verandert.
-const renderItem = it => `<g class="item" data-id="${it.id}" transform="translate(${f(it.x)} ${f(it.y)}) rotate(${f(it.rot || 0)})"${it.op != null && it.op < 1 ? ` opacity="${it.op}"` : ''}><g class="bw">${renderItemInner(it)}</g></g>`; // i18n-ok: SVG
+// Daarbinnen vijf groepen (b0 t/m b4) voor de bewegingen die het kind koos (anim.js): elke beweging heeft een eigen laag.
+// bw = { r: het vakje, nu: seconden, stil: id van het ding dat nu stil moet staan } of niets (plaatje, print: alles staat stil).
+function renderItem(it, bw) {
+  const kl = bw && it.id !== bw.stil ? ANIM.klassen(it) : '';
+  return `<g class="item${kl ? ' ' + kl : ''}" data-id="${it.id}"${kl ? ` style="${ANIM.maten(it, bw.r, bw.nu)}"` : ''} transform="translate(${f(it.x)} ${f(it.y)}) rotate(${f(it.rot || 0)})"${it.op != null && it.op < 1 ? ` opacity="${it.op}"` : ''}>` // i18n-ok: SVG
+    + `<g class="bw"><g class="b0"><g class="b1"><g class="b2"><g class="b3"><g class="b4">${renderItemInner(it)}</g></g></g></g></g></g></g>`; // i18n-ok: SVG
+}
+// Het weer van een vakje (sneeuw, regen...) komt boven de figuren, maar onder de wolkjes en tekst die bovenop liggen.
+function itemsMetWeer(p, r, j, bw) {
+  const praat = it => it.type === 'bubble' || it.type === 'text';
+  let k = p.items.length; while (k > 0 && praat(p.items[k - 1])) k--;
+  const weer = ANIM.weer(p.weer, r.w, r.h, { beweeg: !!bw, zaad: j + 1 });
+  return p.items.slice(0, k).map(it => renderItem(it, bw)).join('') + weer + p.items.slice(k).map(it => renderItem(it, bw)).join('');
+}
+// Bewegen de dingen nu? Alleen als het kind het voor deze strip heeft aangezet.
+const beweegt = () => !!(strip && strip.beweeg);
 
 function bgSVG(bg, r) {
   const rect = c => `<rect width="${f(r.w)}" height="${f(r.h)}" fill="${c}"/>`;
@@ -264,7 +279,7 @@ function pageSVG(i, o = {}) {
   if (right) s += `<text x="${W - MARGIN}" y="80" text-anchor="end" font-family="${fontStack()}" font-size="26" fill="#6b6585">${esc(right)}</text>`;
   rects.forEach((r, j) => {
     const p = page.panels[j];
-    s += `<g data-panel="${j}" transform="translate(${f(r.x)} ${f(r.y)})"><g clip-path="url(#${o.idp || 'cp'}${j})">${bgSVG(p.bg, r)}${p.items.map(renderItem).join('')}`;
+    s += `<g data-panel="${j}" transform="translate(${f(r.x)} ${f(r.y)})"><g clip-path="url(#${o.idp || 'cp'}${j})">${bgSVG(p.bg, r)}${itemsMetWeer(p, r, j, o.beweeg ? { r, nu: o.nu || 0, stil: o.stil } : null)}`;
     if (ed && drawing && drawing.pi === j && drawing.pts.length) s += `<path d="${pathD(drawing.pts)}" fill="none" stroke="${drawOpts.color}" stroke-width="${drawOpts.width}" stroke-linecap="round" stroke-linejoin="round"/>`;
     s += `</g><rect width="${f(r.w)}" height="${f(r.h)}" rx="6" fill="none" stroke="${OL}" stroke-width="5"/>`;
     if (ed) s += `<g pointer-events="none"><circle cx="22" cy="22" r="15" fill="${j === activePanel ? '#7b61ff' : '#fff'}" stroke="${OL}" stroke-width="2" opacity=".85"/><text x="22" y="28" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="bold" font-size="17" fill="${j === activePanel ? '#fff' : OL}">${j + 1}</text></g>`;
@@ -304,7 +319,10 @@ function renderNow() {
   if (strip) document.documentElement.style.setProperty('--strip-letter', fontStack());
   if (!strip) return;
   if (zoomFit) fitZoom();
-  $('#stage').innerHTML = pageSVG(pageIdx, { editor: true, scale: zoom });
+  // Wat je gekozen hebt staat stil (dan kun je het rustig slepen), behalve als je net de bewegingen bekijkt.
+  const kijkt = sel && groepKeuze[groepSoort(selItem())] === 'beweging';
+  $('#stage').innerHTML = pageSVG(pageIdx, { editor: true, scale: zoom, beweeg: beweegt(), nu: performance.now() / 1000, stil: sel && !kijkt ? sel.id : null });
+  $('#btnBeweeg').classList.toggle('aan', beweegt()); $('#btnBeweeg').setAttribute('aria-pressed', beweegt() ? 'true' : 'false');
   $('#stage').classList.toggle('draw', tool === 'draw');
   renderSelbar(); renderPagebar(); renderZweef();
 }
@@ -660,10 +678,21 @@ function toevoegHTML() {
       break;
     }
     case 'achtergrond': {
-      h += vraag(tr('strip.achtergrond.voorVak', { nr: vakNr })) + `<div class="grid big">`
-        + ART.SCENES.map(sc => { const n = naam('s', sc.id, sc.n); return `<div class="pal" data-bg='${JSON.stringify({ type: 'scene', id: sc.id })}' data-zeg="${esc(n)}">${thumb('sc' + sc.id, () => mini('0 0 400 300', ART.scene(sc.id)))}<span>${esc(n)}</span></div>`; }).join('') + `</div>`;
-      h += `<h3>${esc(tr('strip.achtergrond.ofKleur'))}</h3>` + `<div class="swatches">${ART.BGCOLORS.map(c => `<button class="sw" style="background:${c}" data-bg='${JSON.stringify({ type: 'color', color: c })}'></button>`).join('')}</div>`;
-      h += `<button class="bigbtn yellow" data-act2="bgimg">${esc(tr('strip.achtergrond.eigenFoto'))}</button><div class="row"><button class="chip" data-act2="bgall">${esc(tr('strip.achtergrond.alleVakjes'))}</button><button class="chip" data-bg='null'>${esc(tr('strip.achtergrond.leeg'))}</button></div>`;
+      const plek = () => vraag(tr('strip.achtergrond.voorVak', { nr: vakNr })) + `<div class="grid big">`
+        + ART.SCENES.map(sc => { const n = naam('s', sc.id, sc.n); return `<div class="pal" data-bg='${JSON.stringify({ type: 'scene', id: sc.id })}' data-zeg="${esc(n)}">${thumb('sc' + sc.id, () => mini('0 0 400 300', ART.scene(sc.id)))}<span>${esc(n)}</span></div>`; }).join('') + `</div>`
+        + `<h3>${esc(tr('strip.achtergrond.ofKleur'))}</h3>` + `<div class="swatches">${ART.BGCOLORS.map(c => `<button class="sw" style="background:${c}" data-bg='${JSON.stringify({ type: 'color', color: c })}'></button>`).join('')}</div>`
+        + `<button class="bigbtn yellow" data-act2="bgimg">${esc(tr('strip.achtergrond.eigenFoto'))}</button><div class="row"><button class="chip" data-act2="bgall">${esc(tr('strip.achtergrond.alleVakjes'))}</button><button class="chip" data-bg='null'>${esc(tr('strip.achtergrond.leeg'))}</button></div>`;
+      // Weer: elke tegel laat het weer zien op de achtergrond van dit vakje. Je kunt er meer dan één kiezen.
+      const weer = () => {
+        const p = curPage().panels[activePanel], nu = (p.weer || []).filter(w => ANIM.WEER.includes(w));
+        const achter = p.bg && p.bg.type === 'scene' ? ART.scene(p.bg.id) : `<rect width="400" height="300" fill="${p.bg && p.bg.type === 'color' ? p.bg.color : '#bfe3ff'}"/>`;
+        const tegel = (id, n, aan) => keuze(['weer', id], mini('0 0 400 300', achter + ANIM.weer(id ? [id] : [], 400, 300, { beweeg: true, zaad: 3, groot: 2.2 })), n, aan);
+        return vraag(tr('strip.weer.voorVak', { nr: vakNr })) + `<div class="grid big weer">` + tegel('', tr('strip.weer.geen'), !nu.length)
+          + ANIM.WEER.map(id => tegel(id, tr('strip.weer.' + id), nu.includes(id))).join('') + '</div>'
+          + (beweegt() ? '' : `<p class="note">${esc(tr('strip.weer.stil'))}</p>`);
+      };
+      const g = groepen('achtergrond', [{ id: 'plek', ic: '🏞️', n: tr('strip.achtergrond.groepPlek'), html: plek }, { id: 'weer', ic: '❄️', n: tr('strip.weer.groep'), html: weer }]);
+      h += g.rij + g.inhoud;
       break;
     }
     case 'personen':
@@ -750,12 +779,36 @@ function dingPlaatje(it) {
   const vb = it.type === 'person' ? '0 0 200 320' : it.type === 'animal' ? '-20 -40 240 250' : (o => `-10 -10 ${o.vb[0] + 20} ${o.vb[1] + 20}`)(ART.OBJ_MAP[it.kind]);
   return mini(vb, getArt(it).svg);
 }
+const groepSoort = it => !it ? '' : it.type === 'object' ? 'o:' + it.kind : it.type;
 function bewerkHTML() {
   const it = selItem(), n = dingNaam(it);
-  const g = groepen(it.type === 'object' ? 'o:' + it.kind : it.type, groepenVoor(it));
+  const g = groepen(groepSoort(it), [...groepenVoor(it), beweegGroep(it)]);
   return `<div class="bewerkkop"><div class="kop"><div class="kopplaatje">${dingPlaatje(it)}</div><div class="kopnaam">${esc(n)}</div>`
     + `<button class="zeg groot" data-zeg="${esc(n)}" title="${esc(tr('strip.voorlezen'))}">🔊</button><button class="klaar" data-act2="klaar" data-zeg="${esc(tr('strip.balk.klaar'))}">✔️ ${esc(tr('strip.balk.klaar'))}</button></div>${g.rij}</div>`
     + `<div class="groepinhoud">${g.inhoud}</div>`;
+}
+/* ---- beweging: elk ding kan bewegen, het kind kiest het zelf (anim.js) ----
+   Een tegel laat het ding zelf zien terwijl het die beweging maakt: dan hoef je de woorden niet te kunnen lezen. */
+function animMini(it, id) {
+  const kl = id ? 'a-' + id : '';
+  return `<div class="animmini ${kl}" style="--s:64px;--pw:120px;--r0:-90px;--r1:90px;--rt:2.4s;--u0:70px;--u1:-70px"><div class="bw"><div class="b0"><div class="b1"><div class="b2"><div class="b3"><div class="b4">${dingPlaatje(it)}</div></div></div></div></div></div></div>`;
+}
+function beweegGroep(it) {
+  const T = k => tr('strip.anim.' + k), v = ANIM.voor(it), aan = (it.anim || []).filter(id => ANIM.LIJST[id]);
+  const tegel = id => keuze(['anim', id], animMini(it, id), T(id), aan.includes(id));
+  return { id: 'beweging', ic: '✨', n: T('groep'), html: () =>
+    (beweegt() ? '' : `<button class="bigbtn yellow beweegaan" data-act2="beweegAan" data-zeg="${esc(T('zetAan'))}">✨ ${esc(T('zetAan'))}</button><p class="note">${esc(T('uitleg'))}</p>`)
+    + `<div class="grid groot beweeg">` + keuze(['anim', ''], animMini(it, ''), T('stil'), !aan.length) + v.past.map(tegel).join('') + '</div>'
+    + (v.gek.length ? kopje('🤪', T('gek')) + `<div class="grid beweeg">` + v.gek.map(tegel).join('') + '</div>' : '')
+    + (aan.length > 1 ? `<p class="note">${esc(T('samen'))}</p>` : '') };
+}
+// Bewegen aan of uit voor deze strip (de knop bovenaan). Bij aanzetten een tip als er nog niets beweegt.
+function zetBeweeg(aan) {
+  if (!strip || beweegt() === !!aan) return;
+  if (aan) strip.beweeg = true; else delete strip.beweeg;
+  const iets = strip.pages.some(pg => pg.panels.some(p => (p.weer || []).length || p.items.some(i => (i.anim || []).length)));
+  toast(tr(!aan ? 'strip.anim.uitToast' : iets ? 'strip.anim.aanToast' : 'strip.anim.aanTip'), aan && !iets ? 4500 : 2200);
+  render(); renderSide(); markDirty();
 }
 const PV = '0 0 200 320', HOOFD = '40 -6 120 124', BOVEN = '22 -14 156 196', ONDER = '30 150 140 170';
 function groepenVoor(it) {
@@ -912,6 +965,11 @@ function onSideClick(e) {
   if (d.thema !== undefined) { bibThema = d.thema; bibZoek = ''; try { localStorage.setItem('strip-thema-' + mijnId, bibThema); } catch { } renderSide(); $('#tabBody').scrollTop = 0; return; }
   if (d.gthema !== undefined) { geluidThema = d.gthema; renderSide(); return; }
   if (d.bg !== undefined) { snapshot(); const p = curPage().panels[activePanel]; p.bg = JSON.parse(d.bg); if (p.bg.type === 'scene') gebruikt('s:' + p.bg.id); render(); markDirty(); toast(tr('strip.achtergrond.gezet', { nr: activePanel + 1 })); return; }
+  if (d.weer !== undefined) { // weer in dit vakje: tik zet aan of uit, 'geen' haalt alles weg
+    snapshot(); const p = curPage().panels[activePanel], nu = (p.weer || []).filter(w => ANIM.WEER.includes(w));
+    if (!d.weer) delete p.weer; else { p.weer = nu.includes(d.weer) ? nu.filter(w => w !== d.weer) : [...nu, d.weer]; if (!p.weer.length) delete p.weer; else if (!beweegt()) { strip.beweeg = true; toast(tr('strip.anim.aanToast')); } }
+    render(); renderSide(); markDirty(); return;
+  }
   if (d.act2) return sideAct(d.act2);
   if (d.music !== undefined) { if ((strip.music || '') !== d.music) { snapshot(); strip.music = d.music || undefined; markDirty(); } if (d.music) MUSIC.play(d.music); else MUSIC.stop(); renderSide(); toast(tr(d.music ? 'strip.muziek.gekozen' : 'strip.muziek.geenToast')); return; }
   if (d.sfxplay) { SFX.play(d.sfxplay); return; }
@@ -936,6 +994,9 @@ function onSideClick(e) {
   if (d.dwidth) { drawOpts.width = +d.dwidth; if (tool !== 'draw') { tool = 'draw'; render(); } renderSide(); return; }
   const it = selItem(); if (!it) return;
   const change = fn => { snapshot(); fn(); render(); renderSide(); markDirty(); };
+  if (d.anim !== undefined) return change(() => { // een beweging aan of uit; de eerste keer gaat bewegen voor de strip vanzelf aan
+    if (!d.anim) delete it.anim; else { it.anim = ANIM.zet(it.anim, d.anim); if (!it.anim.length) delete it.anim; else if (!beweegt()) { strip.beweeg = true; toast(tr('strip.anim.aanToast')); } }
+  });
   if (d.pp) return change(() => Object.assign(it.p, JSON.parse(d.pp)));
   if (d.pskin) return change(() => it.p.skin = d.pskin);
   if (d.phair) return change(() => it.p.hairColor = d.phair);
@@ -963,6 +1024,7 @@ function sideAct(a) {
   const r = layoutRects(curPage())[activePanel];
   switch (a) {
     case 'klaar': selectItem(0, null); break;
+    case 'beweegAan': zetBeweeg(true); break;
     case 'text-gewoon': case 'text-vet': { const w = r.w * 0.6, h = r.h * 0.2; focusTextNext = true; addItem({ type: 'text', text: tr('strip.tekst.begin'), style: a === 'text-vet' ? 'vet' : 'gewoon', w, h, fs: clamp(r.w * 0.08, 22, 60), y: h / 2 + 14 }); break; }
     case 'drawtoggle': tool = tool === 'draw' ? 'select' : 'draw'; sel = null; render(); renderSide(); break;
     case 'upload': uploadMode = 'item'; $('#fileInput').click(); break;
@@ -1311,7 +1373,7 @@ function herstelNaUpdate() {
 // Op een telefoon (smal, of dwars met een laag scherm) verhuizen een paar knoppen: Ongedaan/Opnieuw naar
 // de balk onder de strip, en wat minder vaak nodig is naar het menu ⋯. Op tablet en laptop blijft alles staan.
 const TEL_STAAND = matchMedia('(max-width: 700px)'), TEL_LIGGEND = matchMedia('(max-height: 500px) and (orientation: landscape) and (max-width: 1000px)');
-const VERHUIS = [['authorInput', 'meerMenu'], ['saveState', 'meerMenu'], ['btnSave', 'meerMenu'], ['btnPng', 'meerMenu'], ['btnPrint', 'meerMenu'], ['btnMail', 'meerMenu'],
+const VERHUIS = [['authorInput', 'meerMenu'], ['btnBeweeg', 'meerMenu'], ['saveState', 'meerMenu'], ['btnSave', 'meerMenu'], ['btnPng', 'meerMenu'], ['btnPrint', 'meerMenu'], ['btnMail', 'meerMenu'],
   ['pgAdd', 'meerMenu'], ['pgDel', 'meerMenu'], ['btnUndo', 'pagebar'], ['btnRedo', 'pagebar']];
 const plekVan = new Map();
 let wasTel = null;
@@ -1386,6 +1448,8 @@ function init() {
   $('#btnUndo').onclick = undo; $('#btnRedo').onclick = redo;
   $('#btnSave').onclick = () => save(true);
   $('#btnView').onclick = () => openViewer();
+  $('#btnBeweeg').onclick = () => zetBeweeg(!beweegt());
+  ANIM.stijl();
   $('#btnPng').onclick = exportPng; $('#btnPrint').onclick = printStrip;
   $('#btnMail').onclick = openMail;
   $('#mailModal').addEventListener('click', onMailClick);
@@ -1422,7 +1486,7 @@ function kijkData() {
   try {
     const [W, H] = pageSize();
     const pages = strip.pages.map((page, pi) => {
-      const svg = pageSVG(pi, { idp: 'vw' });
+      const svg = pageSVG(pi, { idp: 'vw', beweeg: beweegt() });
       const ps = layoutRects(page).map((r, j) => ({ r, p: page.panels[j] }));
       const snd = p => (window.SFX ? SFX.soundsFor(p) : []);
       return {
@@ -1466,7 +1530,7 @@ async function stripHtml({ opnames: metOpnames = true } = {}) {
   const letters = window.Letters ? await Letters.ingebakken([stripLetter(), Letters.KOP]).catch(() => '') : '';
   // de pakketten gaan mee voor hun geluiden (hun tekeningen staan al in de SVG's)
   const pakNamen = [...document.querySelectorAll('script[src^="pakketten/"]')].map(x => x.getAttribute('src'));
-  const [music, sfx, kijker, i18n, spraak, ...pakken] = await Promise.all(['music.js', 'sfx.js', 'kijker.js', '../i18n.js', '../spraak.js', ...pakNamen].map(n => fetch(n).then(r => { if (!r.ok) throw new Error(n); return r.text(); })));
+  const [music, sfx, kijker, i18n, spraak, anim, ...pakken] = await Promise.all(['music.js', 'sfx.js', 'kijker.js', '../i18n.js', '../spraak.js', 'anim.js', ...pakNamen].map(n => fetch(n).then(r => { if (!r.ok) throw new Error(n); return r.text(); })));
   const js = t => t.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
   const json = JSON.stringify(d).replace(/</g, '\\u003c');
   return `<!DOCTYPE html>
@@ -1489,6 +1553,7 @@ html, body { margin: 0; height: 100%; background: #1b1530; overflow: hidden; fon
 ${opnames ? `<script>${js(opnames)}</script>
 ` : ''}<script>${js(sfx)}</script>
 <script>${pakken.map(js).join(';')}</script>
+<script>${js(anim)}</script>
 <script>${js(kijker)}</script>
 <script>Kijker.open(${json}, ${JSON.stringify({ speel: !!openViewer.speel, lees: openViewer.lees !== false, rustig: !!openViewer.rustig })});</script>
 </body>

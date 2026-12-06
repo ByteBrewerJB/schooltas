@@ -156,6 +156,10 @@ Gedeeld in `data/strip/`:
 
 Een strip heeft ook `font` (de letters van de strip, zie hierboven; ontbreekt het, dan `comic`).
 
+Bewegen: een strip heeft `beweeg` (aan of uit, standaard uit), elk ding mag `anim` hebben (lijst met
+bewegingen uit `ANIM.LIJST`) en elk vakje `weer` (lijst uit `ANIM.WEER`). Ontbreken ze, dan staat alles stil.
+De tabel met wat bij welke tekening past staat in `apps/strip/public/anim.js` (`ANIM.PAST`).
+
 Ontbreekt `pose` of `opt`, dan wordt het getekend zoals altijd; oude strips veranderen dus niet. Een spul
 krijgt een nieuwe optie door in `OBJECTS` `opts: [[sleutel, naam, [[waarde, naam], ...]]]` toe te voegen
 (de eerste waarde is de standaard) en in `svg: (kleur, opties) => ...` de tekening aan te passen. Het

@@ -296,6 +296,38 @@ ziet een geprinte of gemailde strip er altijd uit zoals hij gemaakt is. Strips v
 (zonder `font`) krijgen de **Stripletter** (Comic Neue), die het meest lijkt op hoe ze eruitzagen; het
 kind kan ze zelf omzetten. Tekst in wolkjes past zich vanzelf aan de letter aan.
 
+### Bewegen (levende plaatjes)
+
+Alles in een strip kan bewegen: een auto rijdt, een ballon zweeft, een hond huppelt, het sneeuwt in een vakje.
+Bewegen staat **standaard uit**; het kind kiest het zelf, op twee plekken:
+
+- **Per strip**: de knop **✨ Bewegen** bovenin zet het voor deze strip aan of uit (`strip.beweeg`). Uit
+  betekent stil; de keuzes per plaatje blijven bewaard.
+- **Per plaatje**: tik op een ding en kies de groep **✨ Beweging**. Elke tegel laat het ding zelf zien terwijl
+  het zo beweegt. Bovenaan staat wat bij dit ding past (een auto: rijden, trillen), daaronder **Gek doen**
+  (wiebelen, stuiteren, zweven, draaien, kloppen: dat kan bij alles). **Stil staan** haalt alles weg.
+  Wie een beweging kiest terwijl bewegen nog uit staat, zet het daarmee vanzelf aan.
+- Bewegingen zijn te **combineren** (rijden en trillen). Elke beweging hoort bij een laag (pad, hop, kantel,
+  maat, licht); twee uit dezelfde laag kan niet, de nieuwe vervangt dan de oude.
+- **Weer per vakje**: bij **Plek** staat de groep **Weer** met sneeuw, regen, sterren, blaadjes, bubbels en
+  confetti. Staat bewegen uit, dan is het weer wel te zien, maar valt het niet.
+- Het ding dat je aan het verslepen of aanpassen bent staat even stil, zodat je het goed kunt pakken.
+
+**Plaatje, printen en het gemailde plaatje blijven altijd stil.** Bekijken en het gemailde filmpje bewegen
+mee als bewegen aan staat.
+
+Wie op het apparaat "minder beweging" heeft ingesteld, krijgt geen bewegingen vanzelf (wolkjes die opspringen
+bij Speel af). Wat het kind zelf aanzet met ✨ Bewegen beweegt wel: dat is een eigen keuze.
+
+**Achter de schermen** (`anim.js`): `ANIM.LIJST` zijn de bewegingen, `ANIM.PAST` zegt per tekening wat erbij
+past, `ANIM.GEK` is het setje voor alles, `ANIM.WEER` het weer. Een ding bewaart `anim: ['rijd', 'tril']`, een
+vakje `weer: ['sneeuw']`. De bewegingen zijn alleen CSS; `pageSVG(..., { beweeg: true })` zet de klassen
+erop, zonder die optie komt er niets bij en is de tekening precies als vroeger.
+
+**Een nieuwe tekening krijgt een regel in `ANIM.PAST`** (`'o:<id>'` voor een spul, `'a:<id>'` voor een dier),
+met de bewegingen die erbij passen of een lege lijst als niets past. `node tools/test-anim.js` (onderdeel van
+de rooktest) faalt als een tekening geen regel heeft of een regel naar iets verwijst dat niet bestaat.
+
 ## Bekijken
 
 ▶️ **Bekijken** laat de strip groot zien: vakje voor vakje of een heel blad tegelijk, met de gekozen

@@ -68,6 +68,7 @@
   function maak() {
     if (root) return;
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    if (window.ANIM) ANIM.stijl(); // de opmaak van de bewegingen die het kind koos
     root = document.createElement('div'); root.className = 'kijker dicht';
     root.innerHTML = `<div class="vslide" data-k="slide"></div>
       <div class="vbar">

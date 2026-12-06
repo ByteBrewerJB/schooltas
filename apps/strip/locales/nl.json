@@ -48,6 +48,7 @@
       "allemaalGezet": "Alle vakjes hebben nu dezelfde achtergrond",
       "eigenFoto": "📷 Eigen foto als achtergrond",
       "gezet": "Achtergrond voor vak {nr} ✓",
+      "groepPlek": "Plek",
       "leeg": "⬜ Leeg maken",
       "ofKleur": "Of een kleur",
       "voorVak": "Welke plek is vak {nr}?"
@@ -514,6 +515,50 @@
         "paddenstoel": "de paddenstoel",
         "rendier": "het rendier"
       }
+    },
+    "anim": {
+      "aanTip": "✨ Bewegen staat aan. Tik op een figuur en kies ✨ Beweging.",
+      "aanToast": "✨ Je strip beweegt nu!",
+      "adem": "Ademen",
+      "dobber": "Dobberen",
+      "draai": "Draaien",
+      "drijf": "Drijven",
+      "flits": "Flitsen",
+      "fonkel": "Fonkelen",
+      "gek": "Gek doen",
+      "groep": "Beweging",
+      "hup": "Huppelen",
+      "klop": "Kloppen",
+      "knal": "Knallen",
+      "knop": "Bewegen",
+      "knopTitel": "Laat je strip bewegen, of zet het weer uit",
+      "rijd": "Rijden",
+      "rol": "Rollen",
+      "samen": "Je kunt bewegingen samen kiezen. Tik nog een keer om er één uit te zetten.",
+      "schommel": "Schommelen",
+      "stijg": "Omhoog",
+      "stil": "Stil staan",
+      "stuiter": "Stuiteren",
+      "tril": "Trillen",
+      "uitToast": "Alles staat weer stil",
+      "uitleg": "Bewegen staat nog uit voor deze strip. Kies een beweging, dan gaat het vanzelf aan.",
+      "val": "Vallen",
+      "vlieg": "Vliegen",
+      "wiebel": "Wiebelen",
+      "zetAan": "Zet bewegen aan",
+      "zweef": "Zweven"
+    },
+    "weer": {
+      "blaadjes": "Blaadjes",
+      "bubbels": "Bubbels",
+      "confetti": "Confetti",
+      "geen": "Geen weer",
+      "groep": "Weer",
+      "regen": "Regen",
+      "sneeuw": "Sneeuw",
+      "sterren": "Sterren",
+      "stil": "Zet ✨ Bewegen aan, dan valt het echt.",
+      "voorVak": "Welk weer is het in vak {nr}?"
     }
   }
 }
