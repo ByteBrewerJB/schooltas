@@ -23,13 +23,15 @@ a.tb { text-decoration: none; }
 .tb.red { background: var(--rood); }
 .tb:disabled { opacity: .4; cursor: default; }
 .title-input { color: var(--ink); font-family: var(--comic); font-size: 22px; font-weight: bold; border: 3px solid transparent; border-radius: 12px; padding: 6px 12px; flex: 0 1 300px; min-width: 110px; width: 300px; background: #fff; }
-.author-input { color: var(--ink); font-size: 16px; border: 3px solid transparent; border-radius: 12px; padding: 8px 12px; flex: 0 1 170px; min-width: 80px; width: 170px; background: rgba(255,255,255,.92); }
-.title-input:focus, .author-input:focus { outline: none; border-color: var(--geel); }
-.savestate { font-size: 14px; line-height: 1.2; opacity: .9; min-width: 0; flex: 0 1 110px; text-align: right; }
+.title-input:focus { outline: none; border-color: var(--geel); }
+.savestate { font-size: 20px; line-height: 1; opacity: .9; flex: none; padding: 0 2px; cursor: default; }
+.savestate b { font-weight: 400; }
+.savestate span { display: none; }
+.savestate.mis { opacity: 1; }
 /* Smalle schermen: de knoppenbalk mag opzij schuiven in plaats van de hele pagina. */
 .topbar { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .topbar > * { flex-shrink: 0; }
-.topbar > .title-input, .topbar > .author-input, .topbar > .savestate, .topbar > .spacer { flex-shrink: 1; }
+.topbar > .title-input, .topbar > .spacer { flex-shrink: 1; }
 
 /* ---- galerij ---- */
 .view { height: 100vh; display: flex; flex-direction: column; }
@@ -122,6 +124,8 @@ input.textedit:focus { outline: none; border-color: var(--paars); }
 .modal-btns { display: flex; gap: 10px; justify-content: flex-end; }
 .modal-btns .tb { color: #fff; background: #8f88a8; font-size: 18px; padding: 10px 22px; }
 .modal-btns .tb.red { background: var(--rood); }
+.modal-box.tekstbox { width: min(420px, 94vw); }
+.tekstbox .textedit { margin-bottom: 16px; }
 .ghost { position: fixed; width: 90px; height: 90px; pointer-events: none; z-index: 70; opacity: .85; transform: translate(-50%, -50%) rotate(-4deg); filter: drop-shadow(0 6px 10px rgba(0,0,0,.3)); }
 .ghost svg, .ghost img { width: 100%; height: 100%; }
 #printArea { display: none; }
@@ -132,7 +136,6 @@ input, textarea { user-select: text; -webkit-user-select: text; }
   .side { width: 340px; }
   .tb span, .pb span { display: none; }
   .title-input { width: 200px; }
-  .author-input { width: 120px; }
 }
 @media print {
   @page { margin: 8mm; }
@@ -168,6 +171,10 @@ input, textarea { user-select: text; -webkit-user-select: text; }
 
 /* mailen */
 .tb.mailbtn { background: #ff7eb6; color: #fff; }
+.tb.delenknop { background: #fff; color: var(--paars-d); }
+.tb.delenknop[aria-expanded="true"] { box-shadow: 0 0 0 3px var(--geel) inset; }
+.delenmenu { width: 250px; }
+.tel .delenknop { display: none; }
 .mailbox { position: relative; width: min(520px, 94vw); max-height: 92vh; overflow: auto; text-align: left; }
 .mailbox h2 { margin: 0 0 10px; }
 .mailbox h3 { margin: 14px 0 6px; font-size: 16px; }
@@ -187,7 +194,7 @@ input, textarea { user-select: text; -webkit-user-select: text; }
 .msoortbtn:disabled { opacity: .4; cursor: not-allowed; }
 .mprevwrap { position: relative; width: fit-content; margin: 0 auto; }
 .mprevwrap.film .mprev { filter: brightness(.85); }
-.mplay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 56px; text-shadow: 0 2px 8px rgba(0,0,0,.4); pointer-events: none; }
+.mprevwrap .mplay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 56px; text-shadow: 0 2px 8px rgba(0,0,0,.4); pointer-events: none; }
 .note.waarsch { color: #c0392b; font-weight: 700; }
 #mailMsg { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 8px; border-radius: 10px; border: 2px solid #e3dcef; }
 .mdone { font-size: 22px; text-align: center; padding: 30px 0; }
@@ -267,8 +274,10 @@ body:not(.tel) .tabbody { grid-column: 2; min-height: 0; }
 .zb:hover { background: #dcd4ff; }
 .zb.red { background: #ffe0e3; }
 .zb.on { background: var(--geel); }
-.zop { display: flex; align-items: center; gap: 6px; font-size: 22px; padding: 0 6px; }
-.zop input { width: 120px; }
+.zscheid { width: 2px; align-self: stretch; margin: 6px 2px; background: #eee; border-radius: 1px; }
+/* doorzichtig: een groot schuifje bij Kleur */
+.doorzichtig { display: flex; align-items: center; min-height: 48px; padding: 0 4px; }
+.doorzichtig input { width: 100%; height: 36px; accent-color: var(--paars); }
 /* idee-venster */
 .modal-box.ideebox { max-width: 860px; width: calc(100vw - 32px); position: relative; padding: 20px 24px; }
 .ideebox h2 { font-family: var(--comic); margin: 0 0 8px; font-size: 28px; }
@@ -305,8 +314,8 @@ body:not(.tel) .tabbody { grid-column: 2; min-height: 0; }
 .meermenu .tb.green { background: var(--groen); color: #fff; }
 .meermenu .tb.mailbtn { background: #ff7eb6; color: #fff; }
 .meermenu .tb span, .meermenu .pb span { display: inline !important; }
-.meermenu .author-input { width: 100%; flex: none; border: 3px solid #ddd7f5; min-height: 48px; }
-.meermenu .savestate { text-align: left; color: #6b6585; flex: none; padding: 0 4px; }
+.meermenu .savestate { display: flex; align-items: center; gap: 8px; color: #6b6585; font-size: 15px; padding: 2px 6px; }
+.meermenu .savestate span { display: inline; }
 /* balken: één rij die opzij schuift, knoppen groot genoeg voor een vinger */
 .tel .selbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-height: 56px; padding: 4px 8px; }
 .tel .selbar > * { flex-shrink: 0; }
@@ -376,7 +385,10 @@ body:not(.tel) .tabbody { grid-column: 2; min-height: 0; }
 
 /* ---- beweging (anim.js): de knop bovenaan en de tegels met een bewegend voorbeeld ---- */
 .tb.beweegknop.aan { background: #fff; color: var(--paars-d); box-shadow: 0 0 0 3px var(--geel) inset; }
-.tb.beweegknop.aan::after { content: '✓'; font-weight: 900; color: var(--groen); margin-left: 2px; }
+.tb.beweegknop .aanuit { font-style: normal; font-size: 13px; font-weight: 800; border-radius: 999px; padding: 2px 9px; background: rgba(0,0,0,.25); color: #fff; }
+.tb.beweegknop.aan .aanuit { background: var(--groen); }
+.meermenu .tb.beweegknop .aanuit { background: #8f88a8; margin-left: auto; }
+.meermenu .tb.beweegknop.aan .aanuit { background: var(--groen); }
 .animmini { width: 100%; height: 76px; display: flex; align-items: center; justify-content: center; overflow: hidden; pointer-events: none; border-radius: 8px; }
 .animmini .bw, .animmini .b0, .animmini .b1, .animmini .b2, .animmini .b3 { display: flex; align-items: center; justify-content: center; }
 .animmini .b4 { width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 34px; }
@@ -386,7 +398,7 @@ body:not(.tel) .tabbody { grid-column: 2; min-height: 0; }
 .grid.weer .pal { cursor: pointer; }
 .grid.weer .pal svg { border-radius: 8px; }
 .beweegaan { margin-bottom: 4px; }
-@media (max-width: 1500px) { body:not(.tel) .tb.beweegknop span { display: none; } }
+body:not(.tel) .tb.beweegknop span { display: inline; }
 
 /* de plek van een vakje laten bewegen (bovenaan bij Plek) */
 .pal.plekleeft { flex-direction: row; gap: 12px; align-items: center; margin: 0 0 12px; padding: 8px 12px; min-height: 64px; background: #fff7d6; border-color: #ffd84d; }

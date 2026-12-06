@@ -39,6 +39,12 @@
 .kijker .vbtn:disabled { opacity: .3; }
 .kijker .vbtn:hover:not(:disabled) { filter: brightness(1.15); }
 .kijker .vbtn.geel { background: #ffd23f; color: #2b2536; min-width: 150px; }
+.kijker .vinst { position: absolute; right: 16px; bottom: 84px; z-index: 2; width: min(320px, calc(100vw - 24px)); background: #2f2948; border-radius: 18px; padding: 10px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 10px 34px rgba(0,0,0,.5); }
+.kijker .vinst.dicht { display: none; }
+.kijker .vrij { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 0; border-radius: 12px; background: rgba(255,255,255,.07); color: #fff; font: inherit; font-size: 18px; font-weight: 700; min-height: 52px; padding: 6px 12px; cursor: pointer; text-align: left; }
+.kijker .vrij:hover { background: rgba(255,255,255,.14); }
+.kijker .vrij b { flex: none; border-radius: 999px; padding: 4px 14px; font-size: 15px; background: #6b6585; }
+.kijker .vrij b.aan { background: #2ecc71; }
 /* afspelen: een wolkje wacht (kw), komt tevoorschijn (kt) en wordt voorgelezen (ks); wie praat wipt mee (kp) */
 .kijker .item.kw > .bw { opacity: 0; }
 .kijker .item.kt > .bw { animation: kpop .38s cubic-bezier(.2,1.5,.5,1); }
@@ -58,6 +64,7 @@
   .kijker .vlabel { font-size: 18px; min-width: 120px; }
   .kijker .vbtn.geel { min-width: 120px; }
   .kijker .vt3 { font-size: 16px; margin-top: 24px; }
+  .kijker .vinst { right: 12px; bottom: 120px; }
 }`;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const f = n => Math.round(n * 10) / 10;
@@ -77,20 +84,20 @@
         <button class="vbtn" data-v="next" data-k="next">▶</button>
         <button class="vbtn geel" data-v="speel" data-k="speel"></button>
         <span class="vspacer"></span>
-        <button class="vbtn small" data-v="lees" data-k="lees"></button>
-        <button class="vbtn small" data-v="tempo" data-k="tempo"></button>
-        <button class="vbtn small" data-v="sfx" data-k="sfx"></button>
-        <button class="vbtn small" data-v="mute" data-k="mute"></button>
-        <button class="vbtn small" data-v="mode" data-k="mode"></button>
-        <button class="vbtn small" data-v="fs" data-k="fs">${esc(T('grootScherm'))}</button>
+        <button class="vbtn small" data-v="inst" data-k="inst" aria-expanded="false">${esc(T('instellingen'))}</button>
         <button class="vbtn small" data-v="close" data-k="close">${esc(T('sluiten'))}</button>
-      </div>`;
+      </div>
+      <div class="vinst dicht" data-k="paneel">${['lees', 'sfx', 'mute', 'tempo', 'mode', 'fs'].map(k => `<button class="vrij" data-v="${k}" data-k="${k}"><span></span><b></b></button>`).join('')}</div>`;
     document.body.appendChild(root);
     $ = k => root.querySelector(`[data-k="${k}"]`);
     root.addEventListener('click', e => {
       if (!v) return;
-      const b = e.target.closest('button'); if (!b) { const x = e.clientX / window.innerWidth; go(x < 0.3 ? -1 : 1); return; }
+      const b = e.target.closest('button'), paneel = $('paneel');
+      // Instellingen open: een tik ernaast doet hem alleen dicht
+      if (!paneel.classList.contains('dicht') && !e.target.closest('.vinst') && (!b || b.dataset.v !== 'inst')) { instellingen(false); return; }
+      if (!b) { const x = e.clientX / window.innerWidth; go(x < 0.3 ? -1 : 1); return; }
       const a = b.dataset.v;
+      if (a === 'inst') { instellingen(paneel.classList.contains('dicht')); return; }
       if (a === 'prev') go(-1); else if (a === 'next') go(1);
       else if (a === 'close') close();
       else if (a === 'speel') { v.speel = !v.speel; v.meteen = true; v.dir = 0; if (v.speel && v.i === v.slides.length - 1) { v.i = 0; music(); } render(); start(); }
@@ -120,6 +127,7 @@
     window.addEventListener('resize', () => { if (v) { clearTimeout(maak.rt); maak.rt = setTimeout(() => { if (v) { v.dir = 0; render(); } }, 150); } });
   }
 
+  function instellingen(open) { $('paneel').classList.toggle('dicht', !open); $('inst').setAttribute('aria-expanded', String(!!open)); }
   function slides(mode) {
     const out = [{ kind: 'title' }];
     v.data.pages.forEach((page, pi) => {
@@ -177,15 +185,16 @@
     const total = v.slides.length - 2, cur = Math.min(Math.max(v.i, 0), total);
     $('label').textContent = s.kind === 'panel' ? T('vakje', { nr: cur, totaal: total }) : s.kind === 'page' ? T('blad', { nr: s.pi + 1, totaal: d.pages.length }) : T(s.kind === 'title' ? 'labelBegin' : 'labelEinde');
     $('prev').disabled = v.i === 0; $('next').disabled = v.i === v.slides.length - 1;
-    $('mute').textContent = T(v.muted ? 'muziekAan' : 'muziekUit'); $('mute').style.display = d.music && geluid() ? '' : 'none';
-    $('sfx').textContent = T(v.sfxOff ? 'geluidjesAan' : 'geluidjesUit'); $('sfx').style.display = geluid() ? '' : 'none';
-    $('mode').textContent = T(v.mode === 'vakjes' ? 'heleBlad' : 'vakjeVoorVakje');
     $('speel').textContent = T(v.speel ? 'pauze' : 'speelAf');
-    $('lees').textContent = T(v.lees ? 'voorlezenUit' : 'voorlezenAan'); $('lees').style.display = v.speel && spraak() ? '' : 'none';
-    $('tempo').textContent = T(v.rustig ? 'sneller' : 'rustiger'); $('tempo').style.display = v.speel ? '' : 'none';
+    // Instellingen: elke regel zegt wat het is, met een pilletje aan of uit (hoe het nú staat)
+    const rij = (k, label, aan, zicht) => { const b = $(k); b.style.display = zicht ? '' : 'none'; b.querySelector('span').textContent = T(label); const p = b.querySelector('b'); p.textContent = T(aan ? 'aan' : 'uit'); p.classList.toggle('aan', !!aan); b.setAttribute('aria-pressed', String(!!aan)); };
+    rij('lees', 'voorlezen', v.lees, spraak());
+    rij('sfx', 'geluidjes', !v.sfxOff, geluid());
+    rij('mute', 'muziek', !v.muted, d.music && geluid());
+    rij('tempo', 'rustig', v.rustig, true);
+    rij('mode', 'heleBlad', v.mode === 'blad', true);
+    rij('fs', 'grootScherm', !!document.fullscreenElement, !v.onClose && document.fullscreenEnabled);
     $('close').style.display = v.onClose ? '' : 'none';
-    $('fs').style.display = !v.onClose && document.fullscreenEnabled ? '' : 'none';
-    $('fs').textContent = T(document.fullscreenElement ? 'kleinScherm' : 'grootScherm');
     sounds(s);
   }
 

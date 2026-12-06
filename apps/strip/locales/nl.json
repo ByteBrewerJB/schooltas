@@ -41,7 +41,8 @@
       "kleren": "Kleren",
       "poppetje": "Poppetje",
       "zitSlepen": "Tip: sleep een poppetje op het voertuig, dan stapt het in!",
-      "stapIn": "{wie} stapt in!"
+      "stapIn": "{wie} stapt in!",
+      "wolkje": "Wolkje"
     },
     "achtergrond": {
       "alleVakjes": "🔁 Deze achtergrond in álle vakjes",
@@ -58,24 +59,17 @@
       "titel": "Stripmaker"
     },
     "balk": {
-      "groter": "Groter",
       "klaar": "Klaar",
-      "kleiner": "Kleiner",
       "kopie": "Kopie",
       "naarAchter": "Naar achter",
       "naarVoren": "Naar voren",
-      "recht": "Recht",
       "spiegel": "Spiegel",
       "tekenen": "✏️ Je bent aan het tekenen in de vakjes. Kies rechts een kleur en dikte.",
       "uitleg": "👉 Klik op een vakje en kies rechts wat je erin wilt zetten. Je kunt dingen ook naar een vakje <b>slepen</b>!",
       "uitlegTel": "👉 Tik op een vakje en kies hieronder wat je erin wilt zetten.",
       "weg": "Weg",
       "gekozen": "👉 Sleep <b>{naam}</b> om het te verplaatsen. Met de bolletjes maak je het groter of draai je het.",
-      "gekozenTel": "👉 Sleep <b>{naam}</b> met je vinger. Bolletjes: groter of draaien.",
-      "laag": "Voor of achter",
-      "meer": "Meer",
-      "draaiLinks": "Draai naar links",
-      "draaiRechts": "Draai naar rechts"
+      "gekozenTel": "👉 Sleep <b>{naam}</b> met je vinger. Bolletjes: groter of draaien."
     },
     "bestandBlad": "blad{nr}",
     "bestandsnaam": "mijn-strip",
@@ -108,8 +102,8 @@
       "titel": "Welk dier zet je in vak {nr}?"
     },
     "editor": {
-      "auteur": "Gemaakt door…",
-      "titel": "Titel van je strip"
+      "titel": "Titel van je strip",
+      "auteurVraag": "Wie heeft deze strip gemaakt?"
     },
     "evenLaden": "Even laden…",
     "fout": {
@@ -140,10 +134,10 @@
       "nieuw": "Nieuwe strip",
       "strip": "Strip",
       "titel": "Mijn strips",
-      "verder": "✏️ Verder",
+      "verder": "👉 Verder",
       "weggooien": "\"{titel}\" weggooien?",
       "zonderTitel": "Zonder titel",
-      "idee": "💡 Ik weet niet wat ik wil maken"
+      "idee": "Ik weet niet wat ik wil maken"
     },
     "geheim": {
       "gevonden": "🤫 Je hebt het geheim gevonden! Bij Mensen staan nu twee nieuwe kinderen."
@@ -176,27 +170,24 @@
       "blad": "Blad {nr} van {totaal}",
       "door": "Gemaakt door {auteur}",
       "einde": "Einde!",
-      "geluidjesAan": "🔇 Geluidjes aan",
-      "geluidjesUit": "💥 Geluidjes uit",
       "grootScherm": "⛶ Groot scherm",
-      "heleBlad": "📄 Hele blad",
-      "kleinScherm": "⛶ Klein scherm",
+      "heleBlad": "📰 Hele blad",
       "labelBegin": "Begin",
       "labelEinde": "Einde",
       "mijnStrip": "Mijn strip",
-      "muziekAan": "🔇 Muziek aan",
-      "muziekUit": "🔊 Muziek uit",
       "nogEenKeer": "↺ Nog een keer",
       "pauze": "⏸️ Pauze",
-      "rustiger": "🐢 Rustiger",
       "sluiten": "✖ Sluiten",
-      "sneller": "🐇 Sneller",
-      "speelAf": "▶️ Speel af",
+      "speelAf": "🎬 Speel af",
       "terugNaarMaken": "✖ Terug naar maken",
       "vakje": "Vakje {nr} van {totaal}",
-      "vakjeVoorVakje": "🔍 Vakje voor vakje",
-      "voorlezenAan": "🗣️ Voorlezen aan",
-      "voorlezenUit": "🤫 Voorlezen uit"
+      "instellingen": "⚙️ Instellingen",
+      "voorlezen": "🗣️ Voorlezen",
+      "geluidjes": "💥 Geluidjes",
+      "muziek": "🎵 Muziek",
+      "rustig": "🐢 Rustig aan",
+      "aan": "aan",
+      "uit": "uit"
     },
     "kijktMee": "({naam} kijkt mee)",
     "kleur": "Kleur",
@@ -209,7 +200,6 @@
       "mailenTitel": "Mail je strip naar iemand",
       "naarSchoolTitel": "Terug naar het startscherm",
       "opnieuwTitel": "Opnieuw (Ctrl+Y)",
-      "opslaan": "Opslaan",
       "plaatje": "Plaatje",
       "plaatjeTitel": "Bewaar als plaatje",
       "printen": "Printen",
@@ -218,7 +208,9 @@
       "wissel": "Wisselen",
       "wisselTitel": "Iemand anders laten inloggen",
       "meer": "Meer",
-      "meerTitel": "Meer knoppen"
+      "meerTitel": "Meer knoppen",
+      "delen": "Delen",
+      "delenTitel": "Bewaar, print of mail je strip"
     },
     "letters": {
       "anders": "Andere letters ✓",
@@ -289,11 +281,11 @@
       "uitleg": "Kies een muziekje. Het speelt als je je strip gaat <b>▶️ Bekijken</b>. Klik op 🔊 om het eerst te luisteren."
     },
     "opslaan": {
-      "bezig": "💾 Bezig…",
-      "klaar": "✓ Opgeslagen",
-      "mislukt": "⚠️ Opslaan mislukt",
+      "bezig": "Bezig met opslaan…",
+      "klaar": "Opgeslagen",
+      "mislukt": "Opslaan mislukt",
       "misluktUitleg": "Opslaan lukte niet. Staat de computer met de server aan?",
-      "niet": "✏️ Niet opgeslagen",
+      "niet": "Nog niet opgeslagen",
       "toast": "Opgeslagen! 👍"
     },
     "pagina": {
@@ -384,15 +376,16 @@
       "knopBreder": "↔ Breder",
       "knopGelijk": "↺ Weer zoals eerst",
       "knopSplits": "✂ In tweeën",
-      "liggend": "📃 Liggend",
+      "liggend": "▭ Liggend",
       "rand": "Sleep om de vakjes breder of smaller te maken",
-      "staand": "📄 Staand",
+      "staand": "▯ Staand",
       "teVeel": "Er passen niet meer dan {aantal} vakjes op een blad.",
       "uitlegMaat": "Breder: het vakje neemt het vakje ernaast erbij. Of sleep de paarse knopjes tussen de vakjes."
     },
     "vraag": {
       "ja": "Ja",
-      "nee": "Nee"
+      "nee": "Nee",
+      "annuleren": "Laat maar"
     },
     "wolkje": {
       "beginTekst": "Hallo!",
@@ -575,7 +568,9 @@
       "zon": "Zon",
       "zwaai": "Zwaaien",
       "zwaailicht": "Zwaailicht",
-      "zweef": "Zweven"
+      "zweef": "Zweven",
+      "aan": "aan",
+      "uit": "uit"
     },
     "weer": {
       "blaadjes": "Blaadjes",

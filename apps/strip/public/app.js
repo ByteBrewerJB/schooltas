@@ -36,6 +36,16 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // Naam van een ding in de taal van de gebruiker (Nederlands staat in de tekeningen en pakketten).
 const naam = (soort, id, nl) => (window.I18N ? I18N.ding(soort, id, nl) : nl);
 function toast(msg, ms = 2200) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), ms); }
+// Een vraag met een tekstvak (zoals "gemaakt door"). Geeft de tekst, of null bij Laat maar.
+function vraagTekst(vraag, waarde) {
+  return new Promise(res => {
+    const m = $('#tekstModal'), inp = $('#tekstIn');
+    $('#tekstVraag').textContent = vraag; inp.value = waarde || ''; m.classList.remove('hidden'); setTimeout(() => { inp.focus(); inp.select(); }, 50);
+    const done = v => { m.classList.add('hidden'); $('#tekstJa').onclick = $('#tekstNee').onclick = inp.onkeydown = null; res(v); };
+    $('#tekstJa').onclick = () => done(inp.value.trim()); $('#tekstNee').onclick = () => done(null);
+    inp.onkeydown = e => { if (e.key === 'Enter') done(inp.value.trim()); else if (e.key === 'Escape') done(null); };
+  });
+}
 function ask(text, yes = tr('strip.vraag.ja'), no = tr('strip.vraag.nee')) {
   return new Promise(res => {
     $('#modalText').textContent = text; $('#modalYes').textContent = yes; $('#modalNo').textContent = no; $('#modal').classList.remove('hidden');
@@ -281,20 +291,20 @@ function pageSVG(i, o = {}) {
   s += `<defs>${o.fontCss ? `<style>${o.fontCss}</style>` : ''}${rects.map((r, j) => `<clipPath id="${o.idp || 'cp'}${j}"><rect width="${f(r.w)}" height="${f(r.h)}" rx="6"/></clipPath>`).join('')}</defs>`;
   s += `<rect width="${W}" height="${H}" fill="#fff"/>`;
   const title = strip.title || (ed ? tr('strip.editor.titel') : '');
-  const right = [strip.author ? tr('strip.pagina.door', { auteur: strip.author }) : '', strip.pages.length > 1 ? tr('strip.pagina.blad', { nr: i + 1, totaal: strip.pages.length }) : ''].filter(Boolean).join('  ·  ');
+  const right = [strip.author || ed ? tr('strip.pagina.door', { auteur: strip.author || '…' }) : '', strip.pages.length > 1 ? tr('strip.pagina.blad', { nr: i + 1, totaal: strip.pages.length }) : ''].filter(Boolean).join('  ·  ');
   // Past de titel niet naast "gemaakt door ...", dan wordt hij kleiner (en zo nodig smaller); anders precies als altijd.
   const ruimte = W - 2 * MARGIN - (right ? tekstBreed(right, '26px ' + fontStack()) + 30 : 0), tb = tekstBreed(title, 'bold 58px ' + fontStack());
   let tf = 58, tl = '';
   if (tb > ruimte) { tf = Math.max(34, Math.floor(58 * ruimte / tb)); if (tb * tf / 58 > ruimte) tl = ` textLength="${f(ruimte)}" lengthAdjust="spacingAndGlyphs"`; }
   s += `<text x="${MARGIN}" y="80" font-family="${fontStack()}" font-size="${tf}" font-weight="bold"${tl} fill="${strip.title ? OL : '#cfc9e3'}">${esc(title)}</text>`;
-  if (right) s += `<text x="${W - MARGIN}" y="80" text-anchor="end" font-family="${fontStack()}" font-size="26" fill="#6b6585">${esc(right)}</text>`;
+  if (right) s += `<text x="${W - MARGIN}" y="80" text-anchor="end" font-family="${fontStack()}" font-size="26" fill="${strip.author || !ed ? '#6b6585' : '#b9b2d3'}"${ed ? ' data-auteur="1" style="cursor:pointer"' : ''}>${esc(right)}</text>`;
   rects.forEach((r, j) => {
     const p = page.panels[j];
     s += `<g data-panel="${j}" transform="translate(${f(r.x)} ${f(r.y)})"><g clip-path="url(#${o.idp || 'cp'}${j})">${bgSVG(p.bg, r, o.beweeg && p.leef ? (o.nu || 0) + 1 : 0)}${itemsMetWeer(p, r, j, o.beweeg ? { r, nu: o.nu || 0, stil: o.stil } : null)}`;
     if (ed && drawing && drawing.pi === j && drawing.pts.length) s += `<path d="${pathD(drawing.pts)}" fill="none" stroke="${drawOpts.color}" stroke-width="${drawOpts.width}" stroke-linecap="round" stroke-linejoin="round"/>`;
     s += `</g><rect width="${f(r.w)}" height="${f(r.h)}" rx="6" fill="none" stroke="${OL}" stroke-width="5"/>`;
     if (ed) s += `<g pointer-events="none"><circle cx="22" cy="22" r="15" fill="${j === activePanel ? '#7b61ff' : '#fff'}" stroke="${OL}" stroke-width="2" opacity=".85"/><text x="22" y="28" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="bold" font-size="17" fill="${j === activePanel ? '#fff' : OL}">${j + 1}</text></g>`;
-    if (ed && window.SFX) { const n = SFX.soundsFor(p).length, own = Array.isArray(p.sfx); if (n || own) s += `<g data-sfxbadge="${j}" style="cursor:pointer"><title>${esc(tr('strip.geluid.inDitVakje'))}</title><rect x="${f(r.w - 68)}" y="7" width="60" height="30" rx="15" fill="${own ? '#ffd84d' : '#fff'}" stroke="${OL}" stroke-width="2" opacity=".9"/><text x="${f(r.w - 38)}" y="29" text-anchor="middle" font-size="17" font-family="Segoe UI, sans-serif" font-weight="bold" fill="${OL}">${n ? '🔊' + n : '🔇'}</text></g>`; }
+    if (ed && window.SFX && tab === 'geluid' && !sel) { const n = SFX.soundsFor(p).length, own = Array.isArray(p.sfx); if (n || own) s += `<g data-sfxbadge="${j}" style="cursor:pointer"><title>${esc(tr('strip.geluid.inDitVakje'))}</title><rect x="${f(r.w - 68)}" y="7" width="60" height="30" rx="15" fill="${own ? '#ffd84d' : '#fff'}" stroke="${OL}" stroke-width="2" opacity=".9"/><text x="${f(r.w - 38)}" y="29" text-anchor="middle" font-size="17" font-family="Segoe UI, sans-serif" font-weight="bold" fill="${OL}">${n ? '🔊' + n : '🔇'}</text></g>`; }
     s += `</g>`;
   });
   if (ed) {
@@ -315,9 +325,6 @@ function overlay(it, r) {
   for (const [x, y, h] of [[0, -hh - pad, 'n'], [0, hh + pad, 's'], [-hw - pad, 0, 'w'], [hw + pad, 0, 'e']]) s += `<rect data-h="${h}" x="${f(x - 8 * z)}" y="${f(y - 8 * z)}" width="${f(16 * z)}" height="${f(16 * z)}" rx="${f(3 * z)}" fill="#fff" stroke="#7b61ff" stroke-width="${f(3 * z)}"/>`;
   for (const [x, y, h] of [[-hw - pad, -hh - pad, 'nw'], [hw + pad, -hh - pad, 'ne'], [-hw - pad, hh + pad, 'sw'], [hw + pad, hh + pad, 'se']]) s += H(x, y, h);
   s += H(0, top, 'rot', '#2ecc71', 13 * z) + `<text x="0" y="${f(top + 6 * z)}" text-anchor="middle" font-size="${f(17 * z)}" fill="#fff" pointer-events="none">⟳</text>`;
-  // weg-knop
-  const dx = hw + pad + 30 * z, dy = -hh - pad - 10 * z;
-  s += `<g data-h="del"><circle cx="${f(dx)}" cy="${f(dy)}" r="${f(16 * z)}" fill="#ff4d5e" stroke="#fff" stroke-width="${f(3 * z)}"/><path d="M${f(dx - 6 * z)},${f(dy - 6 * z)} L${f(dx + 6 * z)},${f(dy + 6 * z)} M${f(dx + 6 * z)},${f(dy - 6 * z)} L${f(dx - 6 * z)},${f(dy + 6 * z)}" stroke="#fff" stroke-width="${f(3.5 * z)}" stroke-linecap="round"/></g>`;
   if (it.type === 'bubble' && it.kind !== 'verteller' && it.tail) s += H(it.tail.x, it.tail.y, 'tail', '#ff8c42', 13 * z);
   return s + '</g>';
 }
@@ -333,7 +340,7 @@ function renderNow() {
   // Wat je gekozen hebt staat stil (dan kun je het rustig slepen), behalve als je net de bewegingen bekijkt.
   const kijkt = sel && groepKeuze[groepSoort(selItem())] === 'beweging';
   $('#stage').innerHTML = pageSVG(pageIdx, { editor: true, scale: zoom, beweeg: beweegt(), nu: performance.now() / 1000, stil: sel && !kijkt ? sel.id : null });
-  $('#btnBeweeg').classList.toggle('aan', beweegt()); $('#btnBeweeg').setAttribute('aria-pressed', beweegt() ? 'true' : 'false');
+  $('#btnBeweeg').classList.toggle('aan', beweegt()); $('#btnBeweeg').setAttribute('aria-pressed', beweegt() ? 'true' : 'false'); $('#beweegStand').textContent = tr(beweegt() ? 'strip.anim.aan' : 'strip.anim.uit');
   $('#stage').classList.toggle('draw', tool === 'draw');
   renderSelbar(); renderPagebar(); renderZweef();
 }
@@ -345,26 +352,26 @@ function fitZoom() {
 }
 function renderPagebar() {
   $('#pgLabel').textContent = tr('strip.blad.label', { nr: pageIdx + 1, totaal: strip.pages.length });
-  $('#pgPrev').disabled = pageIdx === 0; $('#pgNext').disabled = pageIdx >= strip.pages.length - 1; $('#pgDel').disabled = strip.pages.length < 2;
+  $('#pgPrev').disabled = pageIdx === 0; $('#pgNext').disabled = pageIdx >= strip.pages.length - 1; $('#pgDel').classList.toggle('hidden', strip.pages.length < 2);
 }
 function renderSelbar() {
   const bar = $('#selbar'), it = selItem(), tel = document.body.classList.contains('tel-staand');
   if (tool === 'draw') { bar.innerHTML = `<span class="hint">${esc(tr('strip.balk.tekenen'))}</span><span class="spacer"></span><button class="sb on" data-act="stopdraw">✔️<small>${esc(tr('strip.balk.klaar'))}</small></button>`; return; }
   const uitleg = tr(it ? (tel ? 'strip.balk.gekozenTel' : 'strip.balk.gekozen') : (tel ? 'strip.balk.uitlegTel' : 'strip.balk.uitleg'), { naam: it ? dingNaam(it) : '' });
-  bar.innerHTML = `<span class="hint">${uitleg}</span><button class="zeg" data-zeg="${esc(uitleg)}" title="${esc(tr('strip.voorlezen'))}">🔊</button>`;
+  bar.innerHTML = `<span class="hint">${uitleg}</span><button class="zeg" data-zeg="${esc(uitleg)}" title="${esc(tr('strip.voorlezen'))}">🗣️</button>`;
 }
 
 /* ================= acties ================= */
-function selectItem(pi, id) { const ander = (sel && sel.id) !== id; sel = id ? { pi, id } : null; if (ander) zweefMenu = null; if (id) activePanel = pi; render(); renderSide(); if (id && ander) requestAnimationFrame(inBeeld); }
+function selectItem(pi, id) { const ander = (sel && sel.id) !== id; sel = id ? { pi, id } : null; if (id) activePanel = pi; render(); renderSide(); if (id && ander) requestAnimationFrame(inBeeld); }
 function doAct(act) {
   if (act === 'stopdraw') { tool = 'select'; render(); renderSide(); return; }
   if (act === 'desel') { selectItem(0, null); return; }
-  if (act === 'laag' || act === 'meer') { zweefMenu = zweefMenu === act ? null : act; renderZweef(); return; }
   const it = selItem(); if (!it) return;
   const items = curPage().panels[sel.pi].items;
   snapshot();
   switch (act) {
-    case 'del': items.splice(items.indexOf(it), 1); sel = null; zweefMenu = null; break;
+    case 'del': items.splice(items.indexOf(it), 1); sel = null; break;
+    case 'laag': { const voor = items.length > 1 && items[items.length - 1] === it; items.splice(items.indexOf(it), 1); if (voor) items.unshift(it); else items.push(it); break; }
     case 'dup': { const c = clone(it); c.id = uid(); c.x += 24; c.y += 24; items.push(c); sel = { pi: sel.pi, id: c.id }; break; }
     case 'flip': if (it.type === 'bubble') { if (it.tail) it.tail.x = -it.tail.x; } else it.flip = !it.flip; break;
     case 'rotl': it.rot = ((it.rot || 0) - 15) % 360; break;
@@ -377,19 +384,17 @@ function doAct(act) {
   render(); markDirty(); if (act === 'del' || act === 'dup') renderSide();
 }
 /* ---- zwevend balkje bij het gekozen ding ----
-   Alleen de vijf knoppen die je echt nodig hebt: Weg, Kopie, Spiegel, Laag (naar voren / naar achter) en ⋯
-   (draaien, recht, groter, kleiner, doorzichtig). Groter maken en draaien kan ook met de bolletjes. */
-let zweefMenu = null; // null | 'laag' | 'meer'
+   Vier knoppen: Kopie, Spiegel, Naar voren (staat het al vooraan: naar achter) en, apart achteraan, Weg.
+   Groter maken en draaien doe je met de bolletjes; doorzichtig staat bij Aanpassen (groep Kleur). */
+const vooraan = it => { const items = curPage().panels[sel.pi].items; return items.length > 1 && items[items.length - 1] === it; };
 function renderZweef() {
   const z = $('#zweef'), it = selItem();
   if (!it || tool === 'draw' || (drag && drag.moved)) { z.classList.add('hidden'); return; }
   const el = $(`#stage .item[data-id="${it.id}"]`); if (!el) { z.classList.add('hidden'); return; }
   const b = (act, ic, sl, cls = '') => { const n = tr('strip.balk.' + sl); return `<button class="zb ${cls}" data-act="${act}" title="${esc(n)}" data-zeg="${esc(n)}">${ic}</button>`; };
-  let h = `<div class="zrij">` + b('del', '🗑️', 'weg', 'red') + b('dup', '📄', 'kopie') + (it.type === 'text' ? '' : b('flip', '↔️', 'spiegel'))
-    + b('laag', '🥞', 'laag', zweefMenu === 'laag' ? 'on' : '') + b('meer', '⋯', 'meer', zweefMenu === 'meer' ? 'on' : '') + `</div>`;
-  if (zweefMenu === 'laag') h += `<div class="zmenu">${b('front', '⬆️', 'naarVoren')}${b('back', '⬇️', 'naarAchter')}</div>`;
-  if (zweefMenu === 'meer') h += `<div class="zmenu">${b('rotl', '↺', 'draaiLinks')}${b('rotr', '↻', 'draaiRechts')}${it.rot ? b('straight', '📐', 'recht') : ''}${b('smaller', '➖', 'kleiner')}${b('bigger', '➕', 'groter')}`
-    + `<label class="zop" title="${esc(tr('strip.aanpassen.doorzichtig'))}" data-zeg="${esc(tr('strip.aanpassen.doorzichtig'))}">👻<input type="range" min="20" max="100" value="${Math.round((it.op != null ? it.op : 1) * 100)}" data-op="1"></label></div>`;
+  const voor = vooraan(it);
+  const h = `<div class="zrij">` + b('dup', '📄', 'kopie') + (it.type === 'text' ? '' : b('flip', '↔️', 'spiegel'))
+    + b('laag', voor ? '⬇️' : '⬆️', voor ? 'naarAchter' : 'naarVoren') + `<span class="zscheid"></span>` + b('del', '🗑️', 'weg', 'red') + `</div>`;
   if (z.innerHTML !== h) z.innerHTML = h;
   z.classList.remove('hidden');
   plaatsZweef();
@@ -399,10 +404,15 @@ function plaatsZweef() {
   const el = $(`#stage .item[data-id="${it.id}"]`); if (!el) return;
   const r = el.getBoundingClientRect(), w = $('.stagewrap').getBoundingClientRect(), sc = $('#stageScroll').getBoundingClientRect();
   const zw = z.offsetWidth, zh = z.offsetHeight;
-  let x = r.left + r.width / 2 - zw / 2 - w.left; x = clamp(x, 6, w.width - zw - 6);
-  let y = r.top - zh - 26 - w.top; // boven het ding (en boven het draai-bolletje)
-  if (y < sc.top - w.top + 4) y = r.bottom + 14 - w.top; // geen plek: eronder
-  y = clamp(y, sc.top - w.top + 4, sc.bottom - w.top - zh - 4);
+  const x = clamp(r.left + r.width / 2 - zw / 2 - w.left, 6, w.width - zw - 6);
+  const lo = sc.top - w.top + 4, hi = sc.bottom - w.top - zh - 4;
+  // Twee plekken: boven het ding (boven het draai-bolletje) of eronder. Kies die waar het balkje het minst
+  // van een ander ding bedekt, zoals het wolkje erboven. Bij gelijkspel: boven.
+  const andere = [...document.querySelectorAll('#stage .item')].filter(e => e !== el).map(e => e.getBoundingClientRect());
+  const bedekt = y => andere.reduce((som, o) => som + Math.max(0, Math.min(o.right, w.left + x + zw) - Math.max(o.left, w.left + x)) * Math.max(0, Math.min(o.bottom, w.top + y + zh) - Math.max(o.top, w.top + y)), 0);
+  const boven = r.top - zh - 26 - w.top, onder = r.bottom + 14 - w.top;
+  const kan = [boven, onder].filter(y => y >= lo && y <= hi);
+  const y = kan.length ? kan.reduce((a, b) => bedekt(b) < bedekt(a) ? b : a) : clamp(boven, lo, hi);
   z.style.left = x + 'px'; z.style.top = y + 'px';
 }
 // Het gekozen ding in beeld schuiven (bijvoorbeeld in vak 3, onder de rand).
@@ -461,7 +471,7 @@ function addItem(it, pi = activePanel, pos) {
   it.y = pos ? pos.y : (it.y != null ? it.y : r.h / 2);
   page.panels[pi].items.push(it);
   sel = { pi, id: it.id }; activePanel = pi; tool = 'select';
-  zweefMenu = null; render(); renderSide(); markDirty();
+  render(); renderSide(); markDirty();
   return it;
 }
 function sizeFor(kind, r, extra) {
@@ -513,6 +523,7 @@ function onDown(e) {
   const svg = stageEl().querySelector('svg.page'); if (!svg) return;
   const badge = e.target.closest && e.target.closest('[data-sfxbadge]');
   if (badge) { e.preventDefault(); activePanel = +badge.dataset.sfxbadge; sel = null; render(); groepKeuze.geluid = 'geluidjes'; showTab('geluid'); SFX.playList(SFX.soundsFor(curPage().panels[activePanel]), 0.05); return; }
+  if (e.target.closest && e.target.closest('[data-auteur]')) { e.preventDefault(); vraagTekst(tr('strip.editor.auteurVraag'), strip.author).then(t => { if (t == null) return; snapshot(); strip.author = t; render(); markDirty(); }); return; }
   const pt = toPage(e), rects = layoutRects(curPage());
   const rand = e.target.closest && e.target.closest('[data-rand]');
   if (rand && tool === 'select') { e.preventDefault(); startRand(rand, pt); stageEl().setPointerCapture(e.pointerId); return; }
@@ -523,8 +534,7 @@ function onDown(e) {
   }
   const hEl = e.target.closest('[data-h]'), itEl = e.target.closest('.item');
   if (hEl && sel) {
-    const h = hEl.dataset.h; if (h === 'del') { doAct('del'); return; }
-    startDrag(h, e, pt); return;
+    startDrag(hEl.dataset.h, e, pt); return;
   }
   if (itEl) {
     const pi = +itEl.closest('[data-panel]').dataset.panel, id = itEl.dataset.id;
@@ -649,7 +659,7 @@ function chips(list, cur, attr) { return `<div class="chips">${list.map(([v, n])
 // Een keuze als plaatje met een woord eronder (data = de data-* van de keuze, als [naam, waarde]).
 function keuze([attr, waarde], plaatje, label, aan) { return `<div class="pal ${aan ? 'sel' : ''}" data-${attr}='${esc(waarde)}' data-zeg="${esc(label)}">${plaatje}<span>${esc(label)}</span></div>`; }
 // Een vraag of kopje met een 🔊-knopje erachter.
-function vraag(tekst) { return `<h3 class="vraag">${esc(tekst)}<button class="zeg" data-zeg="${esc(tekst)}" title="${esc(tr('strip.voorlezen'))}">🔊</button></h3>`; }
+function vraag(tekst) { return `<h3 class="vraag">${esc(tekst)}<button class="zeg" data-zeg="${esc(tekst)}" title="${esc(tr('strip.voorlezen'))}">🗣️</button></h3>`; }
 function kopje(ic, tekst) { return `<h3 class="kopje"><b>${ic}</b>${esc(tekst)}</h3>`; }
 
 // Groepen: een rij knoppen met een plaatje; je ziet de inhoud van één groep tegelijk.
@@ -781,8 +791,8 @@ function dingNaam(it) {
     case 'person': { const pp = it.preset && ART.PEOPLE.find(p => p.id === it.preset); return pp ? naam('p', pp.id, pp.n) : tr('strip.aanpassen.poppetje'); }
     case 'animal': { const a = ART.ANIMALS.find(x => x.id === it.kind); return a ? naam('a', a.id, a.n) : ''; }
     case 'object': { const o = ART.OBJ_MAP[it.kind]; return o ? naam('o', it.kind, o.n) : ''; }
-    case 'bubble': return (BUBBLES.find(b => b[0] === it.kind) || [null, tr('strip.tab.praten')])[1];
-    case 'text': return tr('strip.tab.tekst');
+    case 'bubble': return tr('strip.aanpassen.wolkje');
+    case 'text': return tr(it.style === 'knal' ? 'strip.praten.knal' : 'strip.tab.tekst');
     case 'draw': return tr('strip.aanpassen.streep');
     case 'image': return tr('strip.aanpassen.plaatje');
   }
@@ -797,11 +807,18 @@ function dingPlaatje(it) {
   return mini(vb, getArt(it).svg);
 }
 const groepSoort = it => !it ? '' : it.type === 'object' ? 'o:' + it.kind : it.type;
+// Doorzichtig maken: een groot schuifje, onderaan de groep Kleur.
+function doorzichtigHTML(it) {
+  const n = tr('strip.aanpassen.doorzichtig');
+  return kopje('👻', n) + `<label class="doorzichtig" data-zeg="${esc(n)}"><input type="range" min="20" max="100" value="${Math.round((it.op != null ? it.op : 1) * 100)}" data-op="1"></label>`;
+}
 function bewerkHTML() {
-  const it = selItem(), n = dingNaam(it);
-  const g = groepen(groepSoort(it), [...groepenVoor(it), beweegGroep(it)]);
+  const it = selItem(), n = dingNaam(it), lijst = groepenVoor(it);
+  const kleur = lijst.find(g => g.id === 'kleur') || lijst[lijst.length - 1];
+  if (kleur) { const h = kleur.html; kleur.html = () => h() + doorzichtigHTML(it); }
+  const g = groepen(groepSoort(it), [...lijst, beweegGroep(it)]);
   return `<div class="bewerkkop"><div class="kop"><div class="kopplaatje">${dingPlaatje(it)}</div><div class="kopnaam">${esc(n)}</div>`
-    + `<button class="zeg groot" data-zeg="${esc(n)}" title="${esc(tr('strip.voorlezen'))}">🔊</button><button class="klaar" data-act2="klaar" data-zeg="${esc(tr('strip.balk.klaar'))}">✔️ ${esc(tr('strip.balk.klaar'))}</button></div>${g.rij}</div>`
+    + `<button class="zeg groot" data-zeg="${esc(n)}" title="${esc(tr('strip.voorlezen'))}">🗣️</button><button class="klaar" data-act2="klaar" data-zeg="${esc(tr('strip.balk.klaar'))}">✔️ ${esc(tr('strip.balk.klaar'))}</button></div>${g.rij}</div>`
     + `<div class="groepinhoud">${g.inhoud}</div>`;
 }
 /* ---- beweging: elk ding kan bewegen, het kind kiest het zelf (anim.js) ----
@@ -859,7 +876,7 @@ function groepenVoor(it) {
   if (it.type === 'object') {
     const o = ART.OBJ_MAP[it.kind], vb = `-10 -10 ${o.vb[0] + 20} ${o.vb[1] + 20}`, lijst = [];
     // zelf iets typen op het ding (zoals een naam op de taart): staat vooraan
-    if (o.tekst) lijst.push({ id: 'otekst', ic: '✏️', n: naam('optie', it.kind + '.' + o.tekst.k, o.tekst.n),
+    if (o.tekst) lijst.push({ id: 'otekst', ic: '🔤', n: naam('optie', it.kind + '.' + o.tekst.k, o.tekst.n),
       html: () => `<input class="textedit" data-otekst="${esc(o.tekst.k)}" maxlength="${o.tekst.max || 20}" placeholder="${esc(T('typNaam'))}" value="${esc((it.opt || {})[o.tekst.k] || '')}" autocomplete="off">` });
     for (const [k, optNaam, keuzes] of (o.opts || [])) {
       const cur = ((it.opt || {})[k]) || keuzes[0][0];
@@ -876,13 +893,13 @@ function groepenVoor(it) {
     return lijst;
   }
   if (it.type === 'bubble') return [
-    { id: 'tekst', ic: '✏️', n: tr('strip.tab.tekst'), html: () => `<textarea class="textedit" data-text="1" placeholder="${esc(T('typTekst'))}">${esc(it.text || '')}</textarea>`
+    { id: 'tekst', ic: '🔤', n: tr('strip.tab.tekst'), html: () => `<textarea class="textedit" data-text="1" placeholder="${esc(T('typTekst'))}">${esc(it.text || '')}</textarea>`
       + kopje('💬', T('soortWolkje')) + `<div class="grid small">` + BUBBLES.map(([k, n]) => keuze(['bkind', k], bubbleThumb(k), n, it.kind === k)).join('') + '</div>' + `<p class="note">${tr('strip.aanpassen.tipPuntje')}</p>` },
     { id: 'letters', ic: '🔠', n: T('letters'), html: () => `<div class="row"><button class="chip" data-fs="-1">A−  ${esc(T('kleiner'))}</button><button class="chip" data-fs="1">A+  ${esc(T('groter'))}</button><button class="chip ${it.bold ? 'sel' : ''}" data-bold="1">𝗕 ${esc(T('dik'))}</button></div><div style="margin-top:8px">${swatches(TEXTCOLORS, it.color || OL, 'tcolor')}</div>` },
     { id: 'kleur', ic: '🎨', n: tr('strip.kleur'), html: () => swatches(['#ffffff', '#fff6b3', '#ffe0e3', '#d4f1ff', '#e0ffd8', '#efe6ff', '#ffd6a5', '#2b2536'], it.fill || (it.kind === 'verteller' ? '#fff6b3' : '#ffffff'), 'bfill') },
   ];
   if (it.type === 'text') return [
-    { id: 'tekst', ic: '✏️', n: tr('strip.tab.tekst'), html: () => `<textarea class="textedit" data-text="1" placeholder="${esc(T('typTekst'))}">${esc(it.text || '')}</textarea>`
+    { id: 'tekst', ic: '🔤', n: tr('strip.tab.tekst'), html: () => `<textarea class="textedit" data-text="1" placeholder="${esc(T('typTekst'))}">${esc(it.text || '')}</textarea>`
       + kopje('✨', T('stijl')) + chips([['gewoon', T('gewoon')], ['vet', T('dik')], ['knal', T('knal')]], it.style || 'gewoon', 'tstyle')
       + kopje('🔠', T('grootte')) + `<div class="row"><button class="chip" data-fs="-1">A− ${esc(T('kleiner'))}</button><button class="chip" data-fs="1">A+ ${esc(T('groter'))}</button></div>` },
     { id: 'kleur', ic: '🎨', n: tr('strip.kleur'), html: () => swatches([...TEXTCOLORS, ...POW_COLORS], it.color || (it.style === 'knal' ? '#ffd23f' : OL), 'tcolor') },
@@ -1204,19 +1221,23 @@ async function loadLibrary() {
 }
 
 /* ================= opslaan ================= */
-function setSaveState(t) { $('#saveState').textContent = t; }
-function markDirty() { if (!strip) return; dirty = true; setSaveState(tr('strip.opslaan.niet')); clearTimeout(saveTimer); saveTimer = setTimeout(() => save(), 2500); }
+const OPSLAAN_IC = { klaar: '☁️✓', niet: '☁️…', bezig: '☁️⏳', mislukt: '⚠️' };
+function setSaveState(k) {
+  const el = $('#saveState'), t = k ? tr('strip.opslaan.' + k) : '';
+  el.innerHTML = k ? `<b>${OPSLAAN_IC[k]}</b><span>${esc(t)}</span>` : ''; el.title = t; el.classList.toggle('mis', k === 'mislukt');
+}
+function markDirty() { if (!strip) return; dirty = true; setSaveState('niet'); clearTimeout(saveTimer); saveTimer = setTimeout(() => save(), 2500); }
 async function save(withThumb) {
   if (!strip || saving) { if (saving) { clearTimeout(saveTimer); saveTimer = setTimeout(() => save(withThumb), 800); } return; }
-  saving = true; clearTimeout(saveTimer); setSaveState(tr('strip.opslaan.bezig'));
+  saving = true; clearTimeout(saveTimer); setSaveState('bezig');
   try {
     if (withThumb || Date.now() - lastThumb > 20000 || !strip.thumb) { try { strip.thumb = await makeThumb(); lastThumb = Date.now(); } catch { /* geen plaatje dan */ } }
     strip.updated = Date.now(); const wasDirty = dirty; dirty = false;
     await api('PUT', 'api/strips/' + strip.id, strip);
-    setSaveState(tr(dirty ? 'strip.opslaan.niet' : 'strip.opslaan.klaar'));
+    setSaveState(dirty ? 'niet' : 'klaar');
     if (!wasDirty && withThumb) toast(tr('strip.opslaan.toast'));
   } catch (err) {
-    dirty = true; setSaveState(tr('strip.opslaan.mislukt')); toast(tr('strip.opslaan.misluktUitleg'), 4000);
+    dirty = true; setSaveState('mislukt'); toast(tr('strip.opslaan.misluktUitleg'), 4000);
   } finally { saving = false; }
 }
 // Een plaatje van een SVG kan de letters van de pagina niet gebruiken: daarom gaan ze mee in de SVG.
@@ -1281,17 +1302,18 @@ async function onGalleryClick(e) {
   if (t.dataset.open) { try { openStrip(await api('GET', 'api/strips/' + t.dataset.open)); } catch { toast(tr('strip.galerij.kanNietOpenen')); } }
 }
 function openStrip(s, isNew) {
+  if (isNew && !s.author && mijnNaam) s.author = mijnNaam;
   strip = s; strip.assets = strip.assets || {}; strip.orient = strip.orient || 'staand';
   strip.pages.forEach(p => { while (p.panels.length < MAXP) p.panels.push(newPanel()); });
   pageIdx = 0; sel = null; activePanel = 0; past = []; future = []; dirty = false; zoomFit = true; tool = 'select'; lastThumb = 0;
   $('#gallery').classList.add('hidden'); $('#editor').classList.remove('hidden');
   history.replaceState(null, '', '#strip=' + strip.id);
-  syncInputs(); updateUndo(); setSaveState(isNew ? '' : tr('strip.opslaan.klaar'));
-  tab = 'personen'; zweefMenu = null; render(); renderSide();
+  syncInputs(); updateUndo(); setSaveState(isNew ? '' : 'klaar');
+  tab = 'personen'; render(); renderSide();
   if (window.Letters) Letters.laad(stripLetter()).then(() => { if (strip === s) { render(); renderSide(); } });
   if (isNew) { markDirty(); setTimeout(() => $('#titleInput').focus(), 100); }
 }
-function syncInputs() { $('#titleInput').value = strip.title || ''; $('#authorInput').value = strip.author || ''; }
+function syncInputs() { $('#titleInput').value = strip.title || ''; }
 
 /* ================= pagina's & zoom ================= */
 function gotoPage(i) { pageIdx = clamp(i, 0, strip.pages.length - 1); sel = null; activePanel = 0; render(); renderSide(); }
@@ -1318,11 +1340,11 @@ function onKey(e) {
 
 /* ================= opstarten ================= */
 // Wie is er ingelogd? (een ouder kan meekijken bij een kind)
-let mijnId = '';
+let mijnId = '', mijnNaam = '';
 async function showWho() {
   try {
     const ik = await api('GET', 'api/ik');
-    mijnId = ik.id || ik.naam || '';
+    mijnId = ik.id || ik.naam || ''; mijnNaam = ik.naam || '';
     laadBibliotheek();
     const el = $('#wie');
     el.textContent = `${ik.avatar} ${ik.naam}` + (ik.meekijken ? ' ' + tr('strip.kijktMee', { naam: ik.ingelogd }) : '');
@@ -1395,7 +1417,7 @@ function herstelNaUpdate() {
 // Op een telefoon (smal, of dwars met een laag scherm) verhuizen een paar knoppen: Ongedaan/Opnieuw naar
 // de balk onder de strip, en wat minder vaak nodig is naar het menu ⋯. Op tablet en laptop blijft alles staan.
 const TEL_STAAND = matchMedia('(max-width: 700px)'), TEL_LIGGEND = matchMedia('(max-height: 500px) and (orientation: landscape) and (max-width: 1000px)');
-const VERHUIS = [['authorInput', 'meerMenu'], ['btnBeweeg', 'meerMenu'], ['saveState', 'meerMenu'], ['btnSave', 'meerMenu'], ['btnPng', 'meerMenu'], ['btnPrint', 'meerMenu'], ['btnMail', 'meerMenu'],
+const VERHUIS = [['btnBeweeg', 'meerMenu'], ['saveState', 'meerMenu'], ['btnPng', 'meerMenu'], ['btnPrint', 'meerMenu'], ['btnMail', 'meerMenu'],
   ['pgAdd', 'meerMenu'], ['pgDel', 'meerMenu'], ['btnUndo', 'pagebar'], ['btnRedo', 'pagebar']];
 const plekVan = new Map();
 let wasTel = null;
@@ -1405,7 +1427,7 @@ function telefoon() {
   document.body.classList.toggle('tel-staand', staand);
   document.body.classList.toggle('tel-liggend', tel && !staand);
   if (tel === wasTel) return; wasTel = tel;
-  meerMenu(false);
+  meerMenu(false); delenMenu(false);
   const balk = document.querySelector('#editor .pagebar');
   for (const [id, waar] of VERHUIS) {
     const el = document.getElementById(id);
@@ -1415,6 +1437,10 @@ function telefoon() {
     else balk.insertBefore(el, $('#pgPrev'));
   }
   render();
+}
+function delenMenu(open) {
+  $('#delenMenu').classList.toggle('hidden', !open);
+  $('#btnDelen').setAttribute('aria-expanded', String(!!open));
 }
 function meerMenu(open) {
   $('#meerMenu').classList.toggle('hidden', !open);
@@ -1432,7 +1458,9 @@ function init() {
   TEL_STAAND.addEventListener('change', telefoon); TEL_LIGGEND.addEventListener('change', telefoon);
   $('#btnMeer').onclick = e => { e.stopPropagation(); meerMenu($('#meerMenu').classList.contains('hidden')); };
   $('#meerMenu').addEventListener('click', e => { if (e.target.closest('button')) setTimeout(() => meerMenu(false), 0); });
-  document.addEventListener('pointerdown', e => { if (!e.target.closest('#meerMenu, #btnMeer')) meerMenu(false); });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('#meerMenu, #btnMeer')) meerMenu(false); if (!e.target.closest('#delenMenu, #btnDelen')) delenMenu(false); });
+  $('#btnDelen').onclick = e => { e.stopPropagation(); delenMenu($('#delenMenu').classList.contains('hidden')); };
+  $('#delenMenu').addEventListener('click', e => { if (e.target.closest('button')) setTimeout(() => delenMenu(false), 0); });
   $('#sheetGreep').onclick = () => paneel(document.body.classList.contains('sheet-dicht'));
   $('#tabs').addEventListener('click', () => paneel(true), true);
   // het podium verandert van maat (paneel open/dicht, telefoon draaien): opnieuw passend maken
@@ -1468,7 +1496,6 @@ function init() {
   $('#fileInput').addEventListener('change', onFiles);
   $('#btnHome').onclick = showGallery;
   $('#btnUndo').onclick = undo; $('#btnRedo').onclick = redo;
-  $('#btnSave').onclick = () => save(true);
   $('#btnView').onclick = () => openViewer();
   $('#btnBeweeg').onclick = () => zetBeweeg(!beweegt());
   ANIM.stijl();
@@ -1477,8 +1504,6 @@ function init() {
   $('#mailModal').addEventListener('click', onMailClick);
   $('#titleInput').addEventListener('focus', () => snapshot());
   $('#titleInput').addEventListener('input', e => { strip.title = e.target.value; render(); markDirty(); });
-  $('#authorInput').addEventListener('focus', () => snapshot());
-  $('#authorInput').addEventListener('input', e => { strip.author = e.target.value; render(); markDirty(); });
   $('#pgPrev').onclick = () => gotoPage(pageIdx - 1);
   $('#pgNext').onclick = () => gotoPage(pageIdx + 1);
   $('#pgAdd').onclick = () => { snapshot(); strip.pages.splice(pageIdx + 1, 0, newPage(curPage().layout)); gotoPage(pageIdx + 1); markDirty(); toast(tr('strip.blad.erbij')); };
