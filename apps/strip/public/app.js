@@ -268,6 +268,12 @@ function bgSVG(bg, r, leef) {
   return rect('#fff');
 }
 
+// Hoe breed een tekst ongeveer wordt (canvas meet het; zonder canvas een ruwe schatting).
+function tekstBreed(t, font) {
+  const c = tekstBreed.c || (tekstBreed.c = document.createElement('canvas').getContext('2d'));
+  if (!c) return String(t).length * parseFloat(font.replace(/^bold /, '')) * 0.55;
+  c.font = font; return c.measureText(String(t)).width;
+}
 function pageSVG(i, o = {}) {
   const page = strip.pages[i]; syncPanels(page);
   const [W, H] = pageSize(), rects = layoutRects(page), sc = o.scale || 1, ed = !!o.editor;
@@ -275,8 +281,12 @@ function pageSVG(i, o = {}) {
   s += `<defs>${o.fontCss ? `<style>${o.fontCss}</style>` : ''}${rects.map((r, j) => `<clipPath id="${o.idp || 'cp'}${j}"><rect width="${f(r.w)}" height="${f(r.h)}" rx="6"/></clipPath>`).join('')}</defs>`;
   s += `<rect width="${W}" height="${H}" fill="#fff"/>`;
   const title = strip.title || (ed ? tr('strip.editor.titel') : '');
-  s += `<text x="${MARGIN}" y="80" font-family="${fontStack()}" font-size="58" font-weight="bold" fill="${strip.title ? OL : '#cfc9e3'}">${esc(title)}</text>`;
   const right = [strip.author ? tr('strip.pagina.door', { auteur: strip.author }) : '', strip.pages.length > 1 ? tr('strip.pagina.blad', { nr: i + 1, totaal: strip.pages.length }) : ''].filter(Boolean).join('  ·  ');
+  // Past de titel niet naast "gemaakt door ...", dan wordt hij kleiner (en zo nodig smaller); anders precies als altijd.
+  const ruimte = W - 2 * MARGIN - (right ? tekstBreed(right, '26px ' + fontStack()) + 30 : 0), tb = tekstBreed(title, 'bold 58px ' + fontStack());
+  let tf = 58, tl = '';
+  if (tb > ruimte) { tf = Math.max(34, Math.floor(58 * ruimte / tb)); if (tb * tf / 58 > ruimte) tl = ` textLength="${f(ruimte)}" lengthAdjust="spacingAndGlyphs"`; }
+  s += `<text x="${MARGIN}" y="80" font-family="${fontStack()}" font-size="${tf}" font-weight="bold"${tl} fill="${strip.title ? OL : '#cfc9e3'}">${esc(title)}</text>`;
   if (right) s += `<text x="${W - MARGIN}" y="80" text-anchor="end" font-family="${fontStack()}" font-size="26" fill="#6b6585">${esc(right)}</text>`;
   rects.forEach((r, j) => {
     const p = page.panels[j];
