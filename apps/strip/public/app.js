@@ -237,7 +237,7 @@ function renderItemInner(it) {
   let vb, svg, hit = '';
   if (it.type === 'image') { vb = it.vb; svg = `<image href="${strip.assets[it.asset] || ''}" width="${vb[0]}" height="${vb[1]}" preserveAspectRatio="none"/>`; }
   else if (it.type === 'draw') { vb = it.vb; svg = `<path d="${it.d}" fill="none" stroke="${it.color}" stroke-width="${it.sw}" stroke-linecap="round" stroke-linejoin="round"/>`; hit = `<rect x="${f(-it.w / 2)}" y="${f(-it.h / 2)}" width="${f(it.w)}" height="${f(it.h)}" fill="transparent"/>`; }
-  else { const a = getArt(it); vb = a.vb; svg = a.svg; }
+  else { const a = getArt(it.flip && it.type === 'object' && (ART.OBJ_MAP[it.kind] || {}).tekst ? Object.assign({}, it, { opt: Object.assign({}, it.opt, { gespiegeld: true }) }) : it); vb = a.vb; svg = a.svg; } // gespiegeld: getypte tekst blijft leesbaar
   return hit + `<g transform="scale(${it.flip ? -1 : 1} 1)"><svg x="${f(-it.w / 2)}" y="${f(-it.h / 2)}" width="${f(it.w)}" height="${f(it.h)}" viewBox="0 0 ${vb[0]} ${vb[1]}" preserveAspectRatio="none" overflow="visible">${svg}</svg></g>`;
 }
 const renderItem = it => `<g class="item" data-id="${it.id}" transform="translate(${f(it.x)} ${f(it.y)}) rotate(${f(it.rot || 0)})"${it.op != null && it.op < 1 ? ` opacity="${it.op}"` : ''}>${renderItemInner(it)}</g>`; // i18n-ok: SVG

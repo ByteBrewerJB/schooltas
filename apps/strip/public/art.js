@@ -867,7 +867,7 @@ const objCache = new Map();
 // de standaard en tekent het spul precies zoals vroeger. opt = { sleutel: waarde } uit de strip.
 function objectOpts(o, opt) {
   const v = {}; for (const [k, , ch] of (o.opts || [])) v[k] = opt && ch.some(x => x[0] === opt[k]) ? opt[k] : ch[0][0];
-  if (o.tekst) v[o.tekst.k] = String((opt && opt[o.tekst.k]) || '').slice(0, o.tekst.max || 20); // zelf getypte tekst, zoals een naam op de taart
+  if (o.tekst) { v[o.tekst.k] = String((opt && opt[o.tekst.k]) || '').slice(0, o.tekst.max || 20); v.gespiegeld = !!(opt && opt.gespiegeld); } // zelf getypte tekst, zoals een naam op de taart
   return v;
 }
 function object(id, c, opt) {

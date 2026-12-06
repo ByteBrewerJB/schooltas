@@ -199,6 +199,8 @@ Een spul kan een tekst krijgen die het kind zelf typt, zoals de naam op de verja
   optie) en wordt afgekapt op `max` tekens.
 - In `svg` staat de tekst in `v[k]` (leeg als er niets getypt is). **Altijd escapen** voor je hem in de SVG zet
   (`&`, `<`, `>`, `"`).
+- Spiegelt het kind het spul, dan is `v.gespiegeld` waar: spiegel je tekst dan zelf terug
+  (`transform="translate(<breedte> 0) scale(-1 1)"`), anders staat hij achterstevoren.
 - Spullen zonder `tekst` veranderen niet: hun tekening en hun opties blijven precies gelijk.
 
 ### Een houding met een ding toevoegen
