@@ -353,7 +353,9 @@ de rooktest) faalt als een tekening geen regel heeft of een regel naar iets verw
 ## Bekijken
 
 ▶️ **Bekijken** laat de strip groot zien: vakje voor vakje of een heel blad tegelijk, met de gekozen
-muziek en geluidjes. Pijltjes of de knoppen onderaan gaan verder.
+muziek en geluidjes. Pijltjes of de knoppen onderaan gaan verder. Het begin toont de titel en
+"Gemaakt door …" (de naam bij **Gemaakt door…** in het menu); bovenaan elk blad staat "gemaakt door …".
+Past een lange titel niet naast die regel, dan wordt de titel kleiner gezet.
 
 ### Afspelen
 

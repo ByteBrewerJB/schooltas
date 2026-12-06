@@ -27,13 +27,13 @@ Er komen steeds meer apps bij, en jij kunt helpen (zie [Meedoen](#meedoen)).
 | | |
 |---|---|
 | ![Stripmaker](docs/img/stripmaker-editor.png) | ![Bekijken](docs/img/stripmaker-bekijken.png) |
-| **[Stripmaker](docs/apps/stripmaker.md)**: personen, dieren met houdingen, 60 spullen met opties, achtergronden, wolkjes, muziek en geluid | **Bekijken** op het hele scherm, en mailen als plaatje of als filmpje |
+| **[Stripmaker](docs/apps/stripmaker.md)**: personen, dieren met houdingen, bijna 90 spullen met opties, 30 achtergronden, wolkjes, muziek en geluid | **Bekijken** op het hele scherm, **afspelen** met voorlezen, plaatjes die **bewegen**, en mailen als plaatje of als filmpje |
 
 ## Wat zit erin?
 
 - **[Startscherm en inloggen](docs/apps/startscherm-en-inloggen.md)**: een tegel per kind, inloggen met plaatjes, eigen werk per kind, zelf je letters kiezen (standaard een leesletter voor beginnende lezers)
-- **[Stripmaker](docs/apps/stripmaker.md)**: de strip-editor, bekijken, printen, mailen
-- **[Raadsels](docs/apps/raadsels.md)**: puzzels in levels (lucifers, muntjes, rijtjes, raadsels die worden voorgelezen); de antwoorden staan alleen op de server
+- **[Stripmaker](docs/apps/stripmaker.md)**: de strip-editor, bekijken en afspelen (wolkjes één voor één, voorgelezen), plaatjes die bewegen (zelf aan te zetten), printen, mailen
+- **[Raadsels](docs/apps/raadsels.md)**: puzzels in levels (lucifers, muntjes, rijtjes, raadsels die worden voorgelezen); eerst zelf denken, dan pas een hint; de antwoorden staan alleen op de server
 - **[Ouderscherm](docs/apps/ouderscherm.md)**: codes instellen, meekijken bij een kind, kinderen toevoegen
 - **[Wat is er nieuw?](docs/apps/wat-is-er-nieuw.md)**: berichtjes over nieuwe dingen, met voorlezen
 

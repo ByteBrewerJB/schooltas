@@ -15,6 +15,13 @@ tegels, en achter elke tegel een app.
 
 - [x] Raadsels: tweede app, puzzels in levels, antwoorden alleen op de server
 - [x] Openbaar op GitHub als Schooltas (AGPL-3.0): CI, releases naar ghcr.io, Dependabot, sjablonen
+- [x] Zelf hosten met Docker Compose (`docs/zelf-hosten.md`)
+- [x] Lint (ESLint, aanbevolen regels) in CI
+- [x] Voorlezen op één plek (`start/spraak.js`), werkt ook op Android-tablets en iPads
+- [x] Raadsels: slimme hints (eerst zelf denken)
+- [x] Stripmaker: afspelen met voorlezen, plaatjes die bewegen, bewegende delen, mensen en dieren die
+      bewegen (alles zelf aan te zetten, standaard uit)
+- [x] Back-up vóór een deploy probeert het opnieuw als er net iemand opslaat
 
 ## To-do
 - [ ] Dagelijkse back-up van de datamap op de server instellen, met retentie

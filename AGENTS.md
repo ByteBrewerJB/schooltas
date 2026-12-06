@@ -47,6 +47,15 @@ tekeningen blijven precies gelijk. Alles zelf tekenen (SVG) en geluiden zelf mak
 wat je echt niet goed kunt namaken (dieren, stemmen, natuur) mag een opname zijn: **alleen CC0** (geen andere licenties), kort,
 mono mp3, in `apps/strip/public/geluiden/` met een regel in `geluiden/BRONNEN.md` (zie `docs/apps/stripmaker.md`).
 
+Elke nieuwe tekening krijgt ook een regel in `ANIM.PAST` (`anim.js`): welke bewegingen erbij passen. Delen die
+mogen bewegen (wielen, vlammen, lampjes) krijgen een naam met `D(...)` in de tekening; stil ziet het er precies
+hetzelfde uit. `node tools/test-anim.js` (ook in de rooktest) faalt als er iets ontbreekt.
+
+## Voorlezen
+
+Alles wat wordt voorgelezen gaat via `start/spraak.js` (`Spraak.zeg`, `Spraak.stop`). Nooit zelf
+`speechSynthesis` aanroepen: tablets hebben valkuilen waar dat bestand omheen werkt.
+
 ## Puzzels toevoegen (Raadsels)
 
 Puzzels en antwoorden staan alleen op de server, in `apps/raadsels/puzzels/` (nooit in `public/` of in
