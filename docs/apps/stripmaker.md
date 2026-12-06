@@ -56,7 +56,7 @@ een paar knoppen; de opmaak staat onderaan `style.css`.
 ### De bibliotheek (Spullen)
 
 Er is zoveel dat het niet meer in één lange lijst past. Daarom staat alles in **thema's**: Buiten, Thuis &
-school, Eten, Spelen, Voertuigen, Ruimte, Weer & lucht, Effecten, Fantasie, Dieren, Personen en Muziek. Een
+school, Eten, Spelen, Voertuigen, Ruimte, Weer & lucht, Effecten, Fantasie, Dieren, Personen en Muziek, en in hun weken een seizoen (zie Seizoenen). Een
 kind tikt op een thema en ziet alleen dat, met de achtergronden van dat thema eronder.
 
 - **⭐ Favorieten**: tik op het sterretje bij een plaatje. **🕘 Laatst** laat zien wat het kind net gebruikt
@@ -91,6 +91,36 @@ aanroept. [`pakket.js`](../../apps/strip/public/pakketten/pakket.js) legt alle v
    Namen en zoekwoorden in een andere taal staan in `locales/<taal>.json` onder `dingen` en `zoekwoorden`
    (zie [vertalen.md](../vertalen.md)); knoppen en andere tekst van de app in `apps/strip/locales/`.
 6. Maak de screenshots opnieuw (`node tools/screenshots.js`) en schrijf een berichtje in `apps/nieuws.json`.
+
+### Seizoenen (Kerst, Oud en Nieuw, ...)
+
+Sommige thema's horen bij een tijd van het jaar. Zo'n thema staat **alleen in zijn weken** als knop in de
+kiezer, meteen na ⭐ Favorieten en 🕘 Laatst. Daarbuiten is de knop weg, maar de spullen blijven het hele jaar
+te vinden met 🔍 Zoeken, en strips die ze gebruiken zien er altijd hetzelfde uit.
+
+**🎄 Kerst & Oud en Nieuw** (6 december tot en met 6 januari, `pakketten/kerst.js`): kerstboom (lichtjes aan of
+uit, met of zonder piek), cadeautjes, sneeuwpop (hoge hoed, muts of niets), kerstbal, kaars, kerstkrans,
+rendier (rode of gewone neus), oliebollen (met of zonder poedersuiker), appelflap, vuurpijl (klaar, vliegen,
+knal), vuurwerkfontein, kinderchampagne, klok (12 uur of bijna 12) en nieuwjaarsballonnen met het jaartal.
+Achtergronden **kerstkamer**, **besneeuwde straat** en **vuurwerk in de nacht**; geluiden belletjes,
+kerstliedje (het begin van Jingle Bells, uit 1857 en vrij van rechten), vuurwerk en aftellen.
+
+Een seizoenspakket maken gaat zoals elk pakket, met één veld extra bij het thema:
+
+```js
+thema: { id: 'kerst', n: 'Kerst & Oud en Nieuw', e: '🎄', seizoen: { van: '12-06', tot: '01-06' } },
+// of rond Pasen (dat elk jaar op een andere dag valt): dagen voor en na eerste paasdag
+thema: { id: 'pasen', n: 'Pasen', e: '🐣', seizoen: { pasen: [-14, 1] } },
+```
+
+- `van` en `tot` zijn maand-dag (`MM-DD`) en tellen allebei mee; over nieuwjaar heen mag (`12-06` tot `01-06`).
+- `Pakketten.zichtbaar()` geeft de thema's voor de kiezer (seizoenen eerst); `Pakketten.inSeizoen(thema, datum)`
+  en `Pakketten.pasen(jaar)` zijn er om te testen.
+- Iets dat van de datum afhangt (zoals het jaartal) teken je niet met de datum van vandaag, want dan verandert
+  een oude strip. Geef het spul een optie en een `start: () => ({ optie: waarde })`: dat zijn de opties waarmee
+  een nieuw neergezet spul begint (de nieuwjaarsballonnen krijgen zo het jaar dat eraan komt). De lijst met
+  waarden staat vast, zodat een bewaard jaartal altijd geldig blijft.
+- Ideeën voor meer seizoenen staan in de [roadmap](../ROADMAP.md).
 
 ### Een houding met een ding toevoegen
 

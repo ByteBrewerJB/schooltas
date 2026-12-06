@@ -21,6 +21,14 @@ tegels, en achter elke tegel een app.
 - [ ] Oude images op de server opruimen (bijvoorbeeld de laatste 5 tags bewaren)
 - [ ] Back-ups ook buiten de server bewaren
 
+## Seizoenen in de Stripmaker
+Seizoenspakketten (zie "Seizoenen" in [stripmaker.md](apps/stripmaker.md)). Klaar: Kerst & Oud en Nieuw.
+- [ ] Pasen (paaseieren, paashaas, kuikens, lente; `seizoen: { pasen: [-14, 1] }`)
+- [ ] Koningsdag (vlaggetjes, oranje, vrijmarkt, kroon; eind april)
+- [ ] Zomer (strandspullen, zwembad, ijsjes, zonnebril; juli en augustus)
+- [ ] Halloween (pompoen, spookjes, vleermuis, verkleden; eind oktober)
+- [ ] Sinterklaas (stoomboot, schoen, pepernoten, mijter; half november tot 5 december)
+
 ## Meer apps
 Ideeën om samen met het kind te kiezen, bijvoorbeeld rekenen oefenen, spelling/woordjes, lezen of
 een werkstukmaker. Elke app krijgt een eigen map, eigen data en een tegel op het startscherm

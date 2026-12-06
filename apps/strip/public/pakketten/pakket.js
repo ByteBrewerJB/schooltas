@@ -2,6 +2,10 @@
    Elk thema is één bestand in deze map dat Pakket({...}) aanroept (zie muziek.js voor een compleet voorbeeld
    en docs/apps/stripmaker.md, "Een pakket maken"). Een pakket kan:
      thema:          { id, n: 'Naam', e: '🥁' }               -> een knop in de kiezer
+                     seizoen: { van: '12-06', tot: '01-06' }   -> (optioneel) de knop staat er alleen in die weken,
+                                                                  vooraan; ieder jaar opnieuw, ook over nieuwjaar heen.
+                     seizoen: { pasen: [-14, 1] }              -> of: dagen voor en na eerste paasdag
+                                                                  De spullen blijven het hele jaar te vinden met zoeken.
      bestaand:       ['o:boom', 'a:hond', 'p:sam', 's:park'] -> wat er al is (spul, dier, persoon, achtergrond)
      spullen:        [{ id, n, vb, k, c, opts, svg }]          -> nieuwe spullen (zelfde vorm als ART.OBJECTS)
      achtergronden:  [{ id, n, svg }]                          -> nieuwe achtergronden (400 x 300)
@@ -34,6 +38,29 @@ function Pakket(def) {
     else THEMAS.push({ ...def.thema, inhoud, geluiden });
   }
 }
+
+// ---------- seizoenen ----------
+// Eerste paasdag (Gregoriaanse kalender, "anonieme" rekenregel).
+function pasen(j) {
+  const a = j % 19, b = Math.floor(j / 100), c = j % 100, d = Math.floor(b / 4), e = b % 4, g = Math.floor((8 * b + 13) / 25);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const maand = Math.floor((h + l - 7 * m + 114) / 31), dag = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(j, maand - 1, dag);
+}
+const mmdd = d => String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+// Is het seizoen van een thema nu (of op datum d)? Een thema zonder seizoen is er altijd.
+function inSeizoen(t, d = new Date()) {
+  const z = t.seizoen; if (!z) return true;
+  if (z.pasen) {
+    const dag = new Date(d.getFullYear(), d.getMonth(), d.getDate()), p = pasen(d.getFullYear());
+    const verschil = Math.round((dag - p) / 864e5);
+    return verschil >= z.pasen[0] && verschil <= z.pasen[1];
+  }
+  const nu = mmdd(d);
+  return z.van <= z.tot ? nu >= z.van && nu <= z.tot : nu >= z.van || nu <= z.tot; // over nieuwjaar heen
+}
+// De thema's voor de kiezer: eerst wat nu in het seizoen is, dan de gewone; seizoenen buiten hun tijd niet.
+const zichtbaar = (d = new Date()) => [...THEMAS.filter(t => t.seizoen && inSeizoen(t, d)), ...THEMAS.filter(t => !t.seizoen)];
 
 // ---------- zoeken ----------
 // Kleine letters, zonder accenten en leestekens: "Pinguïn!" -> "pinguin".
@@ -76,5 +103,5 @@ function zoek(vraag, items) {
 }
 
 window.Pakket = Pakket;
-window.Pakketten = { THEMAS, zoek, norm, afstand };
+window.Pakketten = { THEMAS, zichtbaar, inSeizoen, pasen, zoek, norm, afstand };
 })();

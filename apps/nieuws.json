@@ -2,6 +2,14 @@
   "_uitleg": "Berichtjes voor 'Wat is er nieuw?' op het startscherm. Schrijf voor een kind van 6 tot 9 jaar: korte zinnen, concreet, in het Nederlands. Geen echte namen: {naam} wordt de naam van wie kijkt. Nieuwste bovenaan. Velden: id (uniek, verandert nooit), datum (JJJJ-MM-DD), emoji, titel, tekst, app (optioneel, bijvoorbeeld 'strip'), voor (optioneel: lijst met 'kind', 'ouder' of gebruikers-id's; leeg = iedereen).",
   "berichten": [
     {
+      "id": "2026-12-06-kerst",
+      "datum": "2026-12-06",
+      "app": "strip",
+      "emoji": "🎄",
+      "titel": "Kerst en Oud en Nieuw staan klaar in de Stripmaker!",
+      "tekst": "Tik bij Spullen op de kerstboom-knop, {naam}. Daar staan een kerstboom, een sneeuwpop, oliebollen, vuurwerk en nog veel meer. Er zijn ook nieuwe plekken, zoals een kamer met een open haard. Hoor je de belletjes?"
+    },
+    {
       "id": "2026-12-06-sirene-nl",
       "datum": "2026-12-06",
       "app": "strip",

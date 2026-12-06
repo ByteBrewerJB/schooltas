@@ -529,7 +529,7 @@ function renderSide() {
       h += `<div class="row" style="margin-top:6px">${own ? `<button class="chip" data-sfxact="auto">${esc(tr('strip.geluid.appKiest'))}</button>` : ''}${cur.length ? `<button class="chip" data-sfxact="none">${esc(tr('strip.geluid.geenInVak'))}</button>` : ''}</div>`;
       const gt = geluidThema && window.Pakketten ? Pakketten.THEMAS.find(t => t.id === geluidThema) : null, inThema = x => !gt || gt.geluiden.includes(x.id);
       h += `<h3>${esc(tr('strip.geluid.kiesZelf'))}</h3><p class="note">${esc(tr('strip.geluid.klikOmTeZetten', { nr: vakNr }))}</p>`;
-      if (window.Pakketten) h += `<div class="themas klein"><button class="thema ${!gt ? 'sel' : ''}" data-gthema=""><b>🔊</b>${esc(tr('strip.geluid.alles'))}</button>${Pakketten.THEMAS.filter(t => t.geluiden.length).map(t => `<button class="thema ${gt === t ? 'sel' : ''}" data-gthema="${t.id}"><b>${t.e}</b>${esc(naam('t', t.id, t.n))}</button>`).join('')}</div>`;
+      if (window.Pakketten) h += `<div class="themas klein"><button class="thema ${!gt ? 'sel' : ''}" data-gthema=""><b>🔊</b>${esc(tr('strip.geluid.alles'))}</button>${Pakketten.zichtbaar().filter(t => t.geluiden.length).map(t => `<button class="thema ${gt === t ? 'sel' : ''}" data-gthema="${t.id}"><b>${t.e}</b>${esc(naam('t', t.id, t.n))}</button>`).join('')}</div>`;
       h += `<div class="sfxgrid">` + SFX.LIST.filter(x => !x.amb && inThema(x)).map(x => `<button class="sfxbtn ${cur.includes(x.id) ? 'sel' : ''}" data-sfxadd="${x.id}"><b>${x.e}</b>${esc(naam('g', x.id, x.n))}</button>`).join('') + `</div>`;
       h += `<h3>${esc(tr('strip.geluid.achtergrond'))}</h3><p class="note">${esc(tr('strip.geluid.achtergrondUitleg'))}</p><div class="sfxgrid">` + SFX.LIST.filter(x => x.amb && inThema(x)).map(x => `<button class="sfxbtn ${cur.includes(x.id) ? 'sel' : ''}" data-sfxadd="${x.id}"><b>${x.e}</b>${esc(naam('g', x.id, x.n))}</button>`).join('') + `</div>`;
       h += `<div class="row" style="margin-top:10px"><button class="chip" data-sfxact="allauto">${esc(tr('strip.geluid.allesAuto'))}</button></div>`;
@@ -641,14 +641,14 @@ function bibInhoud() {
   if (bibZoek.trim()) return bibLijst(Pakketten.zoek(bibZoek, alleItems()).slice(0, 40), tr('strip.bib.nietsGevonden', { zoek: bibZoek }));
   if (bibThema === 'favorieten') return bibLijst(bib.favorieten.map(bibItem).filter(Boolean), tr('strip.bib.geenFavorieten'));
   if (bibThema === 'recent') return bibLijst(bib.recent.map(bibItem).filter(Boolean), tr('strip.bib.geenRecent'));
-  const t = Pakketten.THEMAS.find(x => x.id === bibThema) || Pakketten.THEMAS[0];
+  const t = Pakketten.THEMAS.find(x => x.id === bibThema) || Pakketten.zichtbaar()[0];
   return bibLijst([...new Set(t.inhoud)].map(bibItem).filter(Boolean), tr('strip.bib.themaLeeg'));
 }
 function bibliotheekHtml() {
   if (!window.Pakketten) return '';
-  if (!bibThema || (!['favorieten', 'recent'].includes(bibThema) && !Pakketten.THEMAS.some(t => t.id === bibThema))) bibThema = bib.recent.length ? 'recent' : Pakketten.THEMAS[0].id;
+  if (!bibThema || (!['favorieten', 'recent'].includes(bibThema) && !Pakketten.zichtbaar().some(t => t.id === bibThema))) bibThema = bib.recent.length ? 'recent' : Pakketten.zichtbaar()[0].id;
   const knop = (id, e, n) => `<button class="thema ${!bibZoek && bibThema === id ? 'sel' : ''}" data-thema="${id}"><b>${e}</b>${esc(n)}</button>`;
-  return `<div class="themas">${knop('favorieten', '⭐', tr('strip.bib.favorieten'))}${knop('recent', '🕘', tr('strip.bib.laatst'))}${Pakketten.THEMAS.map(t => knop(t.id, t.e, naam('t', t.id, t.n))).join('')}</div>`
+  return `<div class="themas">${knop('favorieten', '⭐', tr('strip.bib.favorieten'))}${knop('recent', '🕘', tr('strip.bib.laatst'))}${Pakketten.zichtbaar().map(t => knop(t.id, t.e, naam('t', t.id, t.n))).join('')}</div>`
     + `<input class="bibzoek" data-bibzoek type="search" placeholder="${esc(tr('strip.bib.zoeken'))}" value="${esc(bibZoek)}" autocomplete="off">`
     + `<p class="note">${esc(tr('strip.bib.uitleg', { nr: activePanel + 1 }))}</p><div id="bibGrid">${bibInhoud()}</div>`;
 }
@@ -735,7 +735,7 @@ function addFromPalette(data, pi = activePanel, pos) {
   const rects = layoutRects(curPage()); if (pi >= rects.length) pi = 0; const r = rects[pi];
   if (data.type === 'person') { const pp = ART.PEOPLE.find(p => p.id === data.preset); const sz = sizeFor('person', r, pp.k); return addItem({ type: 'person', p: Object.assign({ pose: 'staan', expr: 'blij', acc: [] }, clone(pp.p)), ...sz }, pi, pos); }
   if (data.type === 'animal') return addItem({ type: 'animal', kind: data.kind, expr: 'blij', ...sizeFor('animal', r) }, pi, pos);
-  if (data.type === 'object') return addItem({ type: 'object', kind: data.kind, ...sizeFor('object', r, data.kind) }, pi, pos);
+  if (data.type === 'object') { const o = ART.OBJ_MAP[data.kind]; return addItem({ type: 'object', kind: data.kind, ...(o && o.start ? { opt: o.start() } : {}), ...sizeFor('object', r, data.kind) }, pi, pos); } // start: opties waarmee een nieuw spul begint (het jaartal van nu)
   if (data.type === 'bubble') { focusTextNext = true; return addItem(newBubble(data.kind, pi), pi, pos); }
   if (data.type === 'pow') { const w = r.w * 0.5, h = w * 0.4; return addItem({ type: 'text', style: 'knal', text: data.text, color: data.color, w, h, fs: 200, y: h / 2 + 20 }, pi, pos); }
   if (data.type === 'lib') return addLibImage(data.url, pi, pos);
