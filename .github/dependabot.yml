@@ -9,3 +9,7 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    ignore:
+      # Alleen LTS-versies van Node (even nummers); oneven versies zijn kortlevend.
+      - dependency-name: node
+        versions: ["23.x", "25.x", "27.x", "29.x"]
