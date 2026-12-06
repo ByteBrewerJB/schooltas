@@ -73,7 +73,11 @@ Zonder menu kan het ook: `node server.js` (andere poort: `$env:PORT=9000`).
 
 ## Mailen vanuit de Stripmaker
 
-Met de knop 📧 Mailen kan het kind een strip als plaatje mailen, alleen naar de namen in
+Met de knop 📧 Mailen kan het kind een strip mailen, alleen naar de namen in
 `data/strip/mail.json`. Kopieer `apps/strip/mail.voorbeeld.json` naar `data/strip/mail.json` en vul
 de ontvangers in, plus een Gmail-adres met een app-wachtwoord. Maximaal 20 mails per dag;
 verstuurde mails staan in `data/strip/mail.log`. Dit bestand bevat een wachtwoord en staat daarom niet in Git.
+
+Bij de mail zitten twee bijlagen: de strip als plaatje (`.png`) en een bekijk-bestand (`.html`). Wie dat
+bestand opent in een browser, ziet de strip vakje voor vakje op het hele scherm, met muziek en geluidjes,
+net als ▶️ Bekijken in de app. Er is geen internet of inloggen voor nodig.

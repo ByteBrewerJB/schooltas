@@ -904,96 +904,75 @@ init();
 
 
 /* ================= bekijken (groot op het scherm) ================= */
-let viewer = null;
-function buildSlides(mode) {
-  const slides = [{ kind: 'title' }];
-  strip.pages.forEach((page, pi) => {
-    if (mode === 'blad') { slides.push({ kind: 'page', pi }); return; }
-    layoutRects(page).forEach((r, j) => { const p = page.panels[j]; if (p.items.length || p.bg) slides.push({ kind: 'panel', pi, j, r }); });
-  });
-  slides.push({ kind: 'end' });
-  return slides;
+// De kijker zelf staat in kijker.js, zodat hij ook in de losse HTML bij de mail kan.
+// kijkData maakt de strip klaar voor de kijker: per blad de svg (met "asset:<id>" waar een plaatje hoort),
+// de vakjes met inhoud en de geluidjes.
+function kijkData() {
+  const echte = strip.assets || {};
+  strip.assets = Object.fromEntries(Object.keys(echte).map(id => [id, 'asset:' + id]));
+  try {
+    const [W, H] = pageSize();
+    const pages = strip.pages.map((page, pi) => {
+      const svg = pageSVG(pi, { idp: 'vw' });
+      const ps = layoutRects(page).map((r, j) => ({ r, p: page.panels[j] }));
+      const snd = p => (window.SFX ? SFX.soundsFor(p) : []);
+      return {
+        W, H, svg, sounds: ps.map(x => snd(x.p)).flat(),
+        panels: ps.filter(x => x.p.items.length || x.p.bg).map(x => ({ r: x.r, sounds: snd(x.p) })),
+      };
+    });
+    return { title: strip.title || '', author: strip.author || '', music: strip.music || null, assets: { ...echte }, pages };
+  } finally { strip.assets = echte; }
 }
 function openViewer(mode = 'vakjes') {
   if (!strip) return;
   sel = null; tool = 'select'; render();
-  viewer = { mode, i: 0, slides: buildSlides(mode), dir: 1 };
-  const v = $('#viewer'); v.classList.remove('hidden');
-  if (v.requestFullscreen) v.requestFullscreen().catch(() => { });
-  viewer.muted = !!openViewer.muted; viewer.sfxOff = !!openViewer.sfxOff; viewerMusic();
-  renderSlide();
-}
-function closeViewer() {
-  if (!viewer) return; viewer = null; MUSIC.stop(); SFX.stop(); $('#viewer').classList.add('hidden');
-  if (document.fullscreenElement) document.exitFullscreen().catch(() => { });
-}
-function slideSounds(s) {
-  if (viewer.sfxOff) { SFX.stop(); return; }
-  if (viewer.dir === 0 && viewer.lastSnd === viewer.i) return; // alleen opnieuw getekend, niet verder gegaan
-  viewer.lastSnd = viewer.i;
-  if (s.kind === 'panel') return SFX.playList(SFX.soundsFor(strip.pages[s.pi].panels[s.j]), 0.45);
-  if (s.kind === 'page') { // hele blad: één achtergrondgeluid en de geluidjes van alle vakjes na elkaar
-    const all = layoutRects(strip.pages[s.pi]).map((r, j) => SFX.soundsFor(strip.pages[s.pi].panels[j])).flat();
-    const amb = all.filter(id => SFX.get(id).amb).slice(0, 1), shots = all.filter(id => !SFX.get(id).amb).slice(0, 6);
-    return SFX.playList(amb.concat(shots), 0.6);
-  }
-  if (s.kind === 'end') return SFX.playList(['juichen'], 0.3);
-  SFX.stop();
-}
-function viewerMusic() { if (strip.music && !viewer.muted) MUSIC.play(strip.music); else MUSIC.stop(); }
-function viewerGo(d) {
-  if (!viewer) return; const n = viewer.i + d;
-  if (n < 0 || n >= viewer.slides.length) return;
-  viewer.i = n; viewer.dir = d; renderSlide();
-}
-function renderSlide() {
-  const s = viewer.slides[viewer.i], box = $('#vSlide');
-  let h = '';
-  if (s.kind === 'title') h = `<div class="vtitle"><div class="vt1">${esc(strip.title || 'Mijn strip')}</div>${strip.author ? `<div class="vt2">door ${esc(strip.author)}</div>` : ''}<div class="vt3">Druk op ▶ of de pijltjestoets om te beginnen</div></div>`;
-  else if (s.kind === 'end') h = `<div class="vtitle"><div class="vt1">Einde!</div><div class="vt2">🎉 👏 🎉</div><div class="vt3"><button class="vbtn" data-v="again">↺ Nog een keer</button> <button class="vbtn" data-v="close">✖ Terug naar maken</button></div></div>`;
-  else {
-    const [W, H] = (() => { const sz = pageSize(); return sz; })();
-    let svg = pageSVG(s.pi, { idp: 'vw' });
-    const vb = s.kind === 'panel' ? `${f(s.r.x - 6)} ${f(s.r.y - 6)} ${f(s.r.w + 12)} ${f(s.r.h + 12)}` : `0 0 ${W} ${H}`;
-    svg = svg.replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="${vb}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet"`);
-    const vw = s.kind === 'panel' ? s.r.w + 12 : W, vh = s.kind === 'panel' ? s.r.h + 12 : H;
-    const aw = box.clientWidth * 0.96, ah = box.clientHeight * 0.96, k = Math.min(aw / vw, ah / vh);
-    h = `<div class="vimg" style="width:${Math.floor(vw * k)}px;height:${Math.floor(vh * k)}px">${svg}</div>`;
-  }
-  box.innerHTML = h;
-  box.classList.remove('in-l', 'in-r'); if (viewer.dir) { void box.offsetWidth; box.classList.add(viewer.dir < 0 ? 'in-l' : 'in-r'); }
-  const total = viewer.slides.length - 2, cur = Math.min(Math.max(viewer.i, 0), total);
-  $('#vLabel').textContent = s.kind === 'panel' ? `Vakje ${cur} van ${total}` : s.kind === 'page' ? `Blad ${s.pi + 1} van ${strip.pages.length}` : s.kind === 'title' ? 'Begin' : 'Einde';
-  $('#vPrev').disabled = viewer.i === 0; $('#vNext').disabled = viewer.i === viewer.slides.length - 1;
-  $('#vMute').textContent = !strip.music ? '' : viewer.muted ? '🔇 Muziek aan' : '🔊 Muziek uit'; $('#vMute').style.display = strip.music ? '' : 'none';
-  $('#vSfx').textContent = viewer.sfxOff ? '🔇 Geluidjes aan' : '💥 Geluidjes uit';
-  slideSounds(s);
-  $('#vMode').textContent = viewer.mode === 'vakjes' ? '📄 Hele blad' : '🔍 Vakje voor vakje';
-}
-(function initViewer() {
-  const v = $('#viewer');
-  v.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) { const x = e.clientX / window.innerWidth; viewerGo(x < 0.3 ? -1 : 1); return; }
-    const a = b.dataset.v;
-    if (a === 'prev') viewerGo(-1); else if (a === 'next') viewerGo(1);
-    else if (a === 'close') closeViewer();
-    else if (a === 'sfx') { viewer.sfxOff = openViewer.sfxOff = !viewer.sfxOff; viewer.dir = 0; viewer.lastSnd = -1; renderSlide(); }
-    else if (a === 'mute') { viewer.muted = openViewer.muted = !viewer.muted; viewerMusic(); viewer.dir = 0; renderSlide(); }
-    else if (a === 'again') { viewer.i = 0; viewer.dir = -1; viewerMusic(); renderSlide(); }
-    else if (a === 'mode') { const m = viewer.mode === 'vakjes' ? 'blad' : 'vakjes'; viewer.mode = m; viewer.slides = buildSlides(m); viewer.i = Math.min(1, viewer.slides.length - 1); renderSlide(); }
+  Kijker.open(kijkData(), {
+    mode, fullscreen: true, muted: !!openViewer.muted, sfxOff: !!openViewer.sfxOff,
+    onClose: st => { openViewer.muted = st.muted; openViewer.sfxOff = st.sfxOff; },
   });
-  let sx = null;
-  v.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
-  v.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50) { e.preventDefault(); viewerGo(dx < 0 ? 1 : -1); } });
-  window.addEventListener('keydown', e => {
-    if (!viewer) return;
-    if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); viewerGo(1); }
-    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); viewerGo(-1); }
-    else if (e.key === 'Escape') { e.stopImmediatePropagation(); closeViewer(); }
-  }, true);
-  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && viewer && viewer.fs) closeViewer(); else if (viewer) { viewer.fs = !!document.fullscreenElement; viewer.dir = 0; renderSlide(); } });
-  window.addEventListener('resize', () => { if (viewer) { clearTimeout(initViewer.rt); initViewer.rt = setTimeout(() => { if (viewer) { viewer.dir = 0; renderSlide(); } }, 150); } });
-})();
+}
+
+/* ================= losse HTML om te bekijken (gaat mee met de mail) ================= */
+// Eén HTML-bestand met de kijker, muziek, geluidjes en alle plaatjes erin. Werkt zonder internet,
+// zonder server en zonder inloggen: dubbelklikken en kijken.
+const HTML_MAX = 15 * 1024 * 1024;
+const htmlNaam = () => ((strip.title || 'mijn-strip').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') || 'strip').slice(0, 40) + '.html';
+function alsDataUrl(url) {
+  return fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+    .then(b => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(b); }));
+}
+async function stripHtml() {
+  const d = kijkData(), nodig = new Set();
+  d.pages.forEach(p => p.svg.replace(/href="asset:([^"]+)"/g, (m, id) => nodig.add(id)));
+  const assets = {};
+  for (const id of nodig) {
+    const u = d.assets[id] || '';
+    assets[id] = /^data:/.test(u) || !u ? u : await alsDataUrl(u).catch(() => '');
+  }
+  d.assets = assets;
+  const [music, sfx, kijker] = await Promise.all(['music.js', 'sfx.js', 'kijker.js'].map(n => fetch(n).then(r => { if (!r.ok) throw new Error(n); return r.text(); })));
+  const js = t => t.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
+  const json = JSON.stringify(d).replace(/</g, '\\u003c');
+  return `<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(strip.title || 'Mijn strip')}</title>
+<style>html, body { margin: 0; height: 100%; background: #1b1530; overflow: hidden; }</style>
+</head>
+<body>
+<!-- Gemaakt met de Stripmaker. Open dit bestand in een webbrowser om de strip te bekijken. -->
+<noscript><p style="color:#fff;font:20px sans-serif;padding:20px">Open dit bestand in een webbrowser (bijvoorbeeld Chrome, Safari of Edge) om de strip te bekijken.</p></noscript>
+<script>${js(music)}</script>
+<script>${js(sfx)}</script>
+<script>${js(kijker)}</script>
+<script>Kijker.open(${json});</script>
+</body>
+</html>
+`;
+}
 
 /* ================= mailen ================= */
 let mail = null;
@@ -1012,11 +991,15 @@ async function openMail() {
   $('#mailModal').classList.remove('hidden'); renderMail();
   try { mail.info = await api('GET', 'api/mail'); } catch { mail.info = { ingesteld: false, ontvangers: [] }; }
   mail.png = await stripPngData(); renderMail();
+  try { const h = await stripHtml(); mail.html = new Blob([h]).size <= HTML_MAX ? h : ''; }
+  catch (err) { console.warn('bekijk-bestand:', err); mail.html = ''; }
+  renderMail();
 }
 function closeMail() { mail = null; $('#mailModal').classList.add('hidden'); }
 function renderMail() {
   if (!mail) return; const b = $('#mailBody'); const t = esc(strip.title || 'Mijn strip');
-  const prev = mail.png ? `<img class="mprev" src="${mail.png}" alt="">` : `<div class="mprev wait">Plaatje maken…</div>`;
+  const prev = (mail.png ? `<img class="mprev" src="${mail.png}" alt="">` : `<div class="mprev wait">Plaatje maken…</div>`)
+    + (mail.html ? `<p class="note">📎 Er gaat ook een bestand mee om je strip te <b>▶️ bekijken</b>, met muziek en geluidjes.</p>` : '');
   if (mail.done) { b.innerHTML = `<div class="mdone">✅ Verstuurd naar <b>${esc(mail.to)}</b>!</div><div class="modal-btns"><button class="tb green" data-m="close">Klaar</button></div>`; return; }
   if (!mail.info) { b.innerHTML = prev + '<p class="note">Even kijken…</p>'; return; }
   if (!mail.info.ingesteld) {
@@ -1027,7 +1010,7 @@ function renderMail() {
   }
   b.innerHTML = prev + `<h3>Naar wie?</h3><div class="mto">${mail.info.ontvangers.map(n => `<button class="mtobtn ${mail.to === n ? 'sel' : ''}" data-mto="${esc(n)}">${esc(n)}</button>`).join('')}</div>
     <h3>Wil je er iets bij schrijven? <small>(hoeft niet)</small></h3><textarea id="mailMsg" maxlength="500" rows="3" placeholder="Bijvoorbeeld: Kijk eens wat ik gemaakt heb!">${esc(mail.msg || '')}</textarea>
-    <div class="modal-btns"><button class="tb" data-m="close">Sluiten</button><button class="tb green" data-m="send" ${!mail.to || !mail.png || mail.busy ? 'disabled' : ''}>${mail.busy ? 'Versturen…' : '📧 Versturen' + (mail.to ? ' naar ' + esc(mail.to) : '')}</button></div>`;
+    <div class="modal-btns"><button class="tb" data-m="close">Sluiten</button><button class="tb green" data-m="send" ${!mail.to || !mail.png || mail.html == null || mail.busy ? 'disabled' : ''}>${mail.busy ? 'Versturen…' : '📧 Versturen' + (mail.to ? ' naar ' + esc(mail.to) : '')}</button></div>`;
 }
 async function onMailClick(e) {
   if (e.target.id === 'mailModal') return closeMail();
@@ -1038,14 +1021,16 @@ async function onMailClick(e) {
   if (a === 'close') return closeMail();
   if (a === 'manual') {
     if (!mail.png) return;
-    const l = document.createElement('a'); l.download = fileName(0); l.href = mail.png; document.body.appendChild(l); l.click(); l.remove();
-    const subj = 'Een strip voor jou: ' + (strip.title || 'Mijn strip'), body = `Hoi!\n\nKijk eens, ik heb een strip gemaakt: "${strip.title || 'Mijn strip'}". Het plaatje zit bij deze mail.\n\n${strip.author || ''}`;
-    setTimeout(() => { location.href = 'mailto:?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body); }, 400);
-    toast('Plaatje staat in je Downloads. Sleep het in je mail!', 5000); return;
+    const dl = (naam, href) => { const l = document.createElement('a'); l.download = naam; l.href = href; document.body.appendChild(l); l.click(); l.remove(); };
+    dl(fileName(0), mail.png);
+    let hurl = null; if (mail.html) { hurl = URL.createObjectURL(new Blob([mail.html], { type: 'text/html' })); setTimeout(() => dl(htmlNaam(), hurl), 300); setTimeout(() => URL.revokeObjectURL(hurl), 60000); }
+    const subj = 'Een strip voor jou: ' + (strip.title || 'Mijn strip'), body = `Hoi!\n\nKijk eens, ik heb een strip gemaakt: "${strip.title || 'Mijn strip'}". Het plaatje zit bij deze mail.${hurl ? `\nOpen de bijlage ${htmlNaam()} om de strip te bekijken, met muziek en geluid.` : ''}\n\n${strip.author || ''}`;
+    setTimeout(() => { location.href = 'mailto:?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body); }, 800);
+    toast(hurl ? 'Het plaatje en het bekijk-bestand staan in je Downloads. Sleep ze in je mail!' : 'Plaatje staat in je Downloads. Sleep het in je mail!', 5000); return;
   }
   if (a === 'send' && mail.to && mail.png && !mail.busy) {
     mail.busy = true; renderMail();
-    try { await api('POST', 'api/mail', { naar: mail.to, titel: strip.title, auteur: strip.author, bericht: mail.msg || '', png: mail.png }); mail.done = true; if (window.SFX) SFX.play('tada'); }
+    try { await api('POST', 'api/mail', { naar: mail.to, titel: strip.title, auteur: strip.author, bericht: mail.msg || '', png: mail.png, html: mail.html || '' }); mail.done = true; if (window.SFX) SFX.play('tada'); }
     catch (err) { toast('Versturen lukte niet: ' + (err.message || err), 5000); }
     if (mail) { mail.busy = false; renderMail(); }
   }
