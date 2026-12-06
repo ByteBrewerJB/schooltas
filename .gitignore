@@ -1,0 +1,23 @@
+# Gebruikersdata en geheimen: nooit in Git (wordt apart geback-upt)
+data/
+
+# Node / OS / editors
+node_modules/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Lokale omgevingsbestanden voor de server
+.env
+deploy/.env
+
+# Lokale back-ups en deploy-logboeken
+backups/
+deploy/runs/
+
+# Eigen configuratie met server- en persoonsgegevens (zie config/school.config.example.json)
+config/school.config.json
