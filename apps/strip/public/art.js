@@ -704,7 +704,8 @@ const EXTRA_OPTS = [
       const alien = `<path d="M106,46 Q98,26 104,18 M134,46 Q142,26 136,18" fill="none" stroke="${OL}" stroke-width="4" stroke-linecap="round"/><circle cx="104" cy="18" r="6" fill="#7ed957" ${S(2.5)}/><circle cx="136" cy="18" r="6" fill="#7ed957" ${S(2.5)}/><ellipse cx="120" cy="66" rx="28" ry="26" fill="#7ed957" ${S(3)}/>` + face(120, 62, 0.75, 'blij', { whites: true }) + `<ellipse cx="96" cy="38" rx="8" ry="13" fill="#fff" opacity=".45"/>`;
       u = u.replace(koepel, koepel + alien);
     }
-    if (v.lichtjes === 'uit') u = u.replace(/fill="(#ffd23f|#ff5fa2|#7ed957)" stroke-width="2.5"/g, 'fill="#6b7380" stroke-width="2.5"');
+    // lichtjes uit: de vijf lampjes (r=7) grijs, en ze knipperen dan ook niet meer mee (geen d-lamp meer)
+    if (v.lichtjes === 'uit') u = u.replace(/(<circle cx="\d+" cy="\d+" r="7" )fill="(?:#ffd23f|#ff5fa2|#7ed957)"/g, '$1fill="#6b7380"').replace(/<g class="d-lamp"/g, '<g');
     return straal + u;
   }],
   ['skateboard', [['sprong', 'Sprong', [['nee', 'Plat'], ['ja', 'Sprong!']]], ['vlammen', 'Vlammen', ja('Met vlammen', 'Zonder')]], (oud, c, v) => {
