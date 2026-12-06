@@ -627,6 +627,8 @@ const EXTRA_OPTS = [
     return s;
   }],
   // ---- voertuigen ----
+  // de sirene verandert niets aan de tekening, alleen aan het geluid (zie sfx.js)
+  ['auto', [['sirene', 'Sirene (politie, brandweer, ambulance)', [['gewoon', 'Tatu-tata'], ['snel', 'Snelle tatu-tata'], ['uit', 'Geen sirene']]]], (oud, c, v) => oud(c, v)],
   ['auto', [['lichten', 'Koplampen', [['uit', 'Lampen uit'], ['aan', 'Lampen aan']]]], (oud, c, v) => `<path d="M248,72 L330,48 L330,112 L248,88Z" fill="#fff59d" opacity=".75"/>` + oud(c, v)],
   ['bus', [['mensen', 'Mensen', ja('Met mensen', 'Leeg')], ['deur', 'Deur', [['dicht', 'Deur dicht'], ['open', 'Deur open']]]], (oud, c, v) => {
     let s = oud(c);

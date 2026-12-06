@@ -38,6 +38,21 @@ function env(g, t, dur, vol, o) {
   else { g.setValueAtTime(vol, t + Math.max(a, dur - (o.r || 0.08))); g.exponentialRampToValueAtTime(0.0001, t + dur); }
 }
 const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+function sirene(out, t0, stap, n) {
+  const { ctx } = A, uit = ctx.createGain(), piek = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter();
+  piek.type = 'peaking'; piek.frequency.value = 1800; piek.Q.value = 0.8; piek.gain.value = 8;
+  lp.type = 'lowpass'; lp.frequency.value = 5000; piek.connect(lp); lp.connect(uit); uit.connect(out);
+  const zaag = ctx.createOscillator(), blok = ctx.createOscillator(), bg = ctx.createGain();
+  zaag.type = 'sawtooth'; blok.type = 'square'; bg.gain.value = 0.5; zaag.connect(piek); blok.connect(bg); bg.connect(piek);
+  const eind = t0 + stap * n;
+  for (let i = 0; i < n; i++) {
+    const t = t0 + i * stap, voorbij = i >= n - 2 ? 0.955 : 1, f = (i % 2 ? 500 : 375) * voorbij;
+    zaag.frequency.setValueAtTime(f, t); blok.frequency.setValueAtTime(f, t);
+  }
+  uit.gain.setValueAtTime(0.0001, t0); uit.gain.exponentialRampToValueAtTime(0.09, t0 + 0.01);
+  uit.gain.setValueAtTime(0.09, eind - stap * 2); uit.gain.exponentialRampToValueAtTime(0.03, eind - 0.05); uit.gain.exponentialRampToValueAtTime(0.0001, eind);
+  zaag.start(t0); blok.start(t0); zaag.stop(eind + 0.05); blok.stop(eind + 0.05);
+}
 
 // ---------- de geluiden ----------
 // d = hoe lang het ongeveer duurt (voor het achter elkaar afspelen); amb = achtergrondgeluid dat blijft klinken (p = om de hoeveel seconden opnieuw)
@@ -80,9 +95,12 @@ const S = {
   verdrietig: { n: 'Jammer', e: '😢', d: 2, f: (o, t) => [[0, 67, 0.35], [0.4, 66, 0.35], [0.8, 65, 0.35], [1.2, 64, 0.9]].forEach(([x, n, d], i) => T(o, t + x, 'square', [[0, hz(n)]], d, 0.12, { a: 0.03, r: 0.2, filt: { f: 1000 }, lfo: i === 3 ? { rate: 5, depth: 8 } : null })) },
   ding: { n: 'Tring', e: '🔔', d: 1.2, f: (o, t) => [0, 0.2].forEach(x => { T(o, t + x, 'sine', [[0, 1320]], 1, 0.25, { perc: 1 }); T(o, t + x, 'sine', [[0, 2640]], 0.6, 0.1, { perc: 1 }); }) },
   zwaard: { n: 'Zwiing', e: '⚔️', d: 0.6, f: (o, t) => { N(o, t, 0.3, 0.4, { a: 0.05, perc: 1, filt: { type: 'highpass', f: 3000 } }); T(o, t + 0.05, 'sine', [[0, 2400], [0.4, 3600]], 0.5, 0.12, { perc: 1 }); } },
-  // Sirene van politie, brandweer en ambulance: twee tonen om en om (een kwart uit elkaar), met een hoorn-klank.
+  // Sirene van politie, brandweer en ambulance, zoals in Nederland (Regeling optische en geluidssignalen 2009):
+  // een tweetonige hoorn, lage toon ca. 375 Hz en hoge toon ca. 500 Hz om en om. Gewoon ca. 0,65 s per toon,
+  // snel ca. 0,38 s per toon (gemeten aan echte opnames van brandweerauto's). Een hoorn heeft veel boventonen.
   // Aan het eind zakt de toon een beetje: de auto rijdt voorbij.
-  sirene: { n: 'Sirene', e: '🚨', d: 3.4, f: (o, t) => { for (let i = 0; i < 6; i++) { const f = (i % 2 ? 587 : 440) * (i >= 4 ? 0.96 : 1), v = i >= 4 ? 0.14 - (i - 4) * 0.04 : 0.14, x = t + i * 0.55; T(o, x, 'sawtooth', [[0, f]], 0.56, v, { a: 0.02, r: 0.04, filt: { f: 2200, q: 1.5 }, lfo: { rate: 7, depth: 3 } }); T(o, x, 'square', [[0, f * 2]], 0.56, v * 0.35, { a: 0.02, r: 0.04, filt: { f: 2800 } }); } } },
+  sirene: { n: 'Sirene', e: '🚨', d: 3.9, f: (o, t) => sirene(o, t, 0.65, 6) },
+  sirenesnel: { n: 'Snelle sirene', e: '🚓', d: 3, f: (o, t) => sirene(o, t, 0.38, 8) },
   stap: { n: 'Stappen', e: '👣', d: 1.4, f: (o, t) => [0, 0.35, 0.7, 1.05].forEach(x => { N(o, t + x, 0.09, 0.45, { perc: 1, filt: { f: 900 } }); T(o, t + x, 'sine', [[0, 120], [0.08, 60]], 0.1, 0.35, { perc: 1 }); }) },
   // ---- achtergrondgeluiden (blijven klinken zolang je het vakje bekijkt) ----
   vogels: { n: 'Vogeltjes', e: '🌳', amb: 1, p: 2, f: (o, t) => { for (let k = 0; k < (Math.random() < 0.6 ? 1 : 2); k++) { const s = t + rnd(0, 1.6), b = rnd(2600, 3800); for (let i = 0; i < 3 + (Math.random() * 3 | 0); i++) T(o, s + i * 0.09, 'sine', [[0, b], [0.05, b * rnd(1.2, 1.5)]], 0.06, 0.07, { perc: 1 }); } } },
@@ -168,7 +186,9 @@ function suggest(panel) {
     // Pakketten kunnen per spul of houding zelf zeggen welk geluid er past, afhankelijk van de opties
     // (een stil drumstel maakt geen geluid, een spelend drumstel wel).
     const k = it.type === 'object' ? 'o:' + it.kind : it.type === 'person' ? 'houding:' + ((it.p || {}).pose || '') : null;
-    if (it.type === 'object' && it.kind === 'auto' && ['politie', 'brandweer', 'ambulance'].includes((it.opt || {}).soort)) { things.push('sirene'); continue; }
+    if (it.type === 'object' && it.kind === 'auto' && ['politie', 'brandweer', 'ambulance'].includes((it.opt || {}).soort)) {
+      const sr = (it.opt || {}).sirene; if (sr !== 'uit') { things.push(sr === 'snel' ? 'sirenesnel' : 'sirene'); continue; }
+    }
     if (k && KLANK[k]) { const id = typeof KLANK[k] === 'function' ? KLANK[k](it.opt || {}, it) : KLANK[k]; if (id && S[id]) (S[id].amb ? amb : things).push(id); continue; }
     if (it.type === 'object' && OBJ[it.kind] && !['vuur', 'lamp', 'kaarsjes', 'scherm'].some(k => (it.opt || {})[k] === 'uit')) { const id = OBJ[it.kind]; (S[id].amb ? amb : things).push(id); }
     if (it.type === 'animal') {
