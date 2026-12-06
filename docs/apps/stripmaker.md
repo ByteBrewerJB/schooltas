@@ -21,7 +21,7 @@ Rechts staan de tabbladen; sleep iets naar een vakje of tik op een vakje en daar
 
 | Tabblad | Wat je ermee doet |
 |---------|-------------------|
-| Vakken | Indeling van het blad (1 tot 9 vakjes), staand of liggend, extra bladen, de letters van de strip |
+| Vakken | Indeling van het blad (1 tot 9 vakjes), een vakje breder maken of in tweeën, staand of liggend, extra bladen, de letters van de strip |
 | Achtergrond | 19 getekende plekken (park, ruimte, onderwater…), een kleur of een eigen foto |
 | Personen | 18 poppetjes; houding, gezicht, haar, kleding en spullen aan te passen |
 | Dieren | 15 dieren en figuren, elk met een gezicht en een houding (lopen, rennen, springen, zitten, zwaaien, slapen) |
@@ -173,6 +173,26 @@ boot: [{ k: 'zit1', n: 'Wie vaart er?', x: 40, y: 92, s: 0.42, achter: true }],
   de persoon achter het voertuig (in de boot). Een functie `v => [...]` mag ook, als de plek met een andere
   optie meebeweegt (de raket die vliegt).
 - Elke plek wordt een optie (`zit1`, `zit2`...) met `niemand` als standaard: oude strips blijven precies gelijk.
+
+### Vakjes breder of smaller
+
+Soms is er in een vakje meer ruimte nodig. Bij **Vakken** staat bovenaan het gekozen vakje:
+
+- **↔ Breder**: het vakje neemt het vakje ernaast erbij (rechts, of links als het het laatste van de rij is).
+  Alles uit het buurvakje (spullen, wolkjes, tekeningen) komt mee en blijft op zijn plek; de achtergrond van
+  het gekozen vakje blijft, of die van het buurvakje als het gekozen vakje er geen had.
+- **✂ In tweeën**: het vakje wordt twee vakjes naast elkaar (zolang er niet meer dan 9 op een blad staan).
+- **Paarse knopjes** tussen het gekozen vakje en zijn buren: verslepen maakt het vakje breder, smaller,
+  hoger of lager. De rand springt naar ¼, ⅓, ½, ⅔ of ¾ van de twee vakjes samen.
+- **↺ Weer zoals eerst** zet de indeling terug; er gaat niets weg.
+
+Bij de indelingen staan er ook een paar met verschillende maten (een groot vak bovenaan, één brede in de rij).
+
+In de strip staat dat per blad in twee velden naast `layout`: `rows` (per rij de breedtes, bijvoorbeeld
+`[[1.33, 0.67], [2]]`) en `hs` (de hoogtes van de rijen). Zonder die velden geldt de indeling uit `LAYOUTS`
+(in `app.js`), dus oude strips zien er precies hetzelfde uit. Een indeling in `LAYOUTS` kan zelf ook `h`
+hebben voor rijen van verschillende hoogte. Bekijken, het plaatje, printen en het filmpje gebruiken allemaal
+`layoutRects`, dus die volgen vanzelf.
 
 ### Opties van spullen
 

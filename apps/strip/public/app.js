@@ -12,8 +12,9 @@ const HEADER = 110, MARGIN = 30, GUTTER = 18, MAXP = 9;
 const LAYOUTS = [
   { id: '1', rows: [[1]] }, { id: '2', rows: [[1], [1]] }, { id: '2k', rows: [[1, 1]] }, { id: '3', rows: [[1], [1], [1]] },
   { id: '3a', rows: [[1], [1, 1]] }, { id: '3b', rows: [[1, 1], [1]] }, { id: '4', rows: [[1, 1], [1, 1]] }, { id: '4a', rows: [[1], [1, 1, 1]] },
-  { id: '4b', rows: [[2, 1], [1, 2]] }, { id: '5', rows: [[1, 1], [1], [1, 1]] }, { id: '6', rows: [[1, 1], [1, 1], [1, 1]] },
-  { id: '6b', rows: [[1, 1, 1], [1, 1, 1]] }, { id: '7', rows: [[1, 1], [1, 1, 1], [1, 1]] }, { id: '8', rows: [[1, 1], [1, 1], [1, 1], [1, 1]] },
+  { id: '4b', rows: [[2, 1], [1, 2]] }, { id: '5', rows: [[1, 1], [1], [1, 1]] }, { id: '5g', rows: [[1], [1, 1], [1, 1]], h: [1.5, 1, 1] },
+  { id: '6', rows: [[1, 1], [1, 1], [1, 1]] }, { id: '6w', rows: [[1, 1], [2, 1], [1, 2]] },
+  { id: '6b', rows: [[1, 1, 1], [1, 1, 1]] }, { id: '7', rows: [[1, 1], [1, 1, 1], [1, 1]] }, { id: '7g', rows: [[1], [1, 1, 1], [1, 1, 1]], h: [1.4, 1, 1] }, { id: '8', rows: [[1, 1], [1, 1], [1, 1], [1, 1]] },
   { id: '9', rows: [[1, 1, 1], [1, 1, 1], [1, 1, 1]] },
 ];
 // Teksten staan in apps/strip/locales/<taal>.json (zie docs/vertalen.md); namen van dingen via I18N.ding.
@@ -57,15 +58,78 @@ const newStrip = () => ({ id: 's' + uid(), title: '', author: '', font: window.L
 const curPage = () => strip.pages[pageIdx];
 const pageSize = () => PAGE[strip.orient] || PAGE.staand;
 
+// Een blad kan eigen maten hebben: page.rows (per rij de breedtes, zoals in LAYOUTS) en page.hs (de hoogtes
+// van de rijen). Die komen van samenvoegen, splitsen en randen verslepen; zonder die velden geldt de indeling.
+const indeling = page => LAYOUTS.find(l => l.id === page.layout) || LAYOUTS[0];
+const blRijen = page => page.rows || indeling(page).rows;
+const blHoogtes = page => page.hs || indeling(page).h || null;
 function layoutRects(page) {
-  const [W, H] = pageSize(); const L = LAYOUTS.find(l => l.id === page.layout) || LAYOUTS[0];
-  const aw = W - 2 * MARGIN, ah = H - HEADER - MARGIN, rows = L.rows;
-  const rh = (ah - GUTTER * (rows.length - 1)) / rows.length, out = [];
+  const [W, H] = pageSize();
+  const aw = W - 2 * MARGIN, ah = H - HEADER - MARGIN, rows = blRijen(page), hs = blHoogtes(page);
+  const vrij = ah - GUTTER * (rows.length - 1), htot = hs ? hs.reduce((a, b) => a + b, 0) : 0, out = [];
+  let y = HEADER;
   rows.forEach((cols, ri) => {
+    const rh = hs ? vrij * hs[ri] / htot : vrij / rows.length, ry = hs ? y : HEADER + ri * (rh + GUTTER); y = ry + rh + GUTTER;
     const tot = cols.reduce((a, b) => a + b, 0), cw = aw - GUTTER * (cols.length - 1); let x = MARGIN;
-    cols.forEach(c => { const w = cw * c / tot; out.push({ x, y: HEADER + ri * (rh + GUTTER), w, h: rh }); x += w + GUTTER; });
+    cols.forEach(c => { const w = cw * c / tot; out.push({ x, y: ry, w, h: rh, ri }); x += w + GUTTER; });
   });
   return out;
+}
+// Waar staat vakje i: rij ri, plek ci in die rij, en het eerste vakje van die rij.
+function vakPlek(page, i) { let n = 0; const rows = blRijen(page); for (let ri = 0; ri < rows.length; ri++) { if (i < n + rows[ri].length) return { ri, ci: i - n, eerste: n }; n += rows[ri].length; } return null; }
+// ↔ Breder: vakje i neemt het vakje ernaast erbij (rechts, of links als het het laatste is). Wat erin stond, gaat mee.
+function vakBreder(i) {
+  const page = curPage(), pl = vakPlek(page, i), rows = clone(blRijen(page)); if (!pl) return;
+  const rij = rows[pl.ri]; if (rij.length < 2) { toast(tr('strip.vakken.alBreed')); return; }
+  const ca = pl.ci < rij.length - 1 ? pl.ci : pl.ci - 1, a = pl.eerste + ca, b = a + 1, R0 = layoutRects(page), pa = page.panels[a], pb = page.panels[b];
+  snapshot();
+  const dx = R0[b].x - R0[a].x;
+  for (const it of pb.items) it.x += dx;
+  pa.items.push(...pb.items); pa.bg = pa.bg || pb.bg; if (!Array.isArray(pa.sfx) && Array.isArray(pb.sfx)) pa.sfx = pb.sfx;
+  rij[ca] += rij[ca + 1]; rij.splice(ca + 1, 1); page.rows = rows; if (!page.hs && indeling(page).h) page.hs = indeling(page).h.slice();
+  page.panels.splice(b, 1); page.panels.push(newPanel());
+  const r = layoutRects(page)[a]; pa.rw = r.w; pa.rh = r.h; // niets wordt groter of kleiner: alles blijft op zijn plek
+  activePanel = a; sel = null; render(); renderSide(); markDirty(); toast(tr('strip.vakken.breder'));
+}
+// ✂ In tweeën: vakje i wordt twee vakjes naast elkaar.
+function vakSplitsen(i) {
+  const page = curPage(), pl = vakPlek(page, i), rows = clone(blRijen(page)); if (!pl) return;
+  if (layoutRects(page).length >= MAXP) { toast(tr('strip.vakken.teVeel', { aantal: MAXP })); return; }
+  snapshot();
+  const rij = rows[pl.ri], w = rij[pl.ci] / 2; rij.splice(pl.ci, 1, w, w); page.rows = rows; if (!page.hs && indeling(page).h) page.hs = indeling(page).h.slice();
+  page.panels.splice(i + 1, 0, newPanel());
+  activePanel = i; sel = null; render(); renderSide(); markDirty(); toast(tr('strip.vakken.gesplitst'));
+}
+// Een rand verslepen: de twee vakjes ernaast (of de twee rijen) worden samen even groot als eerst; de rand springt naar ¼, ⅓, ½, ⅔ of ¾.
+const STANDEN = [1 / 4, 1 / 3, 1 / 2, 2 / 3, 3 / 4];
+const springNaar = t => STANDEN.reduce((a, b) => Math.abs(b - t) < Math.abs(a - t) ? b : a);
+let randDrag = null;
+function randBeweeg(pt) {
+  const d = randDrag, page = curPage(), t = springNaar(d.kant === 'v' ? (pt.x - d.van) / (d.tot - d.van) : (pt.y - d.van) / (d.tot - d.van));
+  if (d.kant === 'v') { const rows = clone(blRijen(page)), rij = rows[d.ri], som = rij[d.ci] + rij[d.ci + 1]; if (Math.abs(rij[d.ci] - som * t) < 1e-6) return; rij[d.ci] = som * t; rij[d.ci + 1] = som * (1 - t); page.rows = rows; }
+  else { const hs = (blHoogtes(page) || blRijen(page).map(() => 1)).slice(), som = hs[d.ri] + hs[d.ri + 1]; if (Math.abs(hs[d.ri] - som * t) < 1e-6) return; hs[d.ri] = som * t; hs[d.ri + 1] = som * (1 - t); page.hs = hs; }
+  d.moved = true; render();
+}
+// Randen om te verslepen rond het actieve vakje (alleen in de editor).
+function randGrepen(page, rects, z) {
+  const r = rects[activePanel], pl = vakPlek(page, activePanel); if (!r || !pl) return '';
+  const rows = blRijen(page), uit = [];
+  if (pl.ci > 0) uit.push(['v', pl.ri, pl.ci - 1, rects[activePanel - 1], r]);
+  if (pl.ci < rows[pl.ri].length - 1) uit.push(['v', pl.ri, pl.ci, r, rects[activePanel + 1]]);
+  if (pl.ri > 0) uit.push(['h', pl.ri - 1]); if (pl.ri < rows.length - 1) uit.push(['h', pl.ri]);
+  return uit.map(([k, ri, ci, a, b]) => {
+    let x, y, w = 22 * z, h = 64 * z;
+    if (k === 'v') { x = a.x + a.w + GUTTER / 2; y = r.y + r.h / 2; } else { const boven = rects.find(q => q.ri === ri); x = r.x + r.w / 2; y = boven.y + boven.h + GUTTER / 2; [w, h] = [h, w]; }
+    const pijl = k === 'v' ? `M${f(x - 6 * z)},${f(y)} h${f(12 * z)} M${f(x - 6 * z)},${f(y)} l${f(4 * z)},${f(-4 * z)} M${f(x - 6 * z)},${f(y)} l${f(4 * z)},${f(4 * z)} M${f(x + 6 * z)},${f(y)} l${f(-4 * z)},${f(-4 * z)} M${f(x + 6 * z)},${f(y)} l${f(-4 * z)},${f(4 * z)}`
+      : `M${f(x)},${f(y - 6 * z)} v${f(12 * z)} M${f(x)},${f(y - 6 * z)} l${f(-4 * z)},${f(4 * z)} M${f(x)},${f(y - 6 * z)} l${f(4 * z)},${f(4 * z)} M${f(x)},${f(y + 6 * z)} l${f(-4 * z)},${f(-4 * z)} M${f(x)},${f(y + 6 * z)} l${f(4 * z)},${f(-4 * z)}`;
+    return `<g data-rand="${k}:${ri}:${ci == null ? 0 : ci}" style="cursor:${k === 'v' ? 'ew-resize' : 'ns-resize'}"><title>${esc(tr('strip.vakken.rand'))}</title><rect x="${f(x - w / 2)}" y="${f(y - h / 2)}" width="${f(w)}" height="${f(h)}" rx="${f(Math.min(w, h) / 2)}" fill="#7b61ff" stroke="#fff" stroke-width="${f(3 * z)}"/><path d="${pijl}" stroke="#fff" stroke-width="${f(2.5 * z)}" stroke-linecap="round" fill="none"/></g>`;
+  }).join('');
+}
+function startRand(el, pt) {
+  const [k, ri, ci] = el.dataset.rand.split(':'), rects = layoutRects(curPage());
+  if (k === 'v') { const a = rects.find(q => q.ri === +ri && vakPlek(curPage(), rects.indexOf(q)).ci === +ci), b = rects[rects.indexOf(a) + 1]; randDrag = { kant: k, ri: +ri, ci: +ci, van: a.x, tot: b.x + b.w }; }
+  else { const a = rects.find(q => q.ri === +ri), b = rects.find(q => q.ri === +ri + 1); randDrag = { kant: k, ri: +ri, van: a.y, tot: b.y + b.h }; }
+  snapshot(); randDrag.pt0 = pt;
 }
 // Als een vak een andere maat krijgt, schuiven en schalen we alles mee.
 function syncPanels(page) {
@@ -211,6 +275,7 @@ function pageSVG(i, o = {}) {
     const r = rects[activePanel];
     if (r && !sel && tool === 'select') s += `<rect x="${f(r.x - 7)}" y="${f(r.y - 7)}" width="${f(r.w + 14)}" height="${f(r.h + 14)}" rx="10" fill="none" stroke="#7b61ff" stroke-width="${f(4 / zoom)}" stroke-dasharray="${f(14 / zoom)} ${f(8 / zoom)}" pointer-events="none"/>`;
     const it = selItem(); if (it && rects[sel.pi]) s += overlay(it, rects[sel.pi]);
+    else if (tool === 'select' && !drawing) s += randGrepen(page, rects, 1 / zoom);
   }
   return s + '</svg>';
 }
@@ -347,6 +412,8 @@ function onDown(e) {
   const badge = e.target.closest && e.target.closest('[data-sfxbadge]');
   if (badge) { e.preventDefault(); activePanel = +badge.dataset.sfxbadge; sel = null; render(); showTab('geluid'); SFX.playList(SFX.soundsFor(curPage().panels[activePanel]), 0.05); return; }
   const pt = toPage(e), rects = layoutRects(curPage());
+  const rand = e.target.closest && e.target.closest('[data-rand]');
+  if (rand && tool === 'select') { e.preventDefault(); startRand(rand, pt); stageEl().setPointerCapture(e.pointerId); return; }
   if (tool === 'draw') {
     const pi = panelAt(pt); if (pi < 0) return;
     drawing = { pi, pts: [[pt.x - rects[pi].x, pt.y - rects[pi].y]] }; activePanel = pi;
@@ -383,6 +450,7 @@ function startDrag(mode, e, pt) {
 function onMove(e) {
   if (vingers.has(e.pointerId)) vingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (knijp) { knijpBeweeg(); return; }
+  if (randDrag) { randBeweeg(toPage(e)); return; }
   if (schuif) {
     const dx = e.clientX - schuif.x, dy = e.clientY - schuif.y;
     if (!schuif.moved && Math.hypot(dx, dy) > 8) schuif.moved = true;
@@ -416,6 +484,7 @@ function onMove(e) {
 function onUp(e) {
   vingers.delete(e.pointerId);
   if (knijp) { if (!vingers.size) knijp = null; return; }
+  if (randDrag) { const d = randDrag; randDrag = null; if (d.moved) { markDirty(); renderSide(); } else { past.pop(); updateUndo(); } return; }
   if (schuif) { const s = schuif; schuif = null; if (!s.moved && e.type === 'pointerup') kiesPlek(s.pt); return; }
   if (drawing) {
     const d = drawing; drawing = null;
@@ -468,6 +537,9 @@ function renderSide() {
   switch (tab) {
     case 'vakken': {
       const [W, H] = pageSize();
+      const eigen = curPage().rows || curPage().hs;
+      h += `<h3>${esc(tr('strip.vakken.ditVakje', { nr: vakNr }))}</h3><div class="chips"><button class="chip" data-vak="breder">${esc(tr('strip.vakken.knopBreder'))}</button><button class="chip" data-vak="splits">${esc(tr('strip.vakken.knopSplits'))}</button>`
+        + (eigen ? `<button class="chip" data-vak="gelijk">${esc(tr('strip.vakken.knopGelijk'))}</button>` : '') + `</div><p class="note">${esc(tr('strip.vakken.uitlegMaat'))}</p>`;
       h += `<h3>${esc(tr('strip.vakken.hoeveel'))}</h3><div class="grid layout-pick">` + LAYOUTS.map(L => {
         const rects = layoutRects({ layout: L.id });
         return `<div class="pal ${curPage().layout === L.id ? 'sel' : ''}" data-layout="${L.id}">${mini(`0 ${HEADER - 20} ${W} ${H - HEADER + 20}`, rects.map(r => `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="#fff" stroke="${OL}" stroke-width="22"/>`).join(''))}<span>${esc(tr('strip.vakken.aantal', { aantal: rects.length }))}</span></div>`;
@@ -663,7 +735,13 @@ function onSideClick(e) {
   const t = e.target.closest('button, [data-layout], [data-pp], [data-ap], [data-apose], [data-oopt], [data-bkind], [data-bg]'); if (!t) return;
   const d = t.dataset;
   if (d.tab) { showTab(d.tab); return; }
-  if (d.layout) { snapshot(); curPage().layout = d.layout; const n = layoutRects(curPage()).length; if (activePanel >= n) activePanel = 0; if (sel && sel.pi >= n) sel = null; render(); renderSide(); markDirty(); return; }
+  if (d.layout) { snapshot(); curPage().layout = d.layout; delete curPage().rows; delete curPage().hs; const n = layoutRects(curPage()).length; if (activePanel >= n) activePanel = 0; if (sel && sel.pi >= n) sel = null; render(); renderSide(); markDirty(); return; }
+  if (d.vak) {
+    if (d.vak === 'breder') vakBreder(activePanel);
+    else if (d.vak === 'splits') vakSplitsen(activePanel);
+    else { snapshot(); delete curPage().rows; delete curPage().hs; const n = layoutRects(curPage()).length; if (activePanel >= n) activePanel = 0; sel = null; render(); renderSide(); markDirty(); }
+    return;
+  }
   if (d.sletter) { if (stripLetter() === d.sletter) return; snapshot(); strip.font = d.sletter; Letters.laad(d.sletter).then(() => { render(); renderSide(); }); render(); renderSide(); markDirty(); toast(tr('strip.letters.anders')); return; }
   if (d.orient) { if (strip.orient === d.orient) return; snapshot(); strip.orient = d.orient; zoomFit = true; render(); renderSide(); markDirty(); return; }
   if (d.ster) { zetFavoriet(d.ster); return; }

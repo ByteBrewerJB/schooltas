@@ -355,11 +355,21 @@
         "one": "{aantal} vak",
         "other": "{aantal} vakken"
       },
+      "alBreed": "Dit vakje is al zo breed als de hele rij.",
       "blad": "Blad",
+      "breder": "↔ Het vakje is breder. Alles van het buurvakje staat er nu in.",
+      "ditVakje": "Vakje {nr}",
       "geenZorgen": "Geen zorgen: als je minder vakjes kiest, blijft alles bewaard. Kies je weer meer, dan komt het terug.",
+      "gesplitst": "✂ Nu zijn het twee vakjes.",
       "hoeveel": "Hoeveel vakjes?",
+      "knopBreder": "↔ Breder",
+      "knopGelijk": "↺ Weer zoals eerst",
+      "knopSplits": "✂ In tweeën",
       "liggend": "📃 Liggend",
-      "staand": "📄 Staand"
+      "rand": "Sleep om de vakjes breder of smaller te maken",
+      "staand": "📄 Staand",
+      "teVeel": "Er passen niet meer dan {aantal} vakjes op een blad.",
+      "uitlegMaat": "Breder: het vakje neemt het vakje ernaast erbij. Of sleep de paarse knopjes tussen de vakjes."
     },
     "vraag": {
       "ja": "Ja",
