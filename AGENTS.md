@@ -8,7 +8,9 @@
   de deploy draait die check ook en stopt als er iets gevonden wordt.
 - `data/` is gebruikersdata en bevat geheimen: nooit committen, nooit overschrijven zonder back-up.
 - Verwijderen = naar de `prullenbak/` van de app, nooit echt weg.
-- Deployen alleen met `deploy/deploy.py` (of het School-menu) en na akkoord van de eigenaar.
+- **Na elke commit op `main` direct deployen** met `python deploy/deploy.py --ja` (dat houdt ontwikkelen
+  eenvoudig). De publiek-check, een back-up vooraf en automatisch terugdraaien zitten erin. Mislukt de
+  deploy, stop dan en meld het aan de eigenaar. Geen git-hook hiervoor: de ontwikkelaar doet het zelf.
   Credentials staan in de private beheermap uit de configuratie, nooit in deze repo.
 - Documentatie bijwerken bij elke wijziging aan API, opslag, configuratie of deploy (`docs/`).
 

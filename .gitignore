@@ -3,6 +3,7 @@ data/
 
 # Node / OS / editors
 node_modules/
+__pycache__/
 *.log
 *.tmp
 .DS_Store
