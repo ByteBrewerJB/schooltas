@@ -191,7 +191,9 @@ const server = http.createServer(async (req, res) => {
     }
     return serveStatic(res, START, p);
   } catch (e) {
-    if (e.status) return send(res, e.status, { error: foutTekst(I18N, taal, e), ...(e.extra || {}) });
+    // Alleen eigen, vertaalde meldingen (Fout met sleutel) gaan naar de browser; andere fouten alleen in het log.
+    if (e.status && e.sleutel) return send(res, e.status, { error: foutTekst(I18N, taal, e), ...(e.extra || {}) });
+    if (e.status) { console.error(e); return send(res, e.status, { error: I18N.tr(taal, 'server.fout.intern'), ...(e.extra || {}) }); }
     console.error(e); // de details alleen in het log, niet naar de browser
     send(res, 500, { error: I18N.tr(taal, 'server.fout.intern') });
   }
