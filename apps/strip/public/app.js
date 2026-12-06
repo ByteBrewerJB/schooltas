@@ -805,6 +805,7 @@ async function showGallery() {
       <div class="info"><div class="t">${esc(s.title || 'Zonder titel')}</div><div class="d">${fmt(s.updated)}${s.pages > 1 ? ` · ${s.pages} bladen` : ''}</div></div>
       <div class="acts"><button data-open="${s.id}">✏️ Verder</button><button data-copy="${s.id}">📄 Kopie</button><button data-delete="${s.id}" data-title="${esc(s.title || 'Zonder titel')}">🗑️</button></div>
     </div>`).join('');
+  if (window.Nieuws) Nieuws.kijk(); // terug op "Mijn strips": nu mag het nieuws komen
 }
 async function onGalleryClick(e) {
   const t = e.target.closest('[data-new],[data-open],[data-copy],[data-delete]'); if (!t) return;
@@ -864,6 +865,63 @@ async function showWho() {
     location.href = '../';
   };
 }
+// Wat is er nieuw? Niet midden in het tekenen: alleen vanzelf op "Mijn strips" (of net na een
+// update, zie hieronder); in de editor krijgt de knop terug een rood stipje.
+const dialoogOpen = () => !!document.querySelector('.modal:not(.hidden), .kijker:not(.dicht), .nws-overlay');
+let naUpdate = false; // net stilletjes ververst vanwege een nieuwe versie: dan mag het nieuws meteen komen
+function koppelNieuws() {
+  if (!window.Nieuws) return;
+  Nieuws.koppel({
+    knoppen: () => [$('#naarSchool'), $('#btnHome')],
+    magTonen: () => { if (naUpdate) { naUpdate = false; return true; } return !$('#gallery').classList.contains('hidden') && !dialoogOpen(); },
+    opNieuweVersie: () => { if (!nieuweVersie) { nieuweVersie = true; probeerVerversen(); } return true; },
+  });
+}
+
+/* ---- nieuwe versie live: eerst opslaan, dan stilletjes verversen ---- */
+// We wachten op een rustig moment (niet slepen of tekenen, geen venster open, niet aan het typen,
+// een paar tellen niets gedaan of het tabblad is weg), slaan op via de gewone weg en verversen pas
+// als dat gelukt is. Na het verversen staat alles weer op dezelfde plek (zie herstelNaUpdate).
+let nieuweVersie = false, laatsteActie = Date.now();
+['pointerdown', 'pointermove', 'keydown', 'input', 'wheel'].forEach(t => window.addEventListener(t, () => { laatsteActie = Date.now(); }, { capture: true, passive: true }));
+function rustigMoment() {
+  if (drag || drawing || palDrag || saving || dialoogOpen() || webSearch.busy) return false;
+  const a = document.activeElement, typt = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+  const stil = Date.now() - laatsteActie;
+  if (document.visibilityState === 'hidden') return !typt || stil > 3000;
+  return stil > (typt ? 15000 : 4000);
+}
+async function probeerVerversen() {
+  if (!rustigMoment()) { setTimeout(probeerVerversen, 2000); return; }
+  if (strip && dirty) {
+    await save();
+    if (dirty) { setTimeout(probeerVerversen, 10000); return; } // opslaan mislukt (of meteen weer iets veranderd): later opnieuw
+    if (!rustigMoment()) { setTimeout(probeerVerversen, 2000); return; }
+  }
+  if (strip) {
+    const sc = $('.stage-scroll'), tb = $('.tabbody');
+    sessionStorage.setItem('strip-na-update', JSON.stringify({ id: strip.id, pageIdx, activePanel, tab, lastTab, zoom, zoomFit, sx: sc ? sc.scrollLeft : 0, sy: sc ? sc.scrollTop : 0, ty: tb ? tb.scrollTop : 0 }));
+  } else {
+    const g = $('.gallery-main'); sessionStorage.setItem('strip-na-update', JSON.stringify({ gy: g ? g.scrollTop : 0 }));
+  }
+  location.reload();
+}
+// Na het verversen: dezelfde strip, hetzelfde blad, vakje, tabblad en scrollplek.
+function herstelNaUpdate() {
+  let na = null; try { na = JSON.parse(sessionStorage.getItem('strip-na-update') || 'null'); } catch { }
+  sessionStorage.removeItem('strip-na-update');
+  if (!na) return;
+  naUpdate = true;
+  if (na.id && strip && strip.id === na.id) {
+    pageIdx = clamp(na.pageIdx | 0, 0, strip.pages.length - 1); activePanel = na.activePanel | 0;
+    zoomFit = na.zoomFit !== false; if (!zoomFit && na.zoom) zoom = na.zoom;
+    lastTab = na.lastTab || lastTab; tab = na.tab === 'aanpassen' ? lastTab : (na.tab || tab);
+    render(); renderSide();
+    requestAnimationFrame(() => { const sc = $('.stage-scroll'), tb = $('.tabbody'); if (sc) { sc.scrollLeft = na.sx || 0; sc.scrollTop = na.sy || 0; } if (tb) tb.scrollTop = na.ty || 0; });
+  } else if (na.gy != null) {
+    requestAnimationFrame(() => { const g = $('.gallery-main'); if (g) g.scrollTop = na.gy; });
+  }
+}
 function init() {
   showWho();
   const st = $('#stage');
@@ -907,7 +965,9 @@ function init() {
   window.addEventListener('keydown', onKey);
   window.addEventListener('beforeunload', e => { if (dirty) { save(); e.preventDefault(); e.returnValue = ''; } });
   const m = /strip=([a-z0-9]+)/.exec(location.hash);
-  if (m) api('GET', 'api/strips/' + m[1]).then(s => openStrip(s)).catch(showGallery); else showGallery();
+  const klaar = () => { herstelNaUpdate(); koppelNieuws(); };
+  if (m) api('GET', 'api/strips/' + m[1]).then(s => { openStrip(s); klaar(); }).catch(() => showGallery().then(klaar));
+  else showGallery().then(klaar);
 }
 init();
 

@@ -19,6 +19,20 @@ const APPS_DIR = path.join(ROOT, 'apps');
 const ID_RE = /^[a-z][a-z0-9-]{1,30}$/;
 fs.mkdirSync(DATA, { recursive: true });
 
+// Versie van wat de browser krijgt (startscherm, apps, nieuws). Verandert na een deploy; een open
+// startscherm merkt dat via /api/nieuws en ververst zichzelf.
+const VERSIE = (() => {
+  const h = require('crypto').createHash('sha1');
+  const loop = d => {
+    for (const n of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const f = path.join(d, n.name);
+      if (n.isDirectory()) loop(f); else if (n.isFile()) h.update(path.relative(ROOT, f) + '|').update(fs.readFileSync(f));
+    }
+  };
+  try { loop(START); loop(APPS_DIR); } catch (e) { h.update(String(Date.now())); }
+  return h.digest('hex').slice(0, 12);
+})();
+
 // Apps uit het register laden. Een app = map apps/<id>/ met public/ (browser) en
 // optioneel api.js (server). Zie AGENTS.md, "Een nieuwe app toevoegen".
 const registry = JSON.parse(fs.readFileSync(path.join(APPS_DIR, 'apps.json'), 'utf8'));
@@ -88,7 +102,7 @@ async function schoolApi(req, res, parts, s) {
   if (a === 'nieuws') {
     // Wat er nieuw is voor wie er ingelogd is (een meekijkende ouder ziet zijn eigen lijst).
     if (!s) return send(res, 401, { error: 'Eerst inloggen' });
-    if (!b && req.method === 'GET') return send(res, 200, { berichten: nieuws.voor(s.gebruiker) });
+    if (!b && req.method === 'GET') return send(res, 200, { berichten: nieuws.voor(s.gebruiker), versie: VERSIE, rol: s.gebruiker.rol, meekijken: !!s.als });
     if (b === 'gezien' && req.method === 'POST') { const j = await json(req); nieuws.markeer(s.gebruiker, Array.isArray(j.ids) ? j.ids.map(String) : []); return send(res, 200, { ok: true }); }
   }
   if (a === 'ouders') {
@@ -113,7 +127,7 @@ const server = http.createServer(async (req, res) => {
     const p = decodeURIComponent(url.pathname);
     if (p === '/health') {
       for (const a of apps.values()) if (a.server && a.server.healthy) a.server.healthy();
-      return send(res, 200, { ok: true, apps: [...apps.keys()] });
+      return send(res, 200, { ok: true, versie: VERSIE, apps: [...apps.keys()] });
     }
     const s = auth.sessie(req);
     if (p.startsWith('/api/')) return await schoolApi(req, res, p.slice(5).split('/').filter(Boolean), s);
