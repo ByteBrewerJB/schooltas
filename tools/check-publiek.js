@@ -60,11 +60,12 @@ const vondsten = [];
 const bestanden = git('ls-files', '--cached', '--others', '--exclude-standard', '-z').split('\0').filter(Boolean);
 // Afbeeldingen kun je niet op tekst controleren. Screenshots in docs/img/ mogen daarom alleen van het
 // demo-script komen (tools/screenshots.js, verzonnen namen); de metadata van elk plaatje wordt wel doorzocht.
+// Geluiden (mp3) zijn ook binair: daarvan alleen de bestandsnaam en de metadata.
 const DEMO_FOTOS = (() => { try { return new Set([...fs.readFileSync(path.join(REPO, 'tools', 'screenshots.js'), 'utf8').matchAll(/foto\('([\w-]+)'\)/g)].map(m => m[1])); } catch { return new Set(); } })();
 for (const f of bestanden) {
   const vol = path.join(REPO, f);
   if (!fs.existsSync(vol)) continue;
-  if (/\.(png|jpg|jpeg|gif|webp|ico)$/i.test(f)) {
+  if (/\.(png|jpg|jpeg|gif|webp|ico|mp3)$/i.test(f)) {
     zoek(f, '(bestandsnaam)', vondsten);
     const m = /^docs\/img\/([\w-]+)\.png$/.exec(f);
     if (/^docs\//.test(f) && !(m && DEMO_FOTOS.has(m[1]))) vondsten.push(`${f}: afbeelding in docs/ die niet door tools/screenshots.js (demo-gegevens) gemaakt is`);

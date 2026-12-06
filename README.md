@@ -39,8 +39,8 @@ Alle documentatie: [docs/README.md](docs/README.md).
 
 ## Techniek in het kort
 
-- Node.js (18 of nieuwer), **geen npm-pakketten**; alle tekeningen zijn eigen SVG, muziek en geluid
-  worden live gemaakt (Web Audio)
+- Node.js (18 of nieuwer), **geen npm-pakketten**; alle tekeningen zijn eigen SVG, muziek en de meeste
+  geluiden worden live gemaakt (Web Audio); een paar geluiden zijn vrije opnames (CC0)
 - Draait als Docker-container op een eigen server, achter Traefik, alleen bereikbaar op het thuisnetwerk
 - Alle eigen gegevens (server, domein, namen van kinderen en ouders) staan in `config/school.config.json`,
   dat **niet** in Git staat. Begin met het voorbeeld:

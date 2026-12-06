@@ -1,5 +1,6 @@
 /* Stripmaker – geluidseffecten.
-   Alle geluidjes worden live in de browser gemaakt (geen geluidsbestanden).
+   De meeste geluidjes worden live in de browser gemaakt (Web Audio). Een paar die je moeilijk kunt
+   namaken (dieren, lachen, juichen, donder, water, vuur, natuur) zijn echte opnames (CC0, zie geluiden/BRONNEN.md).
    SFX.suggest(vakje) bedenkt welke geluiden bij een vakje passen; het kind kan dat daarna zelf veranderen. */
 (function () {
 'use strict';
@@ -91,6 +92,53 @@ const S = {
   onderwater: { n: 'Onderwater', e: '🐠', amb: 1, p: 2, f: (o, t) => { N(o, t, 2.4, 0.2, { a: 0.6, r: 0.6, filt: { f: 250 } }); for (let i = 0; i < 3; i++) T(o, t + rnd(0, 1.8), 'sine', [[0, rnd(300, 500)], [0.08, rnd(900, 1300)]], 0.09, 0.12, { perc: 1 }); } },
 };
 
+// ---------- echte opnames ----------
+// Deze geluiden zijn echte opnames uit geluiden/*.mp3. Zolang een opname nog laadt, of als hij niet te laden is,
+// klinkt het zelfgemaakte geluid hierboven. v = volume, x = hoe vaak achter elkaar (s = tussenpauze),
+// p = hoeveel de toonhoogte elke keer een beetje anders is.
+const OPNAME = {
+  woef: { v: 0.9 }, miauw: { v: 1 }, brul: { v: 0.9 }, oehoe: { v: 0.8 }, kwak: { v: 0.9, x: 2, s: 0.32, p: 0.05 },
+  tjilp: { v: 0.55, x: 3, s: 0.13, p: 0.12 }, lachen: { v: 0.9 }, juichen: { v: 0.8 }, applaus: { v: 0.8 },
+  donder: { v: 1 }, plons: { v: 0.9 }, knisper: { v: 0.7 },
+  vogels: { v: 0.5 }, golven: { v: 0.6 }, regen: { v: 0.6 }, krekels: { v: 0.9 }, wind: { v: 0.6 },
+};
+const BASIS = 'geluiden/', ruw = {}, buf = {};
+// In het losse filmpje (zonder server) staan de opnames die nodig zijn in window.SFX_OPNAMES (data-URL's).
+const bronVan = id => window.SFX_OPNAMES ? window.SFX_OPNAMES[id] : BASIS + id + '.mp3';
+// Meteen downloaden (dat mag zonder geluid aan), pas omzetten als er geluid aan gaat.
+for (const id of Object.keys(OPNAME)) if (bronVan(id)) ruw[id] = fetch(bronVan(id)).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).catch(() => null);
+let laden = null;
+function laadOpnames() {
+  if (laden) return laden;
+  const { ctx } = A;
+  laden = Promise.all(Object.keys(ruw).map(id => ruw[id].then(ab => ab && new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej))).then(b => { if (b) buf[id] = b; }).catch(() => {})));
+  laden.klaar = false; laden.then(() => { laden.klaar = true; });
+  return laden;
+}
+const isOpname = id => !!(OPNAME[id] && buf[id]);
+function speelOpname(id, out, t) {
+  const o = OPNAME[id], { ctx } = A;
+  for (let i = 0; i < (o.x || 1); i++) {
+    const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf[id];
+    if (o.p) s.playbackRate.value = 1 + rnd(-o.p, o.p);
+    g.gain.value = o.v; s.connect(g); g.connect(out); s.start(t + i * (o.s || 0));
+  }
+}
+// Eén geluid laten klinken op tijdstip t: de opname als die er is, anders het zelfgemaakte geluid.
+const klink = (id, out, t) => isOpname(id) ? speelOpname(id, out, t) : S[id].f(out, t);
+const duur = id => isOpname(id) ? buf[id].duration + ((OPNAME[id].x || 1) - 1) * (OPNAME[id].s || 0) : S[id].d;
+const periode = id => isOpname(id) ? Math.max(1, buf[id].duration - 1.6) : S[id].p; // achtergrond: stukjes overlappen in de fade
+// Voor het losse filmpje: de opnames die deze geluiden nodig hebben, als script.
+async function ingebakken(ids) {
+  const uit = {};
+  for (const id of new Set(ids)) if (OPNAME[id] && ruw[id]) {
+    const ab = await ruw[id]; if (!ab) continue;
+    let b = ''; const u8 = new Uint8Array(ab); for (let i = 0; i < u8.length; i += 0x8000) b += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+    uit[id] = 'data:audio/mpeg;base64,' + btoa(b);
+  }
+  return 'window.SFX_OPNAMES=' + JSON.stringify(uit) + ';';
+}
+
 // ---------- slim voorstel ----------
 const SCENE = { heuvels: 'vogels', park: 'vogels', speeltuin: 'vogels', boerderij: 'vogels', bos: 'vogels', jungle: 'vogels', zee: 'golven', strand: 'golven', bergen: 'wind', woestijn: 'wind', kasteelberg: 'wind', ruimte: 'ruimte', onderwater: 'onderwater', nacht: 'krekels', stad: 'stad', straat: 'stad', regen: 'regen' };
 const OBJ = { knal: 'boem', bliksem: 'donder', ufo: 'ufo', raket: 'raket', auto: 'vroem', bus: 'toet', fiets: 'ding', boot: 'toet', vliegtuig: 'vliegtuig', toverstaf: 'pling', glans: 'pling', ster: 'pling', idee: 'pling', hart: 'hartjes', hartjes: 'hartjes', muziek: 'muziek', zzz: 'snurk', kampvuur: 'knisper', cadeau: 'tada', taart: 'tada', schatkist: 'tada', voetbal: 'boing', strandbal: 'boing', duizelig: 'boing', snel: 'zoef', stof: 'zoef', zwaard: 'zwaard', telefoon: 'ding', vraag: 'huh', regenwolk: 'regen', zweet: 'oeps', uitroep: 'schrik', boos: 'brul' };
@@ -130,30 +178,41 @@ function suggest(panel) {
 const soundsFor = panel => Array.isArray(panel.sfx) ? panel.sfx.filter(id => S[id]) : suggest(panel);
 
 // ---------- afspelen ----------
-let group = null, ambTimer = null;
+let group = null, ambTimer = null, beurt = 0;
 function stopAll() {
+  beurt++;
   if (ambTimer) clearInterval(ambTimer); ambTimer = null;
   if (group && A) { const g = group, t = A.ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.25); setTimeout(() => g.disconnect(), 400); }
   group = null;
 }
 function newGroup() { stopAll(); ac(); group = A.ctx.createGain(); group.connect(A.out); return group; }
+// Eerst (heel even) wachten tot de opnames klaar zijn, zodat je niet de ene keer de nagemaakte en de andere keer de echte hoort.
+function straks(fn) {
+  ac(); const p = laadOpnames(); if (p.klaar) return fn();
+  const mijn = ++beurt; Promise.race([p, new Promise(r => setTimeout(r, 1500))]).then(() => { if (mijn === beurt) fn(); });
+}
 function play(id) { // één geluid (om te luisteren)
-  if (!S[id]) return; const g = newGroup(), t = A.ctx.currentTime + 0.03;
-  if (S[id].amb) { for (let k = 0; k < Math.ceil(4 / S[id].p); k++) S[id].f(g, t + k * S[id].p); }
-  else { S[id].f(g, t); MUSIC.duck(S[id].d); }
+  if (!S[id]) return;
+  straks(() => {
+    const g = newGroup(), t = A.ctx.currentTime + 0.03;
+    if (S[id].amb) { const p = periode(id); for (let k = 0; k < Math.ceil(4 / p); k++) klink(id, g, t + k * p); }
+    else { klink(id, g, t); MUSIC.duck(duur(id)); }
+  });
 }
 function playList(ids, delay = 0.35) { // alles van een vakje: achtergrondgeluid blijft doorgaan, de rest één voor één
   ids = (ids || []).filter(id => S[id]); if (!ids.length) { stopAll(); return; }
-  const g = newGroup(), t0 = A.ctx.currentTime + delay;
-  let t = t0, total = 0;
-  for (const id of ids.filter(id => !S[id].amb)) { S[id].f(g, t); t += S[id].d + 0.15; total += S[id].d + 0.15; }
-  if (total) setTimeout(() => group === g && MUSIC.duck(total), delay * 1000);
-  const ambs = ids.filter(id => S[id].amb);
-  if (ambs.length) {
-    const next = {}; ambs.forEach(id => next[id] = t0 - 0.2);
-    const tick = () => { if (group !== g) return; for (const id of ambs) while (next[id] < A.ctx.currentTime + 1) { S[id].f(g, Math.max(next[id], A.ctx.currentTime)); next[id] += S[id].p; } };
-    tick(); ambTimer = setInterval(tick, 250);
-  }
+  straks(() => {
+    const g = newGroup(), t0 = A.ctx.currentTime + delay;
+    let t = t0, total = 0;
+    for (const id of ids.filter(id => !S[id].amb)) { klink(id, g, t); t += duur(id) + 0.15; total += duur(id) + 0.15; }
+    if (total) setTimeout(() => group === g && MUSIC.duck(total), delay * 1000);
+    const ambs = ids.filter(id => S[id].amb);
+    if (ambs.length) {
+      const next = {}; ambs.forEach(id => next[id] = t0 - 0.2);
+      const tick = () => { if (group !== g) return; for (const id of ambs) while (next[id] < A.ctx.currentTime + 1) { klink(id, g, Math.max(next[id], A.ctx.currentTime)); next[id] += periode(id); } };
+      tick(); ambTimer = setInterval(tick, 250);
+    }
+  });
 }
 // ---------- pakketten ----------
 // Een pakket (pakketten/*.js) kan geluiden toevoegen (zelfde vorm als hierboven, met SFX.bouw) en zeggen
@@ -162,5 +221,5 @@ const KLANK = {};
 function voegToe(id, g) { if (!S[id]) S[id] = g; }
 function klankBij(sleutel, wat) { KLANK[sleutel] = wat; }
 const bouw = { T, N, hz, rnd, filt };
-window.SFX = { get LIST() { return Object.keys(S).map(id => ({ id, n: S[id].n, e: S[id].e, amb: !!S[id].amb })); }, get: id => S[id], suggest, soundsFor, play, playList, stop: stopAll, voegToe, klankBij, bouw };
+window.SFX = { get LIST() { return Object.keys(S).map(id => ({ id, n: S[id].n, e: S[id].e, amb: !!S[id].amb })); }, get: id => S[id], suggest, soundsFor, play, playList, stop: stopAll, voegToe, klankBij, bouw, ingebakken };
 })();

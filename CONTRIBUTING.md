@@ -28,7 +28,8 @@ staat stap voor stap in [AGENTS.md](AGENTS.md).
    uiterlijk). Een *soort* spel (rekenen oefenen, een geheugenspel) mag natuurlijk, maar bedenk het zelf.
    Gebruik alleen plaatjes, geluiden en lettertypes die je zelf maakt of die een vrije licentie hebben, en
    zet die licentie erbij.
-3. **Geen npm-pakketten.** Alleen ingebouwde Node.js-modules; tekeningen zijn SVG, geluid is Web Audio.
+3. **Geen npm-pakketten.** Alleen ingebouwde Node.js-modules; tekeningen zijn SVG, geluid is Web Audio
+   (plus een paar CC0-opnames, zie `apps/strip/public/geluiden/BRONNEN.md`).
    Zo blijft het klein, veilig en makkelijk zelf te hosten.
 4. **Doe alsof alles openbaar is** (dat is het ook). Geen echte namen, IP-adressen, domeinen, e-mailadressen
    of wachtwoorden in Git. Eigen waarden horen in `config/school.config.json`, dat niet in Git staat.

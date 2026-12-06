@@ -109,7 +109,7 @@ muziek en geluidjes. Pijltjes of de knoppen onderaan gaan verder.
 ## Achter de schermen
 
 - Browserkant in `apps/strip/public/`: `art.js` (alle tekeningen), `app.js` (editor), `kijker.js`
-  (bekijken, ook gebruikt in het filmpje), `music.js` en `sfx.js` (muziek en geluid, gemaakt met Web Audio).
+  (bekijken, ook gebruikt in het filmpje), `music.js` en `sfx.js` (muziek en geluid, gemaakt met Web Audio) en `geluiden/` (een paar echte opnames).
 - Serverkant: `apps/strip/api.js` (strips en plaatjes per kind in `data/strip/<kind>/`), `mailer.js`
   (eigen SMTP, geen pakketten) en `webimages.js` (plaatjes zoeken).
 - Letters: `../letters.js` (gedeeld met het startscherm). Voor het plaatje, de print en het filmpje gaan de
@@ -117,3 +117,17 @@ muziek en geluidjes. Pijltjes of de knoppen onderaan gaan verder.
   niet kan gebruiken.
 - Komt er een nieuwe versie online terwijl de editor openstaat, dan slaat de Stripmaker op een rustig
   moment eerst op en ververst dan stilletjes; de strip, het blad en het vakje staan daarna weer klaar.
+
+## Muziek en geluid
+
+- **Muziek** (`music.js`) wordt live gespeeld met Web Audio: twee licht verstemde oscillators voor een vollere klank,
+  een speeldoos/klokje met FM, een warme akkoordlaag, stereo, een zelfgemaakte galm en echo in de maat. Een
+  liedje is 4 maten; elke ronde verandert er iets (klokje erbij, ander instrument, roffel), na 4 rondes begint het opnieuw.
+- **Geluidjes** (`sfx.js`) zijn meestal ook Web Audio. Wat je moeilijk kunt namaken is een echte opname:
+  woef, miauw, brul, oehoe, kwak, tjilp, lachen, juichen, applaus, donder, plons, knisper en de achtergronden
+  vogels, golven, regen, krekels en wind. Die staan in `public/geluiden/*.mp3` (CC0, bronnen in
+  [`BRONNEN.md`](../../apps/strip/public/geluiden/BRONNEN.md)). Lukt het laden niet, dan klinkt het zelfgemaakte geluid.
+- Een opname toevoegen: alleen **CC0**, kort, mono mp3 rond 64 kbit/s (achtergrond: stereo, ca. 14 s met
+  1,5 s fade in en uit), luidheid gelijk trekken (bijvoorbeeld `ffmpeg ... -af loudnorm=I=-16`), een regel in
+  `OPNAME` in `sfx.js` en een regel in `BRONNEN.md`. De id blijft gelijk aan het bestaande geluid.
+- In het **filmpje** gaan alleen de opnames mee die in de strip gebruikt worden (`SFX.ingebakken`).
