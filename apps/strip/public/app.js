@@ -811,7 +811,7 @@ function animMini(it, id) {
   return `<div class="animmini ${kl}" style="--s:64px;--pw:120px;--r0:-90px;--r1:90px;--rt:2.4s;--u0:70px;--u1:-70px"><div class="bw"><div class="b0"><div class="b1"><div class="b2"><div class="b3"><div class="b4">${dingPlaatje(it)}</div></div></div></div></div></div></div>`;
 }
 function beweegGroep(it) {
-  const T = k => tr('strip.anim.' + k), v = ANIM.voor(it, it.type === 'object' ? getArt(it).svg : ''), aan = (it.anim || []).filter(id => ANIM.LIJST[id]);
+  const T = k => tr('strip.anim.' + k), v = ANIM.voor(it, ['object', 'person', 'animal'].includes(it.type) ? getArt(it).svg : ''), aan = (it.anim || []).filter(id => ANIM.LIJST[id]);
   const tegel = id => keuze(['anim', id], animMini(it, id), T(id), aan.includes(id));
   return { id: 'beweging', ic: '✨', n: T('groep'), html: () =>
     (beweegt() ? '' : `<button class="bigbtn yellow beweegaan" data-act2="beweegAan" data-zeg="${esc(T('zetAan'))}">✨ ${esc(T('zetAan'))}</button><p class="note">${esc(T('uitleg'))}</p>`)

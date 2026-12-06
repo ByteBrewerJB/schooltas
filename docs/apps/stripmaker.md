@@ -312,6 +312,12 @@ Bewegen staat **standaard uit**; het kind kiest het zelf, op twee plekken:
 - **Bewegende delen**: heeft een tekening iets dat zelf kan bewegen, dan staat dat vooraan: bij een auto
   **Wielen draaien**, bij een politieauto ook **Zwaailicht**, bij een kaars **Vlammen**, bij een huis **Rook**.
   Alleen wat er nu in de tekening zit krijgt een knop (een kaars die uit is heeft geen vlam).
+- **Mensen en dieren**: een persoon kan **lopen** (benen en armen), **zwaaien**, **juichen**, **knikken** en
+  **knipperen** met de ogen. Een dier kan **kwispelen**, lopen en knikken; zwaaien als het in de houding
+  Zwaaien staat. Het werkt in elke houding: de beweging gaat uit van hoe de armen en benen dan staan.
+  Wie iets vasthoudt (een gitaar, een microfoon) beweegt de armen niet los.
+- **Publiek** (bij Muziek en bij Personen): een zaal vol mensen van achteren, voor onderaan in een vakje. Kies
+  wat ze doen (kijken, juichen, klappen) en laat ze **klappen en juichen** of **dansen**.
 - **De plek beweegt**: kan de achtergrond van een vakje bewegen (wolken drijven, sterren twinkelen, de molen
   draait, het publiek danst), dan staat bovenaan bij **Plek** de knop **✨ Laat de plek bewegen**.
 - **Weer per vakje**: bij **Plek** staat de groep **Weer** met sneeuw, regen, sterren, blaadjes, bubbels en
@@ -335,7 +341,8 @@ als zonder. `D(naam, svg, [x, y])` geeft een draaipunt mee (de wijzers van een k
 geeft elk stukje een volgnummer zodat ze niet gelijk bewegen (lampjes), en `X(knop, svg)` is een extraatje
 dat je alleen ziet als dat deel beweegt (spaken in een draaiend wiel, rook uit de schoorsteen).
 `ANIM.DEEL` zegt welke knop welke stukjes laat bewegen, `ANIM.ONDERDELEN` welke delen elke tekening en elke
-achtergrond heeft. De test tekent alles in alle opties en faalt als die lijst niet klopt met de tekeningen,
+achtergrond heeft; `ANIM.LIJF` doet hetzelfde voor armen, benen, poten, hoofd, ogen en staart (de groepen
+`d-arml`, `d-beenr`, `d-hoofd`... uit `person` en `animal` in `art.js`, elk met een vast draaipunt). De test tekent alles in alle opties en faalt als die lijst niet klopt met de tekeningen,
 als een stukje bij geen knop hoort of als een extraatje ook stilstaand te zien is. Een vakje bewaart
 `leef: true` als de plek beweegt.
 

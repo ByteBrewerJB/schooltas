@@ -106,11 +106,16 @@ const LIJST = {
 const DEEL = {
   wielen: ['wiel'], zwaailicht: ['zwaai'], lampjes: ['lamp'], vlammen: ['vlam', 'vlamo'], licht: ['licht'], wapper: ['vlag'], waai: ['blad'],
   stralen: ['straal'], wijzers: ['wijzer', 'wijzer2'], druppel: ['drup'], bubbel: ['bel'], rook: ['pluim'], glinster: ['glim'],
-  geluid: ['toon', 'noot', 'boem'], dans: ['dans'], golven: ['golf'],
+  geluid: ['toon', 'noot', 'boem'], dans: ['dans'], golven: ['golf'], klap: ['klapl', 'klapr'],
   // alleen in achtergronden
   wolken: ['wolk'], sterren: ['ster'], zon: ['zon'], sneeuw: ['sneeuw'], regen: ['regen'], wieken: ['wiek'],
 };
 for (const [id, deel] of Object.entries(DEEL)) LIJST[id] = { laag: 'd:' + id, deel };
+// Het lijf van personen en dieren: armen, benen en poten, het hoofd, de ogen en de staart (de namen komen uit
+// person en animal in art.js; bij juichen doet de rechterarm ook mee). Zwaaien en juichen gebruiken allebei de armen, dus daarvan kan er één tegelijk.
+const LIJF = { zwaai: ['armr'], juich: ['arml'], loop: ['beenl', 'beenr', 'pootv', 'poota'], knik: ['hoofd'], knipper: ['lid'], kwispel: ['staart'] };
+const LIJFLAAG = { zwaai: 'arm', juich: 'arm', loop: 'been', knik: 'hoofd', knipper: 'oog', kwispel: 'staart' };
+for (const [id, deel] of Object.entries(LIJF)) LIJST[id] = { laag: LIJFLAAG[id], deel };
 // Welke delen elke tekening heeft (in minstens één van zijn opties). Staat een tekening er niet in, dan heeft hij geen
 // bewegende delen. De test (tools/test-anim.js) tekent alles en controleert dat deze lijst klopt, in beide richtingen.
 // Bij een achtergrond (s:...) gaan alle delen samen aan met één knop: "de plek beweegt".
@@ -124,7 +129,7 @@ const ONDERDELEN = {
   'o:zzz': ['dans'], 'o:hartjes': ['dans'], 'o:zweet': ['druppel'], 'o:idee': ['licht'], 'o:glans': ['glinster'],
   'o:kerstboom': ['lampjes'], 'o:kaars': ['vlammen', 'licht'], 'o:rendier': ['licht'], 'o:vuurpijl': ['vlammen', 'glinster'],
   'o:vuurwerkfontein': ['vlammen', 'licht', 'glinster'], 'o:kinderchampagne': ['bubbel'], 'o:klok': ['wijzers', 'licht'], 'o:jaarballonnen': ['dans'],
-  'o:drumstel': ['geluid'], 'o:luidspreker': ['geluid'], 'o:rallyauto': ['wielen'], 'o:raceauto': ['wielen'], 'o:finishvlag': ['wapper'],
+  'o:publiek': ['klap', 'dans'], 'o:drumstel': ['geluid'], 'o:luidspreker': ['geluid'], 'o:rallyauto': ['wielen'], 'o:raceauto': ['wielen'], 'o:finishvlag': ['wapper'],
   'o:beker': ['glinster'], 'o:verjaardagstaart': ['vlammen'],
   's:heuvels': ['wolken'], 's:park': ['wolken', 'waai'], 's:zee': ['wolken', 'golven', 'wapper'], 's:strand': ['zon', 'wolken', 'golven'],
   's:straat': ['wolken', 'licht'], 's:bos': ['waai'], 's:bergen': ['waai', 'sneeuw'], 's:woestijn': ['zon'], 's:ruimte': ['sterren'],
@@ -133,9 +138,16 @@ const ONDERDELEN = {
   's:sneeuwstraat': ['sneeuw', 'licht'], 's:vuurwerknacht': ['sterren', 'glinster'], 's:podium': ['licht'], 's:oefenkamer': ['geluid'],
   's:racebaan': ['wolken', 'dans', 'wapper', 'lampjes'], 's:dorpsstraat': ['wolken'], 's:stadsstraat': ['licht'], 's:snelweg': ['wolken'],
   's:polderweg': ['wolken', 'wieken', 'golven'], 's:kruispunt': ['wolken'],
+  // personen (allemaal hetzelfde lijf) en dieren; zwaaien kan een dier alleen in de houding Zwaaien
+  'p': ['loop', 'zwaai', 'juich', 'knik', 'knipper'],
+  'a:hond': ['kwispel', 'loop', 'knik', 'zwaai'], 'a:kat': ['kwispel', 'loop', 'knik', 'zwaai'], 'a:konijn': ['loop', 'knik', 'zwaai'],
+  'a:beer': ['loop', 'knik', 'zwaai'], 'a:leeuw': ['kwispel', 'loop', 'knik', 'zwaai'], 'a:vogel': ['loop', 'knik', 'zwaai'], 'a:uil': ['loop', 'knik', 'zwaai'],
+  'a:pinguin': ['loop', 'knik', 'zwaai'], 'a:vis': ['kwispel', 'knik', 'zwaai'], 'a:dino': ['kwispel', 'loop', 'knik', 'zwaai'],
+  'a:draak': ['kwispel', 'loop', 'knik', 'zwaai'], 'a:robot': ['loop', 'knik', 'zwaai'], 'a:monster': ['knik', 'zwaai'], 'a:spook': ['knik', 'zwaai'],
+  'a:alien': ['knik', 'zwaai'],
 };
 // Welke delen zitten er in deze tekening (svg)? Zo krijgt een politieauto wel een zwaailicht-knop en een gewone auto niet.
-const heeftDeel = (svg, id) => (DEEL[id] || []).some(d => svg.includes(`class="d-${d}"`));
+const heeftDeel = (svg, id) => (DEEL[id] || LIJF[id] || []).some(d => svg.includes(`class="d-${d}"`));
 const delenIn = (sleutel, svg) => (ONDERDELEN[sleutel] || []).filter(id => svg === undefined || heeftDeel(String(svg), id));
 // Kan deze achtergrond bewegen?
 const plekKan = id => !!(ONDERDELEN['s:' + id] || []).length;
@@ -169,7 +181,7 @@ const PAST = {
   'o:vuurwerkfontein': ['tril', 'flits'], 'o:kinderchampagne': ['tril'], 'o:klok': ['schommel', 'tril'], 'o:jaarballonnen': ['zweef', 'schommel'],
   // muziek
   'o:drumstel': ['tril'], 'o:drumstokken': ['tril', 'wiebel'], 'o:drumkruk': [], 'o:bekken': ['tril', 'wiebel'], 'o:gitaar': ['wiebel'], 'o:microfoon': ['wiebel'],
-  'o:keyboard': ['tril'], 'o:versterker': ['tril'], 'o:luidspreker': ['klop', 'tril'],
+  'o:keyboard': ['tril'], 'o:versterker': ['tril'], 'o:luidspreker': ['klop', 'tril'], 'o:publiek': ['hup', 'tril'],
   // racen en verjaardag
   'o:finishvlag': ['wiebel'], 'o:beker': ['fonkel', 'stuiter'], 'o:verjaardagstaart': [],
   // dieren en wezens
@@ -258,6 +270,19 @@ const B = '.b0, .b1, .b2, .b3, .b4';
 // --i = volgnummer van het stukje (dan gaan ze niet allemaal gelijk), --ad = de klok (zie maten).
 const deelRegel = (id, d, regel) => `.a-${id} .d-${d}, .a-plek .d-${d} { ${regel} }`;
 const T0 = 'calc(var(--ad, 0s) + var(--i, 0) * ', MID = 'transform-box: fill-box; transform-origin: center; ';
+// Het lijf: alles draait om een vast punt (heup, schouder, nek). --h = hoe ver, een min-teken = de andere kant op.
+const zwenk = (kies, h, duur) => `${kies} { --h: ${h}deg; animation: a-d-zwenk ${duur}s ease-in-out var(--ad, 0s) infinite alternate; }`; // i18n-ok
+// Bij lopen zwaaien de armen mee, behalve een arm die al zwaait of juicht.
+const LIJFCSS = [
+  zwenk('.a-zwaai .d-armr', 13, 0.32), zwenk('.a-juich .d-armr', 11, 0.28), zwenk('.a-juich .d-arml', -11, 0.28),
+  zwenk('.a-loop .d-beenl', 15, 0.42), zwenk('.a-loop .d-beenr', -15, 0.42), zwenk('.a-loop .d-pootv', 16, 0.3), zwenk('.a-loop .d-poota', -16, 0.3),
+  zwenk('.a-loop:not(.a-juich) .d-arml', -10, 0.42), zwenk('.a-loop:not(.a-zwaai):not(.a-juich) .d-armr', 10, 0.42),
+  zwenk('.a-knik .d-hoofd', 4.5, 0.9), zwenk('.a-kwispel .d-staart', 11, 0.22),
+  '.a-knipper .d-x-knipper { display: inline; }',
+  '.a-knipper .d-lid { animation: a-d-knipoog 3.4s steps(1) var(--ad, 0s) infinite; }',
+  '@keyframes a-d-zwenk { from { transform: rotate(calc(var(--h) * -1)); } to { transform: rotate(var(--h)); } }',
+  '@keyframes a-d-knipoog { 0%, 100% { opacity: 0; } 46% { opacity: 1; } 50% { opacity: 0; } 90% { opacity: 1; } 94% { opacity: 0; } }',
+].join('\n');
 const DEELCSS = [
   '.a-wielen .d-x-wielen, .a-rook .d-x-rook, .a-licht .d-x-licht, .a-plek .d-x-rook, .a-plek .d-x-licht { display: inline; }',
   '.a-plek { --dd: 2.5px; }', // (i18n-ok op de regels hieronder: dit is opmaak, geen tekst voor het kind)
@@ -280,6 +305,8 @@ const DEELCSS = [
   deelRegel('geluid', 'noot', `animation: a-d-dans .7s ease-in-out ${T0}-.3s) infinite alternate;`), // i18n-ok
   deelRegel('geluid', 'boem', `animation: a-d-boem .3s ease-in-out ${T0}-.1s) infinite alternate;`), // i18n-ok
   deelRegel('dans', 'dans', `animation: a-d-dans .55s ease-in-out ${T0}-.23s) infinite alternate;`), // i18n-ok
+  deelRegel('klap', 'klapl', `--h: 9deg; animation: a-d-zwenk .2s ease-in-out ${T0}-.07s) infinite alternate;`), // i18n-ok
+  deelRegel('klap', 'klapr', `--h: -9deg; animation: a-d-zwenk .2s ease-in-out ${T0}-.07s) infinite alternate;`), // i18n-ok
   deelRegel('golven', 'golf', `animation: a-d-golf 2.2s ease-in-out ${T0}-.8s) infinite alternate;`), // i18n-ok
   deelRegel('wolken', 'wolk', `animation: a-d-wolk 9s ease-in-out ${T0}-2.3s) infinite alternate;`), // i18n-ok
   deelRegel('sterren', 'ster', `animation: a-d-ster 2.4s ease-in-out ${T0}-.6s) infinite;`), // i18n-ok
@@ -355,6 +382,7 @@ svg .item .b0, svg .item .b1, svg .item .b2, svg .item .b3, svg .item .b4 { tran
 @keyframes a-w-dwarrel { from { transform: translateX(calc(var(--wz, 0px) * -1)) rotate(-50deg); } to { transform: translateX(var(--wz, 0px)) rotate(130deg); } }
 @keyframes a-w-twinkel { 0%, 100% { transform: scale(.25); opacity: .25; } 50% { transform: scale(1); opacity: 1; } }
 ${DEELCSS}
+${LIJFCSS}
 @media print { .item ${B}, .a-w, .a-w > *, [class^="d-"] { animation: none !important; } }
 `;
 function stijl() {
@@ -362,5 +390,5 @@ function stijl() {
   const st = document.createElement('style'); st.id = 'anim-stijl'; st.textContent = CSS; document.head.appendChild(st);
 }
 
-window.ANIM = { beurten, leesvolgorde, spreker, LIJST, GEK, PAST, DEEL, ONDERDELEN, delenIn, plekKan, WEER, voor, zet, klassen, maten, sleutelVan, weer, CSS, stijl };
+window.ANIM = { beurten, leesvolgorde, spreker, LIJST, GEK, PAST, DEEL, LIJF, ONDERDELEN, delenIn, plekKan, WEER, voor, zet, klassen, maten, sleutelVan, weer, CSS, stijl };
 })();

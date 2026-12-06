@@ -45,7 +45,9 @@ const EXPRS = [['blij', 'Blij'], ['lachen', 'Lachen'], ['verdrietig', 'Verdrieti
   ['verbaasd', 'Verbaasd'], ['bang', 'Bang'], ['verliefd', 'Verliefd'], ['slapen', 'Slapen'], ['knipoog', 'Knipoog'],
   ['tong', 'Tong uit'], ['roepen', 'Roepen'], ['twijfel', 'Twijfel'], ['stoer', 'Stoer']];
 
-function face(cx, cy, s, ex, o = {}) {
+// o.lid = huidkleur: dan komen er oogleden bij die je alleen ziet als het gezicht knippert (anim.js).
+function face(cx, cy, s, ex, o = {}) { return gezicht(cx, cy, s, ex, o) + (o.lid ? X('knipper', D('lid', [cx - 15 * s, cx + 15 * s].map(x => `<ellipse cx="${f(x)}" cy="${f(cy)}" rx="${f(10.5 * s)}" ry="${f(11.5 * s)}" fill="${o.lid}"/><path d="M${f(x - 7 * s)},${f(cy + 1 * s)} q${f(7 * s)},${f(5 * s)} ${f(14 * s)},0" fill="none" stroke="${OL}" stroke-width="${f(3.2 * s)}" stroke-linecap="round"/>`).join(''))) : ''); }
+function gezicht(cx, cy, s, ex, o = {}) {
   const L = cx - 15 * s, R = cx + 15 * s, ey = cy, my = o.my != null ? o.my : cy + 20 * s;
   const w = v => f(v * s), P = (x, y) => `${f(x)},${f(y)}`;
   const st = `stroke="${OL}" stroke-width="${w(3.2)}" stroke-linecap="round" stroke-linejoin="round" fill="none"`;
@@ -169,13 +171,16 @@ function person(pp) {
   const hand = h => `<circle cx="${f(h[0])}" cy="${f(h[1])}" r="8.5" fill="${sk}" ${S(3)}/>`;
   let s = '';
   if (acc.has('cape')) s += `<path d="M80,122 L120,122 L152,262 Q100,276 48,262Z" fill="${P.accColor}" ${S()}/>`;
-  if (!acc.has('helm')) s += hairBack(P.hair, hc); // met een helm op zie je het haar niet
-  s += LL.svg + LR.svg;
-  if (P.sokken) s += [LL.h, LR.h].map(h => `<rect x="${f(h[0] - 11)}" y="${f(h[1] - 18)}" width="22" height="20" rx="6" fill="${P.sokken}" ${S(3)}/>` + (P.sokPrint ? `<circle cx="${f(h[0] - 4)}" cy="${f(h[1] - 11)}" r="2.2" fill="${P.sokPrint}"/><circle cx="${f(h[0] + 4)}" cy="${f(h[1] - 5)}" r="2.2" fill="${P.sokPrint}"/>` : '')).join('');
-  s += shoe(LL.h, dir || -1) + shoe(LR.h, dir || 1);
+  // Bewegende delen (anim.js): benen draaien om de heup, armen om de schouder, het hoofd om de nek.
+  const heupL = [89, 200], heupR = [111, 200], nek = [100, 114];
+  const arm = (naam, t, o) => pose.vast ? t : D(naam, t, o); // met iets in de handen bewegen de armen niet los
+  if (!acc.has('helm')) s += D('hoofd', hairBack(P.hair, hc), nek); // met een helm op zie je het haar niet
+  s += D('beenl', LL.svg, heupL) + D('beenr', LR.svg, heupR);
+  if (P.sokken) s += [LL.h, LR.h].map((h, i) => D(i ? 'beenr' : 'beenl', `<rect x="${f(h[0] - 11)}" y="${f(h[1] - 18)}" width="22" height="20" rx="6" fill="${P.sokken}" ${S(3)}/>` + (P.sokPrint ? `<circle cx="${f(h[0] - 4)}" cy="${f(h[1] - 11)}" r="2.2" fill="${P.sokPrint}"/><circle cx="${f(h[0] + 4)}" cy="${f(h[1] - 5)}" r="2.2" fill="${P.sokPrint}"/>` : ''), i ? heupR : heupL)).join('');
+  s += D('beenl', shoe(LL.h, dir || -1), heupL) + D('beenr', shoe(LR.h, dir || 1), heupR);
   if (P.bottom !== 'rok') s += `<path d="M73,186 L127,186 L129,214 L71,214Z" fill="${P.pants}" ${S()}/>`;
   const backL = pose.back === 'L';
-  if (backL) s += AL.svg + hand(AL.h);
+  if (backL) s += arm('arml', AL.svg + hand(AL.h), [78, 128]);
   s += `<rect x="91" y="100" width="18" height="26" fill="${sk}" ${S(3)}/>`;
   s += `<path d="M76,121 Q100,113 124,121 Q132,150 128,202 L72,202 Q68,150 76,121Z" fill="${P.shirt}" ${S()}/>`;
   if (P.print) s += bloemetjes([[88, 142], [113, 152], [94, 170], [116, 178]], P.print);
@@ -184,16 +189,17 @@ function person(pp) {
   if (P.bottom === 'rok') s += `<path d="M73,186 L127,186 L144,238 Q100,250 56,238Z" fill="${P.pants}" ${S()}/>`;
   if (P.bottom === 'rok' && P.print) s += bloemetjes([[78, 220], [100, 232], [122, 218], [92, 204], [112, 202], [66, 236], [134, 234]], P.print);
   if (P.riem) s += `<path d="M72,182 L128,182 L128,192 L72,192Z" fill="${P.riem}" ${S(2.5)}/><path d="M100,187 L92,200 M100,187 L108,200" stroke="${P.riem}" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="187" r="4.5" fill="${P.riem}" ${S(2)}/>`;
-  if (!backL) s += AL.svg + hand(AL.h);
-  s += AR.svg + hand(AR.h);
+  if (!backL) s += arm('arml', AL.svg + hand(AL.h), [78, 128]);
+  s += arm('armr', AR.svg + hand(AR.h), [122, 128]);
   // Houdingen uit een pakket kunnen iets in de handen tekenen (gitaar, microfoon…); de handen komen er weer overheen.
   if (pose.vast) s += pose.vast(AL.h, AR.h, P) + hand(AL.h) + hand(AR.h);
   // hoofd
+  const lijf = s; s = '';
   s += `<circle cx="57" cy="70" r="9" fill="${sk}" ${S(3)}/><circle cx="143" cy="70" r="9" fill="${sk}" ${S(3)}/>`;
   s += `<circle cx="100" cy="66" r="44" fill="${sk}" ${S()}/>`;
   if (acc.has('baard')) s += `<path d="M57,70 Q58,126 100,128 Q142,126 143,70 Q134,102 100,102 Q66,102 57,70Z" fill="${hc}" ${S(3)}/>`;
   if (acc.has('masker')) s += `<path d="M57,52 Q100,44 143,52 L143,76 Q100,68 57,76Z" fill="${P.accColor}" ${S(3)}/>`;
-  s += face(100, 64, 1, P.expr, { whites: acc.has('masker'), my: acc.has('baard') ? 88 : undefined });
+  s += face(100, 64, 1, P.expr, { whites: acc.has('masker'), my: acc.has('baard') ? 88 : undefined, lid: sk });
   s += `<path d="M97,73 Q103,76 98,79" fill="none" stroke="${shade(sk, -0.25)}" stroke-width="3" stroke-linecap="round"/>`;
   if (acc.has('snor')) s += `<path d="M100,80 Q88,73 77,82 Q86,91 100,84 Q114,91 123,82 Q112,73 100,80Z" fill="${hc}" ${S(2.5)}/>`;
   if (!acc.has('helm')) s += hairFront(P.hair, hc);
@@ -206,7 +212,7 @@ function person(pp) {
   // helm (racen): een schaal om het hoofd met een opening voor het gezicht en een vizier erboven
   if (acc.has('helm')) { const hk = P.helmKleur || P.accColor; s += `<path d="M100,10 A54,54 0 1,1 99.9,10Z M66,68 Q66,46 100,46 Q134,46 134,68 Q134,96 100,98 Q66,96 66,68Z" fill="${hk}" fill-rule="evenodd" ${S(3.5)}/><path d="M64,50 Q100,38 136,50 L134,58 Q100,48 66,58Z" fill="#2b3a55" opacity=".85" ${S(2.5)}/><path d="M60,26 Q100,4 140,26" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>`; }
   if (acc.has('strik')) s += `<path d="M128,28 L110,14 L112,40Z M128,28 L146,14 L144,40Z" fill="#ff5fa2" ${S(3)}/><circle cx="128" cy="28" r="6" fill="#ff5fa2" ${S(3)}/>`;
-  return { vb: [200, 320], svg: s };
+  return { vb: [200, 320], svg: lijf + D('hoofd', s, nek) };
 }
 
 const PEOPLE = [
@@ -264,7 +270,16 @@ function animal(kind, ex = 'blij', c, pose) {
   const d = shade(c, -0.25), l = shade(c, 0.55);
   if (pose === 'slapen') ex = 'slapen';
   const seg = []; // [deel, svg, draaipunt]
-  const add = (p, svg, pv) => seg.push([p, svg, pv]);
+  // Elk deel krijgt ook een naam voor de bewegingen (anim.js): de staart draait om waar hij vastzit (het begin
+  // van zijn lijn), een poot om zijn draaipunt, de kop om de nek.
+  const M0 = ANIMAL_META[A.id] || ANIMAL_META.hond;
+  const beweeg = (p, svg, pv) => {
+    if (p === 'head') return D('hoofd', svg, M0.neck);
+    if ((p === 'fl' || p === 'bl') && pv) return D(p === 'fl' ? 'pootv' : 'poota', svg, pv);
+    if (p === 'tail') { const m = /d="M(-?[\d.]+),(-?[\d.]+)/.exec(svg); return m ? D('staart', svg, [+m[1], +m[2]]) : svg; }
+    return svg;
+  };
+  const add = (p, svg, pv) => seg.push([p, beweeg(p, svg, pv), pv]);
   switch (kind) {
     case 'hond':
       add('tail', `<path d="M150,140 Q190,118 180,80" fill="none" stroke="${OL}" stroke-width="20" stroke-linecap="round"/><path d="M150,140 Q190,118 180,80" fill="none" stroke="${c}" stroke-width="12" stroke-linecap="round"/>`);
@@ -444,8 +459,8 @@ function animalPose(seg, M, pose, c) {
     case 'zwaaien': {
       const [sx, sy, px, py] = M.arm;
       const mx = (sx + px) / 2 - dir * 4, my = (sy + py) / 2 + 8;
-      after = ln(`M${sx},${sy} Q${f(mx)},${f(my)} ${px},${py}`, 24) + ln(`M${sx},${sy} Q${f(mx)},${f(my)} ${px},${py}`, 16, c)
-        + `<circle cx="${px}" cy="${py}" r="12" fill="${c}" ${S(3)}/>`
+      after = D('armr', ln(`M${sx},${sy} Q${f(mx)},${f(my)} ${px},${py}`, 24) + ln(`M${sx},${sy} Q${f(mx)},${f(my)} ${px},${py}`, 16, c)
+        + `<circle cx="${px}" cy="${py}" r="12" fill="${c}" ${S(3)}/>`, [sx, sy])
         + ln(`M${px - 20},${py - 12} q-6,10 0,20`, 3.5, OL, 0.7) + ln(`M${px + 20},${py - 12} q6,10 0,20`, 3.5, OL, 0.7);
       T.head = rot(dir * 6, M.neck);
       break;

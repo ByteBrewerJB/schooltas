@@ -41,7 +41,30 @@ function gitaarVorm(c, v) {
   return s;
 }
 
+// Publiek van achteren, voor onderaan in een vakje: je kijkt met de mensen mee naar het podium.
+// Elk mens is een eigen bewegend deel (dansen), en de armen ook (juichen, klappen), zie anim.js.
+const HUID = ['#ffe0c7', '#f6c7a1', '#e0a877', '#b97a4c', '#7a4a2c'], HAAR = ['#3b2416', '#f2c94c', '#1f1a1a', '#d35400', '#8a5a2b', '#dfe6e9'];
+const TRUI = ['#3498db', '#ffd23f', '#7ed957', '#ff6fae', '#9b59b6', '#ff8c42', '#16a085'];
+function publiek(c, v) {
+  const mens = (x, y, g, i) => {
+    const huid = HUID[i % HUID.length], haar = HAAR[(i * 5 + 2) % HAAR.length], trui = i === 3 ? c : TRUI[(i * 3 + 1) % TRUI.length], r = 20 * g;
+    const arm = (kant, px, py) => { const sx = x + kant * 24 * g, sy = y + 34 * g; return D('klap' + (kant < 0 ? 'l' : 'r'), lijn(`M${f(sx)},${f(sy)} L${f(px)},${f(py)}`, f(15 * g)) + lijn(`M${f(sx)},${f(sy)} L${f(px)},${f(py)}`, f(9 * g), trui) + `<circle cx="${f(px)}" cy="${f(py)}" r="${f(7 * g)}" fill="${huid}" ${S(2.5)}/>`, [f(sx), f(sy)], i % 4 + 1); };
+    let t = '';
+    if (v.doen === 'juichen') t += arm(-1, x - 38 * g, y - 26 * g) + arm(1, x + 38 * g, y - 26 * g);
+    if (v.doen === 'klappen') t += arm(-1, x - 7 * g, y - 34 * g) + arm(1, x + 7 * g, y - 34 * g);
+    t += `<path d="M${f(x - 32 * g)},${f(y + 90 * g)} L${f(x - 32 * g)},${f(y + 44 * g)} Q${f(x - 32 * g)},${f(y + 22 * g)} ${f(x)},${f(y + 22 * g)} Q${f(x + 32 * g)},${f(y + 22 * g)} ${f(x + 32 * g)},${f(y + 44 * g)} L${f(x + 32 * g)},${f(y + 90 * g)}Z" fill="${trui}" ${S(3)}/>`;
+    t += `<circle cx="${f(x - r)}" cy="${f(y + 2 * g)}" r="${f(5 * g)}" fill="${huid}" ${S(2.5)}/><circle cx="${f(x + r)}" cy="${f(y + 2 * g)}" r="${f(5 * g)}" fill="${huid}" ${S(2.5)}/><circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${haar}" ${S(3)}/>`;
+    if (i % 3 === 1) t += `<circle cx="${f(x - r * 0.9)}" cy="${f(y - r * 0.5)}" r="${f(8 * g)}" fill="${haar}" ${S(2.5)}/><circle cx="${f(x + r * 0.9)}" cy="${f(y - r * 0.5)}" r="${f(8 * g)}" fill="${haar}" ${S(2.5)}/>`; // staartjes
+    return D('dans', t, null, i % 5 + 1);
+  };
+  let s = '';
+  if (v.rijen !== '1') for (let i = 0; i < 6; i++) s += mens(62 + i * 64, 38 + (i % 2) * 6, 0.85, i + 7);
+  for (let i = 0; i < 7; i++) s += mens(26 + i * 62, (v.rijen === '1' ? 44 : 78) + (i % 2) * 8, 1, i);
+  return s;
+}
+
 const spullen = [
+  { id: 'publiek', n: 'Publiek', vb: [424, 170], k: 0.36, c: '#e74c3c', opts: [['doen', 'Wat doen ze?', [['kijken', 'Kijken'], ['juichen', 'Juichen'], ['klappen', 'Klappen']]], ['rijen', 'Rijen', [['2', 'Twee rijen'], ['1', 'Eén rij']]]], svg: (c, v = {}) => publiek(c, v) },
   { id: 'drumstel', n: 'Drumstel', vb: [262, 196], k: 0.5, c: '#e74c3c', opts: [['toestand', 'Spelen', [['stil', 'Stil'], ['spelen', 'Spelen!']]]], svg: (c, v = {}) => drumstel(c, v) },
   { id: 'drumstokken', n: 'Drumstokken', vb: [120, 120], k: 0.16, c: '#ecc88c', svg: () => stok(14, 106, 100, 14) + stok(14, 14, 100, 106) },
   { id: 'drumkruk', n: 'Drumkruk', vb: [110, 140], k: 0.24, c: '#2c3e50', svg: c => lijn('M55,40 L55,96', 7) + lijn('M55,96 L20,136 M55,96 L90,136 M55,96 L55,132', 5) + `<ellipse cx="55" cy="40" rx="44" ry="16" fill="${shade(c, -0.2)}" ${S()}/><ellipse cx="55" cy="32" rx="44" ry="16" fill="${c}" ${S()}/>` },
@@ -124,6 +147,7 @@ Pakket({
   klank: {
     'o:drumstel': opt => opt.toestand === 'spelen' ? 'drumritme' : null, // een stil drumstel maakt geen geluid
     'o:luidspreker': opt => opt.toestand === 'aan' ? 'muziek' : null,
+    'o:publiek': opt => opt.doen === 'juichen' ? 'juichen' : opt.doen === 'klappen' ? 'applaus' : null,
     'o:bekken': 'bekken', 'o:gitaar': 'gitaar', 'o:microfoon': 'microfoon', 'o:keyboard': 'muziek',
     'houding:drummen': 'drumroffel', 'houding:gitaarspelen': 'gitaar', 'houding:zingen': 'muziek',
   },
@@ -132,7 +156,9 @@ Pakket({
     'o:drumkruk': 'kruk krukje stoel drumstoel', 'o:bekken': 'cymbal bekkens', 'o:gitaar': 'gitarist elektrische basgitaar rock',
     'o:microfoon': 'mic microfoon zingen zanger zangeres', 'o:keyboard': 'piano orgel toetsen synthesizer', 'o:versterker': 'speaker box amp',
     'o:luidspreker': 'speaker box boxen geluid', 's:podium': 'concert optreden show toneel', 's:oefenkamer': 'repetitieruimte garage band oefenen',
-    'o:muziek': 'noten liedje',
+    'o:muziek': 'noten liedje', 'o:publiek': 'mensen zaal show theater toeschouwers kijkers klappen applaus juichen fans concert voorstelling',
   },
 });
+// het publiek hoort ook bij de mensen
+Pakket({ thema: { id: 'personen', n: 'Personen', e: '🧒' }, bestaand: ['o:publiek'] });
 })();

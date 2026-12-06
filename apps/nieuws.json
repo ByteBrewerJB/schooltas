@@ -2,6 +2,14 @@
   "_uitleg": "Berichtjes voor 'Wat is er nieuw?' op het startscherm. Schrijf voor een kind van 6 tot 9 jaar: korte zinnen, concreet, in het Nederlands. Geen echte namen: {naam} wordt de naam van wie kijkt. Nieuwste bovenaan. Velden: id (uniek, verandert nooit), datum (JJJJ-MM-DD), emoji, titel, tekst, app (optioneel, bijvoorbeeld 'strip'), voor (optioneel: lijst met 'kind', 'ouder' of gebruikers-id's; leeg = iedereen).",
   "berichten": [
     {
+      "id": "2026-12-06-strip-lopen-publiek",
+      "datum": "2026-12-06",
+      "app": "strip",
+      "emoji": "🙌",
+      "titel": "Lopen, zwaaien en een zaal vol publiek!",
+      "tekst": "Je mensen en dieren kunnen nu echt bewegen, {naam}. Tik op iemand en kies Beweging: lopen, zwaaien, juichen, knikken of knipperen. Een hond kan kwispelen! En bij Muziek staat Publiek: een zaal vol mensen die klappen en juichen voor jouw show."
+    },
+    {
       "id": "2026-12-06-gemaakt-door",
       "datum": "2026-12-06",
       "app": "strip",

@@ -60,7 +60,7 @@ const check = (naam, goed, extra = '') => { if (!goed) { fouten++; console.log(`
   for (const id of ids) {
     check(`beweging '${id}' heeft geen naam in nl.json (strip.anim.${id})`, typeof nl.anim[id] === 'string');
     check(`beweging '${id}' heeft geen opmaak in ANIM.CSS`, ANIM.CSS.includes('.a-' + id + ' '));
-    check(`beweging '${id}' heeft een onbekende laag`, ['pad', 'hop', 'kantel', 'maat', 'licht'].includes(ANIM.LIJST[id].laag) || ANIM.LIJST[id].laag === 'd:' + id);
+    check(`beweging '${id}' heeft een onbekende laag`, ['pad', 'hop', 'kantel', 'maat', 'licht', 'arm', 'been', 'hoofd', 'oog', 'staart'].includes(ANIM.LIJST[id].laag) || ANIM.LIJST[id].laag === 'd:' + id);
   }
   for (const id of ANIM.WEER) {
     check(`weer '${id}' heeft geen naam in nl.json (strip.weer.${id})`, typeof nl.weer[id] === 'string');
@@ -98,7 +98,8 @@ const check = (naam, goed, extra = '') => { if (!goed) { fouten++; console.log(`
     else for (const [k, ch] of opts) for (const v of ch) { lijst.push({ [k]: v }); for (const [k2, ch2] of opts) if (k2 !== k) lijst.push({ [k]: v, [k2]: ch2[ch2.length - 1] }); }
     return lijst;
   };
-  const bij = d => Object.keys(ANIM.DEEL).find(id => ANIM.DEEL[id].includes(d));
+  const ALLE = { ...ANIM.DEEL, ...ANIM.LIJF }, lijfDeel = d => Object.values(ANIM.LIJF).some(l => l.includes(d));
+  const bij = d => Object.keys(ALLE).filter(id => ALLE[id].includes(d));
   const gevonden = {}; let stukjes = 0;
   const kijk = (sleutel, svg) => {
     const set = gevonden[sleutel] = gevonden[sleutel] || new Set();
@@ -106,17 +107,27 @@ const check = (naam, goed, extra = '') => { if (!goed) { fouten++; console.log(`
       stukjes++;
       if (m[1] === 'x') { // een extraatje: alleen te zien als dat deel beweegt
         check(`${sleutel}: een extraatje (d-x) is ook te zien als er niets beweegt`, m[4].includes('display="none"'));
-        check(`${sleutel}: extraatje d-x-${m[3]} hoort bij een onbekende knop`, !!ANIM.DEEL[m[3]] && ANIM.CSS.includes('.d-x-' + m[3]));
-        if (ANIM.DEEL[m[3]]) set.add(m[3]);
+        check(`${sleutel}: extraatje d-x-${m[3]} hoort bij een onbekende knop`, !!ALLE[m[3]] && ANIM.CSS.includes('.d-x-' + m[3]));
+        if (ANIM.DEEL[m[3]] || (ANIM.LIJF[m[3]] && sleutel[0] !== 'o')) set.add(m[3]);
         continue;
       }
-      const id = bij(m[1]);
-      check(`${sleutel}: het stukje d-${m[1]} hoort bij geen enkele knop (ANIM.DEEL)`, !!id);
-      if (id) set.add(id);
+      const ids = bij(m[1]);
+      check(`${sleutel}: het stukje d-${m[1]} hoort bij geen enkele knop (ANIM.DEEL of ANIM.LIJF)`, ids.length > 0);
+      if (lijfDeel(m[1]) && sleutel[0] === 'o') continue; // iemand die in een voertuig zit: die beweegt daar niet los
+      for (const id of ids) set.add(id);
     }
   };
   for (const o of ART.OBJECTS) for (const v of varianten(o)) kijk('o:' + o.id, ART.object(o.id, undefined, v).svg);
   for (const sc of ART.SCENES) kijk('s:' + sc.id, ART.scene(sc.id));
+  // Personen in elke houding (ook die uit pakketten) en dieren in elke houding.
+  for (const pp of ART.PEOPLE) for (const pose of Object.keys(ART.POSES)) kijk('p', ART.person({ ...pp.p, pose }).svg);
+  for (const a of ART.ANIMALS) for (const pose of ['', ...ART.ANIMAL_POSES.map(x => x[0])]) kijk('a:' + a.id, ART.animal(a.id, 'blij', undefined, pose).svg);
+  for (const a of ART.ANIMALS) check(`dier '${a.id}' heeft geen regel in ANIM.ONDERDELEN`, Array.isArray(ANIM.ONDERDELEN['a:' + a.id]));
+  for (const [id, delen] of Object.entries(ANIM.LIJF)) for (const d of delen) check(`lijfdeel d-${d} (${id}) heeft geen opmaak`, new RegExp(`\\.a-${id}[^{]* \\.d-${d} \\{`).test(ANIM.CSS));
+  const lijf = (it, a) => ANIM.voor(it, a.svg).deel.join(',');
+  check('een persoon kan lopen, zwaaien, juichen, knikken en knipperen', lijf({ type: 'person' }, ART.person({ ...ART.PEOPLE[0].p })) === 'loop,zwaai,juich,knik,knipper');
+  check('een hond kwispelt; zwaaien alleen in de houding Zwaaien', lijf({ type: 'animal', kind: 'hond' }, ART.animal('hond')) === 'kwispel,loop,knik' && lijf({ type: 'animal', kind: 'hond' }, ART.animal('hond', 'blij', undefined, 'zwaaien')) === 'kwispel,loop,knik,zwaai');
+  check('zwaaien en juichen kunnen niet samen, lopen en zwaaien wel', JSON.stringify(ANIM.zet(['loop', 'zwaai', 'knik'], 'juich')) === '["loop","knik","juich"]');
   // De lijst per tekening klopt precies met wat er getekend wordt.
   for (const [sleutel, set] of Object.entries(gevonden)) {
     const lijst = ANIM.ONDERDELEN[sleutel] || [];
