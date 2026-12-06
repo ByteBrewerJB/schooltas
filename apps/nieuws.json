@@ -2,6 +2,14 @@
   "_uitleg": "Berichtjes voor 'Wat is er nieuw?' op het startscherm. Schrijf voor een kind van 6 tot 9 jaar: korte zinnen, concreet, in het Nederlands. Geen echte namen: {naam} wordt de naam van wie kijkt. Nieuwste bovenaan. Velden: id (uniek, verandert nooit), datum (JJJJ-MM-DD), emoji, titel, tekst, app (optioneel, bijvoorbeeld 'strip'), voor (optioneel: lijst met 'kind', 'ouder' of gebruikers-id's; leeg = iedereen).",
   "berichten": [
     {
+      "id": "2026-12-06-sirene-echt",
+      "datum": "2026-12-06",
+      "app": "strip",
+      "emoji": "🚑",
+      "titel": "Echte sirenes!",
+      "tekst": "De brandweer, de politie en de ambulance hebben nu een echte sirene, {naam}. Die is opgenomen op straat in Nederland. De politie heeft de snelle sirene. Luister maar!"
+    },
+    {
       "id": "2026-12-06-kerst",
       "datum": "2026-12-06",
       "app": "strip",

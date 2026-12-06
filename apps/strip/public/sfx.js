@@ -38,7 +38,7 @@ function env(g, t, dur, vol, o) {
   else { g.setValueAtTime(vol, t + Math.max(a, dur - (o.r || 0.08))); g.exponentialRampToValueAtTime(0.0001, t + dur); }
 }
 const hz = n => 440 * Math.pow(2, (n - 69) / 12);
-function sirene(out, t0, stap, n) {
+function sirene(out, t0, stap, n, toon = 1) {
   const { ctx } = A, uit = ctx.createGain(), piek = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter();
   piek.type = 'peaking'; piek.frequency.value = 1800; piek.Q.value = 0.8; piek.gain.value = 8;
   lp.type = 'lowpass'; lp.frequency.value = 5000; piek.connect(lp); lp.connect(uit); uit.connect(out);
@@ -46,11 +46,11 @@ function sirene(out, t0, stap, n) {
   zaag.type = 'sawtooth'; blok.type = 'square'; bg.gain.value = 0.5; zaag.connect(piek); blok.connect(bg); bg.connect(piek);
   const eind = t0 + stap * n;
   for (let i = 0; i < n; i++) {
-    const t = t0 + i * stap, voorbij = i >= n - 2 ? 0.955 : 1, f = (i % 2 ? 500 : 375) * voorbij;
+    const t = t0 + i * stap, f = (i % 2 ? 500 : 375) * toon;
     zaag.frequency.setValueAtTime(f, t); blok.frequency.setValueAtTime(f, t);
   }
   uit.gain.setValueAtTime(0.0001, t0); uit.gain.exponentialRampToValueAtTime(0.09, t0 + 0.01);
-  uit.gain.setValueAtTime(0.09, eind - stap * 2); uit.gain.exponentialRampToValueAtTime(0.03, eind - 0.05); uit.gain.exponentialRampToValueAtTime(0.0001, eind);
+  uit.gain.setValueAtTime(0.09, eind - 0.08); uit.gain.exponentialRampToValueAtTime(0.0001, eind);
   zaag.start(t0); blok.start(t0); zaag.stop(eind + 0.05); blok.stop(eind + 0.05);
 }
 
@@ -98,9 +98,10 @@ const S = {
   // Sirene van politie, brandweer en ambulance, zoals in Nederland (Regeling optische en geluidssignalen 2009):
   // een tweetonige hoorn, lage toon ca. 375 Hz en hoge toon ca. 500 Hz om en om. Gewoon ca. 0,65 s per toon,
   // snel ca. 0,38 s per toon (gemeten aan echte opnames van brandweerauto's). Een hoorn heeft veel boventonen.
-  // Aan het eind zakt de toon een beetje: de auto rijdt voorbij.
-  sirene: { n: 'Sirene', e: '🚨', d: 3.9, f: (o, t) => sirene(o, t, 0.65, 6) },
+  // Meestal klinkt een echte opname (zie OPNAME); dit is de reserve.
+  sirene: { n: 'Sirene', e: '🚒', d: 3.9, f: (o, t) => sirene(o, t, 0.65, 6) },
   sirenesnel: { n: 'Snelle sirene', e: '🚓', d: 3, f: (o, t) => sirene(o, t, 0.38, 8) },
+  sireneambulance: { n: 'Ambulance', e: '🚑', d: 3.9, f: (o, t) => sirene(o, t, 0.62, 6, 1.04) },
   stap: { n: 'Stappen', e: '👣', d: 1.4, f: (o, t) => [0, 0.35, 0.7, 1.05].forEach(x => { N(o, t + x, 0.09, 0.45, { perc: 1, filt: { f: 900 } }); T(o, t + x, 'sine', [[0, 120], [0.08, 60]], 0.1, 0.35, { perc: 1 }); }) },
   // ---- achtergrondgeluiden (blijven klinken zolang je het vakje bekijkt) ----
   vogels: { n: 'Vogeltjes', e: '🌳', amb: 1, p: 2, f: (o, t) => { for (let k = 0; k < (Math.random() < 0.6 ? 1 : 2); k++) { const s = t + rnd(0, 1.6), b = rnd(2600, 3800); for (let i = 0; i < 3 + (Math.random() * 3 | 0); i++) T(o, s + i * 0.09, 'sine', [[0, b], [0.05, b * rnd(1.2, 1.5)]], 0.06, 0.07, { perc: 1 }); } } },
@@ -116,16 +117,18 @@ const S = {
 // ---------- echte opnames ----------
 // Deze geluiden zijn echte opnames uit geluiden/*.mp3. Zolang een opname nog laadt, of als hij niet te laden is,
 // klinkt het zelfgemaakte geluid hierboven. v = volume, x = hoe vaak achter elkaar (s = tussenpauze),
-// p = hoeveel de toonhoogte elke keer een beetje anders is.
+// p = hoeveel de toonhoogte elke keer een beetje anders is, b = de opname van een ander geluid gebruiken.
 const OPNAME = {
   woef: { v: 0.9 }, miauw: { v: 1 }, brul: { v: 0.9 }, oehoe: { v: 0.8 }, kwak: { v: 0.9, x: 2, s: 0.32, p: 0.05 },
   tjilp: { v: 0.55, x: 3, s: 0.13, p: 0.12 }, lachen: { v: 0.9 }, juichen: { v: 0.8 }, applaus: { v: 0.8 },
   donder: { v: 1 }, plons: { v: 0.9 }, knisper: { v: 0.7 },
+  sirene: { v: 0.8 }, sirenesnel: { v: 0.8 }, sireneambulance: { v: 0.8, b: 'sirene' }, // b = ander bestand gebruiken
   vogels: { v: 0.5 }, golven: { v: 0.6 }, regen: { v: 0.6 }, krekels: { v: 0.9 }, wind: { v: 0.6 },
 };
 const BASIS = 'geluiden/', ruw = {}, buf = {};
 // In het losse filmpje (zonder server) staan de opnames die nodig zijn in window.SFX_OPNAMES (data-URL's).
-const bronVan = id => window.SFX_OPNAMES ? window.SFX_OPNAMES[id] : BASIS + id + '.mp3';
+const bestand = id => OPNAME[id].b || id;
+const bronVan = id => window.SFX_OPNAMES ? window.SFX_OPNAMES[bestand(id)] : BASIS + bestand(id) + '.mp3';
 // Meteen downloaden (dat mag zonder geluid aan), pas omzetten als er geluid aan gaat.
 for (const id of Object.keys(OPNAME)) if (bronVan(id)) ruw[id] = fetch(bronVan(id)).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).catch(() => null);
 let laden = null;
@@ -152,7 +155,7 @@ const periode = id => isOpname(id) ? Math.max(1, buf[id].duration - 1.6) : S[id]
 // Voor het losse filmpje: de opnames die deze geluiden nodig hebben, als script.
 async function ingebakken(ids) {
   const uit = {};
-  for (const id of new Set(ids)) if (OPNAME[id] && ruw[id]) {
+  for (const id of new Set(ids.filter(id => OPNAME[id]).map(bestand))) if (ruw[id]) {
     const ab = await ruw[id]; if (!ab) continue;
     let b = ''; const u8 = new Uint8Array(ab); for (let i = 0; i < u8.length; i += 0x8000) b += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
     uit[id] = 'data:audio/mpeg;base64,' + btoa(b);
@@ -179,7 +182,7 @@ const WORDS = [
 function textOf(it) { return String(it.text || '').toLowerCase().replace(/[^a-z0-9à-ÿ ]+/g, ' ').replace(/\s+/g, ' '); }
 function suggest(panel) {
   const amb = [], words = [], things = [];
-  if (panel.bg && panel.bg.type === 'scene' && SCENE[panel.bg.id]) amb.push(SCENE[panel.bg.id]);
+  if (panel.bg && panel.bg.type === 'scene') { const id = SCENE[panel.bg.id] || KLANK['s:' + panel.bg.id]; if (id && S[id]) amb.push(id); } // pakketten: klank { 's:achtergrond': id }
   for (const it of panel.items || []) {
     if (/bubble|pow|text/.test(it.type)) { const tx = textOf(it); for (const [re, id] of WORDS) if (re.test(tx)) words.push(id); }
     // een spul dat 'uit' staat (kampvuur, raket, lamp, kaarsjes, scherm) maakt geen geluid
@@ -187,7 +190,8 @@ function suggest(panel) {
     // (een stil drumstel maakt geen geluid, een spelend drumstel wel).
     const k = it.type === 'object' ? 'o:' + it.kind : it.type === 'person' ? 'houding:' + ((it.p || {}).pose || '') : null;
     if (it.type === 'object' && it.kind === 'auto' && ['politie', 'brandweer', 'ambulance'].includes((it.opt || {}).soort)) {
-      const sr = (it.opt || {}).sirene; if (sr !== 'uit') { things.push(sr === 'snel' ? 'sirenesnel' : 'sirene'); continue; }
+      // elke hulpdienst zijn eigen opname; 'snel' = de snelle sirene
+      const o = it.opt || {}; if (o.sirene !== 'uit') { things.push(o.sirene === 'snel' || o.soort === 'politie' ? 'sirenesnel' : o.soort === 'ambulance' ? 'sireneambulance' : 'sirene'); continue; }
     }
     if (k && KLANK[k]) { const id = typeof KLANK[k] === 'function' ? KLANK[k](it.opt || {}, it) : KLANK[k]; if (id && S[id]) (S[id].amb ? amb : things).push(id); continue; }
     if (it.type === 'object' && OBJ[it.kind] && !['vuur', 'lamp', 'kaarsjes', 'scherm'].some(k => (it.opt || {})[k] === 'uit')) { const id = OBJ[it.kind]; (S[id].amb ? amb : things).push(id); }

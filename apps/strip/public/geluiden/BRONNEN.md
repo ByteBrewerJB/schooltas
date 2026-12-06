@@ -2,6 +2,7 @@
 
 Deze geluiden zijn echte opnames van [Freesound](https://freesound.org). Ze zijn allemaal
 **CC0 (publiek domein)**: iedereen mag ze gebruiken, ook zonder naamsvermelding. We noemen de makers toch graag.
+Alleen CC0, geen andere licenties. De ambulance gebruikt dezelfde opname als de brandweer (sirene.mp3).
 Ze zijn ingekort, mono gemaakt (behalve de achtergronden), even hard gemaakt en als mp3 opgeslagen.
 
 | Bestand | Origineel | Maker op Freesound | Licentie |
@@ -23,3 +24,5 @@ Ze zijn ingekort, mono gemaakt (behalve de achtergronden), even hard gemaakt en 
 | regen.mp3 | [rain_near_smooth](https://freesound.org/s/157487/) | loopbasedmusic | CC0 |
 | krekels.mp3 | [crickets](https://freesound.org/s/129678/) | FreethinkerAnon | CC0 |
 | wind.mp3 | [wind](https://freesound.org/s/22331/) | sleepCircle | CC0 |
+| sirene.mp3 | [Firetrucks With Sirens Passing By](https://freesound.org/s/835729/) (stukje met de gewone sirene) | RutgerMuller | CC0 |
+| sirenesnel.mp3 | [Firetrucks With Sirens Passing By](https://freesound.org/s/835729/) (stukje met de snelle sirene) | RutgerMuller | CC0 |

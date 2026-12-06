@@ -222,9 +222,10 @@ muziek en geluidjes. Pijltjes of de knoppen onderaan gaan verder.
   liedje is 4 maten; elke ronde verandert er iets (klokje erbij, ander instrument, roffel), na 4 rondes begint het opnieuw.
 - **Geluidjes** (`sfx.js`) zijn meestal ook Web Audio. Wat je moeilijk kunt namaken is een echte opname:
   woef, miauw, brul, oehoe, kwak, tjilp, lachen, juichen, applaus, donder, plons, knisper en de achtergronden
-  vogels, golven, regen, krekels en wind. Die staan in `public/geluiden/*.mp3` (CC0, bronnen in
+  vogels, golven, regen, krekels en wind, en de Nederlandse sirenes (brandweer en ambulance gewoon, politie snel;
+  tweetonige hoorn ca. 375/500 Hz, optie Sirene bij de auto). Die staan in `public/geluiden/*.mp3` (CC0, bronnen in
   [`BRONNEN.md`](../../apps/strip/public/geluiden/BRONNEN.md)). Lukt het laden niet, dan klinkt het zelfgemaakte geluid.
-- Een opname toevoegen: alleen **CC0**, kort, mono mp3 rond 64 kbit/s (achtergrond: stereo, ca. 14 s met
+- Een opname toevoegen: **alleen CC0** (geen andere licenties), kort, mono mp3 rond 64 kbit/s (achtergrond: stereo, ca. 14 s met
   1,5 s fade in en uit), luidheid gelijk trekken (bijvoorbeeld `ffmpeg ... -af loudnorm=I=-16`), een regel in
   `OPNAME` in `sfx.js` en een regel in `BRONNEN.md`. De id blijft gelijk aan het bestaande geluid.
 - In het **filmpje** gaan alleen de opnames mee die in de strip gebruikt worden (`SFX.ingebakken`).

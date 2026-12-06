@@ -42,7 +42,7 @@ Nieuwe dingen voor de Stripmaker komen in een **pakket**: één bestand per them
 `apps/strip/public/pakketten/` (uitleg in `pakket.js`, voorbeeld `muziek.js`, stappen in
 `docs/apps/stripmaker.md`, "Een pakket maken"). Id's van bestaande dingen veranderen nooit en bestaande
 tekeningen blijven precies gelijk. Alles zelf tekenen (SVG) en geluiden zelf maken (Web Audio). Alleen
-wat je echt niet goed kunt namaken (dieren, stemmen, natuur) mag een opname zijn: **alleen CC0**, kort,
+wat je echt niet goed kunt namaken (dieren, stemmen, natuur) mag een opname zijn: **alleen CC0** (geen andere licenties), kort,
 mono mp3, in `apps/strip/public/geluiden/` met een regel in `geluiden/BRONNEN.md` (zie `docs/apps/stripmaker.md`).
 
 ## Een nieuwe app toevoegen
