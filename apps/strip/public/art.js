@@ -508,6 +508,251 @@ const OBJECTS = [
   { id: 'boos', n: 'Boos!', cat: 'effect', vb: [90, 90], k: 0.12, c: '#ff3b30', svg: c => ['M10,36 Q34,34 36,10', 'M54,10 Q56,34 80,36', 'M10,54 Q34,56 36,80', 'M54,80 Q56,56 80,54'].map(d => `<path d="${d}" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round"/>`).join('') },
   { id: 'glans', n: 'Glinster', cat: 'effect', vb: [120, 120], k: 0.15, c: '#ffd23f', svg: c => `<path d="${starD(50, 56, 44, 10, 4)}" fill="${c}" ${S(3)}/><path d="${starD(98, 22, 18, 5, 4)}" fill="${c}" ${S(2.5)}/><path d="${starD(96, 96, 14, 4, 4)}" fill="${c}" ${S(2.5)}/>` },
 ];
+// Extra opties voor spullen. Elk item: [id, opts, (oud, c, v) => svg]. Staan alle nieuwe opties op de
+// eerste (standaard) waarde, dan tekent het spul precies zoals vroeger (oud(c, v)); zo blijven oude strips gelijk.
+const ja = (n = 'Ja', m = 'Nee') => [['nee', m], ['ja', n]];
+const golfjes = (x1, x2, y, col = '#5ab4f0') => { let d = `M${x1},${y}`; for (let x = x1; x < x2; x += 24) d += ' q6,-8 12,0 q6,8 12,0'; return `<path d="${d}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round"/>`; };
+const lijn = (d, w = 5, col = OL, op = 1) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${op < 1 ? ` opacity="${op}"` : ''}/>`;
+const glimmers = pts => pts.map(([x, y, r]) => `<path d="${starD(x, y, r, r * 0.3, 4)}" fill="#fff59d" ${S(2)}/>`).join('');
+const knalTekst = (t, x, y, size) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="${size}" fill="#fff" stroke="${OL}" stroke-width="${f(size / 9)}" paint-order="stroke" transform="rotate(-8 ${x} ${y})">${t}</text>`;
+const EXTRA_OPTS = [
+  // ---- natuur ----
+  ['appelboom', [['appels', 'Appels', [['aan', 'Met appels'], ['geen', 'Zonder appels'], ['vallen', 'Appels vallen']]]], (oud, c, v) => {
+    const boom = object('boom', c).svg;
+    if (v.appels === 'geen') return boom;
+    return boom + [[70, 80], [120, 60], [140, 110], [90, 120], [150, 190], [40, 250], [160, 252]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="#e53935" ${S(2.5)}/>`).join('') + lijn('M150,170 v8 M144,166 v6', 3, OL, 0.6);
+  }],
+  ['den', [['versiering', 'Versiering', [['geen', 'Gewoon'], ['kerst', 'Kerstboom'], ['sneeuw', 'Sneeuw']]]], (oud, c, v) => {
+    if (v.versiering === 'sneeuw') return oud(c) + ['M80,6 L94,32 Q80,40 66,32Z', 'M80,52 L100,86 Q80,96 60,86Z', 'M80,108 L104,146 Q80,156 56,146Z'].map(d => `<path d="${d}" fill="#fff" ${S(2.5)}/>`).join('');
+    return oud(c) + lijn('M44,76 Q80,96 118,72 M34,140 Q80,160 128,136 M24,212 Q80,232 140,206', 4, '#ffd23f')
+      + [[60, 70], [98, 64], [50, 128], [92, 140], [116, 124], [36, 196], [80, 204], [126, 200], [70, 104]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="7" fill="${['#e74c3c', '#3498db', '#ffd23f', '#ff6fae'][i % 4]}" ${S(2.5)}/>`).join('')
+      + `<path d="${starD(80, 4, 18, 8)}" fill="#ffd23f" ${S(3)}/>`;
+  }],
+  ['palm', [['kokos', 'Kokosnoten', [['ja', 'Met kokosnoten'], ['nee', 'Zonder'], ['vallen', 'Kokosnoot valt']]]], (oud, c, v) => {
+    const zonder = oud(c).replace(`<circle cx="104" cy="98" r="8" fill="#6d4c41" ${S(2.5)}/><circle cx="118" cy="100" r="8" fill="#6d4c41" ${S(2.5)}/>`, '');
+    if (v.kokos === 'nee') return zonder;
+    return zonder + `<circle cx="112" cy="100" r="8" fill="#6d4c41" ${S(2.5)}/><circle cx="140" cy="200" r="9" fill="#6d4c41" ${S(2.5)}/>` + lijn('M140,176 v10 M132,172 v8 M148,172 v8', 3, OL, 0.6);
+  }],
+  ['bloem', [['stand', 'Bloem', [['bloei', 'Bloeit'], ['knop', 'Knopje'], ['verwelkt', 'Verwelkt']]]], (oud, c, v) => {
+    if (v.stand === 'knop') return `<path d="M50,80 Q46,130 50,168" fill="none" stroke="${OL}" stroke-width="11" stroke-linecap="round"/><path d="M50,80 Q46,130 50,168" fill="none" stroke="#4caf50" stroke-width="6" stroke-linecap="round"/><path d="M49,130 Q20,108 12,124 Q30,142 49,134Z M51,112 Q80,92 88,108 Q70,126 51,118Z" fill="#4caf50" ${S(3)}/><path d="M50,46 Q66,62 58,80 L42,80 Q34,62 50,46Z" fill="${c}" ${S(3)}/><path d="M40,80 Q44,66 50,74 Q56,66 60,80Z" fill="#4caf50" ${S(2.5)}/>`;
+    const bruin = shade(c, -0.35);
+    return `<path d="M50,168 Q46,120 56,96 Q70,74 92,86" fill="none" stroke="${OL}" stroke-width="11" stroke-linecap="round"/><path d="M50,168 Q46,120 56,96 Q70,74 92,86" fill="none" stroke="#8a9a3c" stroke-width="6" stroke-linecap="round"/><path d="M49,140 Q24,132 18,150 Q34,156 49,146Z" fill="#8a9a3c" ${S(3)}/>`
+      + blob([0, 60, 120, 180, 240, 300].map(a => [92 + 16 * Math.cos(a * Math.PI / 180), 104 + 16 * Math.sin(a * Math.PI / 180), 12]), bruin) + `<circle cx="92" cy="104" r="11" fill="#c9a227" ${S(3)}/>`
+      + `<ellipse cx="70" cy="164" rx="8" ry="4" fill="${bruin}" ${S(2)}/>`;
+  }],
+  ['struik', [['versiering', 'Erop', [['bloemen', 'Bloemetjes'], ['geen', 'Niks'], ['bessen', 'Bessen']]]], (oud, c, v) => {
+    const kaal = blob([[40, 92, 36], [85, 64, 44], [140, 66, 44], [182, 94, 34], [110, 98, 38]], c);
+    if (v.versiering === 'geen') return kaal;
+    return kaal + [[60, 70], [120, 50], [160, 86], [96, 96], [40, 100], [76, 44], [140, 100], [184, 76], [110, 70]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#7b1fa2" ${S(2)}/>`).join('');
+  }],
+  ['paddenstoel', [['aantal', 'Hoeveel', [['1', 'Eén'], ['3', 'Drie']]], ['gezicht', 'Gezicht', [['geen', 'Geen gezicht'], ['blij', 'Blij gezichtje']]]], (oud, c, v) => {
+    const een = gez => oud(c) + (gez ? face(60, 102, 0.55, 'blij') : '');
+    if (v.aantal === '3') return `<g transform="translate(-34 50) scale(0.6)">${een(false)}</g><g transform="translate(86 56) scale(0.55)">${een(false)}</g>` + een(v.gezicht === 'blij');
+    return een(v.gezicht === 'blij');
+  }],
+  ['steen', [['soort', 'Steen', [['gewoon', 'Gewoon'], ['mos', 'Met mos'], ['kristal', 'Glimmend']]]], (oud, c, v) => {
+    if (v.soort === 'mos') return oud(c) + blob([[30, 46, 12], [52, 34, 14], [78, 24, 13], [104, 26, 12], [126, 36, 10]], '#6fbf4a', 2.5);
+    return oud(c) + `<path d="M64,94 L74,60 L88,48 L100,62 L104,94Z" fill="#9ee7ff" ${S(3)}/><path d="M100,94 L112,70 L124,78 L126,94Z" fill="#c9a7ff" ${S(3)}/>` + glimmers([[84, 36, 9], [128, 60, 7]]);
+  }],
+  ['cactus', [['bloem', 'Bloem', [['ja', 'Met bloem'], ['nee', 'Zonder']]], ['stekels', 'Stekels', [['nee', 'Glad'], ['ja', 'Stekels']]]], (oud, c, v) => {
+    let s = oud(c);
+    if (v.bloem === 'nee') s = s.replace(`<circle cx="60" cy="18" r="8" fill="#ff6fae" ${S(2.5)}/>`, '');
+    if (v.stekels === 'ja') s += [[44, 50], [76, 70], [44, 100], [76, 130], [44, 160], [22, 84], [98, 62]].map(([x, y]) => { const d = x < 60 ? -8 : 8; return lijn(`M${x},${y} l${d},-4 M${x},${y + 8} l${d},4`, 2.5); }).join('');
+    return s;
+  }],
+  // ---- gebouwen & dingen ----
+  ['kasteel', [['poort', 'Poort', [['dicht', 'Poort dicht'], ['open', 'Poort open']]], ['vlaggen', 'Vlaggen', [['ja', 'Vlaggen'], ['nee', 'Geen vlaggen']]], ['licht', 'Licht', [['uit', 'Licht uit'], ['aan', 'Licht aan']]]], (oud, c, v) => {
+    let s = oud(c);
+    if (v.vlaggen === 'nee') s = s.replace(`<path d="M38,4 L38,-14 L54,-8 L38,-2 M222,4 L222,-14 L238,-8 L222,-2" fill="#e74c3c" ${S(2.5)}/>`, '');
+    if (v.poort === 'open') s = s.replace(`<path d="M106,236 L106,182 Q130,150 154,182 L154,236Z" fill="#6d4c41" ${S()}/><path d="M118,236 L118,176 M130,236 L130,166 M142,236 L142,176" stroke="${OL}" stroke-width="2.5"/>`,
+      `<path d="M106,236 L106,182 Q130,150 154,182 L154,236Z" fill="#2b2033" ${S()}/><path d="M106,186 Q130,150 154,186 L154,176 Q130,140 106,176Z" fill="#6d4c41" ${S(3)}/><path d="M110,236 L150,236" stroke="#ffd23f" stroke-width="4" opacity=".6"/>`);
+    if (v.licht === 'aan') s = s.replace(`fill="${OL}"/>`, `fill="#ffe066" ${S(2.5)}/>`);
+    return s;
+  }],
+  ['bank', [['erop', 'Erop', [['leeg', 'Leeg'], ['kussen', 'Kussentjes'], ['sneeuw', 'Sneeuw']]]], (oud, c, v) => {
+    if (v.erop === 'kussen') return oud(c) + `<rect x="40" y="52" width="60" height="30" rx="12" fill="#ff8fb8" ${S(3)}/><rect x="140" y="52" width="60" height="30" rx="12" fill="#7fd3ff" ${S(3)}/><circle cx="70" cy="67" r="4" fill="${OL}"/><circle cx="170" cy="67" r="4" fill="${OL}"/>`;
+    return oud(c) + blob([[30, 78, 10], [70, 74, 12], [120, 76, 11], [170, 74, 12], [212, 78, 10]], '#fff', 2.5) + blob([[40, 14, 8], [100, 12, 9], [160, 13, 8], [210, 15, 7]], '#fff', 2.5);
+  }],
+  ['tafel', [['kleed', 'Tafelkleed', ja('Met kleed', 'Zonder kleed')], ['erop', 'Erop', [['leeg', 'Leeg'], ['eten', 'Eten'], ['bloemen', 'Bloemen']]]], (oud, c, v) => {
+    let s = oud(c);
+    if (v.kleed === 'ja') s += `<path d="M2,14 L218,14 L208,58 Q190,50 172,58 Q154,50 136,58 Q118,50 100,58 Q82,50 64,58 Q46,50 28,58 Q14,52 10,58Z" fill="#ff6b6b" ${S(3)}/><path d="M30,24 h20 M80,24 h20 M130,24 h20 M180,24 h20 M54,40 h20 M104,40 h20 M154,40 h20" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`;
+    if (v.erop === 'eten') s += `<ellipse cx="70" cy="12" rx="36" ry="9" fill="#fff" ${S(3)}/><path d="M50,8 Q70,-24 90,8Z" fill="#e0a96d" ${S(3)}/><ellipse cx="150" cy="12" rx="30" ry="8" fill="#fff" ${S(3)}/><circle cx="142" cy="2" r="10" fill="#e53935" ${S(2.5)}/><circle cx="160" cy="4" r="9" fill="#ffd23f" ${S(2.5)}/>`;
+    if (v.erop === 'bloemen') s += lijn('M110,-20 L100,-50 M110,-20 L112,-56 M110,-20 L124,-48', 4, '#4caf50') + `<path d="M96,16 L92,-20 Q110,-26 128,-20 L124,16Z" fill="#7fd3ff" ${S(3)}/>` + [[100, -52, '#ff6fae'], [112, -58, '#ffd23f'], [124, -50, '#e74c3c']].map(([x, y, col]) => `<circle cx="${x}" cy="${y}" r="9" fill="${col}" ${S(2.5)}/><circle cx="${x}" cy="${y}" r="3" fill="${OL}"/>`).join('');
+    return s;
+  }],
+  ['hek', [['staat', 'Hek', [['heel', 'Heel'], ['kapot', 'Kapot'], ['bloemen', 'Met bloemen']]]], (oud, c, v) => {
+    if (v.staat === 'bloemen') return oud(c) + [20, 60, 100, 140, 180, 220, 258].map((x, i) => lijn(`M${x},118 v-18`, 4, '#4caf50') + `<circle cx="${x}" cy="96" r="8" fill="${['#ff6fae', '#ffd23f', '#e74c3c'][i % 3]}" ${S(2.5)}/><circle cx="${x}" cy="96" r="3" fill="#ffd23f"/>`).join('');
+    let s = `<rect x="4" y="40" width="118" height="14" fill="${c}" ${S(3)}/><rect x="4" y="80" width="272" height="14" fill="${c}" ${S(3)}/><g transform="rotate(14 160 50)"><rect x="160" y="40" width="116" height="14" fill="${c}" ${S(3)}/></g>`;
+    for (let x = 10, i = 0; x < 270; x += 38, i++) {
+      if (i === 3) s += `<g transform="rotate(-24 ${x + 12} 116)"><path d="M${x},116 L${x},20 L${x + 12},6 L${x + 24},20 L${x + 24},116Z" fill="${c}" ${S(3)}/></g>`;
+      else if (i === 4) s += `<path d="M${x},116 L${x},70 L${x + 8},62 L${x + 14},76 L${x + 24},66 L${x + 24},116Z" fill="${c}" ${S(3)}/>`;
+      else s += `<path d="M${x},116 L${x},20 L${x + 12},6 L${x + 24},20 L${x + 24},116Z" fill="${c}" ${S(3)}/>`;
+    }
+    return s;
+  }],
+  // ---- voertuigen ----
+  ['auto', [['lichten', 'Koplampen', [['uit', 'Lampen uit'], ['aan', 'Lampen aan']]]], (oud, c, v) => `<path d="M248,72 L330,48 L330,112 L248,88Z" fill="#fff59d" opacity=".75"/>` + oud(c, v)],
+  ['bus', [['mensen', 'Mensen', ja('Met mensen', 'Leeg')], ['deur', 'Deur', [['dicht', 'Deur dicht'], ['open', 'Deur open']]]], (oud, c, v) => {
+    let s = oud(c);
+    if (v.deur === 'open') s += `<rect x="240" y="36" width="38" height="96" rx="5" fill="#3b2a20" ${S(3)}/><rect x="244" y="40" width="10" height="88" rx="3" fill="#bfe9ff" ${S(2)}/>`;
+    if (v.mensen === 'ja') s += [[46, '#f2c09c', '#5a3a22'], [100, '#c68863', '#1b1b24'], [154, '#f2c09c', '#e8b23a'], [208, '#8d5a3b', '#1b1b24']].map(([x, huid, haar]) => `<path d="M${x - 14},76 Q${x - 14},62 ${x},62 Q${x + 14},62 ${x + 14},76Z" fill="#7b61ff" ${S(2.5)}/><circle cx="${x}" cy="54" r="11" fill="${huid}" ${S(2.5)}/><path d="M${x - 11},52 Q${x},38 ${x + 11},52 Q${x},46 ${x - 11},52Z" fill="${haar}" ${S(2)}/><circle cx="${x - 4}" cy="54" r="1.8" fill="${OL}"/><circle cx="${x + 4}" cy="54" r="1.8" fill="${OL}"/><path d="M${x - 4},59 Q${x},62 ${x + 4},59" fill="none" stroke="${OL}" stroke-width="1.8"/>`).join('');
+    return s;
+  }],
+  ['fiets', [['mandje', 'Mandje', ja('Met mandje', 'Zonder mandje')], ['bel', 'Bel', ja('Met bel', 'Zonder bel')], ['wieltjes', 'Zijwieltjes', ja('Met zijwieltjes', 'Zonder')]], (oud, c, v) => {
+    let s = '';
+    if (v.wieltjes === 'ja') s += lijn('M56,104 L22,134', 6) + `<circle cx="22" cy="134" r="12" fill="#fff" ${S(4)}/>`;
+    s += oud(c);
+    if (v.mandje === 'ja') s += `<path d="M178,30 L214,30 L208,58 L184,58Z" fill="#d9954b" ${S(3)}/><path d="M184,40 h28 M186,49 h24 M190,30 v28 M202,30 v28" stroke="${OL}" stroke-width="2"/>`;
+    if (v.bel === 'ja') s += `<path d="M160,28 Q160,16 168,16 Q176,16 176,28Z" fill="#ffd23f" ${S(2.5)}/>` + lijn('M180,12 q4,-4 8,0 M182,6 q6,-6 12,0', 2.5, OL, 0.7);
+    return s;
+  }],
+  ['raket', [['plek', 'Waar', [['grond', 'Klaar om te gaan'], ['vliegen', 'Vliegen']]]], (oud, c, v) => `<g transform="rotate(14 70 130)">${oud(c, v)}</g>` + blob([[40, 254, 16], [70, 262, 20], [102, 254, 16]], '#e8e8ee', 2.5) + lijn('M10,40 L-14,72 M24,24 L0,56 M132,30 L114,60', 5, OL, 0.5) + glimmers([[20, 120, 8], [130, 90, 7]])],
+  ['boot', [['zeil', 'Zeil', [['op', 'Zeil op'], ['neer', 'Zeil neer']]], ['water', 'Water', ja('Met golfjes', 'Zonder water')]], (oud, c, v) => {
+    let s = v.zeil === 'neer' ? `<path d="M120,10 L120,150" ${S(5)}/><path d="M120,10 L146,18 L120,26" fill="#ffd23f" ${S(2.5)}/><path d="M60,138 Q120,122 200,138 Q120,146 60,138Z" fill="#fff" ${S(3)}/><path d="M70,134 Q110,124 150,130" fill="none" stroke="${c}" stroke-width="5"/><path d="M12,146 L228,146 L196,200 L44,200Z" fill="#8d5a3b" ${S()}/><path d="M28,166 L212,166" stroke="${shade('#8d5a3b', 0.3)}" stroke-width="5"/>` : oud(c);
+    if (v.water === 'ja') s += `<path d="M-10,190 L250,190 L250,214 L-10,214Z" fill="#7fd3ff" opacity=".85"/>` + golfjes(-10, 250, 190) + golfjes(10, 230, 206, '#fff');
+    return s;
+  }],
+  ['vliegtuig', [['spoor', 'Wolkenstreep', ja('Met streep', 'Zonder streep')], ['wielen', 'Wielen', [['in', 'Wielen in'], ['uit', 'Wielen uit']]]], (oud, c, v) => {
+    let s = '';
+    if (v.spoor === 'ja') s += blob([[10, 80, 14], [-16, 76, 12], [-40, 82, 10], [-62, 78, 8]], '#fff', 2.5);
+    if (v.wielen === 'uit') s += lijn('M90,104 v22 M210,104 v22', 5) + `<circle cx="90" cy="130" r="10" fill="#333" ${S(3)}/><circle cx="210" cy="130" r="10" fill="#333" ${S(3)}/>`;
+    return s + oud(c);
+  }],
+  ['ufo', [['lichtjes', 'Lichtjes', [['aan', 'Lichtjes aan'], ['uit', 'Lichtjes uit']]], ['straal', 'Straal', [['uit', 'Geen straal'], ['aan', 'Straal aan']]], ['alien', 'Alien', ja('Met alien', 'Zonder alien')]], (oud, c, v) => {
+    let straal = '', u = oud(c);
+    if (v.straal === 'aan') straal = `<path d="M90,108 L150,108 L210,280 L30,280Z" fill="#fff59d" opacity=".6"/><path d="M90,108 L30,280 M150,108 L210,280" stroke="#ffd23f" stroke-width="3" opacity=".8"/>` + glimmers([[90, 200, 8], [150, 236, 7], [120, 160, 6]]);
+    if (v.alien === 'ja') {
+      const koepel = `<ellipse cx="120" cy="56" rx="48" ry="44" fill="#bfe9ff" ${S()}/>`;
+      const alien = `<path d="M106,46 Q98,26 104,18 M134,46 Q142,26 136,18" fill="none" stroke="${OL}" stroke-width="4" stroke-linecap="round"/><circle cx="104" cy="18" r="6" fill="#7ed957" ${S(2.5)}/><circle cx="136" cy="18" r="6" fill="#7ed957" ${S(2.5)}/><ellipse cx="120" cy="66" rx="28" ry="26" fill="#7ed957" ${S(3)}/>` + face(120, 62, 0.75, 'blij', { whites: true }) + `<ellipse cx="96" cy="38" rx="8" ry="13" fill="#fff" opacity=".45"/>`;
+      u = u.replace(koepel, koepel + alien);
+    }
+    if (v.lichtjes === 'uit') u = u.replace(/fill="(#ffd23f|#ff5fa2|#7ed957)" stroke-width="2.5"/g, 'fill="#6b7380" stroke-width="2.5"');
+    return straal + u;
+  }],
+  ['skateboard', [['sprong', 'Sprong', [['nee', 'Plat'], ['ja', 'Sprong!']]], ['vlammen', 'Vlammen', ja('Met vlammen', 'Zonder')]], (oud, c, v) => {
+    let b = oud(c);
+    if (v.vlammen === 'ja') b += `<path d="M60,30 Q76,38 70,46 L100,46 Q92,36 104,30 Q110,38 108,46 L138,46 Q132,36 146,30 Q150,40 146,46 L160,46" fill="#ff8c42" stroke="#ffd23f" stroke-width="3"/>`;
+    if (v.sprong === 'ja') return `<g transform="translate(0 -24) rotate(-16 110 48)">${b}</g>` + lijn('M150,74 q10,4 20,0 M40,72 q-10,6 -20,2 M100,70 v10', 3.5, OL, 0.55);
+    return b;
+  }],
+  // ---- speelgoed & eten ----
+  ['strandbal', [['stand', 'Bal', [['heel', 'Opgeblazen'], ['lek', 'Lek']]], ['stuiter', 'Stuiteren', ja('Stuitert', 'Stil')]], (oud, c, v) => {
+    let b = v.stand === 'lek' ? `<g transform="translate(0 50) scale(1 0.55)">${oud(c)}</g><path d="M60,58 q-6,-12 0,-22 q6,-10 0,-20" fill="none" stroke="#bbb" stroke-width="3" stroke-linecap="round"/>` : oud(c);
+    if (v.stuiter === 'ja') b = `<g transform="translate(0 -20)">${b}</g><ellipse cx="60" cy="118" rx="38" ry="5" fill="${OL}" opacity=".18"/>` + lijn('M20,96 q-10,10 -4,22 M100,96 q10,10 4,22', 3.5, OL, 0.5);
+    return b;
+  }],
+  ['appel', [['stand', 'Appel', [['heel', 'Heel'], ['hap', 'Hap eruit'], ['klokhuis', 'Klokhuis']]], ['worm', 'Wurmpje', ja('Met wurmpje', 'Zonder')]], (oud, c, v) => {
+    let s = oud(c);
+    if (v.stand === 'hap') s += `<circle cx="94" cy="58" r="16" fill="#fff8e1"/><path d="M92,40 Q80,48 84,58 Q78,68 90,76" fill="#fff8e1" ${S(3.5)}/>`;
+    if (v.stand === 'klokhuis') s = `<path d="M50,30 Q48,16 56,6" ${S(4)} fill="none"/><path d="M56,18 Q74,4 82,16 Q68,28 56,18Z" fill="#4caf50" ${S(2.5)}/><path d="M34,30 Q58,26 66,30 Q50,40 52,66 Q50,90 66,100 Q50,104 34,100 Q46,90 46,66 Q46,40 34,30Z" fill="#fff8e1" ${S(3)}/><path d="M30,30 Q42,24 66,30 L66,36 Q44,30 30,36Z M30,100 Q50,96 66,100 L66,106 Q50,102 30,106Z" fill="${c}" ${S(3)}/><ellipse cx="50" cy="60" rx="3" ry="5" fill="#5a3a22"/><ellipse cx="50" cy="74" rx="3" ry="5" fill="#5a3a22"/>`;
+    if (v.worm === 'ja') s += `<path d="M66,50 Q78,40 86,48 Q94,56 102,46" fill="none" stroke="${OL}" stroke-width="13" stroke-linecap="round"/><path d="M66,50 Q78,40 86,48 Q94,56 102,46" fill="none" stroke="#ff9ecd" stroke-width="8" stroke-linecap="round"/><circle cx="102" cy="44" r="8" fill="#ff9ecd" ${S(2.5)}/><circle cx="104" cy="42" r="2" fill="${OL}"/>`;
+    return s;
+  }],
+  ['pizza', [['beleg', 'Beleg', [['salami', 'Salami'], ['kaas', 'Alleen kaas'], ['champignon', 'Champignons']]], ['warm', 'Warm', ja('Lekker warm', 'Gewoon')]], (oud, c, v) => {
+    let s = v.beleg === 'salami' ? oud(c) : `<path d="M12,22 Q85,-4 158,22 L85,156Z" fill="${c}" ${S()}/><path d="M12,22 Q85,-4 158,22 L152,36 Q85,10 18,36Z" fill="#d9954b" ${S(3)}/>`;
+    if (v.beleg === 'kaas') s += `<path d="M50,40 Q56,60 50,74 M96,44 Q102,70 92,96 M78,108 Q82,122 84,134" fill="none" stroke="#f4b400" stroke-width="5" stroke-linecap="round"/>`;
+    if (v.beleg === 'champignon') s += [[60, 50], [104, 52], [84, 88], [80, 124]].map(([x, y]) => `<path d="M${x - 10},${y} Q${x - 10},${y - 12} ${x},${y - 12} Q${x + 10},${y - 12} ${x + 10},${y}Z" fill="#d7ccc8" ${S(2.5)}/><rect x="${x - 4}" y="${y}" width="8" height="8" fill="#efebe9" ${S(2)}/>`).join('');
+    if (v.warm === 'ja') s += lijn('M60,-8 q-8,-10 0,-20 q8,-10 0,-20 M86,-10 q-8,-10 0,-20 q8,-10 0,-20 M112,-8 q-8,-10 0,-20 q8,-10 0,-20', 4, '#b8c2cc');
+    return s;
+  }],
+  ['zwaard', [['soort', 'Soort', [['ijzer', 'Gewoon'], ['hout', 'Van hout'], ['licht', 'Lichtzwaard']]], ['glans', 'Glinsters', ja('Glinstert', 'Zonder')]], (oud, c, v) => {
+    let s = oud(c);
+    if (v.soort === 'hout') s = oud('#d9a066').replace('<path d="M35,20 L35,150" stroke="#fff" stroke-width="4"/>', '<path d="M30,40 q6,10 0,20 M40,90 q-6,10 0,20" fill="none" stroke="#a0703c" stroke-width="3"/>');
+    if (v.soort === 'licht') { const g = c === '#dfe6e9' ? '#5ac8fa' : c; s = `<rect x="18" y="2" width="34" height="162" rx="17" fill="${g}" opacity=".45"/><rect x="26" y="8" width="18" height="154" rx="9" fill="#fff" stroke="${g}" stroke-width="4"/><rect x="24" y="160" width="22" height="56" rx="4" fill="#9aa7b8" ${S(3)}/><path d="M24,176 h22 M24,192 h22" stroke="${OL}" stroke-width="3"/><circle cx="35" cy="168" r="3" fill="#e74c3c"/>`; }
+    if (v.glans === 'ja') s += glimmers([[56, 40, 10], [12, 90, 8], [58, 130, 7]]);
+    return s;
+  }],
+  ['toverstaf', [['tover', 'Toveren', [['ja', 'Sterretjes'], ['nee', 'Zonder'], ['regenboog', 'Regenboog']]]], (oud, c, v) => {
+    const kaal = oud(c).replace(`<path d="${starD(40, 40, 12, 4, 4)}" fill="${c}" ${S(2)}/><path d="${starD(136, 110, 10, 3.5, 4)}" fill="${c}" ${S(2)}/>`, '');
+    if (v.tover === 'nee') return kaal;
+    return ['#e74c3c', '#ff8c42', '#f4c542', '#7ed957', '#3498db'].map((col, i) => `<path d="M${118 + i * 3},${30 - i * 4} Q${150 + i * 4},${-10 - i * 2} ${180 + i * 2},${20 - i * 6}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round"/>`).join('') + kaal + glimmers([[176, 0, 9], [150, -20, 7]]);
+  }],
+  // ---- lucht ----
+  ['maan', [['gezicht', 'Gezicht', [['geen', 'Geen gezicht'], ['slapen', 'Slapen'], ['blij', 'Blij']]], ['sterren', 'Sterretjes', ja('Met sterretjes', 'Zonder')]], (oud, c, v) => {
+    let s = oud(c);
+    if (v.gezicht !== 'geen') s += face(52, 64, 0.8, v.gezicht, { my: 82 });
+    if (v.sterren === 'ja') s += [[132, 30, 10], [150, 70, 7], [118, 140, 8]].map(([x, y, r]) => `<path d="${starD(x, y, r, r * 0.45)}" fill="#ffd23f" ${S(2)}/>`).join('');
+    return s;
+  }],
+  ['wolk', [['gezicht', 'Gezicht', [['geen', 'Geen gezicht'], ['blij', 'Blij'], ['slapen', 'Slapen'], ['boos', 'Boos']]], ['zon', 'Zon erachter', ja('Met zon', 'Zonder zon')]], (oud, c, v) => {
+    let s = v.zon === 'ja' ? `<path d="${starD(160, 40, 50, 36, 12)}" fill="#ffb703" ${S(3)}/><circle cx="160" cy="40" r="32" fill="#ffd23f" ${S(3)}/>` : '';
+    s += oud(c);
+    if (v.gezicht !== 'geen') s += face(108, 78, 0.9, v.gezicht);
+    return s;
+  }],
+  ['regenwolk', [['weer', 'Weer', [['regen', 'Regen'], ['onweer', 'Onweer'], ['sneeuw', 'Sneeuw']]], ['gezicht', 'Gezicht', [['geen', 'Geen gezicht'], ['verdrietig', 'Verdrietig'], ['boos', 'Boos']]]], (oud, c, v) => {
+    const wolk = col => blob([[60, 80, 40], [105, 56, 46], [155, 72, 40], [180, 96, 26], [38, 100, 24], [110, 96, 32]], col);
+    let s;
+    if (v.weer === 'sneeuw') s = [[60, 146], [100, 160], [140, 144], [180, 158], [80, 176], [160, 180]].map(([x, y]) => `<path d="${starD(x, y, 8, 3, 6)}" fill="#fff" ${S(2)}/>`).join('') + wolk(c);
+    else if (v.weer === 'onweer') s = `<path d="M110,110 L86,160 L104,160 L92,196 L128,146 L110,146 L122,110Z" fill="#ffd23f" ${S(3)}/>` + [40, 160].map(x => `<path d="M${x + 20},130 l-10,30" stroke="#5ab4f0" stroke-width="6" stroke-linecap="round"/>`).join('') + wolk(shade(c, -0.25));
+    else s = oud(c);
+    if (v.gezicht !== 'geen') s += face(108, 78, 0.9, v.gezicht);
+    return s;
+  }],
+  ['ster', [['gezicht', 'Gezicht', [['geen', 'Geen gezicht'], ['blij', 'Blij'], ['slapen', 'Slapen']]], ['vallen', 'Vallende ster', ja('Vallend', 'Stil')]], (oud, c, v) => {
+    let s = oud(c);
+    if (v.gezicht !== 'geen') s += face(60, 62, 0.6, v.gezicht);
+    if (v.vallen === 'ja') s = lijn('M24,82 L-40,124 M30,96 L-24,136 M16,70 L-34,100', 6, '#ffd23f', 0.8) + s;
+    return s;
+  }],
+  ['hart', [['stand', 'Hart', [['heel', 'Heel'], ['gebroken', 'Gebroken'], ['pleister', 'Met pleister']]], ['pijl', 'Pijl', ja('Met pijl', 'Zonder pijl')]], (oud, c, v) => {
+    let s = oud(c);
+    if (v.stand === 'gebroken') s += lijn('M60,30 L50,50 L66,62 L52,80 L60,96', 6);
+    if (v.stand === 'pleister') s += `<g transform="rotate(-30 60 56)"><rect x="34" y="46" width="52" height="20" rx="8" fill="#f5c6a5" ${S(2.5)}/><rect x="52" y="46" width="16" height="20" fill="#ead2bd"/><circle cx="57" cy="52" r="1.5" fill="${OL}"/><circle cx="63" cy="60" r="1.5" fill="${OL}"/></g>`;
+    if (v.pijl === 'ja') s = lijn('M-10,96 L40,69', 6) + `<path d="M-10,96 L-22,92 M-10,96 L-14,108 M0,90 L-12,86 M0,90 L-4,102" stroke="#e74c3c" stroke-width="4" stroke-linecap="round"/>` + s + lijn('M88,40 L130,20', 6) + `<path d="M118,12 L138,16 L128,32Z" fill="#9aa7b8" ${S(2.5)}/>`;
+    return s;
+  }],
+  ['regenboog', [['wolkjes', 'Wolkjes', [['ja', 'Met wolkjes'], ['nee', 'Zonder wolkjes']]], ['pot', 'Pot met goud', ja('Pot met goud', 'Zonder pot')]], (oud, c, v) => {
+    let s = v.wolkjes === 'nee' ? ['#e74c3c', '#ff8c42', '#f4c542', '#7ed957', '#3498db', '#9b59b6'].map((col, i) => `<path d="M${20 + i * 16},150 A${120 - i * 16},${120 - i * 16} 0 0 1 ${260 - i * 16},150" fill="none" stroke="${col}" stroke-width="17"/>`).join('') : oud(c);
+    if (v.pot === 'ja') s += [[218, 124], [232, 120], [246, 124], [226, 112], [240, 112]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#ffc107" ${S(2)}/>`).join('') + `<path d="M210,128 L256,128 Q262,162 233,162 Q204,162 210,128Z" fill="#3b3b3b" ${S(3)}/><rect x="206" y="124" width="54" height="8" rx="4" fill="#555" ${S(2.5)}/>`;
+    return s;
+  }],
+  ['bliksem', [['aantal', 'Hoeveel', [['1', 'Eén'], ['2', 'Twee']]], ['gloed', 'Gloed', ja('Met gloed', 'Zonder')]], (oud, c, v) => {
+    let s = v.gloed === 'ja' ? `<ellipse cx="50" cy="90" rx="56" ry="92" fill="#fff59d" opacity=".5"/>` : '';
+    if (v.aantal === '2') s += `<g transform="translate(66 30) scale(0.7)">${oud(c)}</g>`;
+    return s + oud(c);
+  }],
+  // ---- effecten ----
+  ['uitroep', [['aantal', 'Hoeveel', [['1', 'Eén'], ['2', 'Twee'], ['3', 'Drie']]]], (oud, c, v) => v.aantal === '2' ? `<g transform="translate(-22 0)">${oud(c)}</g><g transform="translate(26 8) rotate(10 31 80)">${oud(c)}</g>` : `<g transform="translate(-44 10) rotate(-12 31 80)">${oud(c)}</g>${oud(c)}<g transform="translate(44 10) rotate(12 31 80)">${oud(c)}</g>`],
+  ['vraag', [['aantal', 'Hoeveel', [['1', 'Eén'], ['2', 'Twee'], ['3', 'Drie']]]], (oud, c, v) => v.aantal === '2' ? `<g transform="translate(-34 0)">${oud(c)}</g><g transform="translate(34 14) scale(0.85) rotate(12 54 80)">${oud(c)}</g>` : `<g transform="translate(-60 16) scale(0.8) rotate(-12 54 80)">${oud(c)}</g>${oud(c)}<g transform="translate(64 16) scale(0.8) rotate(12 54 80)">${oud(c)}</g>`],
+  ['zzz', [['aantal', 'Hoeveel', [['3', 'Drie'], ['1', 'Eén'], ['5', 'Heel veel']]]], (oud, c, v) => {
+    const z = (x, y, w) => `<path d="M${x},${y} h${w} l-${w},${w} h${w}" fill="none" stroke="${OL}" stroke-width="${w / 3.2 + 6}" stroke-linejoin="round" stroke-linecap="round"/><path d="M${x},${y} h${w} l-${w},${w} h${w}" fill="none" stroke="${c}" stroke-width="${w / 3.2}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (v.aantal === '1') return z(40, 40, 60);
+    return oud(c) + z(142, -16, 16) + z(162, -38, 12);
+  }],
+  ['hartjes', [['aantal', 'Hoeveel', [['3', 'Drie'], ['1', 'Eén'], ['6', 'Heel veel']]]], (oud, c, v) => v.aantal === '1' ? `<path d="${heartD(75, 60, 90)}" fill="${c}" ${S(3)}/>` : oud(c) + [[14, 20, 26], [146, 24, 24], [80, 8, 20]].map(([x, y, s]) => `<path d="${heartD(x, y, s)}" fill="${c}" ${S(3)}/>`).join('')],
+  ['duizelig', [['soort', 'Soort', [['sterren', 'Sterretjes'], ['vogeltjes', 'Vogeltjes'], ['spiraal', 'Spiraaltjes']]]], (oud, c, v) => {
+    const ring = `<ellipse cx="100" cy="40" rx="90" ry="26" fill="none" stroke="${OL}" stroke-width="3" stroke-dasharray="8 8"/>`;
+    if (v.soort === 'vogeltjes') return ring + [[14, 40], [100, 14], [186, 40], [100, 66]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11" fill="${c}" ${S(2.5)}/><path d="M${x + 9},${y - 2} l8,3 l-8,3Z" fill="#ff8c42" ${S(1.5)}/><circle cx="${x + 3}" cy="${y - 3}" r="2" fill="${OL}"/><path d="M${x - 8},${y + 1} q4,-8 10,-2" fill="none" ${S(2.5)}/>`).join('');
+    return ring + [[14, 40], [64, 16], [138, 16], [186, 40], [100, 66]].map(([x, y]) => lijn(`M${x},${y} m-1,0 a3,3 0 1 1 3,3 a6,6 0 1 1 -6,-6 a9,9 0 1 1 9,9`, 3.5, c === '#ffd23f' ? '#8e7cf0' : c)).join('');
+  }],
+  ['zweet', [['aantal', 'Hoeveel', [['3', 'Drie'], ['1', 'Eén'], ['5', 'Heel veel']]]], (oud, c, v) => v.aantal === '1' ? `<path d="${dropD(50, 56, 30)}" fill="${c}" ${S(3)}/>` : oud(c) + [[90, 70, 12], [16, 92, 12]].map(([x, y, s]) => `<path d="${dropD(x, y, s)}" fill="${c}" ${S(3)}/>`).join('')],
+  ['snel', [['stof', 'Stofwolkjes', ja('Met stofwolkjes', 'Alleen lijnen')], ['aantal', 'Lijnen', [['3', 'Drie lijnen'], ['5', 'Vijf lijnen']]]], (oud, c, v) => {
+    let s = oud(c);
+    if (v.aantal === '5') s += [[20, 6, 110], [30, 94, 140]].map(([x, y, w]) => `<path d="M${x},${y} h${w}" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`).join('');
+    if (v.stof === 'ja') s += blob([[180, 82, 14], [196, 70, 12], [192, 92, 10]], '#e8e2d6', 2.5) + blob([[172, 30, 10], [186, 22, 9]], '#e8e2d6', 2.5);
+    return s;
+  }],
+  ['idee', [['lamp', 'Lampje', [['aan', 'Aan'], ['uit', 'Uit']]]], (oud, c, v) => oud(c).replace(`<path d="M60,10 L60,-6 M16,28 L4,18 M104,28 L116,18 M4,70 L-10,70 M116,70 L130,70" ${S(5)}/>`, '').replace(`fill="${c}" ${S()}/>`, `fill="#eef2f7" ${S()}/>`).replace('stroke="#ff8c42"', 'stroke="#9aa7b8"')],
+  ['muziek', [['soort', 'Noten', [['twee', 'Twee noten'], ['een', 'Eén noot'], ['veel', 'Veel noten']]]], (oud, c, v) => {
+    const een = `<path d="M60,110 L60,20 Q80,30 96,46" fill="none" stroke="${OL}" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/><path d="M60,110 L60,20 Q80,30 96,46" fill="none" stroke="${c}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="48" cy="112" rx="18" ry="13" fill="${c}" ${S()}/>`;
+    if (v.soort === 'een') return een;
+    return oud(c) + `<g transform="translate(-60 -40) scale(0.6)">${een}</g><g transform="translate(110 30) scale(0.55)">${een}</g>`;
+  }],
+  ['knal', [['tekst', 'Tekst', [['geen', 'Zonder tekst'], ['boem', 'BOEM!'], ['pow', 'POW!'], ['krak', 'KRAK!']]]], (oud, c, v) => oud(c) + knalTekst({ boem: 'BOEM!', pow: 'POW!', krak: 'KRAK!' }[v.tekst], 100, 106, 44)],
+  ['stof', [['soort', 'Soort', [['stof', 'Stof'], ['rook', 'Rook'], ['klein', 'Klein wolkje']]]], (oud, c, v) => {
+    if (v.soort === 'klein') return blob([[80, 84, 20], [110, 74, 24], [138, 86, 18]], c, 3);
+    return blob([[50, 90, 24], [96, 84, 28], [144, 90, 22], [74, 58, 26], [120, 54, 24], [98, 26, 22], [118, 2, 16]], shade(c, -0.35), 3);
+  }],
+  ['boos', [['aantal', 'Hoeveel', [['1', 'Eén'], ['2', 'Twee']]]], (oud, c) => oud(c) + `<g transform="translate(70 -20) scale(0.6)">${oud(c)}</g>`],
+  ['glans', [['aantal', 'Hoeveel', [['3', 'Drie'], ['1', 'Eén'], ['6', 'Heel veel']]]], (oud, c, v) => v.aantal === '1' ? `<path d="${starD(60, 60, 54, 12, 4)}" fill="${c}" ${S(3)}/>` : oud(c) + [[16, 14, 12], [18, 104, 10], [116, 60, 9]].map(([x, y, r]) => `<path d="${starD(x, y, r, r * 0.28, 4)}" fill="${c}" ${S(2.5)}/>`).join('')],
+];
+for (const [id, opts, teken] of EXTRA_OPTS) {
+  const o = OBJECTS.find(x => x.id === id); if (!o) continue;
+  const oud = o.svg;
+  o.opts = (o.opts || []).concat(opts);
+  o.svg = (c, v = {}) => opts.every(([k, , ch]) => v[k] === undefined || v[k] === ch[0][0]) ? oud(c, v) : teken(oud, c, v);
+}
 const OBJ_MAP = Object.fromEntries(OBJECTS.map(o => [o.id, o]));
 const objCache = new Map();
 // Spullen kunnen opties hebben (opts: [[sleutel, naam, [[waarde, naam], ...]], ...]); de eerste waarde is

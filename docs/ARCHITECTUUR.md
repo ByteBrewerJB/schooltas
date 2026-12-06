@@ -130,6 +130,10 @@ Ontbreekt `pose` of `opt`, dan wordt het getekend zoals altijd; oude strips vera
 krijgt een nieuwe optie door in `OBJECTS` `opts: [[sleutel, naam, [[waarde, naam], ...]]]` toe te voegen
 (de eerste waarde is de standaard) en in `svg: (kleur, opties) => ...` de tekening aan te passen. Het
 paneel 🎨 Aanpassen in de editor toont de opties dan vanzelf.
+Alle spullen hebben opties. Een deel staat direct in `OBJECTS`; de rest staat in `EXTRA_OPTS` (direct onder
+`OBJECTS` in `art.js`): `[id, opts, (oud, kleur, opties) => svg]`. Staan alle opties uit zo'n regel op hun
+standaardwaarde, dan tekent `oud` het spul precies als vroeger; zo blijven bestaande strips byte-gelijk.
+Alleen opties met de sleutels `vuur`, `lamp`, `kaarsjes` of `scherm` op `uit` zetten het geluid van een spul uit.
 
 **Migratie:** eerst stond alles in `data/`, daarna in `data/strip/`. Bij het starten verhuist de Stripmaker
 strips, plaatjes en prullenbak vanzelf naar `data/strip/<legacyEigenaar>/` en de mailbestanden naar
