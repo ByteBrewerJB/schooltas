@@ -22,8 +22,9 @@ function huis(x, w, h, kleur, trap, grond = 194) {
 function boom(x, grond, h = 70, kleur = '#4caf50') { return `<rect x="${x - 4}" y="${grond - h * 0.45}" width="8" height="${f(h * 0.45)}" fill="#8d5a3b" ${H.S2}/><circle cx="${x}" cy="${f(grond - h * 0.62)}" r="${f(h * 0.34)}" fill="${kleur}" ${H.S2}/>`; }
 function molen(x, grond) {
   let s = `<path d="M${x - 22},${grond} L${x - 12},${grond - 80} L${x + 12},${grond - 80} L${x + 22},${grond}Z" fill="#6d4c3d" ${H.S2}/><path d="M${x - 16},${grond - 80} L${x},${grond - 100} L${x + 16},${grond - 80}Z" fill="#3f3f3f" ${H.S2}/><rect x="${x - 5}" y="${grond - 22}" width="10" height="22" fill="#2b2020"/>`;
-  for (const a of [20, 110, 200, 290]) { const r = a * Math.PI / 180, ex = x + Math.cos(r) * 62, ey = grond - 88 + Math.sin(r) * 62; s += `<path d="M${x},${grond - 88} L${f(ex)},${f(ey)}" stroke="${OL}" stroke-width="4"/><path d="M${f(x + Math.cos(r) * 14 - Math.sin(r) * 2)},${f(grond - 88 + Math.sin(r) * 14 + Math.cos(r) * 2)} L${f(ex - Math.sin(r) * 2)},${f(ey + Math.cos(r) * 2)} L${f(ex - Math.sin(r) * 13)},${f(ey + Math.cos(r) * 13)} L${f(x + Math.cos(r) * 14 - Math.sin(r) * 13)},${f(grond - 88 + Math.sin(r) * 14 + Math.cos(r) * 13)}Z" fill="#f3efe6" ${H.S2}/>`; }
-  return s + `<circle cx="${x}" cy="${grond - 88}" r="5" fill="${OL}"/>`;
+  let wieken = '';
+  for (const a of [20, 110, 200, 290]) { const r = a * Math.PI / 180, ex = x + Math.cos(r) * 62, ey = grond - 88 + Math.sin(r) * 62; wieken += `<path d="M${x},${grond - 88} L${f(ex)},${f(ey)}" stroke="${OL}" stroke-width="4"/><path d="M${f(x + Math.cos(r) * 14 - Math.sin(r) * 2)},${f(grond - 88 + Math.sin(r) * 14 + Math.cos(r) * 2)} L${f(ex - Math.sin(r) * 2)},${f(ey + Math.cos(r) * 2)} L${f(ex - Math.sin(r) * 13)},${f(ey + Math.cos(r) * 13)} L${f(x + Math.cos(r) * 14 - Math.sin(r) * 13)},${f(grond - 88 + Math.sin(r) * 14 + Math.cos(r) * 13)}Z" fill="#f3efe6" ${H.S2}/>`; }
+  return s + (H.D ? H.D('wiek', wieken, [x, grond - 88]) : wieken) + `<circle cx="${x}" cy="${grond - 88}" r="5" fill="${OL}"/>`;
 }
 const wolkjes = () => (H.cloudAt ? H.cloudAt(80, 46, 0.6) + H.cloudAt(300, 30, 0.45) : '');
 function stoplicht(x, grond, aan = 'groen') {
@@ -70,7 +71,7 @@ const achtergronden = [
     s += molen(70, 160);
     for (let x = 180; x < 400; x += 46) s += `<rect x="${x - 3}" y="132" width="6" height="22" fill="#7a5a3a" ${H.S2}/><circle cx="${x}" cy="130" r="13" fill="#6fae55" ${H.S2}/>`;
     s += `<path d="M0,150 Q200,144 400,150" fill="none" ${H.S2}/>` + lijn('M0,176 H400', 2, '#78b85a') + lijn('M0,192 H400', 2, '#78b85a');
-    s += `<rect y="200" width="400" height="10" fill="#5ab4f0" ${H.S2}/>` + (H.golfjes ? H.golfjes(10, 390, 205, '#d6efff').replace('stroke-width="5"', 'stroke-width="2"') : '');
+    s += `<rect y="200" width="400" height="10" fill="#5ab4f0" ${H.S2}/>` + (H.golfjes ? H.D('golf', H.golfjes(10, 390, 205, '#d6efff').replace('stroke-width="5"', 'stroke-width="2"')) : '');
     s += `<rect y="210" width="400" height="12" fill="#8fcf6b"/>` + asfalt(222, '#6b6e72') + `<rect y="282" width="400" height="18" fill="#8fcf6b" ${H.S2}/>` + lijn('M-10,228 H410 M-10,276 H410', 3, '#fff').replace('/>', ' stroke-dasharray="40 14"/>');
     return s;
   } },

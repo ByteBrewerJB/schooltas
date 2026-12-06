@@ -258,11 +258,12 @@ function itemsMetWeer(p, r, j, bw) {
 // Bewegen de dingen nu? Alleen als het kind het voor deze strip heeft aangezet.
 const beweegt = () => !!(strip && strip.beweeg);
 
-function bgSVG(bg, r) {
+// leef = de plek beweegt (wolken drijven, sterren twinkelen): het kind zet dat per vakje aan, zie ANIM.ONDERDELEN.
+function bgSVG(bg, r, leef) {
   const rect = c => `<rect width="${f(r.w)}" height="${f(r.h)}" fill="${c}"/>`;
   if (!bg) return rect('#fff');
   if (bg.type === 'color') return rect(bg.color);
-  if (bg.type === 'scene') return `<svg width="${f(r.w)}" height="${f(r.h)}" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">${ART.scene(bg.id)}</svg>`;
+  if (bg.type === 'scene') return `<svg${leef ? ` class="a-plek" style="--ad:-${f(leef % 3600)}s"` : ''} width="${f(r.w)}" height="${f(r.h)}" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">${ART.scene(bg.id)}</svg>`;
   if (bg.type === 'image') return rect('#fff') + `<image href="${strip.assets[bg.asset] || ''}" width="${f(r.w)}" height="${f(r.h)}" preserveAspectRatio="xMidYMid slice"/>`;
   return rect('#fff');
 }
@@ -279,7 +280,7 @@ function pageSVG(i, o = {}) {
   if (right) s += `<text x="${W - MARGIN}" y="80" text-anchor="end" font-family="${fontStack()}" font-size="26" fill="#6b6585">${esc(right)}</text>`;
   rects.forEach((r, j) => {
     const p = page.panels[j];
-    s += `<g data-panel="${j}" transform="translate(${f(r.x)} ${f(r.y)})"><g clip-path="url(#${o.idp || 'cp'}${j})">${bgSVG(p.bg, r)}${itemsMetWeer(p, r, j, o.beweeg ? { r, nu: o.nu || 0, stil: o.stil } : null)}`;
+    s += `<g data-panel="${j}" transform="translate(${f(r.x)} ${f(r.y)})"><g clip-path="url(#${o.idp || 'cp'}${j})">${bgSVG(p.bg, r, o.beweeg && p.leef ? (o.nu || 0) + 1 : 0)}${itemsMetWeer(p, r, j, o.beweeg ? { r, nu: o.nu || 0, stil: o.stil } : null)}`;
     if (ed && drawing && drawing.pi === j && drawing.pts.length) s += `<path d="${pathD(drawing.pts)}" fill="none" stroke="${drawOpts.color}" stroke-width="${drawOpts.width}" stroke-linecap="round" stroke-linejoin="round"/>`;
     s += `</g><rect width="${f(r.w)}" height="${f(r.h)}" rx="6" fill="none" stroke="${OL}" stroke-width="5"/>`;
     if (ed) s += `<g pointer-events="none"><circle cx="22" cy="22" r="15" fill="${j === activePanel ? '#7b61ff' : '#fff'}" stroke="${OL}" stroke-width="2" opacity=".85"/><text x="22" y="28" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="bold" font-size="17" fill="${j === activePanel ? '#fff' : OL}">${j + 1}</text></g>`;
@@ -678,7 +679,13 @@ function toevoegHTML() {
       break;
     }
     case 'achtergrond': {
-      const plek = () => vraag(tr('strip.achtergrond.voorVak', { nr: vakNr })) + `<div class="grid big">`
+      // Kan de plek van dit vakje bewegen, dan staat er bovenaan een knop met een bewegend voorbeeld.
+      const leeft = () => {
+        const p = curPage().panels[activePanel]; if (!p.bg || p.bg.type !== 'scene' || !ANIM.plekKan(p.bg.id)) return '';
+        const n = tr(p.leef ? 'strip.plek.stil' : 'strip.plek.beweeg');
+        return `<div class="pal plekleeft ${p.leef ? 'sel' : ''}" data-leef="1" data-zeg="${esc(n)}"><i class="a-plek">${mini('0 0 400 300', ART.scene(p.bg.id))}</i><span>✨ ${esc(n)}</span></div>`;
+      };
+      const plek = () => vraag(tr('strip.achtergrond.voorVak', { nr: vakNr })) + leeft() + `<div class="grid big">`
         + ART.SCENES.map(sc => { const n = naam('s', sc.id, sc.n); return `<div class="pal" data-bg='${JSON.stringify({ type: 'scene', id: sc.id })}' data-zeg="${esc(n)}">${thumb('sc' + sc.id, () => mini('0 0 400 300', ART.scene(sc.id)))}<span>${esc(n)}</span></div>`; }).join('') + `</div>`
         + `<h3>${esc(tr('strip.achtergrond.ofKleur'))}</h3>` + `<div class="swatches">${ART.BGCOLORS.map(c => `<button class="sw" style="background:${c}" data-bg='${JSON.stringify({ type: 'color', color: c })}'></button>`).join('')}</div>`
         + `<button class="bigbtn yellow" data-act2="bgimg">${esc(tr('strip.achtergrond.eigenFoto'))}</button><div class="row"><button class="chip" data-act2="bgall">${esc(tr('strip.achtergrond.alleVakjes'))}</button><button class="chip" data-bg='null'>${esc(tr('strip.achtergrond.leeg'))}</button></div>`;
@@ -794,11 +801,11 @@ function animMini(it, id) {
   return `<div class="animmini ${kl}" style="--s:64px;--pw:120px;--r0:-90px;--r1:90px;--rt:2.4s;--u0:70px;--u1:-70px"><div class="bw"><div class="b0"><div class="b1"><div class="b2"><div class="b3"><div class="b4">${dingPlaatje(it)}</div></div></div></div></div></div></div>`;
 }
 function beweegGroep(it) {
-  const T = k => tr('strip.anim.' + k), v = ANIM.voor(it), aan = (it.anim || []).filter(id => ANIM.LIJST[id]);
+  const T = k => tr('strip.anim.' + k), v = ANIM.voor(it, it.type === 'object' ? getArt(it).svg : ''), aan = (it.anim || []).filter(id => ANIM.LIJST[id]);
   const tegel = id => keuze(['anim', id], animMini(it, id), T(id), aan.includes(id));
   return { id: 'beweging', ic: '✨', n: T('groep'), html: () =>
     (beweegt() ? '' : `<button class="bigbtn yellow beweegaan" data-act2="beweegAan" data-zeg="${esc(T('zetAan'))}">✨ ${esc(T('zetAan'))}</button><p class="note">${esc(T('uitleg'))}</p>`)
-    + `<div class="grid groot beweeg">` + keuze(['anim', ''], animMini(it, ''), T('stil'), !aan.length) + v.past.map(tegel).join('') + '</div>'
+    + `<div class="grid groot beweeg">` + keuze(['anim', ''], animMini(it, ''), T('stil'), !aan.length) + v.deel.concat(v.past).map(tegel).join('') + '</div>'
     + (v.gek.length ? kopje('🤪', T('gek')) + `<div class="grid beweeg">` + v.gek.map(tegel).join('') + '</div>' : '')
     + (aan.length > 1 ? `<p class="note">${esc(T('samen'))}</p>` : '') };
 }
@@ -806,7 +813,7 @@ function beweegGroep(it) {
 function zetBeweeg(aan) {
   if (!strip || beweegt() === !!aan) return;
   if (aan) strip.beweeg = true; else delete strip.beweeg;
-  const iets = strip.pages.some(pg => pg.panels.some(p => (p.weer || []).length || p.items.some(i => (i.anim || []).length)));
+  const iets = strip.pages.some(pg => pg.panels.some(p => (p.weer || []).length || p.leef || p.items.some(i => (i.anim || []).length)));
   toast(tr(!aan ? 'strip.anim.uitToast' : iets ? 'strip.anim.aanToast' : 'strip.anim.aanTip'), aan && !iets ? 4500 : 2200);
   render(); renderSide(); markDirty();
 }
@@ -965,6 +972,11 @@ function onSideClick(e) {
   if (d.thema !== undefined) { bibThema = d.thema; bibZoek = ''; try { localStorage.setItem('strip-thema-' + mijnId, bibThema); } catch { } renderSide(); $('#tabBody').scrollTop = 0; return; }
   if (d.gthema !== undefined) { geluidThema = d.gthema; renderSide(); return; }
   if (d.bg !== undefined) { snapshot(); const p = curPage().panels[activePanel]; p.bg = JSON.parse(d.bg); if (p.bg.type === 'scene') gebruikt('s:' + p.bg.id); render(); markDirty(); toast(tr('strip.achtergrond.gezet', { nr: activePanel + 1 })); return; }
+  if (d.leef !== undefined) { // de plek van dit vakje beweegt, of staat weer stil
+    snapshot(); const p = curPage().panels[activePanel];
+    if (p.leef) delete p.leef; else { p.leef = true; if (!beweegt()) { strip.beweeg = true; toast(tr('strip.anim.aanToast')); } }
+    render(); renderSide(); markDirty(); return;
+  }
   if (d.weer !== undefined) { // weer in dit vakje: tik zet aan of uit, 'geen' haalt alles weg
     snapshot(); const p = curPage().panels[activePanel], nu = (p.weer || []).filter(w => ANIM.WEER.includes(w));
     if (!d.weer) delete p.weer; else { p.weer = nu.includes(d.weer) ? nu.filter(w => w !== d.weer) : [...nu, d.weer]; if (!p.weer.length) delete p.weer; else if (!beweegt()) { strip.beweeg = true; toast(tr('strip.anim.aanToast')); } }

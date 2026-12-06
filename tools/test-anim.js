@@ -60,7 +60,7 @@ const check = (naam, goed, extra = '') => { if (!goed) { fouten++; console.log(`
   for (const id of ids) {
     check(`beweging '${id}' heeft geen naam in nl.json (strip.anim.${id})`, typeof nl.anim[id] === 'string');
     check(`beweging '${id}' heeft geen opmaak in ANIM.CSS`, ANIM.CSS.includes('.a-' + id + ' '));
-    check(`beweging '${id}' heeft een onbekende laag`, ['pad', 'hop', 'kantel', 'maat', 'licht'].includes(ANIM.LIJST[id].laag));
+    check(`beweging '${id}' heeft een onbekende laag`, ['pad', 'hop', 'kantel', 'maat', 'licht'].includes(ANIM.LIJST[id].laag) || ANIM.LIJST[id].laag === 'd:' + id);
   }
   for (const id of ANIM.WEER) {
     check(`weer '${id}' heeft geen naam in nl.json (strip.weer.${id})`, typeof nl.weer[id] === 'string');
@@ -86,6 +86,56 @@ const check = (naam, goed, extra = '') => { if (!goed) { fouten++; console.log(`
   check('maten: gespiegeld rijdt terug', /--r0:350px;--r1:-150px/.test(ms), ms);
   check('klassen', ANIM.klassen({ anim: ['zweef', 'bestaatniet', 'klop'] }) === 'a-zweef a-klop' && ANIM.klassen({}) === '');
   console.log(`  ${nodig.length} tekeningen en soorten hebben een regel, ${ids.length} bewegingen, ${ANIM.WEER.length} soorten weer.`);
+}
+
+// ---------- bewegende delen: wielen, vlammen, lampjes, wolken in een achtergrond ----------
+{
+  // Elke tekening in al zijn opties (bij heel veel opties: elke optie apart en per tweetal).
+  const varianten = o => {
+    const opts = (o.opts || []).map(([k, , ch]) => [k, /^zit/.test(k) ? ch.slice(0, 2).map(c => c[0]) : ch.map(c => c[0])]);
+    let lijst = [{}];
+    if (opts.reduce((a, [, ch]) => a * ch.length, 1) <= 300) for (const [k, ch] of opts) lijst = lijst.flatMap(c => ch.map(v => ({ ...c, [k]: v })));
+    else for (const [k, ch] of opts) for (const v of ch) { lijst.push({ [k]: v }); for (const [k2, ch2] of opts) if (k2 !== k) lijst.push({ [k]: v, [k2]: ch2[ch2.length - 1] }); }
+    return lijst;
+  };
+  const bij = d => Object.keys(ANIM.DEEL).find(id => ANIM.DEEL[id].includes(d));
+  const gevonden = {}; let stukjes = 0;
+  const kijk = (sleutel, svg) => {
+    const set = gevonden[sleutel] = gevonden[sleutel] || new Set();
+    for (const m of svg.matchAll(/<g class="d-([a-z0-9]+)( d-x-([a-z]+))?"([^>]*)>/g)) {
+      stukjes++;
+      if (m[1] === 'x') { // een extraatje: alleen te zien als dat deel beweegt
+        check(`${sleutel}: een extraatje (d-x) is ook te zien als er niets beweegt`, m[4].includes('display="none"'));
+        check(`${sleutel}: extraatje d-x-${m[3]} hoort bij een onbekende knop`, !!ANIM.DEEL[m[3]] && ANIM.CSS.includes('.d-x-' + m[3]));
+        if (ANIM.DEEL[m[3]]) set.add(m[3]);
+        continue;
+      }
+      const id = bij(m[1]);
+      check(`${sleutel}: het stukje d-${m[1]} hoort bij geen enkele knop (ANIM.DEEL)`, !!id);
+      if (id) set.add(id);
+    }
+  };
+  for (const o of ART.OBJECTS) for (const v of varianten(o)) kijk('o:' + o.id, ART.object(o.id, undefined, v).svg);
+  for (const sc of ART.SCENES) kijk('s:' + sc.id, ART.scene(sc.id));
+  // De lijst per tekening klopt precies met wat er getekend wordt.
+  for (const [sleutel, set] of Object.entries(gevonden)) {
+    const lijst = ANIM.ONDERDELEN[sleutel] || [];
+    for (const id of set) check(`${sleutel} heeft het bewegende deel '${id}', maar dat staat niet in ANIM.ONDERDELEN`, lijst.includes(id));
+    for (const id of lijst) check(`ANIM.ONDERDELEN['${sleutel}'] noemt '${id}', maar geen enkele optie van de tekening heeft dat deel`, set.has(id));
+  }
+  for (const sleutel of Object.keys(ANIM.ONDERDELEN)) check(`ANIM.ONDERDELEN['${sleutel}'] hoort bij een tekening die niet bestaat`, !!gevonden[sleutel]);
+  // Elk deel heeft opmaak, en elke opmaak verwijst naar een beweging die bestaat.
+  for (const [id, delen] of Object.entries(ANIM.DEEL)) for (const d of delen) check(`deel d-${d} (${id}) heeft geen opmaak`, ANIM.CSS.includes(`.a-${id} .d-${d}, .a-plek .d-${d} {`));
+  for (const m of ANIM.CSS.matchAll(/animation: ([a-z0-9-]+) /g)) if (m[1] !== 'none') check(`opmaak verwijst naar @keyframes ${m[1]} die niet bestaat`, ANIM.CSS.includes('@keyframes ' + m[1] + ' '));
+  // Alleen de delen die er nu in zitten krijgen een knop.
+  const knoppen = (kind, opt) => ANIM.voor({ type: 'object', kind }, ART.object(kind, undefined, opt).svg).deel.join(',');
+  check('een gewone auto heeft geen zwaailicht', knoppen('auto', {}) === 'wielen', knoppen('auto', {}));
+  check('een politieauto heeft een zwaailicht', knoppen('auto', { soort: 'politie' }) === 'wielen,zwaailicht', knoppen('auto', { soort: 'politie' }));
+  check('een kaars die uit is heeft geen vlam', knoppen('kaars', { vlam: 'uit' }) === '' && knoppen('kaars', {}) === 'vlammen,licht');
+  check('delen kunnen samen met gewone bewegingen', JSON.stringify(ANIM.zet(['rijd', 'tril', 'wielen'], 'zwaailicht')) === '["rijd","tril","wielen","zwaailicht"]');
+  check('plekKan', ANIM.plekKan('zee') && !ANIM.plekKan('klas') && !ANIM.plekKan('bestaat-niet'));
+  const metDelen = Object.values(gevonden).filter(s => s.size).length;
+  console.log(`  ${Object.keys(gevonden).length} tekeningen en achtergronden nagekeken in al hun opties: ${metDelen} hebben bewegende delen (${stukjes} stukjes).`);
 }
 
 if (fouten) { console.log(`Beweging: ${fouten} fout(en).`); process.exit(1); }

@@ -41,7 +41,7 @@ function taart(c, v) {
       s += `<path d="M${f(x)},${top} V${top - 5}" stroke="${OL}" stroke-width="2" stroke-linecap="round"/>`;
       s += v.vlam === 'uit'
         ? `<path d="M${f(x)},${top - 6} Q${f(x - 6)},${top - 14} ${f(x)},${top - 20} Q${f(x + 6)},${top - 26} ${f(x)},${top - 32}" fill="none" stroke="#b0b7c3" stroke-width="2.5" stroke-linecap="round"/>`
-        : `<circle cx="${f(x)}" cy="${top - 12}" r="9" fill="#fff59d" opacity=".5"/><path d="M${f(x)},${top - 22} Q${f(x + 7)},${top - 12} ${f(x + 3)},${top - 6} Q${f(x)},${top - 3} ${f(x - 3)},${top - 6} Q${f(x - 7)},${top - 12} ${f(x)},${top - 22}Z" fill="#ffb020" ${S(2)}/>`;
+        : (H.D || ((n, t) => t))('vlam', `<circle cx="${f(x)}" cy="${top - 12}" r="9" fill="#fff59d" opacity=".5"/><path d="M${f(x)},${top - 22} Q${f(x + 7)},${top - 12} ${f(x + 3)},${top - 6} Q${f(x)},${top - 3} ${f(x - 3)},${top - 6} Q${f(x - 7)},${top - 12} ${f(x)},${top - 22}Z" fill="#ffb020" ${S(2)}/>`, null, k % 4);
     }
   }
   return s;

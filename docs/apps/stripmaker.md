@@ -309,6 +309,11 @@ Bewegen staat **standaard uit**; het kind kiest het zelf, op twee plekken:
   Wie een beweging kiest terwijl bewegen nog uit staat, zet het daarmee vanzelf aan.
 - Bewegingen zijn te **combineren** (rijden en trillen). Elke beweging hoort bij een laag (pad, hop, kantel,
   maat, licht); twee uit dezelfde laag kan niet, de nieuwe vervangt dan de oude.
+- **Bewegende delen**: heeft een tekening iets dat zelf kan bewegen, dan staat dat vooraan: bij een auto
+  **Wielen draaien**, bij een politieauto ook **Zwaailicht**, bij een kaars **Vlammen**, bij een huis **Rook**.
+  Alleen wat er nu in de tekening zit krijgt een knop (een kaars die uit is heeft geen vlam).
+- **De plek beweegt**: kan de achtergrond van een vakje bewegen (wolken drijven, sterren twinkelen, de molen
+  draait, het publiek danst), dan staat bovenaan bij **Plek** de knop **✨ Laat de plek bewegen**.
 - **Weer per vakje**: bij **Plek** staat de groep **Weer** met sneeuw, regen, sterren, blaadjes, bubbels en
   confetti. Staat bewegen uit, dan is het weer wel te zien, maar valt het niet.
 - Het ding dat je aan het verslepen of aanpassen bent staat even stil, zodat je het goed kunt pakken.
@@ -323,6 +328,16 @@ bij Speel af). Wat het kind zelf aanzet met ✨ Bewegen beweegt wel: dat is een 
 past, `ANIM.GEK` is het setje voor alles, `ANIM.WEER` het weer. Een ding bewaart `anim: ['rijd', 'tril']`, een
 vakje `weer: ['sneeuw']`. De bewegingen zijn alleen CSS; `pageSVG(..., { beweeg: true })` zet de klassen
 erop, zonder die optie komt er niets bij en is de tekening precies als vroeger.
+
+**Bewegende delen maken**: de tekening geeft een stukje een naam met `D('wiel', svg)` (in `art.js`, in een
+pakket `H.D`). Dat zet er alleen een groep omheen (`<g class="d-wiel">`); de tekening ziet er precies zo uit
+als zonder. `D(naam, svg, [x, y])` geeft een draaipunt mee (de wijzers van een klok), `delen(naam, lijst)`
+geeft elk stukje een volgnummer zodat ze niet gelijk bewegen (lampjes), en `X(knop, svg)` is een extraatje
+dat je alleen ziet als dat deel beweegt (spaken in een draaiend wiel, rook uit de schoorsteen).
+`ANIM.DEEL` zegt welke knop welke stukjes laat bewegen, `ANIM.ONDERDELEN` welke delen elke tekening en elke
+achtergrond heeft. De test tekent alles in alle opties en faalt als die lijst niet klopt met de tekeningen,
+als een stukje bij geen knop hoort of als een extraatje ook stilstaand te zien is. Een vakje bewaart
+`leef: true` als de plek beweegt.
 
 **Een nieuwe tekening krijgt een regel in `ANIM.PAST`** (`'o:<id>'` voor een spul, `'a:<id>'` voor een dier),
 met de bewegingen die erbij passen of een lege lijst als niets past. `node tools/test-anim.js` (onderdeel van

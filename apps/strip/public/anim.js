@@ -100,6 +100,45 @@ const LIJST = {
   flits: { laag: 'licht' },
   rijd: { laag: 'pad' }, rol: { laag: 'pad', ook: 'kantel' }, vlieg: { laag: 'pad' }, drijf: { laag: 'pad' }, stijg: { laag: 'pad' }, val: { laag: 'pad' },
 };
+// Bewegende delen: een stukje van een tekening dat zelf beweegt (wielen draaien, een vlam flakkert). De tekening
+// geeft die stukjes een naam (class="d-wiel", zie D in art.js); hier staat welke knop welke stukjes laat bewegen.
+// Elke knop heeft een eigen laag: delen kunnen altijd samen, ook met de bewegingen hierboven.
+const DEEL = {
+  wielen: ['wiel'], zwaailicht: ['zwaai'], lampjes: ['lamp'], vlammen: ['vlam', 'vlamo'], licht: ['licht'], wapper: ['vlag'], waai: ['blad'],
+  stralen: ['straal'], wijzers: ['wijzer', 'wijzer2'], druppel: ['drup'], bubbel: ['bel'], rook: ['pluim'], glinster: ['glim'],
+  geluid: ['toon', 'noot', 'boem'], dans: ['dans'], golven: ['golf'],
+  // alleen in achtergronden
+  wolken: ['wolk'], sterren: ['ster'], zon: ['zon'], sneeuw: ['sneeuw'], regen: ['regen'], wieken: ['wiek'],
+};
+for (const [id, deel] of Object.entries(DEEL)) LIJST[id] = { laag: 'd:' + id, deel };
+// Welke delen elke tekening heeft (in minstens één van zijn opties). Staat een tekening er niet in, dan heeft hij geen
+// bewegende delen. De test (tools/test-anim.js) tekent alles en controleert dat deze lijst klopt, in beide richtingen.
+// Bij een achtergrond (s:...) gaan alle delen samen aan met één knop: "de plek beweegt".
+const ONDERDELEN = {
+  'o:boom': ['waai'], 'o:appelboom': ['waai'], 'o:den': ['waai'], 'o:palm': ['waai'], 'o:steen': ['glinster'], 'o:huis': ['rook', 'licht'],
+  'o:kasteel': ['wapper', 'licht'], 'o:lantaarn': ['licht'], 'o:auto': ['wielen', 'zwaailicht', 'licht'], 'o:bus': ['wielen'], 'o:fiets': ['wielen'],
+  'o:raket': ['vlammen', 'glinster'], 'o:boot': ['wapper', 'golven'], 'o:vliegtuig': ['wielen'], 'o:ufo': ['lampjes', 'licht', 'glinster'],
+  'o:skateboard': ['wielen'], 'o:ballon': ['dans'], 'o:cadeau': ['glinster'], 'o:taart': ['vlammen'], 'o:schatkist': ['glinster'],
+  'o:zwaard': ['glinster', 'licht'], 'o:toverstaf': ['glinster'], 'o:telefoon': ['licht'], 'o:kampvuur': ['vlammen'], 'o:zon': ['stralen'],
+  'o:maan': ['glinster'], 'o:wolk': ['stralen'], 'o:regenwolk': ['druppel'], 'o:bliksem': ['licht'], 'o:uitroep': ['dans'], 'o:vraag': ['dans'],
+  'o:zzz': ['dans'], 'o:hartjes': ['dans'], 'o:zweet': ['druppel'], 'o:idee': ['licht'], 'o:glans': ['glinster'],
+  'o:kerstboom': ['lampjes'], 'o:kaars': ['vlammen', 'licht'], 'o:rendier': ['licht'], 'o:vuurpijl': ['vlammen', 'glinster'],
+  'o:vuurwerkfontein': ['vlammen', 'licht', 'glinster'], 'o:kinderchampagne': ['bubbel'], 'o:klok': ['wijzers', 'licht'], 'o:jaarballonnen': ['dans'],
+  'o:drumstel': ['geluid'], 'o:luidspreker': ['geluid'], 'o:rallyauto': ['wielen'], 'o:raceauto': ['wielen'], 'o:finishvlag': ['wapper'],
+  'o:beker': ['glinster'], 'o:verjaardagstaart': ['vlammen'],
+  's:heuvels': ['wolken'], 's:park': ['wolken', 'waai'], 's:zee': ['wolken', 'golven', 'wapper'], 's:strand': ['zon', 'wolken', 'golven'],
+  's:straat': ['wolken', 'licht'], 's:bos': ['waai'], 's:bergen': ['waai', 'sneeuw'], 's:woestijn': ['zon'], 's:ruimte': ['sterren'],
+  's:onderwater': ['waai', 'bubbel'], 's:nacht': ['sterren'], 's:kamer': ['stralen'], 's:boerderij': ['wolken', 'waai'], 's:speeltuin': ['wolken'],
+  's:regen': ['regen'], 's:kasteelberg': ['wolken', 'wapper'], 's:jungle': ['waai'], 's:kerstkamer': ['vlammen', 'licht', 'lampjes'],
+  's:sneeuwstraat': ['sneeuw', 'licht'], 's:vuurwerknacht': ['sterren', 'glinster'], 's:podium': ['licht'], 's:oefenkamer': ['geluid'],
+  's:racebaan': ['wolken', 'dans', 'wapper', 'lampjes'], 's:dorpsstraat': ['wolken'], 's:stadsstraat': ['licht'], 's:snelweg': ['wolken'],
+  's:polderweg': ['wolken', 'wieken', 'golven'], 's:kruispunt': ['wolken'],
+};
+// Welke delen zitten er in deze tekening (svg)? Zo krijgt een politieauto wel een zwaailicht-knop en een gewone auto niet.
+const heeftDeel = (svg, id) => (DEEL[id] || []).some(d => svg.includes(`class="d-${d}"`));
+const delenIn = (sleutel, svg) => (ONDERDELEN[sleutel] || []).filter(id => svg === undefined || heeftDeel(String(svg), id));
+// Kan deze achtergrond bewegen?
+const plekKan = id => !!(ONDERDELEN['s:' + id] || []).length;
 // Wat elk ding kan, hoe gek het ook is (een dansend huis mag).
 const GEK = ['wiebel', 'stuiter', 'zweef', 'draai', 'klop'];
 // Wat er bij een tekening past. Sleutels: o:<spul>, a:<dier>, p (personen), w:<wolkje>, t:<tekststijl>, i (foto), d (eigen tekening).
@@ -156,9 +195,10 @@ function sleutelVan(it) {
   if (it.type === 'draw') return 'd';
   return '';
 }
-function voor(it) {
+// svg = de tekening van dit ding zoals hij nu is (met zijn opties): alleen de delen die erin zitten krijgen een knop.
+function voor(it, svg) {
   const past = (PAST[sleutelVan(it)] || []).filter(id => LIJST[id]);
-  return { past, gek: GEK.filter(id => !past.includes(id)) };
+  return { deel: delenIn(sleutelVan(it), svg), past, gek: GEK.filter(id => !past.includes(id)) };
 }
 const lagen = id => { const a = LIJST[id]; return a ? [a.laag, a.ook].filter(Boolean) : []; };
 // Tik op een beweging: stond hij aan, dan gaat hij uit. Anders gaat hij aan en gaat uit wat dezelfde laag gebruikt.
@@ -214,6 +254,56 @@ function weer(lijst, w, h, o = {}) {
 // schermgrootte klopt. --onder en --boven zijn de draaipunten; in een zijbalk-voorbeeld (.animmini, gewone
 // HTML) staan die anders dan in de tekening (svg, waar 0 0 het midden van het ding is).
 const B = '.b0, .b1, .b2, .b3, .b4';
+// Bewegende delen. Een regel geldt als het ding die knop aan heeft (.a-wielen) of als de plek beweegt (.a-plek).
+// --i = volgnummer van het stukje (dan gaan ze niet allemaal gelijk), --ad = de klok (zie maten).
+const deelRegel = (id, d, regel) => `.a-${id} .d-${d}, .a-plek .d-${d} { ${regel} }`;
+const T0 = 'calc(var(--ad, 0s) + var(--i, 0) * ', MID = 'transform-box: fill-box; transform-origin: center; ';
+const DEELCSS = [
+  '.a-wielen .d-x-wielen, .a-rook .d-x-rook, .a-licht .d-x-licht, .a-plek .d-x-rook, .a-plek .d-x-licht { display: inline; }',
+  '.a-plek { --dd: 2.5px; }', // (i18n-ok op de regels hieronder: dit is opmaak, geen tekst voor het kind)
+  deelRegel('wielen', 'wiel', MID + 'animation: a-draai .8s linear var(--ad, 0s) infinite;'),
+  deelRegel('zwaailicht', 'zwaai', 'animation: a-d-knipper .5s steps(1) var(--ad, 0s) infinite;'),
+  deelRegel('lampjes', 'lamp', `animation: a-d-knipper 1.2s steps(1) ${T0}-.4s) infinite;`),
+  deelRegel('vlammen', 'vlam', `transform-box: fill-box; transform-origin: 50% 100%; animation: a-d-vlam .42s ease-in-out ${T0}-.13s) infinite alternate;`), // i18n-ok
+  deelRegel('vlammen', 'vlamo', 'transform-box: fill-box; transform-origin: 50% 0%; animation: a-d-vlam .3s ease-in-out var(--ad, 0s) infinite alternate;'), // i18n-ok
+  deelRegel('licht', 'licht', `animation: a-d-gloei 1.6s ease-in-out ${T0}-.5s) infinite;`), // i18n-ok
+  deelRegel('wapper', 'vlag', `transform-box: fill-box; transform-origin: 0% 50%; animation: a-d-wapper .8s ease-in-out ${T0}-.3s) infinite alternate;`), // i18n-ok
+  deelRegel('waai', 'blad', `animation: a-d-waai 2.6s ease-in-out ${T0}-.7s) infinite alternate;`), // i18n-ok
+  deelRegel('stralen', 'straal', 'animation: a-draai 14s linear var(--ad, 0s) infinite;'),
+  deelRegel('wijzers', 'wijzer', 'animation: a-draai 4s linear var(--ad, 0s) infinite;'),
+  deelRegel('wijzers', 'wijzer2', 'animation: a-draai 48s linear var(--ad, 0s) infinite;'),
+  deelRegel('druppel', 'drup', `animation: a-d-drup 1s linear ${T0}-.27s) infinite;`),
+  deelRegel('bubbel', 'bel', `animation: a-d-bel 2.4s ease-in ${T0}-.55s) infinite;`), // i18n-ok
+  deelRegel('rook', 'pluim', MID + `animation: a-d-pluim 2.7s ease-out ${T0}-.9s) infinite;`),
+  deelRegel('glinster', 'glim', MID + `animation: a-d-glim 1.3s ease-in-out ${T0}-.37s) infinite;`), // i18n-ok
+  deelRegel('geluid', 'toon', `animation: a-d-gloei .5s ease-in-out ${T0}-.12s) infinite;`), // i18n-ok
+  deelRegel('geluid', 'noot', `animation: a-d-dans .7s ease-in-out ${T0}-.3s) infinite alternate;`), // i18n-ok
+  deelRegel('geluid', 'boem', `animation: a-d-boem .3s ease-in-out ${T0}-.1s) infinite alternate;`), // i18n-ok
+  deelRegel('dans', 'dans', `animation: a-d-dans .55s ease-in-out ${T0}-.23s) infinite alternate;`), // i18n-ok
+  deelRegel('golven', 'golf', `animation: a-d-golf 2.2s ease-in-out ${T0}-.8s) infinite alternate;`), // i18n-ok
+  deelRegel('wolken', 'wolk', `animation: a-d-wolk 9s ease-in-out ${T0}-2.3s) infinite alternate;`), // i18n-ok
+  deelRegel('sterren', 'ster', `animation: a-d-ster 2.4s ease-in-out ${T0}-.6s) infinite;`), // i18n-ok
+  deelRegel('zon', 'zon', 'animation: a-d-boem 2.4s ease-in-out var(--ad, 0s) infinite alternate;'), // i18n-ok
+  deelRegel('sneeuw', 'sneeuw', `animation: a-d-sneeuw 5s linear ${T0}-2.5s) infinite;`),
+  deelRegel('regen', 'regen', `animation: a-d-regen .5s linear ${T0}-.25s) infinite;`),
+  deelRegel('wieken', 'wiek', 'animation: a-draai 8s linear var(--ad, 0s) infinite;'),
+  '@keyframes a-d-knipper { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }',
+  '@keyframes a-d-vlam { from { transform: scale(1, 1) skewX(-3deg); } to { transform: scale(.9, 1.14) skewX(3deg); } }',
+  '@keyframes a-d-gloei { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }',
+  '@keyframes a-d-wapper { from { transform: skewY(-8deg) scaleX(1); } to { transform: skewY(8deg) scaleX(.88); } }',
+  '@keyframes a-d-waai { from { transform: rotate(-2.2deg); } to { transform: rotate(2.2deg); } }',
+  '@keyframes a-d-drup { from { transform: translate(2px, -6px); opacity: 0; } 20% { opacity: 1; } 70% { opacity: 1; } to { transform: translate(-5px, 24px); opacity: 0; } }',
+  '@keyframes a-d-bel { from { transform: translateY(8px); opacity: 0; } 20% { opacity: 1; } 70% { opacity: 1; } to { transform: translateY(-26px); opacity: 0; } }',
+  '@keyframes a-d-pluim { from { transform: translate(0, 4px) scale(.5); opacity: 0; } 15% { opacity: .95; } to { transform: translate(12px, -48px) scale(1.6); opacity: 0; } }',
+  '@keyframes a-d-glim { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.55); opacity: .5; } }',
+  '@keyframes a-d-boem { from { transform: scale(1); } to { transform: scale(1.08); } }',
+  '@keyframes a-d-dans { from { transform: translateY(var(--dd, 4px)); } to { transform: translateY(calc(var(--dd, 4px) * -1)); } }',
+  '@keyframes a-d-golf { from { transform: translateX(-5px); } to { transform: translateX(5px); } }',
+  '@keyframes a-d-wolk { from { transform: translateX(-12px); } to { transform: translateX(12px); } }',
+  '@keyframes a-d-ster { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }',
+  '@keyframes a-d-sneeuw { from { transform: translate(-4px, -30px); opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } to { transform: translate(6px, 30px); opacity: 0; } }',
+  '@keyframes a-d-regen { from { transform: translate(6px, -16px); opacity: 0; } 30% { opacity: 1; } 70% { opacity: 1; } to { transform: translate(-6px, 16px); opacity: 0; } }',
+].join('\n');
 const CSS = `
 svg .item { --onder: 0px calc(var(--s, 100px) * .5); --boven: 0px calc(var(--s, 100px) * -.5); }
 svg .item .b0, svg .item .b1, svg .item .b2, svg .item .b3, svg .item .b4 { transform-origin: 0px 0px; }
@@ -264,12 +354,13 @@ svg .item .b0, svg .item .b1, svg .item .b2, svg .item .b3, svg .item .b4 { tran
 @keyframes a-w-zwier { from { transform: translateX(calc(var(--wz, 0px) * -1)); } to { transform: translateX(var(--wz, 0px)); } }
 @keyframes a-w-dwarrel { from { transform: translateX(calc(var(--wz, 0px) * -1)) rotate(-50deg); } to { transform: translateX(var(--wz, 0px)) rotate(130deg); } }
 @keyframes a-w-twinkel { 0%, 100% { transform: scale(.25); opacity: .25; } 50% { transform: scale(1); opacity: 1; } }
-@media print { .item ${B}, .a-w, .a-w > * { animation: none !important; } }
+${DEELCSS}
+@media print { .item ${B}, .a-w, .a-w > *, [class^="d-"] { animation: none !important; } }
 `;
 function stijl() {
   if (typeof document === 'undefined' || document.getElementById('anim-stijl')) return;
   const st = document.createElement('style'); st.id = 'anim-stijl'; st.textContent = CSS; document.head.appendChild(st);
 }
 
-window.ANIM = { beurten, leesvolgorde, spreker, LIJST, GEK, PAST, WEER, voor, zet, klassen, maten, sleutelVan, weer, CSS, stijl };
+window.ANIM = { beurten, leesvolgorde, spreker, LIJST, GEK, PAST, DEEL, ONDERDELEN, delenIn, plekKan, WEER, voor, zet, klassen, maten, sleutelVan, weer, CSS, stijl };
 })();

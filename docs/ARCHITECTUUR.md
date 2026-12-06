@@ -157,7 +157,8 @@ Gedeeld in `data/strip/`:
 Een strip heeft ook `font` (de letters van de strip, zie hierboven; ontbreekt het, dan `comic`).
 
 Bewegen: een strip heeft `beweeg` (aan of uit, standaard uit), elk ding mag `anim` hebben (lijst met
-bewegingen uit `ANIM.LIJST`) en elk vakje `weer` (lijst uit `ANIM.WEER`). Ontbreken ze, dan staat alles stil.
+bewegingen uit `ANIM.LIJST`) en elk vakje `weer` (lijst uit `ANIM.WEER`) en `leef` (de achtergrond beweegt). Ontbreken ze, dan staat alles stil.
+Bewegende delen (wielen, vlammen, wolken) zijn groepen met `class="d-..."` in de tekening, zie `D` in `art.js`.
 De tabel met wat bij welke tekening past staat in `apps/strip/public/anim.js` (`ANIM.PAST`).
 
 Ontbreekt `pose` of `opt`, dan wordt het getekend zoals altijd; oude strips veranderen dus niet. Een spul

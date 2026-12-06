@@ -7,6 +7,7 @@ const ART_ = window.ART || {}, OL = ART_.OL || '#2b2536', shade = ART_.shade || 
 const H = ART_.hulp || {};
 const S = (w = 3.5) => H.S ? H.S(w) : '';
 const lijn = (d, w, col, op) => H.lijn(d, w, col, op);
+const D = H.D || ((n, s) => s), delen = H.delen || ((n, l) => l.join('')); // bewegende delen, zie art.js
 const noot = (x, y, s = 1, c = OL) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M8,-26 L8,0" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/><path d="M8,-26 Q16,-22 18,-14" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="2" cy="1" rx="7.5" ry="5.5" transform="rotate(-20 2 1)" fill="${c}"/></g>`;
 const golf = (x, y, r, kant = 1) => lijn(`M${x},${y - r} Q${x + kant * r * 0.6},${y} ${x},${y + r}`, 3.5, OL);
 
@@ -25,7 +26,7 @@ function drumstel(c, v) {
   s += `<path d="M86,186 L96,172 M176,186 L166,172" stroke="${OL}" stroke-width="5" stroke-linecap="round"/>`;
   s += lijn('M50,150 L36,190 M50,150 L64,190', 4.5) + trom(50, 118, 56, 26, c);
   s += lijn('M222,176 L216,192 M240,176 L246,192', 4.5) + trom(229, 122, 48, 56, c);
-  if (v.toestand === 'spelen') s += golf(76, 54, 12, -1) + golf(186, 54, 12) + golf(6, 52, 12, -1) + golf(256, 24, 12) + noot(118, 26, 0.9) + noot(152, 14, 0.8, shade(c, -0.1));
+  if (v.toestand === 'spelen') s += delen('toon', [golf(76, 54, 12, -1), golf(186, 54, 12), golf(6, 52, 12, -1), golf(256, 24, 12)]) + delen('noot', [noot(118, 26, 0.9), noot(152, 14, 0.8, shade(c, -0.1))]);
   return s;
 }
 function stok(x1, y1, x2, y2) { return lijn(`M${f(x1)},${f(y1)} L${f(x2)},${f(y2)}`, 10) + lijn(`M${f(x1)},${f(y1)} L${f(x2)},${f(y2)}`, 5, '#ecc88c') + `<circle cx="${f(x2)}" cy="${f(y2)}" r="4.5" fill="#ecc88c" ${S(2.5)}/>`; }
@@ -55,8 +56,8 @@ const spullen = [
     + [34, 58, 82, 106, 126].map(x => `<circle cx="${x}" cy="27" r="5" fill="#222" ${S(2)}/>`).join('') + `<rect x="18" y="48" width="124" height="86" rx="6" fill="#4a4a4a" ${S(3)}/>`
     + [60, 74, 88, 102, 116].map(y => `<path d="M22,${y} H138" stroke="#2c2c2c" stroke-width="3"/>`).join('') },
   { id: 'luidspreker', n: 'Luidspreker', vb: [130, 210], k: 0.42, c: '#2f3542', opts: [['toestand', 'Geluid', [['stil', 'Stil'], ['aan', 'Muziek aan']]]], svg: (c, v = {}) => `<rect x="14" y="6" width="102" height="198" rx="10" fill="${c}" ${S()}/>`
-    + `<circle cx="65" cy="58" r="26" fill="#555" ${S(3)}/><circle cx="65" cy="58" r="10" fill="#222"/><circle cx="65" cy="142" r="40" fill="#555" ${S(3)}/><circle cx="65" cy="142" r="16" fill="#222"/>`
-    + (v.toestand === 'aan' ? golf(118, 70, 14) + golf(124, 130, 22) + golf(4, 100, 16, -1) + noot(112, 28, 0.8) : '') },
+    + D('boem', `<circle cx="65" cy="58" r="26" fill="#555" ${S(3)}/><circle cx="65" cy="58" r="10" fill="#222"/>`, [65, 58]) + D('boem', `<circle cx="65" cy="142" r="40" fill="#555" ${S(3)}/><circle cx="65" cy="142" r="16" fill="#222"/>`, [65, 142], 2)
+    + (v.toestand === 'aan' ? delen('toon', [golf(118, 70, 14), golf(124, 130, 22), golf(4, 100, 16, -1)]) + D('noot', noot(112, 28, 0.8)) : '') },
 ];
 
 const achtergronden = [
@@ -64,7 +65,7 @@ const achtergronden = [
     let s = H.sky('#2a1745') + `<rect y="20" width="400" height="190" fill="#3b2060"/>`;
     for (const [x, kant] of [[0, 1], [400, -1]]) s += `<path d="M${x},0 L${x + kant * 92},0 Q${x + kant * 70},120 ${x + kant * 96},214 L${x},214Z" fill="#c0392b" ${H.S2}/>` + [26, 52, 74].map(d => lijn(`M${x + kant * d},6 Q${x + kant * (d - 10)},110 ${x + kant * (d + 6)},210`, 3, '#8e2a20')).join('');
     s += `<path d="M0,0 H400 V30 Q350,46 300,30 Q250,46 200,30 Q150,46 100,30 Q50,46 0,30Z" fill="#a93226" ${H.S2}/>`;
-    for (const x of [120, 200, 280]) s += `<path d="M${x - 8},38 L${x - 70},214 L${x + 70},214 L${x + 8},38Z" fill="#fff7c2" opacity=".22"/><rect x="${x - 10}" y="30" width="20" height="14" rx="3" fill="#555" ${H.S2}/>`;
+    for (const x of [120, 200, 280]) s += D('licht', `<path d="M${x - 8},38 L${x - 70},214 L${x + 70},214 L${x + 8},38Z" fill="#fff7c2" opacity=".22"/>`, null, x % 3) + `<rect x="${x - 10}" y="30" width="20" height="14" rx="3" fill="#555" ${H.S2}/>`;
     s += `<rect y="206" width="400" height="94" fill="#b5793e" ${H.S2}/>`;
     for (let y = 222; y < 300; y += 18) s += `<path d="M0,${y} H400" stroke="#8d5a2b" stroke-width="2"/>`;
     s += `<ellipse cx="200" cy="232" rx="120" ry="16" fill="#fff7c2" opacity=".25"/><rect y="286" width="400" height="14" fill="#5a3a1e"/>`;

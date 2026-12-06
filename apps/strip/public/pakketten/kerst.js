@@ -6,6 +6,7 @@ const ART_ = window.ART || {}, OL = ART_.OL || '#2b2536', shade = ART_.shade || 
 const H = ART_.hulp || {};
 const S = (w = 3.5) => H.S ? H.S(w) : '';
 const lijn = (d, w, col, op) => H.lijn(d, w, col, op);
+const D = H.D || ((n, s) => s), delen = H.delen || ((n, l) => l.join('')); // bewegende delen, zie art.js
 const ster = (x, y, R, r, n) => ART_.starD ? ART_.starD(x, y, R, r, n) : '';
 const KLEUREN = ['#e74c3c', '#3498db', '#ffd23f', '#ff6fae', '#7ed957'];
 
@@ -19,7 +20,7 @@ function kerstboom(c, v) {
   s += [[84, 82], [118, 132], [62, 140], [140, 200], [44, 206], [96, 200], [100, 148]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="8" fill="${KLEUREN[i % 4]}" ${S(2.5)}/><circle cx="${x - 3}" cy="${y - 3}" r="2.2" fill="#fff" opacity=".8"/>`).join('');
   const lampjes = [[78, 64], [112, 74], [94, 120], [70, 130], [128, 116], [56, 178], [84, 184], [116, 174], [148, 176], [30, 228], [70, 222], [130, 226], [166, 218]];
   s += lampjes.map(([x, y], i) => v.lichtjes === 'aan'
-    ? `<circle cx="${x}" cy="${y}" r="9" fill="${['#fff59d', '#ffb3d9', '#b3e5ff'][i % 3]}" opacity=".55"/><circle cx="${x}" cy="${y}" r="4" fill="${['#ffd23f', '#ff6fae', '#5ab4f0'][i % 3]}" ${S(1.5)}/>`
+    ? D('lamp', `<circle cx="${x}" cy="${y}" r="9" fill="${['#fff59d', '#ffb3d9', '#b3e5ff'][i % 3]}" opacity=".55"/><circle cx="${x}" cy="${y}" r="4" fill="${['#ffd23f', '#ff6fae', '#5ab4f0'][i % 3]}" ${S(1.5)}/>`, null, i % 3 + 1)
     : `<circle cx="${x}" cy="${y}" r="4" fill="#9aa5b1" ${S(1.5)}/>`).join('');
   if (v.piek === 'ster') s += `<path d="${ster(100, 22, 22, 9)}" fill="#ffd23f" ${S(3)}/>` + (v.lichtjes === 'aan' ? lijn('M100,-12 L100,-20 M128,0 L136,-6 M72,0 L64,-6', 3, '#ffd23f') : '');
   return s;
@@ -48,7 +49,7 @@ function rendier(c, v) {
   s += lijn('M170,44 L160,10 M164,24 L150,18 M162,14 L168,2 M184,44 L194,10 M190,24 L204,18 M193,14 L188,2', 5, '#8d5a3b');
   s += `<ellipse cx="164" cy="48" rx="11" ry="6" transform="rotate(-30 164 48)" fill="${c}" ${S(3)}/><ellipse cx="186" cy="60" rx="28" ry="21" transform="rotate(18 186 60)" fill="${c}" ${S()}/>`;
   s += `<circle cx="186" cy="54" r="4.5" fill="${OL}"/><circle cx="187.5" cy="52.5" r="1.5" fill="#fff"/>`;
-  s += v.neus === 'rood' ? `<circle cx="210" cy="70" r="15" fill="#ff6b6b" opacity=".35"/><circle cx="210" cy="70" r="9" fill="#e74c3c" ${S(3)}/><circle cx="207" cy="67" r="2.5" fill="#fff"/>` : `<circle cx="210" cy="70" r="7" fill="${OL}"/>`;
+  s += v.neus === 'rood' ? D('licht', `<circle cx="210" cy="70" r="15" fill="#ff6b6b" opacity=".35"/>`) + `<circle cx="210" cy="70" r="9" fill="#e74c3c" ${S(3)}/><circle cx="207" cy="67" r="2.5" fill="#fff"/>` : `<circle cx="210" cy="70" r="7" fill="${OL}"/>`;
   s += `<path d="M154,104 Q166,116 176,104" fill="none" stroke="#c0392b" stroke-width="7" stroke-linecap="round"/><circle cx="166" cy="116" r="7" fill="#ffd23f" ${S(2.5)}/>`;
   return s;
 }
@@ -68,7 +69,7 @@ function vuurpijl(c, v) {
   if (v.stand === 'knal') return pijlKnal(40, 70, 74, ['#ffd23f', c, '#5ab4f0', '#ff6fae']);
   const dy = v.stand === 'vliegen' ? -20 : 0;
   let s = lijn(`M40,${120 + dy} L40,${236 + dy}`, 5, '#8d5a3b');
-  if (v.stand === 'vliegen') s += `<path d="M28,106 Q20,140 32,170 L40,150 L48,170 Q60,140 52,106Z" fill="#ffb020" ${S(2.5)}/><path d="M34,106 Q32,128 40,142 Q48,128 46,106Z" fill="#fff59d"/>` + [[22, 182], [58, 176], [30, 206], [52, 214], [40, 192]].map(([x, y], i) => `<path d="${ster(x, y, 6, 2.2, 4)}" fill="${['#ffd23f', '#ff9f43', '#fff59d'][i % 3]}"/>`).join('');
+  if (v.stand === 'vliegen') s += D('vlamo', `<path d="M28,106 Q20,140 32,170 L40,150 L48,170 Q60,140 52,106Z" fill="#ffb020" ${S(2.5)}/><path d="M34,106 Q32,128 40,142 Q48,128 46,106Z" fill="#fff59d"/>`) + delen('glim', [[22, 182], [58, 176], [30, 206], [52, 214], [40, 192]].map(([x, y], i) => `<path d="${ster(x, y, 6, 2.2, 4)}" fill="${['#ffd23f', '#ff9f43', '#fff59d'][i % 3]}"/>`));
   s += `<rect x="26" y="${46 + dy}" width="28" height="80" rx="4" fill="${c}" ${S()}/><path d="M24,${48 + dy} L40,${8 + dy} L56,${48 + dy}Z" fill="#ffd23f" ${S()}/>`
     + `<path d="M26,${70 + dy} H54 M26,${100 + dy} H54" stroke="#fff" stroke-width="6"/><path d="M26,${126 + dy} L14,${142 + dy} L26,${140 + dy}Z M54,${126 + dy} L66,${142 + dy} L54,${140 + dy}Z" fill="${shade(c, -0.25)}" ${S(2.5)}/>`;
   return s;
@@ -80,14 +81,15 @@ function pijlKnal(x, y, r, kleuren, n = 14) {
     const a = i / n * Math.PI * 2, k = kleuren[i % kleuren.length], x1 = x + Math.cos(a) * r * 0.3, y1 = y + Math.sin(a) * r * 0.3, x2 = x + Math.cos(a) * r, y2 = y + Math.sin(a) * r;
     s += `<path d="M${f(x1)},${f(y1)} L${f(x2)},${f(y2)}" stroke="${k}" stroke-width="${f(r / 18)}" stroke-linecap="round"/><circle cx="${f(x + Math.cos(a) * r * 1.12)}" cy="${f(y + Math.sin(a) * r * 1.12)}" r="${f(r / 14)}" fill="${k}"/>`;
   }
-  return s;
+  return D('glim', s, null, Math.round(x / 30) % 5 + 1);
 }
 function fontein(c, v) {
   let s = '';
   if (v.vuur === 'aan') {
-    s += `<path d="M70,96 Q40,40 20,20 Q60,30 70,6 Q80,30 120,20 Q100,40 70,96Z" fill="#fff59d" opacity=".55"/>`;
-    for (let i = 0; i < 16; i++) { const a = -Math.PI / 2 + (i / 15 - 0.5) * 1.6, l = 50 + (i * 37) % 40; s += `<path d="M70,96 L${f(70 + Math.cos(a) * l)},${f(96 + Math.sin(a) * l)}" stroke="${['#ffd23f', '#ff9f43', '#fff'][i % 3]}" stroke-width="3" stroke-linecap="round"/>`; }
-    s += [[30, 18], [110, 14], [54, 2], [92, 4], [20, 52], [122, 48]].map(([x, y], i) => `<path d="${ster(x, y, 7, 2.5, 4)}" fill="${['#ffd23f', '#ff6fae', '#5ab4f0'][i % 3]}"/>`).join('');
+    s += D('licht', `<path d="M70,96 Q40,40 20,20 Q60,30 70,6 Q80,30 120,20 Q100,40 70,96Z" fill="#fff59d" opacity=".55"/>`);
+    let stralen = '';
+    for (let i = 0; i < 16; i++) { const a = -Math.PI / 2 + (i / 15 - 0.5) * 1.6, l = 50 + (i * 37) % 40; stralen += `<path d="M70,96 L${f(70 + Math.cos(a) * l)},${f(96 + Math.sin(a) * l)}" stroke="${['#ffd23f', '#ff9f43', '#fff'][i % 3]}" stroke-width="3" stroke-linecap="round"/>`; }
+    s += D('vlam', stralen) + delen('glim', [[30, 18], [110, 14], [54, 2], [92, 4], [20, 52], [122, 48]].map(([x, y], i) => `<path d="${ster(x, y, 7, 2.5, 4)}" fill="${['#ffd23f', '#ff6fae', '#5ab4f0'][i % 3]}"/>`));
   }
   s += `<path d="M44,96 L96,96 L104,194 L36,194Z" fill="${c}" ${S()}/><path d="M40,140 L100,140 L102,160 L38,160Z" fill="#ffd23f" ${S(2.5)}/><path d="${ster(70, 176, 9, 4)}" fill="#fff" ${S(2)}/>`
     + `<ellipse cx="70" cy="96" rx="26" ry="7" fill="${shade(c, -0.3)}" ${S(3)}/>`;
@@ -101,16 +103,16 @@ function champagne(c, v) {
   else s += `<rect x="46" y="10" width="16" height="14" rx="4" fill="#d9a066" ${S(2.5)}/>`;
   s += `<path d="M98,100 L146,100 L132,150 Q122,160 112,150Z" fill="#fff59d" opacity=".85"/><path d="M96,92 L148,92 L134,150 Q122,164 110,150Z" fill="#dff3ff" fill-opacity=".35" ${S(3)}/>`
     + lijn('M122,158 L122,204 M104,210 L140,210', 5);
-  if (v.bubbels === 'ja') s += [[112, 130], [126, 118], [118, 108], [132, 136], [124, 84], [114, 70], [130, 60]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${3 + i % 3}" fill="#fff" ${S(1.5)}/>`).join('');
+  if (v.bubbels === 'ja') s += delen('bel', [[112, 130], [126, 118], [118, 108], [132, 136], [124, 84], [114, 70], [130, 60]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${3 + i % 3}" fill="#fff" ${S(1.5)}/>`));
   return s;
 }
 function klok(c, v) {
   let s = `<circle cx="80" cy="84" r="70" fill="${c}" ${S()}/><circle cx="80" cy="84" r="58" fill="#fffdf4" ${S(3)}/>`;
   for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, groot = i % 3 === 0; s += `<path d="M${f(80 + Math.sin(a) * (groot ? 44 : 49))},${f(84 - Math.cos(a) * (groot ? 44 : 49))} L${f(80 + Math.sin(a) * 54)},${f(84 - Math.cos(a) * 54)}" stroke="${OL}" stroke-width="${groot ? 5 : 3}" stroke-linecap="round"/>`; }
   const wijzer = (graden, l, w) => { const a = graden * Math.PI / 180; return lijn(`M80,84 L${f(80 + Math.sin(a) * l)},${f(84 - Math.cos(a) * l)}`, w); };
-  s += v.tijd === 'bijna' ? wijzer(-2.5, 30, 7) + wijzer(-30, 46, 5) : wijzer(0, 30, 7) + wijzer(0, 46, 5);
+  s += v.tijd === 'bijna' ? D('wijzer2', wijzer(-2.5, 30, 7), [80, 84]) + D('wijzer', wijzer(-30, 46, 5), [80, 84]) : D('wijzer2', wijzer(0, 30, 7), [80, 84]) + D('wijzer', wijzer(0, 46, 5), [80, 84]);
   s += `<circle cx="80" cy="84" r="6" fill="#e74c3c" ${S(2)}/>`;
-  if (v.tijd === 'twaalf') s += lijn('M10,20 L-2,10 M150,20 L162,10 M4,52 L-10,50 M156,52 L170,50', 4, '#ffd23f');
+  if (v.tijd === 'twaalf') s += D('licht', lijn('M10,20 L-2,10 M150,20 L162,10 M4,52 L-10,50 M156,52 L170,50', 4, '#ffd23f'));
   return s;
 }
 const JAREN = Array.from({ length: 10 }, (_, i) => String(2027 + i)); // vaste lijst: een bewaard jaartal blijft altijd geldig
@@ -119,10 +121,10 @@ function jaarballonnen(c, v) {
   let s = '';
   cijfers.forEach((n, i) => {
     const x = 40 + i * 60, y = 60 + (i % 2) * 14;
-    s += lijn(`M${x},${y + 44} Q${x + (i % 2 ? 8 : -8)},${y + 100} ${130 + (i - 1.5) * 6},212`, 2.5, OL);
-    s += `<ellipse cx="${x}" cy="${y}" rx="28" ry="42" fill="${i === 0 ? c : kleur[i]}" ${S()}/><path d="M${x - 6},${y + 48} L${x + 6},${y + 48} L${x},${y + 40}Z" fill="${i === 0 ? c : kleur[i]}" ${S(2.5)}/>`
+    s += D('dans', lijn(`M${x},${y + 44} Q${x + (i % 2 ? 8 : -8)},${y + 100} ${130 + (i - 1.5) * 6},212`, 2.5, OL)
+      + `<ellipse cx="${x}" cy="${y}" rx="28" ry="42" fill="${i === 0 ? c : kleur[i]}" ${S()}/><path d="M${x - 6},${y + 48} L${x + 6},${y + 48} L${x},${y + 40}Z" fill="${i === 0 ? c : kleur[i]}" ${S(2.5)}/>`
       + `<ellipse cx="${x - 10}" cy="${y - 18}" rx="6" ry="11" fill="#fff" opacity=".55"/>`
-      + `<text x="${x}" y="${y + 15}" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="44" fill="#fff" stroke="${OL}" stroke-width="2.5" paint-order="stroke">${n}</text>`;
+      + `<text x="${x}" y="${y + 15}" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="44" fill="#fff" stroke="${OL}" stroke-width="2.5" paint-order="stroke">${n}</text>`, null, i + 1);
   });
   return s;
 }
@@ -134,7 +136,7 @@ const spullen = [
   { id: 'kerstbal', n: 'Kerstbal', vb: [100, 130], k: 0.18, c: '#e74c3c', svg: c => lijn('M50,0 L50,14', 2.5) + `<rect x="40" y="14" width="20" height="14" rx="3" fill="#ffd23f" ${S(3)}/><circle cx="50" cy="76" r="46" fill="${c}" ${S()}/>`
     + `<path d="M6,70 L18,60 L30,72 L42,60 L54,72 L66,60 L78,72 L90,60 L94,70" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M10,92 Q50,104 90,92" fill="none" stroke="#ffd23f" stroke-width="5"/><ellipse cx="32" cy="50" rx="8" ry="13" transform="rotate(30 32 50)" fill="#fff" opacity=".6"/>` },
   { id: 'kaars', n: 'Kaars', vb: [80, 190], k: 0.3, c: '#e74c3c', opts: [['vlam', 'Vlam', [['aan', 'Aan'], ['uit', 'Uit']]]], svg: (c, v = {}) => (v.vlam === 'aan'
-      ? `<circle cx="40" cy="34" r="24" fill="#fff59d" opacity=".5"/><path d="M40,6 Q56,30 48,44 Q40,54 32,44 Q24,30 40,6Z" fill="#ffb020" ${S(2.5)}/><path d="M40,24 Q48,38 44,44 Q40,48 36,44 Q32,38 40,24Z" fill="#fff59d"/>`
+      ? D('licht', `<circle cx="40" cy="34" r="24" fill="#fff59d" opacity=".5"/>`) + D('vlam', `<path d="M40,6 Q56,30 48,44 Q40,54 32,44 Q24,30 40,6Z" fill="#ffb020" ${S(2.5)}/><path d="M40,24 Q48,38 44,44 Q40,48 36,44 Q32,38 40,24Z" fill="#fff59d"/>`)
       : lijn('M40,46 Q30,34 42,24 Q52,14 40,2', 3, '#9aa5b1')) + lijn('M40,50 L40,62', 3)
     + `<rect x="22" y="60" width="36" height="112" rx="4" fill="${c}" ${S()}/><path d="M22,66 Q22,60 28,60 L52,60 Q58,60 58,66 L58,84 Q52,90 50,80 L50,72 Q44,84 40,72 Q34,92 30,74 Q26,80 22,78Z" fill="${shade(c, 0.35)}"/>`
     + `<ellipse cx="40" cy="176" rx="36" ry="10" fill="#ffd23f" ${S(3)}/>` },
@@ -157,18 +159,18 @@ const spullen = [
 ];
 
 // ---------- achtergronden (400 x 300) ----------
-const sneeuwvlokken = (n, seed, h = 300) => { let s = '', x = seed; for (let i = 0; i < n; i++) { x = (x * 9301 + 49297) % 233280; const px = x / 233280 * 400; x = (x * 9301 + 49297) % 233280; const py = x / 233280 * h; s += `<circle cx="${f(px)}" cy="${f(py)}" r="${f(1.8 + (i % 3))}" fill="#fff" opacity=".9"/>`; } return s; };
+const sneeuwvlokken = (n, seed, h = 300, stil) => { const s = []; let x = seed; for (let i = 0; i < n; i++) { x = (x * 9301 + 49297) % 233280; const px = x / 233280 * 400; x = (x * 9301 + 49297) % 233280; const py = x / 233280 * h; s.push(`<circle cx="${f(px)}" cy="${f(py)}" r="${f(1.8 + (i % 3))}" fill="#fff" opacity=".9"/>`); } return stil ? s.join('') : delen('sneeuw', s, Math.ceil(n / 2)); };
 const achtergronden = [
   { id: 'kerstkamer', n: 'Kerstkamer', svg: () => {
     let s = H.sky('#f3d9b1');
     for (let x = 14; x < 400; x += 44) s += `<rect x="${x}" y="0" width="14" height="210" fill="#ecc994"/>`;
     s += lijn('M0,18 Q50,40 100,18 Q150,40 200,18 Q250,40 300,18 Q350,40 400,18', 7, '#2e8b57') + [50, 150, 250, 350].map(x => `<circle cx="${x}" cy="29" r="6" fill="#e74c3c" ${H.S2}/>`).join('');
-    s += `<rect x="240" y="50" width="80" height="90" fill="#24346b" stroke="#fff" stroke-width="8"/><rect x="240" y="50" width="80" height="90" fill="none" ${H.S2}/>` + sneeuwvlokken(14, 7).replace(/cx="(\d+(\.\d+)?)"/g, (m, x) => `cx="${f(244 + x * 0.18)}"`).replace(/cy="(\d+(\.\d+)?)"/g, (m, y) => `cy="${f(54 + y * 0.27)}"`) + `<path d="M280,50 V140 M240,95 H320" stroke="#fff" stroke-width="6"/><path d="M240,132 Q280,124 320,132 L320,140 L240,140Z" fill="#fff"/>`;
+    s += `<rect x="240" y="50" width="80" height="90" fill="#24346b" stroke="#fff" stroke-width="8"/><rect x="240" y="50" width="80" height="90" fill="none" ${H.S2}/>` + sneeuwvlokken(14, 7, 300, true).replace(/cx="(\d+(\.\d+)?)"/g, (m, x) => `cx="${f(244 + x * 0.18)}"`).replace(/cy="(\d+(\.\d+)?)"/g, (m, y) => `cy="${f(54 + y * 0.27)}"`) + `<path d="M280,50 V140 M240,95 H320" stroke="#fff" stroke-width="6"/><path d="M240,132 Q280,124 320,132 L320,140 L240,140Z" fill="#fff"/>`;
     s += `<rect y="210" width="400" height="90" fill="#a5683a" ${H.S2}/>`; for (let y = 230; y < 300; y += 22) s += `<path d="M0,${y} H400" stroke="#8a5530" stroke-width="2"/>`;
     s += `<rect x="30" y="96" width="176" height="114" fill="#b5523b" ${H.S2}/>`;
     for (let y = 110; y < 210; y += 16) for (let x = 30 + ((y / 16) % 2) * 14; x < 204; x += 28) s += `<rect x="${x}" y="${y}" width="${Math.min(26, 206 - x)}" height="14" fill="none" stroke="#8e3b28" stroke-width="2"/>`;
     s += `<path d="M66,210 L66,150 Q66,126 92,126 L144,126 Q170,126 170,150 L170,210Z" fill="#2b2020" ${H.S2}/>`;
-    s += `<rect x="84" y="192" width="70" height="12" rx="5" fill="#8d5a3b" ${H.S2}/><path d="M92,194 Q86,168 104,150 Q104,170 114,174 Q112,152 128,136 Q130,160 140,168 Q150,176 146,194Z" fill="#ff9f43" ${H.S2}/><path d="M106,194 Q102,178 114,166 Q118,180 126,182 Q130,172 136,166 Q140,184 134,194Z" fill="#ffd23f"/>`;
+    s += `<rect x="84" y="192" width="70" height="12" rx="5" fill="#8d5a3b" ${H.S2}/>` + D('vlam', `<path d="M92,194 Q86,168 104,150 Q104,170 114,174 Q112,152 128,136 Q130,160 140,168 Q150,176 146,194Z" fill="#ff9f43" ${H.S2}/><path d="M106,194 Q102,178 114,166 Q118,180 126,182 Q130,172 136,166 Q140,184 134,194Z" fill="#ffd23f"/>`);
     s += `<rect x="20" y="86" width="196" height="14" rx="3" fill="#7a4a2a" ${H.S2}/>` + lijn('M24,100 Q60,114 100,100 Q140,114 180,100 Q200,108 212,100', 6, '#2e8b57');
     for (const [x, col] of [[60, '#e74c3c'], [176, '#fff']]) s += `<path d="M${x - 10},100 L${x + 10},100 L${x + 10},134 Q${x + 26},134 ${x + 26},146 Q${x + 26},158 ${x + 8},158 L${x - 4},158 Q${x - 10},158 ${x - 10},150Z" fill="${col}" ${H.S2}/><rect x="${x - 12}" y="100" width="24" height="9" fill="${col === '#fff' ? '#e74c3c' : '#fff'}" ${H.S2}/>`;
     s += H.objAt('kaars', 118, 86, 34) + H.objAt('kerstboom', 350, 262, 190) + H.objAt('cadeaus', 286, 270, 38);
