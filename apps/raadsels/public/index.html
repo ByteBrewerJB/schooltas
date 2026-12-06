@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-tr="raadsels.app.titel">Raadsels</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+<link rel="preload" href="../fonts/Andika-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ComicNeue-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="../taal.js"></script>
+<script src="../i18n.js"></script>
+<script src="../letters.js"></script>
+</head>
+<body>
+  <div id="sterrenhemel" aria-hidden="true"></div>
+  <header class="top">
+    <a href="../" class="pil link" data-tr-title="raadsels.knop.naarSchool" title="Terug naar het startscherm">🏫</a>
+    <span class="logo" data-tr="raadsels.app.logo">🧩 Raadsels</span>
+    <span class="sp"></span>
+    <span class="pil" id="pilSterren" data-tr-title="raadsels.top.sterren" title="Jouw sterren">⭐ <b id="aantalSterren">0</b></span>
+    <span class="pil geel" id="pilLampjes" data-tr-title="raadsels.top.lampjes" title="Lampjes: daarmee koop je een hint">💡 <b id="aantalLampjes">0</b></span>
+    <span class="pil wie" id="wie"></span>
+  </header>
+  <div id="meekijken" class="meekijken hidden" data-tr="raadsels.meekijken">👀 Je kijkt mee. Antwoorden kan alleen het kind zelf.</div>
+  <main id="scherm"></main>
+  <div id="melding" class="melding hidden" role="status" aria-live="polite"></div>
+  <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true"></div>
+  <script src="teken.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

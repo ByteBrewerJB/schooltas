@@ -6,5 +6,13 @@
     "kleur": "#ff8c42",
     "uitleg": "Teken en vertel je eigen strip",
     "aan": true
+  },
+  {
+    "id": "raadsels",
+    "naam": "Raadsels",
+    "icoon": "🧩",
+    "kleur": "#6d5dfc",
+    "uitleg": "Puzzels om over na te denken",
+    "aan": true
   }
 ]

@@ -8,6 +8,7 @@
 |--------|------|
 | [Startscherm en inloggen](apps/startscherm-en-inloggen.md) | Tegels per kind, plaatjescode, de apps |
 | [Stripmaker](apps/stripmaker.md) | Strips maken: editor, personen, dieren, spullen met opties, bekijken, mailen |
+| [Raadsels](apps/raadsels.md) | Puzzels: lucifers, muntjes, rijtjes, wie hoort er niet bij, raadsels van de uil; niet valsspelen |
 | [Ouderscherm](apps/ouderscherm.md) | Codes instellen, meekijken, kinderen toevoegen |
 | [Wat is er nieuw?](apps/wat-is-er-nieuw.md) | Berichtjes voor de kinderen, met voorlezen |
 

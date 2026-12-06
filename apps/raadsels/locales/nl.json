@@ -1,0 +1,172 @@
+{
+  "_uitleg": "Teksten van Raadsels in het Nederlands (de basis). De raadsels van de uil en de groepen van 'Wie hoort er niet bij?' staan op de server in apps/raadsels/puzzels/ (met de antwoorden, dus niet hier). Zie docs/vertalen.md.",
+  "raadsels": {
+    "app": {
+      "titel": "Raadsels",
+      "logo": "🧩 Raadsels"
+    },
+    "top": {
+      "sterren": "Jouw sterren",
+      "lampjes": "Lampjes: daarmee koop je een hint"
+    },
+    "meekijken": "👀 Je kijkt mee. Antwoorden kan alleen het kind zelf.",
+    "knop": {
+      "naarSchool": "Terug naar het startscherm",
+      "terug": "⬅ Werelden",
+      "levels": "⬅ Levels",
+      "voorlezen": "Lees voor",
+      "opnieuw": "↩️ Opnieuw",
+      "klaar": "✅ Klaar!",
+      "hint": "💡 Hint (kost 1 lampje)",
+      "geenHints": "💡 Geen hints meer",
+      "volgende": "Volgende ▶"
+    },
+    "werelden": {
+      "titel": "Hoi {naam}! Welk raadsel ga je doen?",
+      "sub": "Elk level is een beetje moeilijker. Verdien sterren en lampjes!",
+      "slot": "Haal {aantal} sterren om hier te komen."
+    },
+    "wereld": {
+      "lucifers": {
+        "naam": "Lucifers",
+        "uitleg": "Verleg een lucifer, dan klopt de som!"
+      },
+      "muntjes": {
+        "naam": "Muntjes",
+        "uitleg": "Schuif muntjes naar een nieuwe vorm."
+      },
+      "rijtjes": {
+        "naam": "Rijtjes",
+        "uitleg": "Wat komt er hierna?"
+      },
+      "vreemd": {
+        "naam": "Wie hoort er niet bij?",
+        "uitleg": "Zoek de vreemde eend."
+      },
+      "uil": {
+        "naam": "Raadsels",
+        "uitleg": "De uil leest een raadsel voor."
+      },
+      "meester": {
+        "naam": "Meesterberg",
+        "uitleg": "Alleen voor echte raadselmeesters!"
+      }
+    },
+    "levels": {
+      "level": "Level {nr}",
+      "vanTien": "level {nr} van 10",
+      "dicht": "Dit level is nog dicht. Maak eerst het level ervoor."
+    },
+    "opdracht": {
+      "lucifers": {
+        "one": "Leg één lucifer ergens anders neer, zodat de som klopt.",
+        "other": "Leg {aantal} lucifers ergens anders neer, zodat de som klopt."
+      },
+      "muntjes": {
+        "one": "Maak de vorm van het voorbeeld. Je mag maar één muntje verschuiven.",
+        "other": "Maak de vorm van het voorbeeld. Je mag maar {aantal} muntjes verschuiven."
+      },
+      "kruisjes": {
+        "one": "Maak het andersom, net als het voorbeeld. Je mag maar één kruisje verschuiven.",
+        "other": "Maak het andersom, net als het voorbeeld. Je mag maar {aantal} kruisjes verschuiven."
+      },
+      "rijtjes": "Wat komt er op het vraagteken? Tik op het goede plaatje.",
+      "vreemd": "Welke hoort er niet bij? Tik erop."
+    },
+    "lucifers": {
+      "nog": {
+        "one": "Je mag nog één lucifer verleggen.",
+        "other": "Je mag nog {aantal} lucifers verleggen."
+      },
+      "teVeel": {
+        "one": "Je mag maar één lucifer verleggen. Tik op Opnieuw als je een andere wilt.",
+        "other": "Je mag maar {aantal} lucifers verleggen. Tik op Opnieuw om opnieuw te beginnen."
+      }
+    },
+    "muntjes": {
+      "voorbeeld": "Zo moet het worden:",
+      "nog": {
+        "one": "Nog één keer schuiven.",
+        "other": "Nog {aantal} keer schuiven."
+      },
+      "teVeel": {
+        "one": "Je mag maar één keer schuiven. Tik op Opnieuw als je een andere wilt.",
+        "other": "Je mag maar {aantal} keer schuiven. Tik op Opnieuw om opnieuw te beginnen."
+      }
+    },
+    "puzzel": {
+      "sterrenNu": "Zoveel sterren kun je nu verdienen",
+      "kiesEerst": "Tik eerst op een plaatje.",
+      "verlegEerst": "Verschuif eerst iets.",
+      "nietGoed": "Nog niet goed. Kijk nog eens goed!",
+      "nieuweVariant": "Dat was twee keer fout. Hier is een nieuwe puzzel!",
+      "tikKlaar": "Denk je dat het goed is? Tik op Klaar!"
+    },
+    "wacht": {
+      "titel": "Even nadenken…",
+      "tekst": "Niet raden, maar kijken en denken. Tel rustig mee."
+    },
+    "succes": {
+      "titel": "Goed zo!",
+      "lampje": "+1 💡 Je krijgt er een lampje bij!"
+    },
+    "stippen": {
+      "one": "één stip",
+      "other": "{aantal} stippen"
+    },
+    "kleur": {
+      "rood": "rood",
+      "blauw": "blauw",
+      "geel": "geel",
+      "groen": "groen",
+      "paars": "paars",
+      "oranje": "oranje"
+    },
+    "vorm": {
+      "cirkel": "rondje",
+      "vierkant": "vierkant",
+      "driehoek": "driehoek",
+      "ster": "ster",
+      "hart": "hartje",
+      "ruit": "ruit",
+      "pijl": "pijl"
+    },
+    "plek": {
+      "eerste": "het eerste getal",
+      "tweede": "het tweede getal",
+      "uitkomst": "de uitkomst",
+      "teken": "het plus- of minteken"
+    },
+    "hint": {
+      "lucifersPak": "Pak een lucifer bij {plek}.",
+      "lucifersLeg": "Leg de lucifer neer bij {plek}.",
+      "muntjesPak": "Het muntje dat knippert moet ergens anders heen.",
+      "muntjesLeg": "Bij het stippelrondje moet een muntje komen.",
+      "rijKleur": "Kijk naar de kleuren. Welke kleur is steeds aan de beurt?",
+      "rijGroep": "Kijk welke plaatjes steeds samen terugkomen.",
+      "rijGetal": "Hoeveel komt er steeds bij?",
+      "rijDraai": "Kijk hoe de pijl steeds een stukje verder draait.",
+      "rijTwee": "Kijk eerst alleen naar de vorm. Kijk daarna alleen naar de kleur.",
+      "rijTerug": "De getallen worden steeds kleiner. Hoeveel gaat er steeds af?",
+      "rijVerschil": "Er komt steeds een beetje meer bij: eerst 1, dan 2, dan 3…",
+      "rijDubbel": "Vergelijk elk getal met het getal ervoor. Hoe vaak past het erin?",
+      "vreemdKijk": "Kijk heel goed: drie zijn precies hetzelfde.",
+      "vreemdDenk": "Wat kunnen of zijn drie plaatjes wel, en één niet?",
+      "weg": "Eén fout plaatje is weggehaald."
+    },
+    "uitleg": {
+      "kleur": "Die heeft een andere kleur.",
+      "vorm": "Die heeft een andere vorm.",
+      "richting": "Die pijl wijst een andere kant op."
+    },
+    "fout": {
+      "algemeen": "Er ging iets mis. Probeer het nog eens.",
+      "dicht": "Dit level is nog dicht.",
+      "meekijken": "Je kijkt mee: antwoorden kan alleen het kind zelf.",
+      "geenPuzzel": "Deze puzzel is er niet meer. Ga terug en kies het level opnieuw.",
+      "geenHints": "Voor deze puzzel zijn er geen hints meer.",
+      "geenLampjes": "Je lampjes zijn op. Maak een nieuw level, dan krijg je er een bij.",
+      "wacht": "Even wachten: tel tot {tellen}."
+    }
+  }
+}

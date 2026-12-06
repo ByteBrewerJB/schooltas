@@ -24,11 +24,16 @@ const jsonBestanden = execFileSync('git', ['ls-files', '--cached', '--others', '
 for (const f of jsonBestanden) JSON.parse(fs.readFileSync(path.join(REPO, f), 'utf8'));
 console.log(`JSON: in orde (${jsonBestanden.length} bestanden).`);
 
+// 2b. De puzzels van Raadsels: oplosbaar, en het antwoord gaat niet naar de browser.
+execFileSync(process.execPath, [path.join(REPO, 'tools', 'test-raadsels.js')], { stdio: 'inherit' });
+
 // 3. Server starten en een paar adressen opvragen.
 const CONTROLES = [
   { pad: '/health', status: [200] },
   { pad: '/', status: [200], bevat: '<html' },
   { pad: '/strip/', status: [200, 302, 401] }, // zonder inloggen: doorsturen of weigeren, nooit een fout
+  { pad: '/raadsels/', status: [200, 302, 401] },
+  { pad: '/raadsels/api/overzicht', status: [401] }, // de API alleen na inloggen
   { pad: '/bestaat-niet-' + Date.now(), status: [302, 404] },
 ];
 

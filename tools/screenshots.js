@@ -183,7 +183,27 @@ async function main() {
     await b.stuur('Emulation.setTouchEmulationEnabled', { enabled: false, maxTouchPoints: 1 });
     await b.stuur('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
 
-    await b.js(`await fetch('../api/logout', { method: 'POST' }); await fetch('../api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: 'papa', code: ${JSON.stringify(OUDERCODE)} }) });`);
+    // Raadsels: de werelden, de levels en een paar puzzels (welke puzzel je krijgt, verschilt per keer)
+    await b.ga(BASIS + '/raadsels/');
+    await b.foto('raadsels-werelden');
+    const naar = async h => b.js(`location.hash = ${JSON.stringify(h)}; await new Promise(r => setTimeout(r, 900));`);
+    await naar('lucifers');
+    await b.foto('raadsels-levels');
+    await naar('lucifers/1');
+    await b.foto('raadsels-lucifers');
+    await naar('muntjes/1');
+    await b.foto('raadsels-muntjes');
+    await naar('rijtjes/1');
+    await b.foto('raadsels-rijtjes');
+    await naar('uil/1');
+    await b.foto('raadsels-uil');
+    await b.stuur('Emulation.setDeviceMetricsOverride', { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
+    await naar('vreemd/1');
+    await b.foto('raadsels-telefoon');
+    await b.stuur('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
+    await b.ga(BASIS + '/');
+
+    await b.js(`await fetch('api/logout', { method: 'POST' }); await fetch('api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: 'papa', code: ${JSON.stringify(OUDERCODE)} }) });`);
     await b.ga(BASIS + '/');
     await b.js(`document.querySelector('.nws-overlay [data-ok]')?.click(); document.querySelector('#ouderscherm').click(); await new Promise(r => setTimeout(r, 500));`);
     await b.foto('ouderscherm');

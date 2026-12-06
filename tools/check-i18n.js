@@ -6,6 +6,8 @@
 //   node tools/check-i18n.js --streng   -> ook een fout bij vaste tekst
 // Een regel met "i18n-ok" erin wordt overgeslagen (bijvoorbeeld een fontnaam of een melding voor de beheerder);
 // regels met console. of log( ook (het logboek is voor de beheerder, niet voor de kinderen).
+// De raadsels van de uil en de groepen van 'Wie hoort er niet bij?' (apps/raadsels/puzzels/) staan met hun
+// antwoorden alleen op de server en zijn daarom brontekst in de code, geen sleutels.
 // Namen van spullen, dieren, houdingen en geluiden staan als Nederlandse brontekst in de tekeningen- en
 // pakketbestanden; andere talen vertalen ze per id in locales/<taal>.json onder "dingen" (zie docs/vertalen.md).
 'use strict';
@@ -19,7 +21,7 @@ const bestanden = execFileSync('git', ['ls-files', '--cached', '--others', '--ex
   .split(/\r?\n/).filter(Boolean).filter(f => fs.existsSync(path.join(REPO, f)));
 
 // Bestanden met Nederlandse brontekst als gegevens (namen van dingen) of zonder tekst voor gebruikers.
-const DATA = [/^apps\/strip\/public\/art\.js$/, /^apps\/strip\/public\/pakketten\//, /^apps\/strip\/public\/music\.js$/, /^apps\/strip\/public\/sfx\.js$/,
+const DATA = [/^apps\/raadsels\/puzzels\/(uil|vreemd)\.js$/, /^apps\/strip\/public\/art\.js$/, /^apps\/strip\/public\/pakketten\//, /^apps\/strip\/public\/music\.js$/, /^apps\/strip\/public\/sfx\.js$/,
   /^tools\//, /^deploy\//, /^lib\/i18n\.js$/, /^start\/i18n\.js$/];
 const CODE = bestanden.filter(f => /^(start|apps|lib)\/.*\.(js|html)$|^server\.js$/.test(f) && !DATA.some(r => r.test(f)) && !/\/locales\//.test(f));
 const lees = f => fs.readFileSync(path.join(REPO, f), 'utf8');

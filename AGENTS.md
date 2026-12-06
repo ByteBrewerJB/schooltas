@@ -45,6 +45,12 @@ tekeningen blijven precies gelijk. Alles zelf tekenen (SVG) en geluiden zelf mak
 wat je echt niet goed kunt namaken (dieren, stemmen, natuur) mag een opname zijn: **alleen CC0** (geen andere licenties), kort,
 mono mp3, in `apps/strip/public/geluiden/` met een regel in `geluiden/BRONNEN.md` (zie `docs/apps/stripmaker.md`).
 
+## Puzzels toevoegen (Raadsels)
+
+Puzzels en antwoorden staan alleen op de server, in `apps/raadsels/puzzels/` (nooit in `public/` of in
+`locales/`: alles daar gaat naar de browser). Zelf bedenken en schrijven, geen puzzels of raadsels overnemen.
+Na elke wijziging `node tools/test-raadsels.js` draaien. Stappen en voorbeelden: `docs/apps/raadsels.md`.
+
 ## Een nieuwe app toevoegen
 
 1. Maak een map `apps/<id>/` (`<id>` = kleine letters, bijvoorbeeld `rekenen`).

@@ -185,3 +185,29 @@ In Docker is `data/` een volume (`/app/data` in de container, `server.dataRoot` 
   het plaatje en dit bestand gedownload.
 - Internetplaatjes worden via de server opgehaald (`webimages.js`), met controles op adres en type.
 - De container draait read-only, zonder extra rechten, als gebruiker `node` (uid 1000).
+
+## Raadsels (`apps/raadsels/`)
+
+De puzzels worden op de server gemaakt (`puzzels/`, met toeval) en daar ook nagekeken. De browser krijgt alleen
+`publiek` (de opdracht); `geheim` (het antwoord, de hints) blijft in `voortgang.json` op de server.
+
+| Methode | Pad | Doel |
+|---------|-----|------|
+| GET | `/raadsels/api/overzicht` | `{ naam, avatar, meekijken, lampjes, sterren, werelden: [{ id, icoon, kleur, nodig, open, levels: [{ level, sterren, open, bezig }] }] }` |
+| POST | `/raadsels/api/start` | `{ wereld, level }` -> de puzzel van dat level: `{ soort, puzzel, fout, sterrenNu, hints, maxHints, lampjes, best }`. Was je er al mee bezig, dan krijg je dezelfde puzzel terug |
+| POST | `/raadsels/api/antwoord` | `{ wereld, level, antwoord }` -> `{ goed: true, sterren, best, lampjes, lampjeErbij, uitleg, volgende, totaal }` of `{ goed: false, fout, sterrenNu, nieuw, wacht }` (`nieuw` = een nieuwe variant na 2 keer fout). `429` met `wacht` (tellen) als je moet wachten |
+| POST | `/raadsels/api/hint` | `{ wereld, level }` -> `{ hint: { tekst, markeer?, muntje?, plek?, weg? }, lampjes, hints }`; kost een lampje |
+
+`antwoord` is bij lucifers de lijst plekken met een lucifer (`"0:a"` = teken 0, plek a), bij muntjes de lijst
+plekken `[x, y]`, en bij de keuzepuzzels de id van de knop. Bij meekijken geven `antwoord` en `hint` een `403`.
+
+### Opslag (`data/raadsels/`)
+
+Per gebruiker `data/raadsels/<gebruiker>/voortgang.json`:
+
+| Veld | Inhoud |
+|------|--------|
+| `sterren` | Beste score per level: `{ "lucifers": { "1": 3 } }` |
+| `lampjes` | Hoeveel hints het kind nog kan kopen (begin 3, hoogstens 20) |
+| `bezig` | Puzzels waar het kind mee bezig is, per `wereld/level`: `publiek`, `geheim`, `fout`, `hints`, `variant` |
+| `reeks`, `laatste`, `wachtTot` | Voor de wachttijd: fouten op een rij, tijd van het laatste antwoord, wachten tot |

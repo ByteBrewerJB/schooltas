@@ -8,6 +8,7 @@ Het doel: kinderen hun creativiteit laten ontdekken, door zelf te maken, te verz
 
 Elk kind tikt op zijn eigen tegel, logt in met een geheime **plaatjescode** en krijgt zijn eigen apps en
 zijn eigen werk. De eerste app is de **Stripmaker**: strips tekenen en vertellen, met muziek en geluidjes.
+De tweede is **Raadsels**: puzzels om over na te denken, in levels die steeds moeilijker worden.
 Er komen steeds meer apps bij, en jij kunt helpen (zie [Meedoen](#meedoen)).
 
 - **Zelf hosten, geen online dienst.** Je draait Schooltas thuis of op school, op je eigen computer of
@@ -32,6 +33,7 @@ Er komen steeds meer apps bij, en jij kunt helpen (zie [Meedoen](#meedoen)).
 
 - **[Startscherm en inloggen](docs/apps/startscherm-en-inloggen.md)**: een tegel per kind, inloggen met plaatjes, eigen werk per kind, zelf je letters kiezen (standaard een leesletter voor beginnende lezers)
 - **[Stripmaker](docs/apps/stripmaker.md)**: de strip-editor, bekijken, printen, mailen
+- **[Raadsels](docs/apps/raadsels.md)**: puzzels in levels (lucifers, muntjes, rijtjes, raadsels die worden voorgelezen); de antwoorden staan alleen op de server
 - **[Ouderscherm](docs/apps/ouderscherm.md)**: codes instellen, meekijken bij een kind, kinderen toevoegen
 - **[Wat is er nieuw?](docs/apps/wat-is-er-nieuw.md)**: berichtjes over nieuwe dingen, met voorlezen
 
@@ -135,6 +137,7 @@ lib/                    gedeelde hulpjes (http, configuratie)
 start/                  het startscherm
 apps/apps.json          het app-register (één regel per tegel)
 apps/strip/             de Stripmaker: public/ (browser), api.js (server), mailer.js, webimages.js
+apps/raadsels/          Raadsels: public/ (browser), api.js (server), puzzels/ (puzzels en antwoorden, alleen op de server)
 config/                 school.config.example.json (uitleg); je eigen school.config.json (niet in Git)
 data/                   NIET in Git: data per app, bijvoorbeeld data/strip/ (strips, plaatjes, prullenbak, mail.json)
 deploy/                 deploy.py, docker-compose.yml (Portainer-stack)

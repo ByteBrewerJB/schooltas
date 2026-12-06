@@ -1,4 +1,4 @@
-# School – schoolapps voor een kind: startscherm op /, elke app onder /<id>/ (eerste app: Stripmaker)
+# School – schoolapps voor een kind: startscherm op /, elke app onder /<id>/ (Stripmaker, Raadsels)
 # Geen npm-pakketten nodig: alleen Node.js.
 FROM node:22-alpine
 
@@ -13,7 +13,7 @@ COPY start ./start
 COPY apps ./apps
 COPY locales ./locales
 
-# data/ is een volume met een map per app (data/strip/: strips, plaatjes, prullenbak, mail.json)
+# data/ is een volume met een map per app (data/strip/: strips, plaatjes, prullenbak, mail.json; data/raadsels/: voortgang)
 RUN mkdir -p /app/data && chown -R node:node /app/data
 USER node
 VOLUME ["/app/data"]
