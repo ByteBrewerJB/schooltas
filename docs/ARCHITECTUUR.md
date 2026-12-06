@@ -102,6 +102,8 @@ Zonder sessie geven de API's van apps `401` en gaat de app-pagina terug naar het
 | GET | `/strip/plaatjes/:naam` | Een geüpload plaatje |
 | GET | `/strip/api/websearch?q=&soort=&page=` | Plaatjes zoeken op internet |
 | POST | `/strip/api/webimage` | Plaatje van internet ophalen en als data-URL teruggeven |
+| GET | `/strip/api/bibliotheek` | `{ favorieten, recent }` van de spullen-kiezer (sleutels als `o:drumstel`, `a:hond`, `p:sam`, `s:podium`) |
+| PUT | `/strip/api/bibliotheek` | Favorieten en laatst gebruikt bewaren (max. 200 en 24) |
 | GET | `/strip/api/mail` | Is mail ingesteld, en welke ontvangers (alleen namen) |
 | POST | `/strip/api/mail` | Strip mailen naar een ontvanger uit `mail.json`: `{ naar, titel, auteur, bericht, soort, png, html }`. `soort: 'plaatje'` stuurt alleen `png` (data-URL) mee, `soort: 'filmpje'` alleen `html` (de losse bekijk-pagina, max. 15 MB; te groot of leeg = foutmelding "stuur het plaatje"). Zonder `soort` gaan ze allebei mee (oude app; html valt weg boven 15 MB of samen 18 MB) |
 
@@ -117,6 +119,7 @@ Per gebruiker een map `data/strip/<gebruiker>/` met:
 | `strips/<id>.json` | Volledige strip (plaatjes zitten er als data-URL in) |
 | `strips/<id>.meta.json` | Titel, auteur, datums, aantal pagina's, thumbnail |
 | `plaatjes/` | Geüploade plaatjes (de eigen verzameling) |
+| `bibliotheek.json` | ⭐ Favorieten en 🕘 laatst gebruikt in de spullen-kiezer |
 | `prullenbak/` | Verwijderde strips en plaatjes, met tijdstempel |
 
 Gedeeld in `data/strip/`:
@@ -145,6 +148,13 @@ Alle spullen hebben opties. Een deel staat direct in `OBJECTS`; de rest staat in
 `OBJECTS` in `art.js`): `[id, opts, (oud, kleur, opties) => svg]`. Staan alle opties uit zo'n regel op hun
 standaardwaarde, dan tekent `oud` het spul precies als vroeger; zo blijven bestaande strips byte-gelijk.
 Alleen opties met de sleutels `vuur`, `lamp`, `kaarsjes` of `scherm` op `uit` zetten het geluid van een spul uit.
+
+**Pakketten** (`apps/strip/public/pakketten/`): de bibliotheek per thema. `pakket.js` maakt `Pakket(def)` en
+`Pakketten.THEMAS`/`Pakketten.zoek()`; elk thema-bestand voegt via `ART.voegToe()` spullen, achtergronden en
+houdingen toe (bestaande id's worden nooit overschreven), via `SFX.voegToe()` geluiden en via `SFX.klankBij()`
+welk geluid bij een spul of houding hoort, afhankelijk van de opties (`'o:drumstel'`, `'houding:drummen'`).
+Een houding kan met `vast(linkerhand, rechterhand)` iets in de handen tekenen. Het losse filmpje neemt de
+pakketten mee voor de geluiden. Controle bij veranderingen: alle bestaande tekeningen moeten byte-gelijk blijven.
 
 **Migratie:** eerst stond alles in `data/`, daarna in `data/strip/`. Bij het starten verhuist de Stripmaker
 strips, plaatjes en prullenbak vanzelf naar `data/strip/<legacyEigenaar>/` en de mailbestanden naar

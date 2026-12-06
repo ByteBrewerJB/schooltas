@@ -159,6 +159,8 @@ async function main() {
     await b.js(`const it = curPage().panels[1].items.find(i => i.kind === 'ufo'); sel = { pi: 1, id: it.id }; activePanel = 1; render(); showTab('aanpassen');
       await new Promise(r => setTimeout(r, 200)); const h = [...document.querySelectorAll('#tabBody h3, .tabbody h3')].find(x => x.textContent === 'Straal'); if (h) h.scrollIntoView({ block: 'start' });`);
     await b.foto('stripmaker-opties');
+    await b.js(`sel = null; render(); showTab('spullen'); document.querySelector('[data-thema="muziek"]').click(); await new Promise(r => setTimeout(r, 300));`);
+    await b.foto('stripmaker-bibliotheek');
     await b.js(`sel = null; render(); openViewer('blad'); await new Promise(r => setTimeout(r, 400)); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' })); await new Promise(r => setTimeout(r, 900)); if (window.MUSIC) MUSIC.stop();`);
     await b.foto('stripmaker-bekijken');
     await b.js(`Kijker.close(); openMail(); await new Promise(r => setTimeout(r, 2500)); document.querySelector('[data-msoort="filmpje"]').click(); await new Promise(r => setTimeout(r, 2500));`);
