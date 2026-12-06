@@ -13,6 +13,7 @@
      geluiden:       { id: { n, e, d, f } }                    -> nieuwe geluiden (met SFX.bouw)
      themaGeluiden:  ['woef', ...]                             -> bestaande geluiden die bij dit thema horen
      klank:          { 'o:spul' | 'houding:x': id | (opt) => id } -> welk geluid de app voorstelt
+                     { 's:achtergrond': id }                   -> achtergrondgeluid bij een achtergrond (amb)
      woorden:        { 'o:boom': 'bomen tak' }                 -> extra Nederlandse zoekwoorden (ook in andere pakketten);
                                                                   andere talen: "zoekwoorden" in locales/<taal>.json
    Id's van bestaande dingen veranderen nooit: oude strips moeten er altijd hetzelfde uitzien.

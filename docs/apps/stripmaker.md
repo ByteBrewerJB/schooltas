@@ -92,6 +92,12 @@ aanroept. [`pakket.js`](../../apps/strip/public/pakketten/pakket.js) legt alle v
    (zie [vertalen.md](../vertalen.md)); knoppen en andere tekst van de app in `apps/strip/locales/`.
 6. Maak de screenshots opnieuw (`node tools/screenshots.js`) en schrijf een berichtje in `apps/nieuws.json`.
 
+**Wegen** (`pakketten/wegen.js`, bij Voertuigen): straat in het dorp, straat in de stad, snelweg (vangrail,
+portaal met borden, drie rijstroken), polderweg (molen, sloot, weilanden; ook bij Buiten) en kruispunt (zebrapad,
+stoplicht, haaientanden). De weg ligt onderin, zodat een auto erop rijdt. Bij de snelweg en het kruispunt
+hoor je verkeer. Een pakket kan zo ook geluid bij een achtergrond zetten: `klank: { 's:snelweg': 'verkeer' }`
+(een achtergrondgeluid met `amb`). Een pakket mag een bestaand thema aanvullen door dezelfde `thema.id` te gebruiken.
+
 ### Seizoenen (Kerst, Oud en Nieuw, ...)
 
 Sommige thema's horen bij een tijd van het jaar. Zo'n thema staat **alleen in zijn weken** als knop in de
