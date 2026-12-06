@@ -58,7 +58,7 @@ function smtpSession(s) {
   });
 }
 
-async function sendMail({ to, subject, text, png, filename }) {
+async function sendMail({ to, subject, text, png, filename, html, htmlName }) {
   const c = config(); const s = c.smtp;
   const conn = await smtpSession(s);
   const me = 'stripmaker.' + (os.hostname() || 'local').toLowerCase().replace(/[^a-z0-9.-]/g, '');
@@ -80,13 +80,20 @@ async function sendMail({ to, subject, text, png, filename }) {
     `Date: ${new Date().toUTCString()}`, `Message-ID: <${Date.now()}.${Math.random().toString(36).slice(2)}@${me}>`, 'MIME-Version: 1.0',
     `Content-Type: multipart/mixed; boundary="${b}"`, '', `--${b}`, 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '',
     b64(Buffer.from(text)), `--${b}`, `Content-Type: image/png; name="${filename}"`, 'Content-Transfer-Encoding: base64',
-    `Content-Disposition: attachment; filename="${filename}"`, '', b64(png), `--${b}--`, '',
+    `Content-Disposition: attachment; filename="${filename}"`, '', b64(png),
+    ...(html ? [`--${b}`, `Content-Type: text/html; charset=utf-8; name="${htmlName}"`, 'Content-Transfer-Encoding: base64',
+      `Content-Disposition: attachment; filename="${htmlName}"`, '', b64(html)] : []),
+    `--${b}--`, '',
   ].join('\r\n').replace(/^\./gm, '..');
   await conn.cmd(msg + '\r\n.', /^250/m);
   await conn.cmd('QUIT').catch(() => { }); conn.end();
 }
 
-// Vanuit de app: { naar: 'Oma', titel, auteur, bericht, png: dataURL }
+// Gmail en de meeste mailservers nemen tot 25 MB; base64 maakt alles 4/3 groter. Past het niet,
+// dan gaat alleen het plaatje mee.
+const HTML_MAX = 15 * 1024 * 1024, SAMEN_MAX = 18 * 1024 * 1024;
+
+// Vanuit de app: { naar: 'Oma', titel, auteur, bericht, png: dataURL, html: tekst van de losse bekijk-pagina }
 async function sendStrip(j) {
   const c = config();
   if (!c.ok) throw new Error('Mailen is nog niet ingesteld');
@@ -96,11 +103,16 @@ async function sendStrip(j) {
   const day = new Date().toDateString(); if (sentToday.day !== day) sentToday = { day, n: 0 };
   if (sentToday.n >= MAX_PER_DAY) throw new Error('Je hebt vandaag al genoeg gemaild. Morgen weer!');
   const titel = String(j.titel || 'Mijn strip').slice(0, 80), auteur = String(j.auteur || j.kind || '').slice(0, 40), bericht = String(j.bericht || '').slice(0, 500);
-  const text = `Hoi ${to.naam}!\n\n${auteur ? auteur + ' heeft' : 'Er is'} een strip voor je gemaakt: "${titel}". Je vindt hem als plaatje bij deze mail.\n${bericht ? '\n' + bericht + '\n' : ''}\nGemaakt met de Stripmaker`;
-  try { await sendMail({ to, subject: `Een strip ${j.kind ? 'van ' + String(j.kind).slice(0, 40) + ' ' : ''}voor jou: ${titel}`, text, png, filename: (titel.replace(/[^\w\- ]+/g, '').trim() || 'strip').slice(0, 40) + '.png' }); }
+  const naam = (titel.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') || 'strip').slice(0, 40);
+  let html = typeof j.html === 'string' && /^<!DOCTYPE html>/i.test(j.html) ? Buffer.from(j.html, 'utf8') : null;
+  if (html && (html.length > HTML_MAX || html.length + png.length > SAMEN_MAX)) html = null;
+  const text = `Hoi ${to.naam}!\n\n${auteur ? auteur + ' heeft' : 'Er is'} een strip voor je gemaakt: "${titel}". Je vindt hem als plaatje bij deze mail.\n`
+    + (html ? `\nOpen de bijlage ${naam}.html om de strip te bekijken, vakje voor vakje, met muziek en geluid.\n(Op een telefoon of tablet: eerst de bijlage downloaden en dan openen in de browser.)\n` : '')
+    + `${bericht ? '\n' + bericht + '\n' : ''}\nGemaakt met de Stripmaker`;
+  try { await sendMail({ to, subject: `Een strip ${j.kind ? 'van ' + String(j.kind).slice(0, 40) + ' ' : ''}voor jou: ${titel}`, text, png, filename: naam + '.png', html, htmlName: naam + '.html' }); }
   catch (e) { console.error('mail:', e.message); throw new Error(/ 53[45] /.test(e.message) ? 'Het mailwachtwoord klopt niet. Vraag papa om het te checken.' : /ENOTFOUND|ECONN|reageert/.test(e.message) ? 'Geen verbinding met de mailserver. Probeer het zo nog eens.' : e.message); }
   sentToday.n++;
-  fs.appendFileSync(path.join(DIR, 'mail.log'), `${new Date().toISOString()}\t${j.kind || ''}\t${to.naam}\t${titel}\n`);
+  fs.appendFileSync(path.join(DIR, 'mail.log'), `${new Date().toISOString()}\t${j.kind || ''}\t${to.naam}\t${titel}${html ? '\t+html' : ''}\n`);
 }
 
 module.exports = { publicInfo, sendStrip, setDataDir };

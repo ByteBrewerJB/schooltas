@@ -78,7 +78,7 @@ Zonder sessie geven de API's van apps `401` en gaat de app-pagina terug naar het
 | GET | `/strip/api/websearch?q=&soort=&page=` | Plaatjes zoeken op internet |
 | POST | `/strip/api/webimage` | Plaatje van internet ophalen en als data-URL teruggeven |
 | GET | `/strip/api/mail` | Is mail ingesteld, en welke ontvangers (alleen namen) |
-| POST | `/strip/api/mail` | Strip als PNG mailen naar een ontvanger uit `mail.json` |
+| POST | `/strip/api/mail` | Strip mailen naar een ontvanger uit `mail.json`: `{ naar, titel, auteur, bericht, png, html }`. `png` is een data-URL; `html` is de losse bekijk-pagina (optioneel, max. 15 MB; samen met de PNG max. 18 MB, anders gaat alleen de PNG mee) |
 
 Alles werkt in de map van de ingelogde gebruiker (of het kind waarbij een ouder meekijkt).
 ID's en bestandsnamen worden met een strikte regex gecontroleerd; paden buiten `public/` worden geweigerd.
@@ -113,5 +113,12 @@ In Docker is `data/` een volume (`/app/data` in de container, `server.dataRoot` 
 - Alleen bedoeld voor het thuisnetwerk: Traefik laat alleen `web.lanCidr` toe. De plaatjescode is er om
   kinderen elkaars werk niet te laten veranderen, niet als bescherming tegen het internet.
 - Het kind kan alleen mailen naar vaste namen; adressen intypen kan niet. Maximaal 20 mails per dag.
+- **De kijker** (`apps/strip/public/kijker.js`) laat een strip groot zien, vakje voor vakje of per blad, met
+  muziek (`music.js`) en geluidjes (`sfx.js`). Hij gebruikt niets uit `app.js`: de app geeft hem per blad
+  een kant-en-klare svg met `asset:<id>` waar een plaatje hoort, plus de vakjes en geluiden (`kijkData()`).
+- **Bekijk-bijlage bij de mail**: `stripHtml()` in `app.js` maakt één los HTML-bestand met de kijker, de muziek,
+  de geluidjes en alle plaatjes als data-URL erin. Het werkt zonder internet, server of login (dubbelklikken),
+  zodat opa en oma de strip buiten het thuisnetwerk kunnen bekijken. Zit de mail niet ingesteld, dan worden
+  het plaatje en dit bestand gedownload.
 - Internetplaatjes worden via de server opgehaald (`webimages.js`), met controles op adres en type.
 - De container draait read-only, zonder extra rechten, als gebruiker `node` (uid 1000).

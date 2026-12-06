@@ -114,7 +114,7 @@ function create({ dataDir, rootDataDir, legacyEigenaar, log = console.log }) {
     }
     if (parts[0] === 'mail' && req.method === 'GET') return send(res, 200, mailer.publicInfo());
     if (parts[0] === 'mail' && req.method === 'POST') {
-      let j; try { j = JSON.parse(await readBody(req, 25 * 1024 * 1024)); } catch { return send(res, 400, { error: 'geen JSON' }); }
+      let j; try { j = JSON.parse(await readBody(req, 45 * 1024 * 1024)); } catch { return send(res, 400, { error: 'geen JSON' }); }
       try { await mailer.sendStrip({ ...j, kind: ctx.gebruiker.naam }); return send(res, 200, { ok: true }); }
       catch (e) { console.error('mail:', e.message); return send(res, 400, { error: e.message }); }
     }
