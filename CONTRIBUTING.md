@@ -43,7 +43,9 @@ node tools/check-publiek.js   # geen privégegevens
 node tools/rooktest.js        # alles te parsen, server start
 ```
 
-Dezelfde controles draaien automatisch op GitHub (en bouwen ook het Docker-image).
+Dezelfde controles draaien automatisch op GitHub (en bouwen ook het Docker-image). De publiek-check kijkt
+ook naar de e-mailadressen in je commits: gebruik je GitHub-noreply-adres
+(`<id>+<naam>@users.noreply.github.com`, te vinden bij *Settings → Emails*).
 
 - Verandert er iets wat kinderen zien? Zet dan een berichtje bovenaan `apps/nieuws.json`
   (korte zinnen voor 6 tot 9 jaar, één emoji, geen echte namen; zie [AGENTS.md](AGENTS.md)).

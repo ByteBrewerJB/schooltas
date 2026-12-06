@@ -15,7 +15,9 @@ const git = (...a) => execFileSync('git', a, { cwd: REPO, encoding: 'utf8', maxB
 const PATRONEN = [
   { naam: 'LAN-IP', re: /\b(?:192\.168|10\.\d{1,3})\.\d{1,3}\.\d{1,3}\b/g },
   { naam: 'e-mailadres', re: /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,
-    mag: m => /@(example\.(com|org|net)|voorbeeld\.nl|users\.noreply\.github\.com|anthropic\.com)$/i.test(m) || /VUL_HIER/.test(m) },
+    // GitHub zelf (merge-commits, Dependabot) gebruikt noreply@ en support@github.com: geen privégegevens.
+    mag: m => /@(example\.(com|org|net)|voorbeeld\.nl|users\.noreply\.github\.com|anthropic\.com)$/i.test(m)
+      || /^(noreply|support)@github\.com$/i.test(m) || /VUL_HIER/.test(m) },
   { naam: 'Windows-gebruikerspad', re: /[A-Z]:\\\\?Users\\\\?[A-Za-z]/g },
 ];
 
