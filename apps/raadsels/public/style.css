@@ -34,6 +34,8 @@ h1 { color: #fff; font-family: var(--kop); font-size: clamp(28px, 5vw, 44px); te
 .knop.geel { background: var(--geel); }
 .knop.klein { font-size: 17px; padding: 9px 14px; min-height: 44px; }
 .knop.groot { font-size: 24px; padding: 14px 30px; }
+.knop.slaapt { background: #efe9c9; color: #7a7458; box-shadow: 0 4px 0 rgba(0, 0, 0, .12); }
+.zelf { font-weight: 700; color: #5b4fc4; }
 .knop:disabled { opacity: .45; cursor: default; box-shadow: 0 3px 0 rgba(0, 0, 0, .15); }
 
 /* scherm 1: werelden */

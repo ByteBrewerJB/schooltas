@@ -7,7 +7,7 @@
     },
     "top": {
       "sterren": "Jouw sterren",
-      "lampjes": "Lampjes: daarmee koop je een hint"
+      "lampjes": "Lampjes: daarmee koop je een hint. Je verdient ze door een level zonder hint te halen"
     },
     "meekijken": "👀 Je kijkt mee. Antwoorden kan alleen het kind zelf.",
     "knop": {
@@ -19,7 +19,9 @@
       "klaar": "✅ Klaar!",
       "hint": "💡 Hint (kost 1 lampje)",
       "geenHints": "💡 Geen hints meer",
-      "volgende": "Volgende ▶"
+      "volgende": "Volgende ▶",
+      "hintStraks": "🦉 Eerst zelf proberen… ({tellen})",
+      "lampjesOp": "💡 Lampjes op"
     },
     "werelden": {
       "titel": "Hoi {naam}! Welk raadsel ga je doen?",
@@ -100,7 +102,8 @@
       "verlegEerst": "Verschuif eerst iets.",
       "nietGoed": "Nog niet goed. Kijk nog eens goed!",
       "nieuweVariant": "Dat was twee keer fout. Hier is een nieuwe puzzel!",
-      "tikKlaar": "Denk je dat het goed is? Tik op Klaar!"
+      "tikKlaar": "Denk je dat het goed is? Tik op Klaar!",
+      "eerstZelf": "Probeer het eerst zelf! Kijk goed en denk na. De uil helpt je straks."
     },
     "wacht": {
       "titel": "Even nadenken…",
@@ -108,7 +111,8 @@
     },
     "succes": {
       "titel": "Goed zo!",
-      "lampje": "+1 💡 Je krijgt er een lampje bij!"
+      "lampje": "+1 💡 Zonder hint! Je krijgt er een lampje bij.",
+      "zelf": "🧠 Helemaal zelf bedacht!"
     },
     "stippen": {
       "one": "één stip",
@@ -165,8 +169,9 @@
       "meekijken": "Je kijkt mee: antwoorden kan alleen het kind zelf.",
       "geenPuzzel": "Deze puzzel is er niet meer. Ga terug en kies het level opnieuw.",
       "geenHints": "Voor deze puzzel zijn er geen hints meer.",
-      "geenLampjes": "Je lampjes zijn op. Maak een nieuw level, dan krijg je er een bij.",
-      "wacht": "Even wachten: tel tot {tellen}."
+      "geenLampjes": "Je lampjes zijn op. Maak een nieuw level zonder hint, dan krijg je er een bij.",
+      "wacht": "Even wachten: tel tot {tellen}.",
+      "eerstZelf": "Probeer het eerst zelf. Over {tellen} tellen mag je een hint."
     }
   }
 }

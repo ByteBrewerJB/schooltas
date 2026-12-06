@@ -12,7 +12,7 @@ async function api(method, url, body) {
   const r = await fetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
   let j = {}; try { j = await r.json(); } catch { }
   if (r.status === 401) { location.href = '../'; throw new Error('401'); }
-  if (!r.ok) { const e = new Error(j.error || tr('raadsels.fout.algemeen')); e.status = r.status; e.wacht = j.wacht; throw e; }
+  if (!r.ok) { const e = new Error(j.error || tr('raadsels.fout.algemeen')); e.status = r.status; e.wacht = j.wacht; e.hintOver = j.hintOver; throw e; }
   return j;
 }
 
@@ -122,7 +122,7 @@ async function wereldScherm(id) {
 }
 
 /* ---------- scherm 3: een puzzel ---------- */
-function stopPuzzel() { huidig = null; bord = null; if (spraak) speechSynthesis.cancel(); }
+function stopPuzzel() { huidig = null; bord = null; clearTimeout(hintTimer); if (spraak) speechSynthesis.cancel(); }
 
 async function puzzelScherm(wereld, level) {
   overzicht = overzicht || await api('GET', 'api/overzicht');
@@ -171,15 +171,22 @@ function toonPuzzel(p) {
   $('#klaar').onclick = stuurAntwoord;
   $('#hint').onclick = vraagHint;
   p.hints.forEach(h => toonHint(h, false));
-  hintKnop();
+  zetHintOver(p.hintOver);
 }
 
+// De hintknop: eerst zelf proberen. De server bepaalt wanneer een hint mag (na een foute poging of na even
+// nadenken); hier tellen we alleen af zodat het kind ziet dat de uil nog even wacht.
+let hintTimer = null, hintVanaf = 0;
+function zetHintOver(tellen) { hintVanaf = Date.now() + (tellen || 0) * 1000; hintKnop(); }
+const hintTellen = () => Math.max(0, Math.ceil((hintVanaf - Date.now()) / 1000));
 function hintKnop() {
+  clearTimeout(hintTimer);
   const k = $('#hint'); if (!k || !huidig) return;
-  const op = huidig.hints.length >= huidig.maxHints;
-  k.innerHTML = esc(op ? tr('raadsels.knop.geenHints') : tr('raadsels.knop.hint'));
-  k.disabled = op || overzicht.lampjes < 1 || overzicht.meekijken;
-  if (!op && overzicht.lampjes < 1) k.title = tr('raadsels.fout.geenLampjes');
+  const op = huidig.hints.length >= huidig.maxHints, n = hintTellen(), leeg = overzicht.lampjes < 1;
+  k.disabled = op || overzicht.meekijken;
+  k.classList.toggle('slaapt', !op && (n > 0 || leeg));
+  k.innerHTML = esc(op ? tr('raadsels.knop.geenHints') : leeg ? tr('raadsels.knop.lampjesOp') : n > 0 ? tr('raadsels.knop.hintStraks', { tellen: n }) : tr('raadsels.knop.hint'));
+  if (!op && !leeg && n > 0) hintTimer = setTimeout(hintKnop, 1000);
 }
 
 function toonHint(h, nieuw = true) {
@@ -192,14 +199,16 @@ function toonHint(h, nieuw = true) {
 
 async function vraagHint() {
   if (bezig || !huidig) return;
+  if (overzicht.lampjes < 1) { meld(tr('raadsels.fout.geenLampjes')); spreek(tr('raadsels.fout.geenLampjes')); return; }
+  if (hintTellen() > 0) { meld(tr('raadsels.puzzel.eerstZelf')); spreek(tr('raadsels.puzzel.eerstZelf')); return; }
   bezig = true;
   try {
     const r = await api('POST', 'api/hint', { wereld: huidig.wereld, level: huidig.level });
     overzicht.lampjes = r.lampjes; balk();
     huidig.hints.push(r.hint);
     toonHint(r.hint);
-    hintKnop();
-  } catch (e) { meld(e.message, 'fout'); }
+    zetHintOver(r.hintOver);
+  } catch (e) { if (e.hintOver) zetHintOver(e.hintOver); meld(e.message, 'fout'); }
   finally { bezig = false; }
 }
 
@@ -223,6 +232,7 @@ async function stuurAntwoord() {
       $('#sterrenNu').innerHTML = sterrenRij(r.sterrenNu);
       if (bord.fout) bord.fout(antwoord);
       meld(tr('raadsels.puzzel.nietGoed'), 'fout'); spreek(tr('raadsels.puzzel.nietGoed'));
+      zetHintOver(0);
     }
     if (r.wacht > 0) wachten(r.wacht);
   } catch (e) {
@@ -247,6 +257,7 @@ function succes(r) {
   o.innerHTML = `<div class="confetti" aria-hidden="true">${confetti}</div>
     <div class="dialoog succes"><div class="groot-ic">🎉</div><h2>${esc(tr('raadsels.succes.titel'))}</h2>
     <div class="grote-sterren">${sterrenRij(r.sterren)}</div>
+    ${r.zelf ? `<p class="zelf">${esc(tr('raadsels.succes.zelf'))}</p>` : ''}
     ${r.lampjeErbij ? `<p class="lampje">${esc(tr('raadsels.succes.lampje'))}</p>` : ''}
     ${r.uitleg ? `<p class="uitleg">🦉 ${esc(r.uitleg)}</p>` : ''}
     <div class="voet">
@@ -254,7 +265,7 @@ function succes(r) {
       ${r.volgende ? `<button class="knop groen groot" id="volgende">${esc(tr('raadsels.knop.volgende'))}</button>` : ''}
     </div></div>`;
   o.classList.remove('hidden');
-  spreek(tr('raadsels.succes.titel') + (r.uitleg ? ' ' + r.uitleg : ''));
+  spreek(tr('raadsels.succes.titel') + (r.zelf ? ' ' + tr('raadsels.succes.zelf') : '') + (r.uitleg ? ' ' + r.uitleg : ''));
   const dicht = () => { o.classList.add('hidden'); o.innerHTML = ''; };
   $('#naarLevels').onclick = () => { dicht(); location.hash = huidig ? huidig.wereld : ''; };
   if (r.volgende) $('#volgende').onclick = () => { dicht(); location.hash = `${r.volgende.wereld}/${r.volgende.level}`; };

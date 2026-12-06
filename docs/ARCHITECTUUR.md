@@ -196,7 +196,7 @@ De puzzels worden op de server gemaakt (`puzzels/`, met toeval) en daar ook nage
 | GET | `/raadsels/api/overzicht` | `{ naam, avatar, meekijken, lampjes, sterren, werelden: [{ id, icoon, kleur, nodig, open, levels: [{ level, sterren, open, bezig }] }] }` |
 | POST | `/raadsels/api/start` | `{ wereld, level }` -> de puzzel van dat level: `{ soort, puzzel, fout, sterrenNu, hints, maxHints, lampjes, best }`. Was je er al mee bezig, dan krijg je dezelfde puzzel terug |
 | POST | `/raadsels/api/antwoord` | `{ wereld, level, antwoord }` -> `{ goed: true, sterren, best, lampjes, lampjeErbij, uitleg, volgende, totaal }` of `{ goed: false, fout, sterrenNu, nieuw, wacht }` (`nieuw` = een nieuwe variant na 2 keer fout). `429` met `wacht` (tellen) als je moet wachten |
-| POST | `/raadsels/api/hint` | `{ wereld, level }` -> `{ hint: { tekst, markeer?, muntje?, plek?, weg? }, lampjes, hints }`; kost een lampje |
+| POST | `/raadsels/api/hint` | `{ wereld, level }` -> `{ hint: { tekst, markeer?, muntje?, plek?, weg? }, lampjes, hints, hintOver }`; kost een lampje. Te vroeg (nog niet zelf geprobeerd): `400` met `hintOver` (tellen) |
 
 `antwoord` is bij lucifers de lijst plekken met een lucifer (`"0:a"` = teken 0, plek a), bij muntjes de lijst
 plekken `[x, y]`, en bij de keuzepuzzels de id van de knop. Bij meekijken geven `antwoord` en `hint` een `403`.
@@ -209,5 +209,5 @@ Per gebruiker `data/raadsels/<gebruiker>/voortgang.json`:
 |------|--------|
 | `sterren` | Beste score per level: `{ "lucifers": { "1": 3 } }` |
 | `lampjes` | Hoeveel hints het kind nog kan kopen (begin 3, hoogstens 20) |
-| `bezig` | Puzzels waar het kind mee bezig is, per `wereld/level`: `publiek`, `geheim`, `fout`, `hints`, `variant` |
+| `bezig` | Puzzels waar het kind mee bezig is, per `wereld/level`: `publiek`, `geheim`, `fout`, `hints`, `variant`, en voor de hints `klok`, `geprobeerd`, `geholpen` |
 | `reeks`, `laatste`, `wachtTot` | Voor de wachttijd: fouten op een rij, tijd van het laatste antwoord, wachten tot |

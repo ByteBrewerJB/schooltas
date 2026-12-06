@@ -34,8 +34,10 @@ ervoor gelukt is.
 - **🔊 Voorlezen.** De opdracht (en bij de uil het raadsel en de plaatjes) wordt voorgelezen door de browser.
 - **⭐ Sterren.** Een level levert 3 sterren op. Elke foute poging kost een ster (je houdt er altijd 1 over).
   Een level opnieuw doen mag: de beste score telt.
-- **💡 Lampjes.** Je begint met 3 lampjes en krijgt er één bij voor elk level dat je voor het eerst haalt.
-  Een hint kost een lampje. Een hint verklapt het antwoord niet, maar geeft een duwtje ("Pak een lucifer bij
+- **💡 Lampjes.** Je begint met 3 lampjes en krijgt er één bij voor elk level dat je voor het eerst haalt
+  **zonder hint** ("🧠 Helemaal zelf bedacht!"). Een hint kost een lampje, en kan pas na eerst zelf proberen:
+  na een foute poging of na 45 tellen nadenken (de knop telt af; de server houdt de tijd bij, dus opnieuw
+  laden helpt niet). Voor een tweede hint geldt hetzelfde. Een hint verklapt het antwoord niet, maar geeft een duwtje ("Pak een lucifer bij
   het eerste getal", "Kijk welke plaatjes steeds samen terugkomen").
 
 ## Niet valsspelen
