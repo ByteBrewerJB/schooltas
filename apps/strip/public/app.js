@@ -351,6 +351,7 @@ function fitZoom() {
   zoom = clamp(strip.orient === 'liggend' ? Math.min(zw, zh * 1.0) : Math.max(Math.min(zw, zh), Math.min(zw, 0.75)), 0.2, 1.6);
 }
 function renderPagebar() {
+  $('#zoomFit').classList.toggle('passend', zoomFit);
   $('#pgVakjes').classList.toggle('on', tab === 'blad' && !sel);
   $('#pgLabel').textContent = tr('strip.blad.label', { nr: pageIdx + 1, totaal: strip.pages.length });
   $('#pgPrev').disabled = pageIdx === 0; $('#pgNext').disabled = pageIdx >= strip.pages.length - 1; $('#pgDel').classList.toggle('hidden', strip.pages.length < 2);
@@ -848,6 +849,7 @@ function zetBeweeg(aan) {
   toast(tr(!aan ? 'strip.anim.uitToast' : iets ? 'strip.anim.aanToast' : 'strip.anim.aanTip'), aan && !iets ? 4500 : 2200);
   render(); renderSide(); markDirty();
 }
+const HOUDING_BIJ = { person: { zwaai: 'zwaaien', juich: 'juichen', loop: 'lopen' }, animal: { loop: 'lopen' } };
 const PV = '0 0 200 320', HOOFD = '40 -6 120 124', BOVEN = '22 -14 156 196', ONDER = '30 150 140 170';
 function groepenVoor(it) {
   const T = k => tr('strip.aanpassen.' + k);
@@ -1038,6 +1040,9 @@ function onSideClick(e) {
   const change = fn => { snapshot(); fn(); render(); renderSide(); markDirty(); };
   if (d.anim !== undefined) return change(() => { // een beweging aan of uit; de eerste keer gaat bewegen voor de strip vanzelf aan
     if (!d.anim) delete it.anim; else { it.anim = ANIM.zet(it.anim, d.anim); if (!it.anim.length) delete it.anim; else if (!beweegt()) { strip.beweeg = true; toast(tr('strip.anim.aanToast')); } }
+    // Zwaaien, juichen of lopen aangezet: dan staat het poppetje (of dier) ook zo
+    const houding = (HOUDING_BIJ[it.type] || {})[d.anim];
+    if (houding && (it.anim || []).includes(d.anim)) { if (it.type === 'person') it.p.pose = houding; else it.pose = houding; }
   });
   if (d.pp) return change(() => Object.assign(it.p, JSON.parse(d.pp)));
   if (d.pskin) return change(() => it.p.skin = d.pskin);
@@ -1424,6 +1429,7 @@ const plekVan = new Map();
 let wasTel = null;
 function telefoon() {
   const staand = TEL_STAAND.matches, tel = staand || TEL_LIGGEND.matches;
+  document.body.classList.toggle('aanraak', matchMedia('(pointer: coarse)').matches);
   document.body.classList.toggle('tel', tel);
   document.body.classList.toggle('tel-staand', staand);
   document.body.classList.toggle('tel-liggend', tel && !staand);

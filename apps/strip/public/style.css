@@ -169,6 +169,8 @@ input, textarea { user-select: text; -webkit-user-select: text; }
 .sfxbtn.sel { border-color: #2b2536; background: #fff4b8; }
 .sfxbtn.amb { background: #eef7ff; } /* achtergrondgeluid: blijft klinken */
 .pb.on { background: var(--paars); color: #fff; }
+/* tablet en telefoon: knijpen om te zoomen; Passend alleen als je gezoomd hebt */
+.aanraak #zoomIn, .aanraak #zoomOut, .aanraak #zoomFit.passend { display: none; }
 .mrow small { font-weight: 400; opacity: .7; }
 
 /* mailen */

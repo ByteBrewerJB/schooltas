@@ -22,38 +22,47 @@ De editor heeft twee standen, zodat een kind altijd weet waar het is:
 - **Toevoegen** (niets gekozen): links een rij grote knoppen met een plaatje, rechts wat je in het gekozen vak
   kunt zetten, met een vraag erboven ("Welk dier zet je in vak 1?"). Sleep iets naar een vakje, of tik op een
   vakje en daarna op wat je wilt.
-- **Aanpassen** (iets gekozen in de strip): het paneel toont bovenaan het ding zelf, 🔊 en een groene
+- **Aanpassen** (iets gekozen in de strip): het paneel toont bovenaan het ding zelf, 🗣️ (voorlezen) en een groene
   **Klaar**-knop, en daaronder **groepen** als plaatjesknoppen. Je ziet één groep tegelijk, dus geen lange lijst.
-  Bij het ding in de strip staat een **zwevend balkje** met vijf knoppen.
+  Bij het ding in de strip staat een **zwevend balkje** met vier knoppen.
+
+**De bovenbalk** heeft zeven knoppen: 🏠 Mijn strips, de titel, ↶ ↷, een wolkje ☁️✓ (opgeslagen: dat gaat
+vanzelf, een paar tellen na elke verandering), **✨ Bewegen** met aan of uit, **▶️ Bekijken** en **📤 Delen**
+(Plaatje, Printen, Mailen). "Gemaakt door" is wie er ingelogd is; tik erop in de strip om het te veranderen.
+De uitlegregel onder de bovenbalk staat er alleen in een lege strip en de eerste vijf keer.
+
+**Eén betekenis per icoon**: 🗣️ is voorlezen, 🔊 is geluid, ✏️ is tekenen, 🔤 is typen, 📄 is een kopie.
 
 | Knop | Wat je ermee doet |
 |------|-------------------|
 | 🏞️ Plek | 19 getekende achtergronden (park, ruimte, onderwater…), een kleur of een eigen foto |
 | 🧒 Mensen | 18 poppetjes |
 | 🐶 Dieren | 15 dieren en figuren |
-| 🌳 Spullen | De bibliotheek: alle spullen, dieren, personen en achtergronden per thema, met ⭐ favorieten, 🕘 laatst gebruikt en zoeken (zie hieronder) |
+| 🌳 Spullen | De bibliotheek: alle spullen en achtergronden per thema, met ⭐ favorieten, 🕘 laatst gebruikt, 📷 Foto's en zoeken (zie hieronder) |
 | 💬 Praten | Groepen: Wolkjes (praten, denken, roepen, fluisteren, verteller), Tekst en Knal-woorden (BOEM!, ZOEF!…) |
 | ✏️ Tekenen | Zelf tekenen met een stift |
-| 📷 Foto's | Eigen plaatjes uploaden, of zoeken naar vrije plaatjes op internet (ook in het Nederlands) |
-| 🔊 Geluid | Groepen: Geluidjes per vakje (de app stelt ze voor, het kind kan ze zelf kiezen) en Muziek (9 eigen deuntjes) |
-| ▦ Blad | Indeling van het blad (1 tot 9 vakjes), een vakje breder maken of in tweeën, staand of liggend, de letters van de strip |
+| 🔊 Geluid | Groepen: Geluidjes per vakje (de app stelt ze voor, het kind kan ze zelf kiezen) en Muziek (9 eigen deuntjes). De geluid-bolletjes op de vakjes zie je alleen hier |
 | 💡 Idee | Verhaaldobbelstenen als je niet weet wat je wilt maken (zie hieronder) |
+
+**▦ Vakjes** (in de balk onder de strip) gaat over het hele blad: hoeveel vakjes (1 tot 9), een vakje breder
+maken of in tweeën, staand of liggend, en de letters van de strip.
 
 **Groepen bij Aanpassen**, altijd in deze volgorde:
 
 | Soort | Groepen |
 |-------|---------|
-| Persoon | Houding, Gezicht (met huid), Haar (met haarkleur), Kleren (shirt, broek of rok, schoenen), Extra's |
-| Dier | Houding, Gezicht, Kleur |
-| Ding | Een groep per optie (bijvoorbeeld Straal, Vuur, Wie zit erin?), dan Kleur |
-| Wolkje | Tekst (met soort wolkje), Letters, Kleur |
-| Tekst | Tekst (met stijl en grootte), Kleur |
+| Persoon | Houding, Gezicht (met huid), Haar (met haarkleur), Kleren (shirt, broek of rok, schoenen), Extra's (met doorzichtig), ✨ Bewegen |
+| Dier | Houding, Gezicht, Kleur (met doorzichtig), ✨ Bewegen |
+| Ding | Een groep per optie (bijvoorbeeld Straal, Vuur, Wie zit erin?), dan Kleur (met doorzichtig), ✨ Bewegen |
+| Wolkje | Tekst (met soort wolkje), Letters, Kleur (met doorzichtig), ✨ Bewegen |
+| Tekst | Tekst (met stijl en grootte), Kleur (met doorzichtig), ✨ Bewegen |
 
-Het **zwevende balkje** heeft Weg, Kopie, Spiegel, 🥞 Voor of achter, en ⋯ Meer (draaien, recht zetten, kleiner,
-groter en doorzichtig 👻). Groter maken en draaien kan ook met de bolletjes om het ding. Kies je iets dat
-buiten beeld staat, dan schuift de strip mee.
+Het **zwevende balkje** heeft 📄 Kopie, ↔️ Spiegel, ⬆️ Naar voren (staat het al vooraan: ⬇️ naar achter) en,
+apart achteraan, 🗑️ Weg. Groter maken en draaien doe je met de bolletjes om het ding; de Delete-toets gooit
+ook weg. Het balkje staat boven of onder het ding, waar het het minst van een ander ding bedekt. Kies je iets
+dat buiten beeld staat, dan schuift de strip mee.
 
-**Voorlezen**: houd een knop, plaatje of groep even vast (ongeveer een halve seconde), of tik op 🔊, en de
+**Voorlezen**: houd een knop, plaatje of groep even vast (ongeveer een halve seconde), of tik op 🗣️, en de
 computer zegt wat het is. Zo kan een kind dat nog leert lezen alles zelf vinden. Het gebruikt de spraak van de
 browser in de taal van de app (`zeg()` in `app.js`).
 
@@ -80,18 +89,18 @@ die (nog) niet getekend is wordt overgeslagen. Per seizoen krijgen een paar ding
 
 ### Op een telefoon
 
-Op een smal scherm (tot 700 pixels breed) staat alles in een **paneel onderaan** en krijgt de strip de
-hele breedte. Bovenaan het paneel staat de rij knoppen (Plek, Mensen…); bij Aanpassen staat daar het kopje met
-Klaar en de groepen. Tik op het streepje bovenaan om het paneel weg te schuiven, en op een knop om het
-terug te halen. Opslaan, Plaatje, Printen, Mailen, de naam van de maker en Nieuw blad/Blad weg zitten onder
-**⋯**; Ongedaan maken en Opnieuw staan in de balk onder de strip. Een telefoon dwars (een laag scherm) houdt
-de zijbalk rechts, maar smaller.
+Op een smal scherm (tot 700 pixels breed), en op een **tablet die rechtop staat**, staat alles in een
+**paneel onderaan** en krijgt de strip de hele breedte. Bovenaan het paneel staan de acht knoppen (Plek,
+Mensen… Idee) in één rij; bij Aanpassen staat daar het kopje met Klaar en de groepen. Tik op het streepje
+bovenaan om het paneel weg te schuiven, en op een knop om het terug te halen. Bewegen, Plaatje, Printen,
+Mailen en Nieuw blad/Blad weg zitten onder **⋯**; Ongedaan maken, Opnieuw en ▦ Vakjes staan in de balk onder
+de strip. Een telefoon dwars (een laag scherm) houdt de zijbalk rechts, maar smaller.
 
 - **Tik** op iets in het paneel en het staat in het gekozen vakje; daarna kun je het met een vinger schuiven.
 - **Knijpen** met twee vingers zoomt in en uit; met één vinger op een leeg stuk schuif je de strip heen en weer.
-  De pagina zelf schuift niet mee.
-- Rijen met knoppen (de onderwerpen, de groepen, de thema's) schuiven opzij.
-- Tablet en laptop zien er hetzelfde uit als eerst (op een tablet werkt knijpen ook).
+  De pagina zelf schuift niet mee. Op een apparaat met aanraakscherm staan er daarom geen zoomknoppen;
+  **Passend** verschijnt pas als je gezoomd hebt. Op de laptop staan 🔍− Passend 🔍+ er wel.
+- Rijen met groepen en thema's schuiven opzij.
 
 ![De Stripmaker op een telefoon](../img/stripmaker-telefoon.png)
 
@@ -101,15 +110,20 @@ een paar knoppen; de opmaak staat onderaan `style.css`.
 ### De bibliotheek (Spullen)
 
 Er is zoveel dat het niet meer in één lange lijst past. Daarom staat alles in **thema's**: Buiten, Thuis &
-school, Eten, Spelen, Voertuigen, Ruimte, Weer & lucht, Effecten, Fantasie, Dieren, Personen en Muziek, en in hun weken een seizoen (zie Seizoenen). Een
-kind tikt op een thema en ziet alleen dat, met de achtergronden van dat thema eronder.
+school, Eten, Spelen, Voertuigen, Ruimte, Weer & lucht, Effecten, Fantasie en Muziek, en in hun weken een seizoen (zie Seizoenen). Een
+kind tikt op een thema en ziet alleen dat, met de achtergronden van dat thema eronder. De pakketten Dieren en
+Personen staan niet in die rij (ze hebben een eigen knop), maar zoeken vindt ze wel.
+
+- **📷 Foto's**: zoeken naar vrije plaatjes op internet (ook in het Nederlands) en een eigen foto kiezen. Foto's
+  die het kind eerder gebruikte staan eronder.
 
 - **⭐ Favorieten**: tik op het sterretje bij een plaatje. **🕘 Laatst** laat zien wat het kind net gebruikt
   heeft. Allebei per kind op de server (`bibliotheek.json`), dus op elk apparaat hetzelfde.
 - **🔍 Zoeken** voor wie al kan lezen. Het zoeken is vergevingsgezind: hoofdletters en accenten maken niet
   uit, kleine tikfoutjes ook niet ("gitar", "pingwin"), en er zijn andere woorden voor hetzelfde ("drums",
   "trommel" en "slagwerk" vinden allemaal het drumstel).
-- Bij **🔊 Geluiden** staan dezelfde thema's.
+- Bij **🔊 Geluid** staat bovenaan wat er in het vakje klinkt (met 🔊 luisteren en ✖ weghalen) en daaronder één
+  raster met alle geluiden; achtergrondgeluiden (die blijven klinken) zijn lichtblauw.
 
 ![De bibliotheek met het thema Muziek](../img/stripmaker-bibliotheek.png)
 
@@ -260,7 +274,7 @@ boot: [{ k: 'zit1', n: 'Wie vaart er?', x: 40, y: 92, s: 0.42, achter: true }],
 
 ### Vakjes breder of smaller
 
-Soms is er in een vakje meer ruimte nodig. Bij **▦ Blad** staat bovenaan het gekozen vakje:
+Soms is er in een vakje meer ruimte nodig. Bij **▦ Vakjes** staat bovenaan het gekozen vakje:
 
 - **↔ Breder**: het vakje neemt het vakje ernaast erbij (rechts, of links als het het laatste van de rij is).
   Alles uit het buurvakje (spullen, wolkjes, tekeningen) komt mee en blijft op zijn plek; de achtergrond van
@@ -291,7 +305,7 @@ Hoe een optie werkt in de code: [ARCHITECTUUR.md](../ARCHITECTUUR.md) (het gegev
 ### Letters van een strip
 
 Elke strip onthoudt zijn eigen letters (`strip.font`). Een nieuwe strip krijgt de letter die het kind
-gekozen heeft (🔤 op het startscherm); bij **▦ Blad** kies je een andere voor deze strip. Zo
+gekozen heeft (🔤 op het startscherm); bij **▦ Vakjes** kies je een andere voor deze strip. Zo
 ziet een geprinte of gemailde strip er altijd uit zoals hij gemaakt is. Strips van vóór de lettertypes
 (zonder `font`) krijgen de **Stripletter** (Comic Neue), die het meest lijkt op hoe ze eruitzagen; het
 kind kan ze zelf omzetten. Tekst in wolkjes past zich vanzelf aan de letter aan.
@@ -301,9 +315,9 @@ kind kan ze zelf omzetten. Tekst in wolkjes past zich vanzelf aan de letter aan.
 Alles in een strip kan bewegen: een auto rijdt, een ballon zweeft, een hond huppelt, het sneeuwt in een vakje.
 Bewegen staat **standaard uit**; het kind kiest het zelf, op twee plekken:
 
-- **Per strip**: de knop **✨ Bewegen** bovenin zet het voor deze strip aan of uit (`strip.beweeg`). Uit
-  betekent stil; de keuzes per plaatje blijven bewaard.
-- **Per plaatje**: tik op een ding en kies de groep **✨ Beweging**. Elke tegel laat het ding zelf zien terwijl
+- **Per strip**: de knop **✨ Bewegen** bovenin zet het voor deze strip aan of uit (`strip.beweeg`); erop staat
+  of het aan of uit is. Uit betekent stil; de keuzes per plaatje blijven bewaard.
+- **Per plaatje**: tik op een ding en kies de groep **✨ Bewegen** (altijd de laatste). Elke tegel laat het ding zelf zien terwijl
   het zo beweegt. Bovenaan staat wat bij dit ding past (een auto: rijden, trillen), daaronder **Gek doen**
   (wiebelen, stuiteren, zweven, draaien, kloppen: dat kan bij alles). **Stil staan** haalt alles weg.
   Wie een beweging kiest terwijl bewegen nog uit staat, zet het daarmee vanzelf aan.
@@ -314,7 +328,7 @@ Bewegen staat **standaard uit**; het kind kiest het zelf, op twee plekken:
   Alleen wat er nu in de tekening zit krijgt een knop (een kaars die uit is heeft geen vlam).
 - **Mensen en dieren**: een persoon kan **lopen** (benen en armen), **zwaaien**, **juichen**, **knikken** en
   **knipperen** met de ogen. Een dier kan **kwispelen**, lopen en knikken; zwaaien als het in de houding
-  Zwaaien staat. Het werkt in elke houding: de beweging gaat uit van hoe de armen en benen dan staan.
+  Zwaaien staat. Kies je zwaaien, juichen of lopen, dan krijgt het poppetje (of dier) ook die houding. Het werkt in elke houding: de beweging gaat uit van hoe de armen en benen dan staan.
   Wie iets vasthoudt (een gitaar, een microfoon) beweegt de armen niet los.
 - **Publiek** (bij Muziek en bij Personen): een zaal vol mensen van achteren, voor onderaan in een vakje. Kies
   wat ze doen (kijken, juichen, klappen) en laat ze **klappen en juichen** of **dansen**.
@@ -354,12 +368,12 @@ de rooktest) faalt als een tekening geen regel heeft of een regel naar iets verw
 
 ▶️ **Bekijken** laat de strip groot zien: vakje voor vakje of een heel blad tegelijk, met de gekozen
 muziek en geluidjes. Pijltjes of de knoppen onderaan gaan verder. Het begin toont de titel en
-"Gemaakt door …" (de naam bij **Gemaakt door…** in het menu); bovenaan elk blad staat "gemaakt door …".
+"Gemaakt door …"; bovenaan elk blad staat "gemaakt door …" (tik erop in de editor om de naam te veranderen).
 Past een lange titel niet naast die regel, dan wordt de titel kleiner gezet.
 
 ### Afspelen
 
-Met de gele knop **▶️ Speel af** loopt de strip vanzelf, als een filmpje:
+Met de gele knop **🎬 Speel af** loopt de strip vanzelf, als een filmpje:
 
 - In een vakje komen de wolkjes en knalwoorden **één voor één**, in leesvolgorde (van boven naar beneden, in
   een rij van links naar rechts).
@@ -367,7 +381,9 @@ Met de gele knop **▶️ Speel af** loopt de strip vanzelf, als een filmpje:
   krijgt een eigen stem (kinderen hoger dan volwassenen, een robot laag, een alien hoog). Fluisteren klinkt
   zacht. Knalwoorden worden niet voorgelezen: daar hoort het geluidje bij.
 - **⏸️ Pauze** zet het weer zoals het was: alles staat er meteen en je tikt zelf verder.
-- 🤫 **Voorlezen uit** laat de wolkjes alleen oplichten, 🐢 **Rustiger** geeft meer tijd om mee te lezen.
+- Onder **⚙️ Instellingen** staan Voorlezen, Geluidjes, Muziek, Rustig aan en Hele blad, elk met een pilletje
+  **aan** of **uit** (hoe het nu staat). Voorlezen uit laat de wolkjes alleen oplichten, Rustig aan geeft meer
+  tijd om mee te lezen, Hele blad laat een heel blad tegelijk zien in plaats van vakje voor vakje.
 - De keuzes worden onthouden tot je de Stripmaker sluit en gaan mee in het gemailde filmpje. Daar begint
   het afspelen na de eerste tik (een browser mag pas geluid maken als er getikt is).
 
@@ -380,8 +396,9 @@ De volgorde, wie er praat en de stemmen komen uit `anim.js` (`ANIM.beurten`), ge
 
 ## Bewaren, printen en mailen
 
-- 💾 **Opslaan** gebeurt ook vanzelf, een paar tellen na elke verandering.
-- 🖼️ **Plaatje** bewaart de strip als PNG, 🖨️ **Printen** print alle bladen.
+- **Opslaan** gaat vanzelf, een paar tellen na elke verandering; het wolkje ☁️✓ bovenin laat zien dat het
+  bewaard is (Ctrl+S kan ook).
+- Onder **📤 Delen**: 🖼️ **Plaatje** bewaart de strip als PNG, 🖨️ **Printen** print alle bladen.
 - 📧 **Mailen**: het kind kiest een **plaatje** of een **filmpje** (een los bekijk-bestand met muziek en
   geluidjes dat zonder internet in elke browser werkt) en een ontvanger uit een vast lijstje. De laatste
   keuze wordt onthouden. Hoe je mailen instelt: [README](../../README.md#mailen-vanuit-de-stripmaker).
