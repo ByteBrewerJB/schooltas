@@ -16,6 +16,8 @@
   GitHub draait dan de publiek-check, `node tools/rooktest.js` en een Docker-build. Draai de rooktest
   ook zelf vóór een commit. Zie `CONTRIBUTING.md` voor de afspraken met andere bijdragers
   (eigen werk, geen namaak van bestaande apps, zelf hosten).
+- Meldingen van GitHub (code scanning, Dependabot, secret scanning): zie de tabel in `SECURITY.md`.
+  Echte problemen oplossen; een melding sluiten alleen met reden en na akkoord van de eigenaar.
 - Documentatie bijwerken bij elke wijziging aan API, opslag, configuratie of deploy (`docs/`).
 - **Geen vaste tekst in de code.** Nieuwe tekst voor gebruikers is een sleutel in `locales/nl.json` (School)
   of `apps/<id>/locales/nl.json` (een app), gebruikt met `tr('...')`, `data-tr="..."` of `Fout(status, '...')`.

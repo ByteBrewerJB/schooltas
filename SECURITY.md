@@ -16,6 +16,22 @@ dat wil.
 
 Alleen de laatste versie op `main` (en de nieuwste release) krijgt beveiligingsfixes.
 
+## Automatische meldingen (code scanning, Dependabot, secret scanning)
+
+GitHub controleert de code zelf (CodeQL) en meldt wat het vindt op het tabblad *Security*. Zo gaan we
+daarmee om:
+
+| Soort melding | Wat we doen |
+|---|---|
+| **Kritiek of hoog**, en het klopt | Meteen oplossen, liefst dezelfde dag |
+| **Middel**, en het klopt | Oplossen bij de volgende ronde werk aan die app |
+| **Laag** of alleen een opmerking | Oplossen als het makkelijk kan, anders laten staan |
+| **Klopt niet** (vals alarm) of zit alleen in een hulpscript voor ontwikkelaars | Sluiten met de reden erbij (*False positive* of *Used in tests*) |
+| **Bewust zo** (bijvoorbeeld: een geplakte link ophalen is juist de bedoeling) | Eerst zo veilig mogelijk maken, dan sluiten als *Won't fix* met uitleg |
+
+Een melding sluiten zonder reden doen we niet. Een gelekt geheim (secret scanning) is altijd
+**kritiek**: het geheim meteen intrekken en vervangen, en pas daarna de code opschonen.
+
 ## Goed om te weten als je zelf host
 
 - Schooltas is bedoeld voor je **eigen netwerk** of achter je eigen login (bijvoorbeeld een VPN of een

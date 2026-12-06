@@ -192,8 +192,8 @@ const server = http.createServer(async (req, res) => {
     return serveStatic(res, START, p);
   } catch (e) {
     if (e.status) return send(res, e.status, { error: foutTekst(I18N, taal, e), ...(e.extra || {}) });
-    console.error(e);
-    send(res, 500, { error: foutTekst(I18N, taal, e) });
+    console.error(e); // de details alleen in het log, niet naar de browser
+    send(res, 500, { error: I18N.tr(taal, 'server.fout.intern') });
   }
 });
 

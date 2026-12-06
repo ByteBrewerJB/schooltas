@@ -13,7 +13,8 @@ const git = (...a) => execFileSync('git', a, { cwd: REPO, encoding: 'utf8', maxB
 
 // Algemene patronen. Voorbeeldwaarden (192.0.2.x, example.com, noreply-adressen) mogen wel.
 const PATRONEN = [
-  { naam: 'LAN-IP', re: /\b(?:192\.168|10\.\d{1,3})\.\d{1,3}\.\d{1,3}\b/g },
+  { naam: 'LAN-IP', re: /\b(?:192\.168|10\.\d{1,3})\.\d{1,3}\.\d{1,3}\b/g,
+    mag: m => /\.0\.0$/.test(m) }, // netwerkblokken (192.168.0.0, 10.0.0.0) zijn geen eigen adres
   { naam: 'e-mailadres', re: /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,
     // GitHub zelf (merge-commits, Dependabot) gebruikt noreply@ en support@github.com: geen privégegevens.
     mag: m => /@(example\.(com|org|net)|voorbeeld\.nl|users\.noreply\.github\.com|anthropic\.com)$/i.test(m)

@@ -30,7 +30,7 @@ let personTarget = null; // geselecteerd poppetje voor 'aanpassen'
 
 /* ================= hulpjes ================= */
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const clone = o => JSON.parse(JSON.stringify(o));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // Naam van een ding in de taal van de gebruiker (Nederlands staat in de tekeningen en pakketten).
@@ -867,7 +867,7 @@ async function loadLibrary() {
   const g = $('#libGrid'); if (!g) return;
   try {
     const list = await api('GET', 'api/images');
-    g.innerHTML = list.length ? list.map(u => `<div class="pal libimg" data-add='${esc(JSON.stringify({ type: 'lib', url: u }))}'><img src="${u}" alt=""><button class="x" data-dellib="${u}" title="${esc(tr('strip.plaatjes.weggooien'))}">✖</button></div>`).join('') : `<span class="note">${esc(tr('strip.plaatjes.nogGeen'))}</span>`;
+    g.innerHTML = list.length ? list.map(u => `<div class="pal libimg" data-add='${esc(JSON.stringify({ type: 'lib', url: u }))}'><img src="${esc(u)}" alt=""><button class="x" data-dellib="${esc(u)}"title="${esc(tr('strip.plaatjes.weggooien'))}">✖</button></div>`).join('') : `<span class="note">${esc(tr('strip.plaatjes.nogGeen'))}</span>`;
   } catch { g.innerHTML = `<span class="note">${esc(tr('strip.plaatjes.kanNietLaden'))}</span>`; }
 }
 

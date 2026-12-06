@@ -3,6 +3,8 @@
 // het plaatje mag gebruiken (en het in de strip bewaard kan worden).
 'use strict';
 const dns = require('dns').promises;
+const http = require('http');
+const https = require('https');
 const net = require('net');
 const { Fout } = require('../../lib/i18n');
 
@@ -99,30 +101,52 @@ async function searchOnce(term, soort, page) {
   return { results, more: (j.page || 1) < (j.page_count || 1) };
 }
 
+// Adressen in het eigen netwerk (en andere niet-openbare adressen) mogen nooit opgehaald worden.
+const PRIVE = new net.BlockList();
+for (const [a, n] of [['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16],
+  ['172.16.0.0', 12], ['192.0.0.0', 24], ['192.0.2.0', 24], ['192.168.0.0', 16], ['198.18.0.0', 15],
+  ['198.51.100.0', 24], ['203.0.113.0', 24], ['224.0.0.0', 3]]) PRIVE.addSubnet(a, n, 'ipv4');
+for (const [a, n] of [['::', 127], ['fc00::', 7], ['fe80::', 10], ['ff00::', 8], ['2001:db8::', 32], ['64:ff9b::', 96]]) PRIVE.addSubnet(a, n, 'ipv6');
 function isPrivate(ip) {
-  if (net.isIPv6(ip)) {
-    const l = ip.toLowerCase(); const m = l.match(/::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-    if (!m) return l === '::1' || l === '::' || l.startsWith('fc') || l.startsWith('fd') || l.startsWith('fe80');
-    ip = m[1];
-  }
-  const [a, b] = ip.split('.').map(Number);
-  return a === 10 || a === 127 || a === 0 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224;
+  const m = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip);
+  if (m) ip = m[1];
+  return PRIVE.check(ip, net.isIPv6(ip) ? 'ipv6' : 'ipv4');
+}
+// De controle gebeurt op het moment van verbinden (niet ervoor): zo kan een website niet eerst een openbaar
+// en daarna een eigen adres opgeven (DNS-rebinding).
+function veiligOpzoeken(host, opts, cb) {
+  dns.lookup(host, { all: true }).then(addrs => {
+    if (!addrs.length) return cb(Fout(400, 'strip.fout.websiteBestaatNiet'));
+    if (addrs.some(a => isPrivate(a.address))) return cb(Fout(400, 'strip.fout.linkMagNiet'));
+    if (opts && opts.all) return cb(null, addrs);
+    cb(null, addrs[0].address, addrs[0].family);
+  }, () => cb(Fout(400, 'strip.fout.websiteBestaatNiet')));
+}
+function haal(u) {
+  return new Promise((resolve, reject) => {
+    const mod = u.protocol === 'https:' ? https : http;
+    const req = mod.get(u, { lookup: veiligOpzoeken, timeout: 20000,
+      headers: { 'User-Agent': 'Mozilla/5.0 Stripmaker/1.0', Accept: 'image/*' } }, resolve);
+    req.on('timeout', () => req.destroy(Fout(400, 'strip.fout.ophalenLuktNiet', { code: 'timeout' })));
+    req.on('error', reject);
+  });
 }
 // Haalt een plaatje op van internet. Niet naar adressen in het eigen netwerk (dat is voor de veiligheid).
 async function fetchImage(raw, max = 15 * 1024 * 1024) {
   let u; try { u = new URL(String(raw).trim()); } catch { throw Fout(400, 'strip.fout.geenGoedeLink'); }
   for (let hop = 0; hop < 5; hop++) {
     if (!/^https?:$/.test(u.protocol)) throw Fout(400, 'strip.fout.alleenHttp');
-    const addrs = await dns.lookup(u.hostname, { all: true }).catch(() => { throw Fout(400, 'strip.fout.websiteBestaatNiet'); });
-    if (!addrs.length || addrs.some(a => isPrivate(a.address))) throw Fout(400, 'strip.fout.linkMagNiet');
-    const r = await fetch(u, { redirect: 'manual', headers: { 'User-Agent': 'Mozilla/5.0 Stripmaker/1.0', Accept: 'image/*' }, signal: AbortSignal.timeout(20000) });
-    const loc = r.headers.get('location');
-    if (r.status >= 300 && r.status < 400 && loc) { u = new URL(loc, u); continue; }
-    if (!r.ok) throw Fout(400, 'strip.fout.ophalenLuktNiet', { code: r.status });
-    const ct = (r.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
-    if (!/^image\/(png|jpeg|jpg|gif|webp|svg\+xml)$/.test(ct)) throw Fout(400, 'strip.fout.geenPlaatjeLink');
+    // Bij een IP-adres in de link slaat Node het opzoeken over, dus dat controleren we hier zelf.
+    const ip = u.hostname.replace(/^\[|\]$/g, '');
+    if (net.isIP(ip) && isPrivate(ip)) throw Fout(400, 'strip.fout.linkMagNiet');
+    const r = await haal(u);
+    const loc = r.headers.location;
+    if (r.statusCode >= 300 && r.statusCode < 400 && loc) { r.resume(); u = new URL(loc, u); continue; }
+    if (r.statusCode < 200 || r.statusCode >= 300) { r.resume(); throw Fout(400, 'strip.fout.ophalenLuktNiet', { code: r.statusCode }); }
+    const ct = String(r.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+    if (!/^image\/(png|jpeg|jpg|gif|webp|svg\+xml)$/.test(ct)) { r.resume(); throw Fout(400, 'strip.fout.geenPlaatjeLink'); }
     const chunks = []; let size = 0;
-    for await (const c of r.body) { size += c.length; if (size > max) throw Fout(400, 'strip.fout.plaatjeTeGroot'); chunks.push(c); }
+    for await (const c of r) { size += c.length; if (size > max) { r.destroy(); throw Fout(400, 'strip.fout.plaatjeTeGroot'); } chunks.push(c); }
     return { type: ct === 'image/jpg' ? 'image/jpeg' : ct, buf: Buffer.concat(chunks) };
   }
   throw Fout(400, 'strip.fout.teVeelDoorverwijzingen');
