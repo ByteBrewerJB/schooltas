@@ -15,7 +15,7 @@ jobs:
     name: Publiek-check en rooktest
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # de publiek-check bekijkt ook de hele geschiedenis
       - uses: actions/setup-node@v5
@@ -30,7 +30,7 @@ jobs:
     name: Docker-image bouwen
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Bouwen
         run: docker build -t schooltas:ci .
       - name: Container starten en gezondheid controleren
