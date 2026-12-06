@@ -250,6 +250,11 @@ boot: [{ k: 'zit1', n: 'Wie vaart er?', x: 40, y: 92, s: 0.42, achter: true }],
   optie meebeweegt (de raket die vliegt).
 - Elke plek wordt een optie (`zit1`, `zit2`...) met `niemand` als standaard: oude strips blijven precies gelijk.
 - `erover`: SVG die over de persoon heen komt, zoals het stuur van de bus.
+- `rand: false`: geen lijn om het raam (de open cockpit van de raceauto); `helm: kleur`: de persoon draagt
+  daar een helm (zonder haar, pet of kroon). `helm` is ook gewoon een extra bij personen.
+- Een spul uit een **pakket** krijgt zitplaatsen met het veld `zitten` (dezelfde vorm; een functie krijgt
+  `(v, c)`, dus ook de kleur). Voorbeeld: `pakketten/race.js` (rallyauto met bestuurder en bijrijder,
+  raceauto met coureur).
 - Een nieuw neergezette bus krijgt meteen de **Buschauffeur** (een persoon met pet) achter het stuur, via
   `start` (zie Seizoenen). Een bus uit een oude strip krijgt de nieuwe tekening, maar geen chauffeur, tenzij je er een kiest.
 

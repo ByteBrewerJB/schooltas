@@ -2,6 +2,14 @@
   "_uitleg": "Berichtjes voor 'Wat is er nieuw?' op het startscherm. Schrijf voor een kind van 6 tot 9 jaar: korte zinnen, concreet, in het Nederlands. Geen echte namen: {naam} wordt de naam van wie kijkt. Nieuwste bovenaan. Velden: id (uniek, verandert nooit), datum (JJJJ-MM-DD), emoji, titel, tekst, app (optioneel, bijvoorbeeld 'strip'), voor (optioneel: lijst met 'kind', 'ouder' of gebruikers-id's; leeg = iedereen).",
   "berichten": [
     {
+      "id": "2026-12-06-racen",
+      "datum": "2026-12-06",
+      "app": "strip",
+      "emoji": "🏎️",
+      "titel": "Vroem! Raceauto's en een racebaan!",
+      "tekst": "Tik bij Spullen op de knop Racen, {naam}. Daar staan een raceauto, een rallyauto vol modder, een finishvlag en een beker. Er is ook een racebaan met publiek en een rallyweg in het bos. Tik op een auto en kies wie er rijdt: die krijgt een helm op!"
+    },
+    {
       "id": "2026-12-06-raadsels",
       "datum": "2026-12-06",
       "app": "raadsels",

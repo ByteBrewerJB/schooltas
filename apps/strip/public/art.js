@@ -102,7 +102,7 @@ const POSES = {
 const HAIRS = [['kort', 'Kort'], ['stekels', 'Stekels'], ['krullen', 'Krullen'], ['lang', 'Lang'], ['staartjes', 'Staartjes'],
   ['paardenstaart', 'Paardenstaart'], ['bob', 'Bob'], ['knot', 'Knot'], ['kaal', 'Bijna kaal'], ['geen', 'Kaal']];
 const ACCS = [['bril', 'Bril'], ['zonnebril', 'Zonnebril'], ['snor', 'Snor'], ['baard', 'Baard'], ['pet', 'Pet'], ['kroon', 'Kroon'],
-  ['heksenhoed', 'Heksenhoed'], ['strik', 'Strik'], ['cape', 'Cape'], ['masker', 'Masker'], ['ooglap', 'Ooglap']];
+  ['heksenhoed', 'Heksenhoed'], ['strik', 'Strik'], ['cape', 'Cape'], ['masker', 'Masker'], ['ooglap', 'Ooglap'], ['helm', 'Helm']];
 const SKINS = ['#ffe0c7', '#f6c7a1', '#e0a877', '#b97a4c', '#7a4a2c', '#9be37b', '#a9c8ff'];
 const COLORS = ['#e74c3c', '#ff8c42', '#f4c542', '#7ed957', '#2ecc71', '#16a085', '#5ec4e8', '#3498db', '#2d4fd6', '#9b59b6',
   '#e35d9a', '#ff9ecd', '#8d5a3b', '#7f8c8d', '#2c3e50', '#f5f5f5', '#1e1e1e'];
@@ -163,7 +163,7 @@ function person(pp) {
   const hand = h => `<circle cx="${f(h[0])}" cy="${f(h[1])}" r="8.5" fill="${sk}" ${S(3)}/>`;
   let s = '';
   if (acc.has('cape')) s += `<path d="M80,122 L120,122 L152,262 Q100,276 48,262Z" fill="${P.accColor}" ${S()}/>`;
-  s += hairBack(P.hair, hc);
+  if (!acc.has('helm')) s += hairBack(P.hair, hc); // met een helm op zie je het haar niet
   s += LL.svg + LR.svg;
   if (P.sokken) s += [LL.h, LR.h].map(h => `<rect x="${f(h[0] - 11)}" y="${f(h[1] - 18)}" width="22" height="20" rx="6" fill="${P.sokken}" ${S(3)}/>` + (P.sokPrint ? `<circle cx="${f(h[0] - 4)}" cy="${f(h[1] - 11)}" r="2.2" fill="${P.sokPrint}"/><circle cx="${f(h[0] + 4)}" cy="${f(h[1] - 5)}" r="2.2" fill="${P.sokPrint}"/>` : '')).join('');
   s += shoe(LL.h, dir || -1) + shoe(LR.h, dir || 1);
@@ -190,13 +190,15 @@ function person(pp) {
   s += face(100, 64, 1, P.expr, { whites: acc.has('masker'), my: acc.has('baard') ? 88 : undefined });
   s += `<path d="M97,73 Q103,76 98,79" fill="none" stroke="${shade(sk, -0.25)}" stroke-width="3" stroke-linecap="round"/>`;
   if (acc.has('snor')) s += `<path d="M100,80 Q88,73 77,82 Q86,91 100,84 Q114,91 123,82 Q112,73 100,80Z" fill="${hc}" ${S(2.5)}/>`;
-  s += hairFront(P.hair, hc);
+  if (!acc.has('helm')) s += hairFront(P.hair, hc);
   if (acc.has('bril')) s += `<path d="M73,62 L58,59 M127,62 L142,59 M97,63 Q100,59 103,63" fill="none" ${S(3)}/><circle cx="85" cy="64" r="12" fill="#fff" fill-opacity=".25" ${S(3)}/><circle cx="115" cy="64" r="12" fill="#fff" fill-opacity=".25" ${S(3)}/>`;
   if (acc.has('zonnebril')) s += `<path d="M58,59 L142,59" ${S(3)}/><rect x="70" y="55" width="27" height="18" rx="7" fill="#1e1e1e" ${S(3)}/><rect x="103" y="55" width="27" height="18" rx="7" fill="#1e1e1e" ${S(3)}/><path d="M75,60 L82,60 M108,60 L115,60" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`;
   if (acc.has('ooglap')) s += `<path d="M58,46 L142,76" ${S(3)}/><ellipse cx="115" cy="64" rx="12" ry="11" fill="${OL}"/>`;
   if (acc.has('pet')) s += `<path d="M56,54 Q56,12 100,12 Q144,12 144,54Z" fill="${P.accColor}" ${S(3)}/><path d="M96,52 L164,50 Q170,59 156,62 L96,60Z" fill="${shade(P.accColor, -0.2)}" ${S(3)}/>`;
   if (acc.has('kroon')) s += `<path d="M68,32 L64,4 L84,18 L100,0 L116,18 L136,4 L132,32Z" fill="#ffd23f" ${S(3)}/><circle cx="100" cy="24" r="5" fill="#e74c3c"/><circle cx="80" cy="26" r="4" fill="#3498db"/><circle cx="120" cy="26" r="4" fill="#2ecc71"/>`;
   if (acc.has('heksenhoed')) s += `<path d="M70,30 L114,-28 Q118,-30 118,-24 L132,30Z" fill="#3a2d5c" ${S(3)}/><ellipse cx="100" cy="30" rx="64" ry="11" fill="#3a2d5c" ${S(3)}/><path d="M74,24 L128,24" stroke="${P.accColor}" stroke-width="7"/>`;
+  // helm (racen): een schaal om het hoofd met een opening voor het gezicht en een vizier erboven
+  if (acc.has('helm')) { const hk = P.helmKleur || P.accColor; s += `<path d="M100,10 A54,54 0 1,1 99.9,10Z M66,68 Q66,46 100,46 Q134,46 134,68 Q134,96 100,98 Q66,96 66,68Z" fill="${hk}" fill-rule="evenodd" ${S(3.5)}/><path d="M64,50 Q100,38 136,50 L134,58 Q100,48 66,58Z" fill="#2b3a55" opacity=".85" ${S(2.5)}/><path d="M60,26 Q100,4 140,26" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>`; }
   if (acc.has('strik')) s += `<path d="M128,28 L110,14 L112,40Z M128,28 L146,14 L144,40Z" fill="#ff5fa2" ${S(3)}/><circle cx="128" cy="28" r="6" fill="#ff5fa2" ${S(3)}/>`;
   return { vb: [200, 320], svg: s };
 }
@@ -825,8 +827,10 @@ for (const [id, opts, teken] of EXTRA_OPTS) {
 // 'niemand' als standaard (dan ziet het voertuig er precies uit als vroeger) en daarna alle personen.
 // Een plek: { k: optie, n: vraag, x, y: waar het midden van het hoofd komt, s: grootte (1 = gewone persoon),
 //   raam: pad waarbinnen je de persoon ziet (zonder raam: helemaal), achter: true = achter het voertuig
-//   (in een boot), pose: houding (standaard staan), tf: extra transform }.
-// ZIT[id] is een lijst of een functie (v) => lijst, voor als de plek met een andere optie meebeweegt.
+//   (in een boot), pose: houding (standaard staan), tf: extra transform, erover: SVG over de persoon (een stuur),
+//   rand: false = geen lijn om het raam (een open cockpit), helm: kleur = de persoon draagt een helm }.
+// ZIT[id] is een lijst of een functie (v, c) => lijst, voor als de plek met een andere optie (of de kleur) meebeweegt.
+// Een spul uit een pakket krijgt zitplaatsen met het veld zitten (zelfde vorm als hier).
 const ZIT = {
   auto: v => v.soort === 'ambulance' ? [{ k: 'zit1', n: 'Wie rijdt er?', x: 192, y: 42, s: 0.33, raam: 'M176,22 L176,58 L218,58 L192,22Z' },
     { k: 'zit2', n: 'Wie zit achterin?', x: 55, y: 38, s: 0.3, raam: 'M28,20 h54 v30 h-54Z' }]
@@ -842,20 +846,20 @@ const ZIT = {
   boot: [{ k: 'zit1', n: 'Wie vaart er?', x: 40, y: 92, s: 0.42, achter: true }],
   skateboard: v => [{ k: 'zit1', n: 'Wie staat erop?', x: 110, y: 26 - 236 * 0.62, s: 0.62 }],
 };
-for (const [id, plekken] of Object.entries(ZIT)) {
-  const o = OBJECTS.find(x => x.id === id); if (!o) continue;
+function zitplaatsen(o, plekken) {
   const lijst = typeof plekken === 'function' ? plekken : () => plekken, keuzes = [['niemand', 'Niemand'], ...PEOPLE.map(pp => [pp.id, pp.n])];
-  const sleutels = lijst({}).map(p => p.k), oud = o.svg;
+  const sleutels = lijst({}, o.c).map(p => p.k), oud = o.svg;
   o.zit = sleutels;
-  o.opts = (o.opts || []).concat(lijst({}).map(p => [p.k, p.n, keuzes]));
+  o.opts = (o.opts || []).concat(lijst({}, o.c).map(p => [p.k, p.n, keuzes]));
   o.svg = (c, v = {}) => {
     if (sleutels.every(k => !v[k] || v[k] === 'niemand')) return oud(c, v);
     let voor = '', achter = '';
-    for (const p of lijst(v)) {
+    for (const p of lijst(v, c)) {
       const pp = PEOPLE.find(x => x.id === v[p.k]); if (!pp) continue;
-      const lijf = person(Object.assign({}, pp.p, p.pose ? { pose: p.pose } : {})).svg;
+      const extra = p.helm ? { acc: [...(pp.p.acc || []).filter(a => !['pet', 'kroon', 'heksenhoed', 'strik'].includes(a)), 'helm'], helmKleur: p.helm } : {};
+      const lijf = person(Object.assign({}, pp.p, p.pose ? { pose: p.pose } : {}, extra)).svg;
       let g = `<g transform="translate(${f(p.x - 100 * p.s)} ${f(p.y - 66 * p.s)}) scale(${p.s})">${lijf}</g>`;
-      if (p.raam) { const id = 'zit' + hashStr(p.raam).toString(36); g = `<clipPath id="${id}"><path d="${p.raam}"/></clipPath><g clip-path="url(#${id})">${g}</g><path d="${p.raam}" fill="none" ${S(3)}/>`; }
+      if (p.raam) { const id = 'zit' + hashStr(p.raam).toString(36); g = `<clipPath id="${id}"><path d="${p.raam}"/></clipPath><g clip-path="url(#${id})">${g}</g>` + (p.rand === false ? '' : `<path d="${p.raam}" fill="none" ${S(3)}/>`); }
       if (p.erover) g += p.erover; // iets voor de persoon, zoals een stuur
       if (p.tf) g = `<g transform="${p.tf}">${g}</g>`;
       if (p.achter) achter += g; else voor += g;
@@ -863,6 +867,7 @@ for (const [id, plekken] of Object.entries(ZIT)) {
     return achter + oud(c, v) + voor;
   };
 }
+for (const [id, plekken] of Object.entries(ZIT)) { const o = OBJECTS.find(x => x.id === id); if (o) zitplaatsen(o, plekken); }
 const OBJ_MAP = Object.fromEntries(OBJECTS.map(o => [o.id, o]));
 // Een nieuwe bus krijgt meteen een buschauffeur (start: opties waarmee een nieuw neergezet spul begint).
 OBJ_MAP.bus.start = () => ({ zit1: 'chauffeur' });
@@ -916,7 +921,7 @@ const BGCOLORS = ['#ffffff', '#fff3b0', '#ffd6a5', '#ffadad', '#ffc6ff', '#bdb2f
 // Pakketten (pakketten/*.js) voegen hiermee spullen, achtergronden en houdingen toe. Bestaande id's
 // worden nooit overschreven, zodat oude strips er altijd hetzelfde uitzien.
 function voegToe({ spullen = [], achtergronden = [], houdingen = {} } = {}) {
-  for (const o of spullen) if (!OBJ_MAP[o.id]) { OBJECTS.push(o); OBJ_MAP[o.id] = o; }
+  for (const o of spullen) if (!OBJ_MAP[o.id]) { if (o.zitten) zitplaatsen(o, o.zitten); OBJECTS.push(o); OBJ_MAP[o.id] = o; }
   for (const sc of achtergronden) if (!SCENE_MAP[sc.id]) { SCENES.push(sc); SCENE_MAP[sc.id] = sc; }
   for (const [k, po] of Object.entries(houdingen)) if (!POSES[k]) POSES[k] = po;
 }
