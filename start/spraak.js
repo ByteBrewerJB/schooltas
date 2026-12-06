@@ -1,5 +1,5 @@
 /* Voorlezen met de spraak van de browser: één plek voor alle apps (start, Stripmaker, Raadsels).
-   Spraak.zeg(tekst, { rate, pitch, taal, klaar })  leest voor (wat er nog klonk stopt eerst)
+   Spraak.zeg(tekst, { rate, pitch, volume, taal, klaar })  leest voor (wat er nog klonk stopt eerst)
    Spraak.stop()                                    stopt het voorlezen
    Spraak.bezig()                                   true zolang er voorgelezen wordt
    Spraak.kan                                       false als de browser geen spraak heeft
@@ -72,6 +72,7 @@
       const u = new SpeechSynthesisUtterance(d);
       u.lang = tl; if (v) u.voice = v; // geen stem in deze taal? dan de standaardstem, met de goede taal erbij
       u.rate = opt.rate || 0.9; u.pitch = opt.pitch || 1.05;
+      if (opt.volume != null) u.volume = opt.volume; // fluisteren in een strip
       if (i === delen.length - 1) u.onend = u.onerror = () => { if (mijn === beurt) eindig(); };
       return u;
     });

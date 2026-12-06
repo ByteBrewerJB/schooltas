@@ -240,7 +240,8 @@ function renderItemInner(it) {
   else { const a = getArt(it.flip && it.type === 'object' && (ART.OBJ_MAP[it.kind] || {}).tekst ? Object.assign({}, it, { opt: Object.assign({}, it.opt, { gespiegeld: true }) }) : it); vb = a.vb; svg = a.svg; } // gespiegeld: getypte tekst blijft leesbaar
   return hit + `<g transform="scale(${it.flip ? -1 : 1} 1)"><svg x="${f(-it.w / 2)}" y="${f(-it.h / 2)}" width="${f(it.w)}" height="${f(it.h)}" viewBox="0 0 ${vb[0]} ${vb[1]}" preserveAspectRatio="none" overflow="visible">${svg}</svg></g>`;
 }
-const renderItem = it => `<g class="item" data-id="${it.id}" transform="translate(${f(it.x)} ${f(it.y)}) rotate(${f(it.rot || 0)})"${it.op != null && it.op < 1 ? ` opacity="${it.op}"` : ''}>${renderItemInner(it)}</g>`; // i18n-ok: SVG
+// De binnenste groep (bw) is er voor beweging: daar kan de kijker iets laten opkomen of meewippen zonder dat de plek verandert.
+const renderItem = it => `<g class="item" data-id="${it.id}" transform="translate(${f(it.x)} ${f(it.y)}) rotate(${f(it.rot || 0)})"${it.op != null && it.op < 1 ? ` opacity="${it.op}"` : ''}><g class="bw">${renderItemInner(it)}</g></g>`; // i18n-ok: SVG
 
 function bgSVG(bg, r) {
   const rect = c => `<rect width="${f(r.w)}" height="${f(r.h)}" fill="${c}"/>`;
@@ -1426,7 +1427,7 @@ function kijkData() {
       const snd = p => (window.SFX ? SFX.soundsFor(p) : []);
       return {
         W, H, svg, sounds: ps.map(x => snd(x.p)).flat(),
-        panels: ps.filter(x => x.p.items.length || x.p.bg).map(x => ({ r: x.r, sounds: snd(x.p) })),
+        panels: ps.map((x, n) => ({ ...x, n })).filter(x => x.p.items.length || x.p.bg).map(x => ({ r: x.r, sounds: snd(x.p), n: x.n, beurten: ANIM.beurten(x.p) })),
       };
     });
     return { title: strip.title || '', author: strip.author || '', music: strip.music || null, assets: { ...echte }, pages };
@@ -1436,8 +1437,9 @@ function openViewer(mode = 'vakjes') {
   if (!strip) return;
   sel = null; tool = 'select'; render();
   Kijker.open(kijkData(), {
-    mode, fullscreen: true, muted: !!openViewer.muted, sfxOff: !!openViewer.sfxOff,
-    onClose: st => { openViewer.muted = st.muted; openViewer.sfxOff = st.sfxOff; },
+    mode, fullscreen: true, muted: !!openViewer.muted, sfxOff: !!openViewer.sfxOff, meteen: true,
+    speel: !!openViewer.speel, lees: openViewer.lees !== false, rustig: !!openViewer.rustig,
+    onClose: st => { Object.assign(openViewer, { muted: st.muted, sfxOff: st.sfxOff, speel: st.speel, lees: st.lees, rustig: st.rustig }); },
   });
 }
 
@@ -1464,7 +1466,7 @@ async function stripHtml({ opnames: metOpnames = true } = {}) {
   const letters = window.Letters ? await Letters.ingebakken([stripLetter(), Letters.KOP]).catch(() => '') : '';
   // de pakketten gaan mee voor hun geluiden (hun tekeningen staan al in de SVG's)
   const pakNamen = [...document.querySelectorAll('script[src^="pakketten/"]')].map(x => x.getAttribute('src'));
-  const [music, sfx, kijker, i18n, ...pakken] = await Promise.all(['music.js', 'sfx.js', 'kijker.js', '../i18n.js', ...pakNamen].map(n => fetch(n).then(r => { if (!r.ok) throw new Error(n); return r.text(); })));
+  const [music, sfx, kijker, i18n, spraak, ...pakken] = await Promise.all(['music.js', 'sfx.js', 'kijker.js', '../i18n.js', '../spraak.js', ...pakNamen].map(n => fetch(n).then(r => { if (!r.ok) throw new Error(n); return r.text(); })));
   const js = t => t.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
   const json = JSON.stringify(d).replace(/</g, '\\u003c');
   return `<!DOCTYPE html>
@@ -1482,12 +1484,13 @@ html, body { margin: 0; height: 100%; background: #1b1530; overflow: hidden; fon
 <noscript><p style="color:#fff;font:20px sans-serif;padding:20px">${esc(tr('strip.losseHtml.noscript'))}</p></noscript>
 <script>${js(I18N.alsScript())}</script>
 <script>${js(i18n)}</script>
+<script>${js(spraak)}</script>
 <script>${js(music)}</script>
 ${opnames ? `<script>${js(opnames)}</script>
 ` : ''}<script>${js(sfx)}</script>
 <script>${pakken.map(js).join(';')}</script>
 <script>${js(kijker)}</script>
-<script>Kijker.open(${json});</script>
+<script>Kijker.open(${json}, ${JSON.stringify({ speel: !!openViewer.speel, lees: openViewer.lees !== false, rustig: !!openViewer.rustig })});</script>
 </body>
 </html>
 `;

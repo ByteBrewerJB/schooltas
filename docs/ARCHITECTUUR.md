@@ -186,6 +186,8 @@ In Docker is `data/` een volume (`/app/data` in de container, `server.dataRoot` 
 - **De kijker** (`apps/strip/public/kijker.js`) laat een strip groot zien, vakje voor vakje of per blad, met
   muziek (`music.js`) en geluidjes (`sfx.js`). Hij gebruikt niets uit `app.js`: de app geeft hem per blad
   een kant-en-klare svg met `asset:<id>` waar een plaatje hoort, plus de vakjes en geluiden (`kijkData()`).
+  Met **Speel af** loopt de strip vanzelf: wolkjes op volgorde en voorgelezen met de stem van het apparaat
+  (`speechSynthesis`); de volgorde en de stemmen berekent `anim.js` (`ANIM.beurten`) en gaan mee in `kijkData()`.
 - **Bekijk-bijlage bij de mail**: `stripHtml()` in `app.js` maakt één los HTML-bestand met de kijker, de muziek,
   de geluidjes en alle plaatjes als data-URL erin. Het werkt zonder internet, server of login (dubbelklikken),
   zodat opa en oma de strip buiten het thuisnetwerk kunnen bekijken. Zit de mail niet ingesteld, dan worden

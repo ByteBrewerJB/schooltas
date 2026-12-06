@@ -1,12 +1,19 @@
 // Stripmaker – de kijker: een strip groot op het scherm, vakje voor vakje of blad voor blad, met muziek
 // en geluidjes. Dezelfde code draait in de app (knop ▶️ Bekijken) en in de losse HTML die met de mail
-// meegaat (export.js). Daarom gebruikt dit bestand niets van app.js: alleen MUSIC en SFX (als ze er zijn).
+// meegaat (export.js). Daarom gebruikt dit bestand niets van app.js: alleen MUSIC, SFX en Spraak (als ze er zijn).
 //
 // Kijker.open(data, opties)
-//   data   = { title, author, music, assets: { id: url }, pages: [{ W, H, svg, sounds: [..], panels: [{ r: {x,y,w,h}, sounds: [..] }] }] }
+//   data   = { title, author, music, assets: { id: url }, pages: [{ W, H, svg, sounds: [..], panels: [{ r: {x,y,w,h}, sounds: [..], n, beurten }] }] }
 //            In svg staat "asset:<id>" waar een plaatje hoort; dat wordt hier vervangen door assets[id].
+//            n = het nummer van het vakje in de svg (data-panel); beurten = de wolkjes en knalwoorden in
+//            leesvolgorde (ANIM.beurten in anim.js). Een ouder filmpje zonder n en beurten werkt ook.
 //   opties = { mode: 'vakjes' | 'blad', onClose: functie of null (null = geen sluitknop), fullscreen: true/false,
-//              muted, sfxOff }
+//              muted, sfxOff, speel, lees, rustig, meteen }
+//
+// Afspelen (de gele knop): de strip loopt vanzelf. In een vakje komen de wolkjes één voor één, in
+// leesvolgorde, en de computer leest ze voor: iedereen met een eigen stem. Zonder afspelen blijft het zoals
+// het was: alles staat er meteen en je tikt zelf verder. meteen = direct beginnen (in de app, want daar is
+// al op een knop gedrukt); in het losse filmpje wacht het begin op de eerste tik, anders mag er geen geluid.
 'use strict';
 (function () {
   // Teksten via start/i18n.js (in de app, en ingebakken in het losse filmpje); zonder i18n de sleutel zelf.
@@ -31,6 +38,17 @@
 .kijker .vbtn.small { font-size: 17px; background: rgba(255,255,255,.15); }
 .kijker .vbtn:disabled { opacity: .3; }
 .kijker .vbtn:hover:not(:disabled) { filter: brightness(1.15); }
+.kijker .vbtn.geel { background: #ffd23f; color: #2b2536; min-width: 150px; }
+/* afspelen: een wolkje wacht (kw), komt tevoorschijn (kt) en wordt voorgelezen (ks); wie praat wipt mee (kp) */
+.kijker .item.kw > .bw { opacity: 0; }
+.kijker .item.kt > .bw { animation: kpop .38s cubic-bezier(.2,1.5,.5,1); }
+.kijker .item.ks > .bw > path, .kijker .item.ks > .bw > ellipse, .kijker .item.ks > .bw > rect, .kijker .item.ks > .bw > circle[stroke] { stroke: #ff8c42; }
+.kijker .item.ks > .bw { animation: klees .7s ease-in-out infinite alternate; }
+@keyframes klees { to { transform: scale(1.045); } }
+.kijker .item.kp > .bw { animation: kpraat .26s ease-in-out infinite alternate; }
+@keyframes kpop { from { opacity: 0; transform: scale(.2); } }
+@keyframes kpraat { to { transform: translateY(-3px) scale(1.03); } }
+@media (prefers-reduced-motion: reduce) { .kijker .item.kt > .bw, .kijker .item.kp > .bw, .kijker .item.ks > .bw { animation: none; } }
 .kijker .vlabel { color: #fff; font-family: var(--lees, 'Andika', system-ui, sans-serif); font-size: 22px; min-width: 170px; text-align: center; }
 @media (max-width: 700px) {
   .kijker .vbar { gap: 6px; padding: 6px 8px; justify-content: center; }
@@ -38,6 +56,7 @@
   .kijker .vbtn { font-size: 22px; padding: 6px 16px; min-height: 46px; }
   .kijker .vbtn.small { font-size: 14px; padding: 6px 10px; min-height: 40px; }
   .kijker .vlabel { font-size: 18px; min-width: 120px; }
+  .kijker .vbtn.geel { min-width: 120px; }
   .kijker .vt3 { font-size: 16px; margin-top: 24px; }
 }`;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -55,7 +74,10 @@
         <button class="vbtn" data-v="prev" data-k="prev">◀</button>
         <span class="vlabel" data-k="label"></span>
         <button class="vbtn" data-v="next" data-k="next">▶</button>
+        <button class="vbtn geel" data-v="speel" data-k="speel"></button>
         <span class="vspacer"></span>
+        <button class="vbtn small" data-v="lees" data-k="lees"></button>
+        <button class="vbtn small" data-v="tempo" data-k="tempo"></button>
         <button class="vbtn small" data-v="sfx" data-k="sfx"></button>
         <button class="vbtn small" data-v="mute" data-k="mute"></button>
         <button class="vbtn small" data-v="mode" data-k="mode"></button>
@@ -70,6 +92,9 @@
       const a = b.dataset.v;
       if (a === 'prev') go(-1); else if (a === 'next') go(1);
       else if (a === 'close') close();
+      else if (a === 'speel') { v.speel = !v.speel; v.meteen = true; v.dir = 0; if (v.speel && v.i === v.slides.length - 1) { v.i = 0; music(); } render(); start(); }
+      else if (a === 'lees') { v.lees = !v.lees; v.dir = 0; render(); if (v.speel) start(); }
+      else if (a === 'tempo') { v.rustig = !v.rustig; v.dir = 0; render(); }
       else if (a === 'sfx') { v.sfxOff = !v.sfxOff; v.dir = 0; v.lastSnd = -1; render(); }
       else if (a === 'mute') { v.muted = !v.muted; music(); v.dir = 0; render(); }
       else if (a === 'again') { v.i = 0; v.dir = -1; music(); render(); }
@@ -123,7 +148,7 @@
   function go(d) {
     if (!v) return; const n = v.i + d;
     if (n < 0 || n >= v.slides.length) return;
-    v.i = n; v.dir = d; render();
+    v.i = n; v.dir = d; v.meteen = true; render();
   }
   const pageSvg = pi => { // de svg van een blad, met de plaatjes erin
     const p = v.data.pages[pi];
@@ -146,6 +171,7 @@
       h = `<div class="vimg" style="width:${Math.floor(vw * k)}px;height:${Math.floor(vh * k)}px">${svg}</div>`;
     }
     box.innerHTML = h;
+    if (v.dir !== 0 || v.reeksDia !== v.i) start(); else pas();
     box.classList.remove('in-l', 'in-r'); if (v.dir) { void box.offsetWidth; box.classList.add(v.dir < 0 ? 'in-l' : 'in-r'); }
     const total = v.slides.length - 2, cur = Math.min(Math.max(v.i, 0), total);
     $('label').textContent = s.kind === 'panel' ? T('vakje', { nr: cur, totaal: total }) : s.kind === 'page' ? T('blad', { nr: s.pi + 1, totaal: d.pages.length }) : T(s.kind === 'title' ? 'labelBegin' : 'labelEinde');
@@ -153,15 +179,105 @@
     $('mute').textContent = T(v.muted ? 'muziekAan' : 'muziekUit'); $('mute').style.display = d.music && geluid() ? '' : 'none';
     $('sfx').textContent = T(v.sfxOff ? 'geluidjesAan' : 'geluidjesUit'); $('sfx').style.display = geluid() ? '' : 'none';
     $('mode').textContent = T(v.mode === 'vakjes' ? 'heleBlad' : 'vakjeVoorVakje');
+    $('speel').textContent = T(v.speel ? 'pauze' : 'speelAf');
+    $('lees').textContent = T(v.lees ? 'voorlezenUit' : 'voorlezenAan'); $('lees').style.display = v.speel && spraak() ? '' : 'none';
+    $('tempo').textContent = T(v.rustig ? 'sneller' : 'rustiger'); $('tempo').style.display = v.speel ? '' : 'none';
     $('close').style.display = v.onClose ? '' : 'none';
     $('fs').style.display = !v.onClose && document.fullscreenEnabled ? '' : 'none';
     $('fs').textContent = T(document.fullscreenElement ? 'kleinScherm' : 'grootScherm');
     sounds(s);
   }
 
+  /* ---------- afspelen: wolkjes op hun beurt, met voorlezen ---------- */
+  // Voorlezen gaat via start/spraak.js (Spraak), dat om de valkuilen van tablets heen werkt. Zit die er niet
+  // (een heel oud filmpje), dan lichten de wolkjes alleen op.
+  const spraak = () => !!(window.Spraak && Spraak.kan);
+  let beurt = 0; // telt op bij elke nieuwe dia: wat nog liep, stopt dan
+  const schoon = t => String(t == null ? '' : t).replace(/\p{Extended_Pictographic}|\u{FE0F}|\u{200D}|…/gu, ' ').replace(/\s+/g, ' ').trim();
+  const leesduur = t => 900 + schoon(t).length * 75;
+  // Wachten, maar niet langer dan de dia er is. Geeft false als er intussen iets anders aan de beurt is.
+  function wacht(ms, mijn) {
+    return new Promise(klaar => {
+      const tot = performance.now() + ms * (v && v.rustig ? 1.4 : 1);
+      const iv = setInterval(() => {
+        if (mijn !== beurt || !v) { clearInterval(iv); klaar(false); } else if (performance.now() >= tot) { clearInterval(iv); klaar(true); }
+      }, 40);
+    });
+  }
+  // Leest een tekst voor. Kan dat niet (geen spraak, of voorlezen staat uit), dan wacht hij zo lang als lezen duurt.
+  function zeg(tekst, stem, mijn) {
+    const t = schoon(tekst), duur = leesduur(t); if (!t) return wacht(300, mijn);
+    if (geluid() && v.data.music && !v.muted) MUSIC.duck(duur / 1000);
+    if (!v.lees || !spraak()) return wacht(duur, mijn);
+    return new Promise(klaar => {
+      let af = false; const t0 = performance.now(), s = stem || {};
+      const einde = ok => { if (af) return; af = true; clearInterval(iv); klaar(ok && mijn === beurt && !!v); };
+      const iv = setInterval(() => { if (mijn !== beurt || !v) { Spraak.stop(); einde(false); } }, 100);
+      // Was het wel heel snel klaar? Dan klonk er niets (geen stem op dit apparaat): geef toch de tijd om te lezen.
+      const klaarMetLezen = () => { const dt = performance.now() - t0; if (dt < duur * 0.45) wacht(duur - dt, mijn).then(einde); else einde(true); };
+      const bezig = Spraak.zeg(t, { pitch: Math.max(0.1, Math.min(2, s.hoog || 1)), rate: (s.snel || 1) * (v.rustig ? 0.75 : 0.92), volume: s.zacht, klaar: klaarMetLezen });
+      if (!bezig) klaarMetLezen();
+    });
+  }
+  // De beurten van de dia die nu te zien is: [{ n: vakje in de svg, b: beurt }]
+  function beurtenNu() {
+    const s = v.slides[v.i]; if (!s || (s.kind !== 'panel' && s.kind !== 'page')) return [];
+    const ps = v.data.pages[s.pi].panels, kies = s.kind === 'panel' ? [ps[s.j]] : ps;
+    return kies.flatMap(p => (p.beurten || []).map(b => ({ n: p.n, b })));
+  }
+  const sleutel = (n, id) => n + '|' + id;
+  // Zet in de tekening wat de reeks nu wil: wat nog wacht, wat net kwam, wat wordt voorgelezen en wie er praat.
+  function pas() {
+    if (!v) return; const box = $('slide'), r = v.reeks;
+    for (const x of beurtenNu()) {
+      const el = box.querySelector(`[data-panel="${x.n}"] .item[data-id="${x.b.id}"]`); if (!el) continue;
+      const k = sleutel(x.n, x.b.id);
+      el.classList.toggle('kw', !!r && r.verberg && !r.getoond.has(k));
+      el.classList.toggle('kt', !!r && r.nieuw === k);
+      el.classList.toggle('ks', !!r && r.leest === k);
+    }
+    box.querySelectorAll('.item.kp').forEach(el => el.classList.remove('kp'));
+    if (r && r.praat) { const [n, id] = r.praat.split('|'), el = box.querySelector(`[data-panel="${n}"] .item[data-id="${id}"]`); if (el) el.classList.add('kp'); }
+  }
+  // Begint de dia die nu te zien is opnieuw. Zonder afspelen staat alles er meteen.
+  function start() {
+    if (!v) return; const mijn = ++beurt, s = v.slides[v.i];
+    if (spraak()) Spraak.stop();
+    v.reeks = null; v.reeksDia = v.i;
+    if (!v.speel) { pas(); return; }
+    speel(mijn, s).catch(() => { });
+  }
+  async function speel(mijn, s) {
+    if (s.kind === 'end') return;
+    if (s.kind === 'title') {
+      if (!v.meteen) return; // het losse filmpje wacht op de eerste tik
+      if (!await wacht(500, mijn)) return;
+      if (!await zeg([v.data.title || T('mijnStrip'), v.data.author ? T('door', { auteur: v.data.author }) : ''].filter(Boolean).join('. '), null, mijn)) return;
+      if (!await wacht(700, mijn)) return;
+    } else {
+      const lijst = beurtenNu();
+      v.reeks = { verberg: s.kind === 'panel', getoond: new Set(), nieuw: null, leest: null, praat: null }; pas();
+      if (!await wacht(lijst.length ? 900 : 600, mijn)) return;
+      for (const x of lijst) {
+        const k = sleutel(x.n, x.b.id), r = v.reeks;
+        r.getoond.add(k); r.nieuw = k; pas();
+        if (x.b.soort === 'tekst') { if (!await wacht(1100, mijn)) return; continue; }
+        if (!await wacht(250, mijn)) return;
+        r.leest = k; r.praat = x.b.wie ? sleutel(x.n, x.b.wie) : null; pas();
+        const ok = await zeg(x.b.tekst, x.b.stem, mijn);
+        if (mijn !== beurt || !v) return;
+        r.leest = r.praat = r.nieuw = null; pas();
+        if (!ok || !await wacht(400, mijn)) return;
+      }
+      if (!await wacht(lijst.length ? 1600 : 3200, mijn)) return;
+    }
+    if (mijn === beurt && v && v.speel && v.i < v.slides.length - 1) go(1);
+  }
+
   function open(data, o = {}) {
     maak();
-    v = { data, mode: o.mode || 'vakjes', i: 0, dir: 1, onClose: o.onClose || null, muted: !!o.muted, sfxOff: !!o.sfxOff, lastSnd: -1 };
+    v = { data, mode: o.mode || 'vakjes', i: 0, dir: 1, onClose: o.onClose || null, muted: !!o.muted, sfxOff: !!o.sfxOff, lastSnd: -1,
+      speel: !!o.speel, lees: o.lees !== false, rustig: !!o.rustig, meteen: !!o.meteen, reeks: null, reeksDia: -1 };
     v.slides = slides(v.mode);
     root.classList.remove('dicht');
     if (o.fullscreen && root.requestFullscreen) root.requestFullscreen().catch(() => { });
@@ -170,10 +286,11 @@
   }
   function close() {
     if (!v) return; const k = v; v = null;
+    beurt++; if (spraak()) Spraak.stop();
     if (geluid()) { MUSIC.stop(); SFX.stop(); }
     root.classList.add('dicht');
     if (document.fullscreenElement) document.exitFullscreen().catch(() => { });
-    if (k.onClose) k.onClose({ muted: k.muted, sfxOff: k.sfxOff });
+    if (k.onClose) k.onClose({ muted: k.muted, sfxOff: k.sfxOff, speel: k.speel, lees: k.lees, rustig: k.rustig });
   }
 
   window.Kijker = { open, close, isOpen: () => !!v };

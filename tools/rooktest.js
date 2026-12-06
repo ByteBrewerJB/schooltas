@@ -27,6 +27,9 @@ console.log(`JSON: in orde (${jsonBestanden.length} bestanden).`);
 // 2b. De puzzels van Raadsels: oplosbaar, en het antwoord gaat niet naar de browser.
 execFileSync(process.execPath, [path.join(REPO, 'tools', 'test-raadsels.js')], { stdio: 'inherit' });
 
+// 2c. Beweging en afspelen in de Stripmaker: leesvolgorde, wie er praat, en later of elke tekening een regel heeft.
+execFileSync(process.execPath, [path.join(REPO, 'tools', 'test-anim.js')], { stdio: 'inherit' });
+
 // 3. Server starten en een paar adressen opvragen.
 const CONTROLES = [
   { pad: '/health', status: [200] },

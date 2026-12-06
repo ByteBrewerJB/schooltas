@@ -186,10 +186,16 @@
       "muziekAan": "🔇 Muziek aan",
       "muziekUit": "🔊 Muziek uit",
       "nogEenKeer": "↺ Nog een keer",
+      "pauze": "⏸️ Pauze",
+      "rustiger": "🐢 Rustiger",
       "sluiten": "✖ Sluiten",
+      "sneller": "🐇 Sneller",
+      "speelAf": "▶️ Speel af",
       "terugNaarMaken": "✖ Terug naar maken",
       "vakje": "Vakje {nr} van {totaal}",
-      "vakjeVoorVakje": "🔍 Vakje voor vakje"
+      "vakjeVoorVakje": "🔍 Vakje voor vakje",
+      "voorlezenAan": "🗣️ Voorlezen aan",
+      "voorlezenUit": "🤫 Voorlezen uit"
     },
     "kijktMee": "({naam} kijkt mee)",
     "kleur": "Kleur",

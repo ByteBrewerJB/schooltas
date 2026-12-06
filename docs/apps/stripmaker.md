@@ -301,6 +301,25 @@ kind kan ze zelf omzetten. Tekst in wolkjes past zich vanzelf aan de letter aan.
 ▶️ **Bekijken** laat de strip groot zien: vakje voor vakje of een heel blad tegelijk, met de gekozen
 muziek en geluidjes. Pijltjes of de knoppen onderaan gaan verder.
 
+### Afspelen
+
+Met de gele knop **▶️ Speel af** loopt de strip vanzelf, als een filmpje:
+
+- In een vakje komen de wolkjes en knalwoorden **één voor één**, in leesvolgorde (van boven naar beneden, in
+  een rij van links naar rechts).
+- De computer **leest elk wolkje voor**. Het puntje van een wolkje wijst naar wie er praat; die wipt mee en
+  krijgt een eigen stem (kinderen hoger dan volwassenen, een robot laag, een alien hoog). Fluisteren klinkt
+  zacht. Knalwoorden worden niet voorgelezen: daar hoort het geluidje bij.
+- **⏸️ Pauze** zet het weer zoals het was: alles staat er meteen en je tikt zelf verder.
+- 🤫 **Voorlezen uit** laat de wolkjes alleen oplichten, 🐢 **Rustiger** geeft meer tijd om mee te lezen.
+- De keuzes worden onthouden tot je de Stripmaker sluit en gaan mee in het gemailde filmpje. Daar begint
+  het afspelen na de eerste tik (een browser mag pas geluid maken als er getikt is).
+
+Afspelen staat **standaard uit**; het kind kiest het zelf. Voorlezen gaat via `start/spraak.js` (de stem
+van het apparaat; die gaat ook mee in het filmpje). Klinkt er niets, dan lichten de wolkjes alleen op, net zo
+lang als lezen duurt.
+De volgorde, wie er praat en de stemmen komen uit `anim.js` (`ANIM.beurten`), getest met `node tools/test-anim.js`.
+
 ![Bekijken](../img/stripmaker-bekijken.png)
 
 ## Bewaren, printen en mailen
@@ -316,7 +335,7 @@ muziek en geluidjes. Pijltjes of de knoppen onderaan gaan verder.
 ## Achter de schermen
 
 - Browserkant in `apps/strip/public/`: `art.js` (alle tekeningen), `app.js` (editor), `kijker.js`
-  (bekijken, ook gebruikt in het filmpje), `music.js` en `sfx.js` (muziek en geluid, gemaakt met Web Audio) en `geluiden/` (een paar echte opnames).
+  (bekijken en afspelen, ook gebruikt in het filmpje), `anim.js` (leesvolgorde en stemmen bij het afspelen), `music.js` en `sfx.js` (muziek en geluid, gemaakt met Web Audio) en `geluiden/` (een paar echte opnames).
 - Serverkant: `apps/strip/api.js` (strips en plaatjes per kind in `data/strip/<kind>/`), `mailer.js`
   (eigen SMTP, geen pakketten) en `webimages.js` (plaatjes zoeken).
 - Letters: `../letters.js` (gedeeld met het startscherm). Voor het plaatje, de print en het filmpje gaan de
