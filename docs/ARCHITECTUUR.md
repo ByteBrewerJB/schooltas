@@ -40,7 +40,8 @@ Bewuste keuzes:
   De browserkant is `start/nieuws.js`, gedeeld door het startscherm en de apps (`<script src="../nieuws.js">`,
   `Nieuws.koppel({ knoppen, magTonen, opNieuweVersie })`). Bij elk laden (ook F5), elke 3 minuten en als het
   tabblad weer in beeld komt wordt `/api/nieuws` opgehaald. Een kind (geen meekijkende ouder) krijgt wat
-  het nog niet gezien heeft vanzelf te zien, met een knop 🔊 Voorlezen (de spraak van de browser, Nederlandse
+  het nog niet gezien heeft vanzelf te zien (één kaart per pagina, met de 3 nieuwste; alles wat ongezien was
+  telt dan meteen als gezien), met een knop 🔊 Voorlezen (de spraak van de browser, Nederlandse
   stem als die er is); in de Stripmaker alleen op "Mijn strips", in de editor komt er een rood stipje op de
   terugknop. Ouders krijgen alleen het stipje en zien de lijst via de knop 📣. Wat gezien is staat per
   gebruiker in `data/nieuws-gezien.json`, dus het werkt op elk apparaat.

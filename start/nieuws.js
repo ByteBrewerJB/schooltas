@@ -40,7 +40,15 @@
   }
 
   /* ---------- toestand ---------- */
-  let opts = null, versie = null, timer = null, bezig = false, laatstGekeken = 0, open = false;
+  let opts = null, versie = null, timer = null, bezig = false, laatstGekeken = 0, open = false, alGetoond = false;
+  // Wat in dit tabblad al getoond is, telt als gezien, ook als het opslaan op de server even mislukte.
+  const SESSIE = 'nieuws-getoond';
+  const getoond = () => { try { return new Set(JSON.parse(sessionStorage.getItem(SESSIE) || '[]')); } catch { return new Set(); } };
+  function markeer(ids) {
+    if (!ids.length) return;
+    try { const s = getoond(); ids.forEach(i => s.add(i)); sessionStorage.setItem(SESSIE, JSON.stringify([...s])); } catch { }
+    fetch(BASIS + 'api/nieuws/gezien', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }) }).catch(() => { });
+  }
   const knoppen = () => (opts && opts.knoppen ? [].concat(typeof opts.knoppen === 'function' ? opts.knoppen() : opts.knoppen) : []).filter(Boolean);
   const zetStip = n => knoppen().forEach(k => k.classList.toggle('nws-stip', n > 0));
 
@@ -58,10 +66,18 @@
       const d = await haal();
       if (versie && d.versie && d.versie !== versie && opts.opNieuweVersie) { if (opts.opNieuweVersie(d.versie) === true) return; }
       if (d.versie) versie = d.versie;
-      const ongezien = (d.berichten || []).filter(b => !b.gezien);
+      const al = getoond();
+      const ongezien = (d.berichten || []).filter(b => !b.gezien && !al.has(b.id));
       zetStip(ongezien.length);
       const kind = d.rol === 'kind' && !d.meekijken;
-      if (kind && ongezien.length && !open && (!opts.magTonen || opts.magTonen())) toon(ongezien.slice(0, 3), ongezien.length);
+      // Eén kaart per pagina, met hooguit de 3 nieuwste. Alles wat ongezien was, telt meteen als gezien
+      // (ook wat niet op de kaart past): anders komt er na elke keer sluiten weer een kaart.
+      if (kind && ongezien.length && !open && !alGetoond && (!opts.magTonen || opts.magTonen())) {
+        alGetoond = true;
+        markeer(ongezien.map(b => b.id));
+        zetStip(0);
+        toon(ongezien.slice(0, 3), 0);
+      }
     } catch { /* uitgelogd of server even weg: later opnieuw */ }
     finally { bezig = false; }
   }
@@ -79,14 +95,14 @@
         <button class="nws-knop" data-ok>${esc(T('leuk'))}</button>
       </div></div>`;
     document.body.appendChild(ov);
-    const dicht = async () => {
+    const dicht = () => {
       if (!open) return;
       open = false;
       if (spraak) Spraak.stop();
       ov.remove();
       const ids = tonen.filter(b => !b.gezien).map(b => b.id);
-      zetStip(aantalOngezien - ids.length);
-      if (ids.length) { try { await fetch(BASIS + 'api/nieuws/gezien', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }) }); } catch { } }
+      zetStip(Math.max(0, aantalOngezien - ids.length));
+      markeer(ids);
     };
     ov.querySelector('[data-ok]').onclick = dicht;
     ov.onclick = e => { if (e.target === ov) dicht(); };
