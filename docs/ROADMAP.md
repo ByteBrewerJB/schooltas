@@ -1,6 +1,6 @@
 # Roadmap
 
-Het idee: School wordt het vaste startpunt van het kind voor school en leren: een startscherm met
+Het idee: School wordt het vaste startpunt van de kinderen voor school en leren: een startscherm met
 tegels, en achter elke tegel een app.
 
 ## Klaar
@@ -11,6 +11,7 @@ tegels, en achter elke tegel een app.
 - [x] Deploy-mechanisme (`deploy/deploy.py`): dry-run, back-up vooraf, controles, automatisch terugdraaien
 - [x] School-menu op het bureaublad (starten, stoppen, openen, deployen), uitbreidbaar via `tools/menu.json`
 - [x] Repo geschikt voor openbaar: eigen waarden in `config/school.config.json`, publiek-check
+- [x] Meerdere kinderen, inloggen met een plaatjescode, werk per kind, ouderscherm (codes, meekijken)
 
 ## To-do
 - [ ] Dagelijkse back-up van de datamap op de server instellen, met retentie

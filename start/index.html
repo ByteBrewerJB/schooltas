@@ -10,12 +10,25 @@
 <body>
   <header class="top">
     <div class="logo" id="titel">🏫 School</div>
+    <div class="spacer"></div>
+    <div id="topKnoppen"></div>
   </header>
-  <main>
-    <h1 id="groet">Hoi!</h1>
-    <p class="sub">Wat gaan we doen?</p>
-    <nav id="tegels" class="tegels" aria-label="Apps"></nav>
-  </main>
+  <main id="scherm"></main>
+
+  <!-- plaatjescode -->
+  <div id="code" class="overlay hidden" role="dialog" aria-modal="true">
+    <div class="codekaart">
+      <div id="codeWie" class="codewie"></div>
+      <p id="codeUitleg" class="codeuitleg"></p>
+      <div id="codeStipjes" class="stipjes"></div>
+      <div id="codeGrid" class="codegrid"></div>
+      <p id="codeMelding" class="melding" aria-live="polite"></p>
+      <div class="codeknoppen">
+        <button id="codeWis" class="knop zacht">⌫ Wissen</button>
+        <button id="codeTerug" class="knop zacht">✖ Terug</button>
+      </div>
+    </div>
+  </div>
   <script src="start.js"></script>
 </body>
 </html>

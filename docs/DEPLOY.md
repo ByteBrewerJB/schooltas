@@ -40,8 +40,9 @@ Wat `deploy.py` doet:
 4. **Wisselen**: de Portainer-stack krijgt `deploy/docker-compose.yml` (zonder `build:`) en variabelen
    uit de configuratie, met `SCHOOL_IMAGE` op de nieuwe image.
 5. **Controleren** (maximaal 2,5 minuut): de container is `healthy` op de nieuwe image,
-   `http://<server.host>:<web.hostPoort>/health`, `https://<web.domein>/` en `/strip/` geven 200, en de
-   stripslijst bevat minstens evenveel strips als vóór de deploy.
+   `/health`, `https://<web.domein>/`, `/api/site` en `/strip/app.js` geven 200, de app-API geeft zonder
+   inloggen 401, en op de server staan minstens evenveel strips als vóór de deploy (geteld in de datamap,
+   want de apps zitten achter een login).
 6. **Terugdraaien** als stap 5 niet lukt: de stack gaat terug naar de vorige stackfile en variabelen,
    en de datamap wordt teruggezet uit de back-up van stap 3. De data van de mislukte poging blijft
    apart staan in `<dataRoot>-mislukt-<tijd>`.
@@ -76,7 +77,8 @@ alleen ingelezen: er wordt niets gekopieerd of getoond, en wachtwoorden gaan noo
 | `WEB_DOMAIN` | `web.domein` |
 | `PROXY_CLIENT_CIDR` | `web.lanCidr` |
 | `PROXY_HOST_GATEWAY` | `web.proxyGateway` (gateway van het Docker-netwerk van Traefik) |
-| `SCHOOL_TITEL`, `SCHOOL_KIND` | `site.titel`, `site.kindNaam` |
+| `SCHOOL_TITEL` | `site.titel` |
+| `SCHOOL_SITE_B64` | de hele `site`-sectie (gebruikers, login, legacyEigenaar) als base64-JSON |
 
 ## Handmatig terugdraaien
 

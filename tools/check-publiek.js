@@ -25,9 +25,10 @@ function privewoorden() {
   if (!fs.existsSync(f)) return [];
   const c = JSON.parse(fs.readFileSync(f, 'utf8'));
   const set = new Set((c.publiekCheck && c.publiekCheck.verbodenWoorden) || []);
+  const NIET_PRIVE = new Set(['publiekCheck', 'rol', 'avatar', 'kleur', 'login']); // geen privégegevens
   const generiek = new Set(['school', 'data', '/opt/school/data', '/opt/school/backups', 'portainer_api_key']);
   (function walk(o, k) {
-    if (o && typeof o === 'object') { for (const [kk, v] of Object.entries(o)) if (!kk.startsWith('_') && kk !== 'publiekCheck') walk(v, kk); return; }
+    if (o && typeof o === 'object') { for (const [kk, v] of Object.entries(o)) if (!kk.startsWith('_') && !NIET_PRIVE.has(kk)) walk(v, kk); return; }
     if (typeof o !== 'string' || o.length < 4 || generiek.has(o.toLowerCase())) return;
     if (/^\d+(\.\d+)?$/.test(o) || /^172\.(1[6-9]|2\d|3[01])\.0\.1$/.test(o)) return; // getallen, Docker-gateways
     set.add(o);

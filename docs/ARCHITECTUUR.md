@@ -4,14 +4,13 @@
 
 ```
 Browser  ──HTTP──►  server.js (Node, poort 8800)
-                      ├─ /                startscherm (start/), tegels uit /apps.json
-                      ├─ /site.json       titel en naam van het kind (uit de configuratie)
-                      ├─ /apps.json       het app-register (apps/apps.json)
+                      ├─ /                startscherm (start/): wie ben jij?, plaatjescode, apps, ouderscherm
+                      ├─ /api/...         School zelf: site-info, inloggen, ouderscherm (lib/auth.js)
                       ├─ /health          voor de Docker-healthcheck
-                      └─ /<id>/...        een app uit apps/<id>/
+                      └─ /<id>/...        een app uit apps/<id>/ (alleen na inloggen)
                             ├─ public/    browserkant (statische bestanden)
                             └─ api.js     serverkant (bijvoorbeeld /strip/api/...)
-                      data/<id>/          bestanden per app (volume in Docker)
+                      data/               gebruikers.json, sessies.json, en data/<app>/<gebruiker>/
 ```
 
 Bewuste keuzes:
@@ -24,13 +23,41 @@ Bewuste keuzes:
 - **Atomisch opslaan.** Eerst naar `.tmp`, dan hernoemen.
 - **Geen privégegevens in de code.** Alles wat eigen is komt uit de configuratie.
 
+## Gebruikers en inloggen (`lib/auth.js`)
+
+- **Wie er is** staat in de configuratie (`site.gebruikers`: id, naam, rol `kind`/`ouder`, avatar, kleur).
+  Ouders kunnen op het ouderscherm kinderen toevoegen of uit de lijst halen; dat komt in
+  `data/gebruikers.json` (de configuratie blijft de basis). Uit de lijst halen wist geen werk.
+- **Plaatjescode**: een rij van 3 (kind) of 4 (ouder) uit 12 plaatjes, in volgorde. De server bewaart
+  alleen een scrypt-hash met zout in `data/gebruikers.json` (mode 600). Na 5 foute pogingen 30 tellen wachten.
+- **Eerste keer**: zolang geen enkele ouder een code heeft, mag een ouder via "Ouders" zelf een code kiezen
+  (`POST /api/setup`). Daarna kan alleen een ingelogde ouder codes instellen.
+- **Sessies**: willekeurig token in cookie `school_sessie` (HttpOnly, SameSite=Strict, Secure achter https),
+  bewaard in `data/sessies.json`. Kinderen blijven 30 dagen ingelogd, ouders 2 uur (instelbaar).
+  "Wisselen" logt uit. Een nieuwe code maakt oude sessies van die persoon ongeldig.
+- **Meekijken**: een ouder kan bij een kind meekijken; de apps werken dan in de data van dat kind.
+
+| Methode | Pad | Doel |
+|---------|-----|------|
+| GET | `/api/site` | Titel, gebruikers (zonder codes), wie ingelogd is, en de apps (alleen als je ingelogd bent) |
+| POST | `/api/login` | `{ id, code: [n, n, n] }` → cookie |
+| POST | `/api/logout` | Uitloggen |
+| POST | `/api/setup` | Eerste oudercode kiezen (alleen zolang er geen is) |
+| POST | `/api/ouders/code` | (ouder) code instellen voor iemand: `{ id, code }` |
+| POST | `/api/ouders/kind` | (ouder) kind toevoegen: `{ naam, avatar, kleur }` |
+| DELETE | `/api/ouders/kind/:id` | (ouder) kind uit de lijst halen (werk blijft bewaard) |
+| POST | `/api/ouders/als` | (ouder) meekijken bij `{ id }`, of stoppen met `{}` |
+
+Zonder sessie geven de API's van apps `401` en gaat de app-pagina terug naar het startscherm.
+
 ## Configuratie
 
 `config/school.config.json` (niet in Git) met uitleg per sleutel in `config/school.config.example.json`.
 
-- De server leest `site.titel`, `site.kindNaam`, `lokaal.poort` en `lokaal.dataMap`
-  (`lib/config.js`). Omgevingsvariabelen gaan voor: `SCHOOL_TITEL`, `SCHOOL_KIND`, `PORT`, `DATA_DIR`.
-  In Docker zet de Portainer-stack die variabelen; zonder configuratie gelden veilige standaarden.
+- De server leest de sectie `site` (titel, gebruikers, login, legacyEigenaar), `lokaal.poort` en
+  `lokaal.dataMap` (`lib/config.js`). Omgevingsvariabelen gaan voor: `SCHOOL_SITE_B64` (de hele
+  `site`-sectie als base64-JSON), `SCHOOL_TITEL`, `PORT`, `DATA_DIR`. In Docker zet de Portainer-stack die
+  variabelen; zonder configuratie zijn er geen gebruikers en kan niemand inloggen.
 - `deploy/deploy.py` leest de server-, Portainer- en webwaarden en maakt daar de stackvariabelen van.
 - Het School-menu leest de poort, het domein en de titel.
 - `node tools/check-publiek.js` gebruikt alle ingevulde waarden als lijst van woorden die niet in Git mogen.
@@ -39,6 +66,7 @@ Bewuste keuzes:
 
 | Methode | Pad | Doel |
 |---------|-----|------|
+| GET | `/strip/api/ik` | Voor wie de app nu werkt (en of een ouder meekijkt) |
 | GET | `/strip/api/strips` | Lijst van strips (uit de `.meta.json`-bestanden), nieuwste eerst |
 | GET | `/strip/api/strips/:id` | Eén strip ophalen |
 | PUT | `/strip/api/strips/:id` | Strip opslaan (body: strip-JSON, max 80 MB) |
@@ -52,9 +80,12 @@ Bewuste keuzes:
 | GET | `/strip/api/mail` | Is mail ingesteld, en welke ontvangers (alleen namen) |
 | POST | `/strip/api/mail` | Strip als PNG mailen naar een ontvanger uit `mail.json` |
 
+Alles werkt in de map van de ingelogde gebruiker (of het kind waarbij een ouder meekijkt).
 ID's en bestandsnamen worden met een strikte regex gecontroleerd; paden buiten `public/` worden geweigerd.
 
 ### Opslag (`data/strip/`)
+
+Per gebruiker een map `data/strip/<gebruiker>/` met:
 
 | Pad | Inhoud |
 |-----|--------|
@@ -62,18 +93,25 @@ ID's en bestandsnamen worden met een strikte regex gecontroleerd; paden buiten `
 | `strips/<id>.meta.json` | Titel, auteur, datums, aantal pagina's, thumbnail |
 | `plaatjes/` | Geüploade plaatjes (de eigen verzameling) |
 | `prullenbak/` | Verwijderde strips en plaatjes, met tijdstempel |
-| `mail.json` | SMTP-gegevens en ontvangers (**geheim**, niet in Git) |
-| `mail.log` | Verzonden mails |
 
-**Migratie:** vóór de app-suite stond dit direct in `data/`. Bij het starten verhuist de Stripmaker
-oude `data/strips`, `plaatjes`, `prullenbak`, `mail.json`, `mail.log` vanzelf naar `data/strip/`.
-Er wordt nooit iets overschreven; wat al bestaat blijft staan en komt in de log. Een tweede start doet niets.
+Gedeeld in `data/strip/`:
+
+| Pad | Inhoud |
+|-----|--------|
+| `mail.json` | SMTP-gegevens en ontvangers (**geheim**, niet in Git) |
+| `mail.log` | Verzonden mails (met de naam van het kind) |
+
+**Migratie:** eerst stond alles in `data/`, daarna in `data/strip/`. Bij het starten verhuist de Stripmaker
+strips, plaatjes en prullenbak vanzelf naar `data/strip/<legacyEigenaar>/` en de mailbestanden naar
+`data/strip/`. Er wordt nooit iets overschreven; wat al bestaat blijft staan en komt in de log.
+Een tweede start doet niets.
 
 In Docker is `data/` een volume (`/app/data` in de container, `server.dataRoot` op de server).
 
 ## Veiligheid
 
-- Alleen bedoeld voor het thuisnetwerk. Er is geen login; Traefik laat alleen `web.lanCidr` toe.
+- Alleen bedoeld voor het thuisnetwerk: Traefik laat alleen `web.lanCidr` toe. De plaatjescode is er om
+  kinderen elkaars werk niet te laten veranderen, niet als bescherming tegen het internet.
 - Het kind kan alleen mailen naar vaste namen; adressen intypen kan niet. Maximaal 20 mails per dag.
 - Internetplaatjes worden via de server opgehaald (`webimages.js`), met controles op adres en type.
 - De container draait read-only, zonder extra rechten, als gebruiker `node` (uid 1000).

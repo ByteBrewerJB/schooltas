@@ -38,6 +38,7 @@ function ask(text, yes = 'Ja', no = 'Nee') {
 }
 async function api(method, url, body) {
   const r = await fetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 401) { location.href = '../'; throw new Error('Eerst inloggen'); }
   if (!r.ok) { let m = ''; try { m = (await r.json()).error; } catch { } throw new Error(m || 'Server zegt ' + r.status); }
   return r.json();
 }
@@ -840,7 +841,22 @@ function onKey(e) {
 }
 
 /* ================= opstarten ================= */
+// Wie is er ingelogd? (een ouder kan meekijken bij een kind)
+async function showWho() {
+  try {
+    const ik = await api('GET', 'api/ik');
+    const el = $('#wie');
+    el.textContent = `${ik.avatar} ${ik.naam}` + (ik.meekijken ? ` (${ik.ingelogd} kijkt mee)` : '');
+    el.classList.toggle('meekijken', !!ik.meekijken);
+  } catch { /* api() stuurt bij 401 al terug naar het startscherm */ }
+  $('#btnWissel').onclick = async () => {
+    if (dirty) await save();
+    await fetch('../api/logout', { method: 'POST' }).catch(() => { });
+    location.href = '../';
+  };
+}
 function init() {
+  showWho();
   const st = $('#stage');
   st.addEventListener('pointerdown', onDown);
   st.addEventListener('pointermove', onMove);

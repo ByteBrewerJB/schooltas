@@ -83,7 +83,7 @@ SCRIPT_STATUS = r'''
 import json, os, shutil, subprocess, glob, sys
 v = json.load(sys.stdin); d = v['data']
 r = {'data': os.path.isdir(d)}
-r['strips'] = len(glob.glob(d + '/strips/*.meta.json') + glob.glob(d + '/strip/strips/*.meta.json'))
+r['strips'] = len(glob.glob(d + '/**/strips/*.meta.json', recursive=True))
 r['vrij_gb'] = round(shutil.disk_usage(os.path.dirname(d) if os.path.isdir(os.path.dirname(d)) else '/').free / 1e9, 1)
 r['images'] = subprocess.run(['docker', 'image', 'ls', v['image'], '--format', '{{.Tag}}'], capture_output=True, text=True).stdout.split()
 r['backups'] = len(glob.glob(v['backups'] + '/school-*.tar.gz'))
@@ -206,7 +206,7 @@ def main():
         log(f'    1. code van {sha} uploaden en image {nieuw} bouwen')
         log(f'    2. back-up maken in {S["backupMap"]} (laatste {S["backupsBewaren"]} bewaren)')
         log(f'    3. stack "{P["stack"]}" van {vorige} naar {nieuw} zetten')
-        log(f'    4. controleren: healthy, /health, https://{domein}/, /strip/, {st["strips"]} strips')
+        log(f'    4. controleren: healthy, /health, https://{domein}/, /api/site, apps achter login, {st["strips"]} strips')
         log(f'    5. bij problemen: terug naar {vorige} en data uit de back-up')
         return 0
 
@@ -257,21 +257,29 @@ def main():
                 problemen.append(f'container draait niet op {nieuw}: {cs}')
             elif any(x['health'] != 'healthy' for x in cs):
                 problemen.append('container is nog niet healthy: ' + ', '.join(x['health'] or x['status'] for x in cs))
-            for url in (f'http://{srv.host()}:{poort}/health', f'https://{domein}/', f'https://{domein}/strip/'):
+            for url in (f'http://{srv.host()}:{poort}/health', f'https://{domein}/', f'https://{domein}/strip/app.js'):
                 code, _ = http(url)
                 if code != 200:
                     problemen.append(f'{url} gaf {code or "geen antwoord"}')
-            code, body = http(f'https://{domein}/strip/api/strips')
+            code, body = http(f'https://{domein}/api/site')
             try:
-                lijst = json.loads(body) if code == 200 else None
+                info = json.loads(body) if code == 200 else None
             except ValueError:
-                lijst = None
-            if not isinstance(lijst, list):
-                problemen.append(f'stripslijst niet leesbaar (code {code})')
-            elif len(lijst) < st['strips']:
-                problemen.append(f'{len(lijst)} strips zichtbaar, verwacht {st["strips"]}')
+                info = None
+            if not isinstance(info, dict):
+                problemen.append(f'/api/site niet leesbaar (code {code})')
+            code, _ = http(f'https://{domein}/strip/api/strips')
+            if code != 401:
+                problemen.append(f'/strip/api/strips zonder inloggen gaf {code}, verwacht 401')
+            # De apps zitten achter een login; tel de strips daarom op de server zelf.
             if not problemen:
-                log(f'    alles in orde: {len(lijst)} strips: ' + ', '.join(s.get('title') or '?' for s in lijst))
+                na = json.loads(next(r for r in op_server(SCRIPT_STATUS, variabelen=ctx, stap='Status', timeout=60)
+                                     .splitlines() if r.startswith('STATUS '))[7:])
+                if na['strips'] < st['strips']:
+                    problemen.append(f'{na["strips"]} strips op de server, vóór de deploy {st["strips"]}')
+            if not problemen:
+                log(f'    alles in orde: {na["strips"]} strips op de server, {len(info.get("gebruikers", []))} gebruikers, '
+                    f'setup nodig: {info.get("setupNodig")}')
                 return []
             time.sleep(6)
         return problemen
