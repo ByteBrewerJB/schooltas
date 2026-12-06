@@ -51,6 +51,7 @@
   <div class="workarea">
     <section class="stagewrap">
       <div id="selbar" class="selbar"></div>
+      <div id="zweef" class="zweef hidden"></div>
       <div id="stageScroll" class="stage-scroll"><div id="stage" class="stage"></div></div>
       <div class="pagebar">
         <button id="pgPrev" class="pb">◀</button>
@@ -81,6 +82,11 @@
   <h2 data-tr="strip.mail.titel">📧 Strip mailen</h2>
   <div id="mailBody"></div>
 </div></div>
+<div id="ideeModal" class="modal hidden"><div class="modal-box ideebox">
+  <button class="mclose" data-idee-dicht="1" data-tr-title="strip.knop.sluiten" title="Sluiten">✖</button>
+  <h2 data-tr="strip.idee.titelVenster">💡 Een idee voor jou!</h2>
+  <div id="ideeBody"></div>
+</div></div>
 <div id="ghost" class="ghost hidden"></div>
 
 <script src="art.js"></script>
@@ -103,6 +109,7 @@
 <script src="pakketten/kerst.js"></script>
 <script src="pakketten/wegen.js"></script>
 <script src="kijker.js"></script>
+<script src="idee.js"></script>
 <script src="../nieuws.js"></script>
 <script src="app.js"></script>
 </body>

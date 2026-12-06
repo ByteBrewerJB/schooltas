@@ -17,27 +17,72 @@ Het eerste scherm toont de strips van het kind dat ingelogd is, nieuwste eerst. 
 
 ## De editor
 
-Rechts staan de tabbladen; sleep iets naar een vakje of tik op een vakje en daarna op wat je wilt.
+De editor heeft twee standen, zodat een kind altijd weet waar het is:
 
-| Tabblad | Wat je ermee doet |
-|---------|-------------------|
-| Vakken | Indeling van het blad (1 tot 9 vakjes), een vakje breder maken of in tweeën, staand of liggend, extra bladen, de letters van de strip |
-| Achtergrond | 19 getekende plekken (park, ruimte, onderwater…), een kleur of een eigen foto |
-| Personen | 18 poppetjes; houding, gezicht, haar, kleding en spullen aan te passen |
-| Dieren | 15 dieren en figuren, elk met een gezicht en een houding (lopen, rennen, springen, zitten, zwaaien, slapen) |
-| Spullen | De bibliotheek: alle spullen, dieren, personen en achtergronden per thema, met ⭐ favorieten, 🕘 laatst gebruikt en zoeken (zie hieronder) |
-| Wolkjes | Praten, denken, roepen, fluisteren en verteller |
-| Tekst | Knalwoorden (BOEM!, ZOEF!…) en gewone tekst, de letters van de strip |
-| Tekenen | Zelf tekenen met een stift |
-| Plaatjes | Eigen plaatjes uploaden, of zoeken naar vrije plaatjes op internet (ook in het Nederlands) |
-| Muziek | 9 eigen deuntjes voor bij het bekijken |
-| Geluiden | Geluidjes per vakje: de app stelt ze voor, het kind kan ze zelf kiezen (ook per thema) |
-| Aanpassen | Alles van het gekozen ding: kleur, houding, opties, doorzichtig, groter/kleiner, draaien, spiegelen |
+- **Toevoegen** (niets gekozen): links een rij grote knoppen met een plaatje, rechts wat je in het gekozen vak
+  kunt zetten, met een vraag erboven ("Welk dier zet je in vak 1?"). Sleep iets naar een vakje, of tik op een
+  vakje en daarna op wat je wilt.
+- **Aanpassen** (iets gekozen in de strip): het paneel toont bovenaan het ding zelf, 🔊 en een groene
+  **Klaar**-knop, en daaronder **groepen** als plaatjesknoppen. Je ziet één groep tegelijk, dus geen lange lijst.
+  Bij het ding in de strip staat een **zwevend balkje** met vijf knoppen.
+
+| Knop | Wat je ermee doet |
+|------|-------------------|
+| 🏞️ Plek | 19 getekende achtergronden (park, ruimte, onderwater…), een kleur of een eigen foto |
+| 🧒 Mensen | 18 poppetjes |
+| 🐶 Dieren | 15 dieren en figuren |
+| 🌳 Spullen | De bibliotheek: alle spullen, dieren, personen en achtergronden per thema, met ⭐ favorieten, 🕘 laatst gebruikt en zoeken (zie hieronder) |
+| 💬 Praten | Groepen: Wolkjes (praten, denken, roepen, fluisteren, verteller), Tekst en Knal-woorden (BOEM!, ZOEF!…) |
+| ✏️ Tekenen | Zelf tekenen met een stift |
+| 📷 Foto's | Eigen plaatjes uploaden, of zoeken naar vrije plaatjes op internet (ook in het Nederlands) |
+| 🔊 Geluid | Groepen: Geluidjes per vakje (de app stelt ze voor, het kind kan ze zelf kiezen) en Muziek (9 eigen deuntjes) |
+| ▦ Blad | Indeling van het blad (1 tot 9 vakjes), een vakje breder maken of in tweeën, staand of liggend, de letters van de strip |
+| 💡 Idee | Verhaaldobbelstenen als je niet weet wat je wilt maken (zie hieronder) |
+
+**Groepen bij Aanpassen**, altijd in deze volgorde:
+
+| Soort | Groepen |
+|-------|---------|
+| Persoon | Houding, Gezicht (met huid), Haar (met haarkleur), Kleren (shirt, broek of rok, schoenen), Extra's |
+| Dier | Houding, Gezicht, Kleur |
+| Ding | Een groep per optie (bijvoorbeeld Straal, Vuur, Wie zit erin?), dan Kleur |
+| Wolkje | Tekst (met soort wolkje), Letters, Kleur |
+| Tekst | Tekst (met stijl en grootte), Kleur |
+
+Het **zwevende balkje** heeft Weg, Kopie, Spiegel, 🥞 Voor of achter, en ⋯ Meer (draaien, recht zetten, kleiner,
+groter en doorzichtig 👻). Groter maken en draaien kan ook met de bolletjes om het ding. Kies je iets dat
+buiten beeld staat, dan schuift de strip mee.
+
+**Voorlezen**: houd een knop, plaatje of groep even vast (ongeveer een halve seconde), of tik op 🔊, en de
+computer zegt wat het is. Zo kan een kind dat nog leert lezen alles zelf vinden. Het gebruikt de spraak van de
+browser in de taal van de app (`zeg()` in `app.js`).
+
+**Instappen**: sleep een poppetje op een voertuig met zitplaatsen en het stapt in (de eerste lege plek).
+Dat werkt voor de vaste poppetjes (Sam, Lotte…), want een zitplaats bewaart welk poppetje erin zit.
+
+![Aanpassen in groepen](../img/stripmaker-aanpassen.png)
+
+### Idee-knop
+
+Weet een kind niet wat het wil maken, dan tikt het op **💡 Idee** (in de editor, of op Mijn strips:
+"Ik weet niet wat ik wil maken"). Drie dobbelstenen met plaatjes rollen: **Wie?** (een persoon of dier),
+**Waar?** (een plek) en **Wat gebeurt er?** (een draak, een ufo, de bal is weg…). Daaruit komt één zin, die
+wordt voorgelezen. Met het slotje houd je een dobbelsteen vast; **Nog een keer** gooit de rest opnieuw.
+**Maak deze strip!** maakt een nieuwe strip met 4 vakken, de plek in elk vak, het poppetje erin, wat er gebeurt
+in vak 2, en vertellerwolkjes als steun ("Op een dag…", "Opeens…", "Toen…", "En zo…").
+
+Alles staat in de app zelf (geen internet, geen AI): de lijsten in `apps/strip/public/idee.js`, de zinnen in
+`apps/strip/locales/nl.json` onder `strip.idee` (`plek.<achtergrond>`, `gebeurt.<ding>`, `ding.<ding>`). Een id
+die (nog) niet getekend is wordt overgeslagen. Per seizoen krijgen een paar dingen en plekken meer kans
+(`SEIZOEN`). Iets toevoegen: zet het id in `WIE`, `WAAR` of `WAT` en schrijf de zin erbij in `nl.json`.
+
+![De idee-knop](../img/stripmaker-idee.png)
 
 ### Op een telefoon
 
-Op een smal scherm (tot 700 pixels breed) staan de tabbladen in een **paneel onderaan** en krijgt de strip de
-hele breedte. Tik op het streepje boven de tabbladen om het paneel weg te schuiven, en op een tabblad om het
+Op een smal scherm (tot 700 pixels breed) staat alles in een **paneel onderaan** en krijgt de strip de
+hele breedte. Bovenaan het paneel staat de rij knoppen (Plek, Mensen…); bij Aanpassen staat daar het kopje met
+Klaar en de groepen. Tik op het streepje bovenaan om het paneel weg te schuiven, en op een knop om het
 terug te halen. Opslaan, Plaatje, Printen, Mailen, de naam van de maker en Nieuw blad/Blad weg zitten onder
 **⋯**; Ongedaan maken en Opnieuw staan in de balk onder de strip. Een telefoon dwars (een laag scherm) houdt
 de zijbalk rechts, maar smaller.
@@ -45,7 +90,7 @@ de zijbalk rechts, maar smaller.
 - **Tik** op iets in het paneel en het staat in het gekozen vakje; daarna kun je het met een vinger schuiven.
 - **Knijpen** met twee vingers zoomt in en uit; met één vinger op een leeg stuk schuif je de strip heen en weer.
   De pagina zelf schuift niet mee.
-- Rijen met knoppen (bovenaan bij een gekozen ding, de tabbladen, de thema's) schuiven opzij.
+- Rijen met knoppen (de onderwerpen, de groepen, de thema's) schuiven opzij.
 - Tablet en laptop zien er hetzelfde uit als eerst (op een tablet werkt knijpen ook).
 
 ![De Stripmaker op een telefoon](../img/stripmaker-telefoon.png)
@@ -131,7 +176,7 @@ thema: { id: 'pasen', n: 'Pasen', e: '🐣', seizoen: { pasen: [-14, 1] } },
 ### Een houding met een ding toevoegen
 
 Iets vasthouden (drumstokken, een gitaar, een microfoon) is geen aparte keuze bij een persoon: de **houding**
-neemt het ding mee. Een kind kiest bij een persoon 🎨 Aanpassen > Houding > Drummen, en de stokken zitten in
+neemt het ding mee. Een kind tikt op een persoon en kiest bij de groep Houding > Drummen, en de stokken zitten in
 de handen. Zo blijft de keuzelijst kort en is een nieuwe houding met een ding gewoon een stukje data in een
 pakket (zie `houdingen` in [`muziek.js`](../../apps/strip/public/pakketten/muziek.js)):
 
@@ -156,8 +201,8 @@ klank: { 'houding:drummen': 'drumroffel' },   // optioneel: welk geluid erbij pa
 ### Zitplaatsen in een voertuig
 
 In de auto, de bus, de raket, het vliegtuig, de zeilboot en op het skateboard kan iemand zitten (of staan).
-Kies het voertuig en dan bij 🎨 Aanpassen **Wie rijdt er?**, **Wie zit erin?** enzovoort: niemand, of een van
-de personen. Die rijdt dan mee: groter maken, draaien en spiegelen gaat vanzelf mee, ook in Bekijken, het
+Tik op het voertuig en kies de groep **Wie rijdt er?**, **Wie zit erin?** enzovoort: niemand, of een van
+de personen (als gezichtje). Of sleep een poppetje op het voertuig: dan stapt het in. Die rijdt dan mee: groter maken, draaien en spiegelen gaat vanzelf mee, ook in Bekijken, het
 plaatje en het filmpje.
 
 Het is gewone data in `art.js` (`ZIT`), net als een houding met een ding:
@@ -176,7 +221,7 @@ boot: [{ k: 'zit1', n: 'Wie vaart er?', x: 40, y: 92, s: 0.42, achter: true }],
 
 ### Vakjes breder of smaller
 
-Soms is er in een vakje meer ruimte nodig. Bij **Vakken** staat bovenaan het gekozen vakje:
+Soms is er in een vakje meer ruimte nodig. Bij **▦ Blad** staat bovenaan het gekozen vakje:
 
 - **↔ Breder**: het vakje neemt het vakje ernaast erbij (rechts, of links als het het laatste van de rij is).
   Alles uit het buurvakje (spullen, wolkjes, tekeningen) komt mee en blijft op zijn plek; de achtergrond van
@@ -207,7 +252,7 @@ Hoe een optie werkt in de code: [ARCHITECTUUR.md](../ARCHITECTUUR.md) (het gegev
 ### Letters van een strip
 
 Elke strip onthoudt zijn eigen letters (`strip.font`). Een nieuwe strip krijgt de letter die het kind
-gekozen heeft (🔤 op het startscherm); bij **Vakken** of **Tekst** kies je een andere voor deze strip. Zo
+gekozen heeft (🔤 op het startscherm); bij **▦ Blad** kies je een andere voor deze strip. Zo
 ziet een geprinte of gemailde strip er altijd uit zoals hij gemaakt is. Strips van vóór de lettertypes
 (zonder `font`) krijgen de **Stripletter** (Comic Neue), die het meest lijkt op hoe ze eruitzagen; het
 kind kan ze zelf omzetten. Tekst in wolkjes past zich vanzelf aan de letter aan.

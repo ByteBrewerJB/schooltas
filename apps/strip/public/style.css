@@ -47,12 +47,13 @@ a.tb { text-decoration: none; }
 .card .acts button:hover { background: #dcd4ff; }
 .card.new { align-items: center; justify-content: center; background: var(--geel); min-height: 300px; font-family: var(--comic); font-size: 26px; font-weight: bold; gap: 8px; box-shadow: 0 4px 0 #e0b400; }
 .card.new .plus { font-size: 80px; line-height: 1; }
+.card.new.idee { background: #fff3b0; box-shadow: 0 4px 0 #f0d264; text-align: center; padding: 10px; }
 
 /* ---- werkgebied ---- */
 .workarea { flex: 1; display: flex; min-height: 0; }
-.stagewrap { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.stagewrap { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
 .selbar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: #fff; border-bottom: 2px solid #e6e1fb; min-height: 60px; flex-wrap: wrap; }
-.selbar .hint { color: #6b6585; font-size: 16px; padding: 0 6px; }
+.selbar .hint { color: #6b6585; font-size: 16px; padding: 0 6px; flex: 1; min-width: 0; }
 .sb { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; border: 0; background: var(--paars-l); border-radius: 12px; padding: 4px 10px; min-width: 58px; min-height: 48px; font-size: 20px; line-height: 1.1; }
 .sb small { font-size: 11px; font-weight: 700; color: #5a5274; }
 .sb:hover { background: #dcd4ff; }
@@ -216,6 +217,73 @@ input, textarea { user-select: text; -webkit-user-select: text; }
 .tabbody h3 small { font-weight: 400; opacity: .7; font-size: 14px; }
 .bibgrid .pal span { hyphens: auto; font-size: 12px; max-width: 100%; }
 
+/* ---- zijbalk: rij met onderwerpen (Toevoegen) en Aanpassen in groepen ---- */
+body:not(.tel) .side { width: 450px; display: grid; grid-template-columns: 84px 1fr; grid-template-rows: minmax(0, 1fr); }
+body:not(.tel) .tabs { grid-column: 1; display: flex; flex-direction: column; gap: 4px; padding: 6px 5px; border-bottom: 0; border-right: 2px solid #e6e1fb; background: #f3f0ff; overflow-y: auto; scrollbar-width: none; }
+body:not(.tel) .tab { min-height: 58px; font-size: 28px; flex: none; justify-content: center; }
+body:not(.tel) .tab.idee { margin-top: auto; }
+body:not(.tel) .tabbody { grid-column: 2; min-height: 0; }
+.tab small { font-size: 12.5px; }
+.tab.idee { background: var(--geel); }
+.tab.idee small { color: var(--ink); }
+.vraag { display: flex; align-items: center; gap: 8px; }
+.zeg { border: 0; background: var(--paars-l); border-radius: 50%; width: 38px; height: 38px; min-width: 38px; font-size: 18px; padding: 0; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+.zeg:hover { background: #dcd4ff; }
+.zeg.groot { width: 48px; height: 48px; font-size: 22px; background: #fff; }
+.kopje { display: flex; align-items: center; gap: 6px; }
+.kopje b { font-size: 22px; }
+.zegt { outline: 4px solid var(--geel) !important; outline-offset: 1px; }
+.side, #zweef, .ideebox { -webkit-touch-callout: none; }
+/* Aanpassen: kopje met het ding, Klaar en de groepen blijven bovenaan staan */
+.side.bewerk .tabbody { padding-top: 0; }
+.bewerkkop { position: sticky; top: 0; z-index: 2; background: #fff; margin: 0 -14px 10px; border-bottom: 2px solid #eee; }
+.kop { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--paars-l); }
+.kopplaatje { width: 64px; height: 72px; min-width: 64px; background: #fff; border-radius: 14px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.kopplaatje svg, .kopplaatje img { width: 58px; height: 66px; object-fit: contain; }
+.kopletter { font-family: var(--strip-letter, var(--comic)); font-size: 30px; }
+.kopnaam { flex: 1; min-width: 0; font-family: var(--comic); font-weight: 700; font-size: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.klaar { border: 0; background: var(--groen); color: #fff; border-radius: 16px; font: 700 18px var(--comic); padding: 8px 14px; min-height: 52px; white-space: nowrap; cursor: pointer; box-shadow: 0 3px 0 #1f9e55; }
+.groepen { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; }
+.groep { flex: 1 1 60px; max-width: 110px; border: 3px solid transparent; background: #f5f3fd; border-radius: 14px; min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 2px; cursor: pointer; font-weight: 700; font-size: 12.5px; line-height: 1.1; color: #4a4363; }
+.groep b { font-size: 28px; line-height: 1.1; display: flex; align-items: center; justify-content: center; height: 36px; }
+.groep b svg { width: 38px; height: 36px; }
+.groep:hover { border-color: #cfc5ff; }
+.groep.sel { border-color: var(--paars); background: #fff; box-shadow: 0 3px 0 var(--paars); }
+.groep span { text-align: center; }
+.tabbody > .groepen { margin: -4px -6px 6px; padding: 4px 0 8px; border-bottom: 2px solid #eee; }
+.grid.groot { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+.grid.groot .pal svg { height: 104px; }
+.side .sw { width: 44px; height: 44px; }
+.side .chip { min-height: 44px; font-size: 15px; }
+.side .pal span { font-size: 13.5px; }
+/* zwevend balkje bij het gekozen ding */
+.zweef { position: absolute; z-index: 20; background: #fff; border-radius: 30px; padding: 6px; box-shadow: 0 4px 18px rgba(60,40,140,.3); display: flex; flex-direction: column; gap: 6px; }
+.zweef.hidden { display: none; }
+.zrij, .zmenu { display: flex; gap: 6px; align-items: center; }
+.zmenu { border-top: 2px solid #eee; padding-top: 6px; flex-wrap: wrap; max-width: 330px; }
+.zb { width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--paars-l); font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
+.zb:hover { background: #dcd4ff; }
+.zb.red { background: #ffe0e3; }
+.zb.on { background: var(--geel); }
+.zop { display: flex; align-items: center; gap: 6px; font-size: 22px; padding: 0 6px; }
+.zop input { width: 120px; }
+/* idee-venster */
+.modal-box.ideebox { max-width: 860px; width: calc(100vw - 32px); position: relative; padding: 20px 24px; }
+.ideebox h2 { font-family: var(--comic); margin: 0 0 8px; font-size: 28px; }
+.idee-dobbels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 10px 0 14px; }
+.idee-dob { position: relative; background: #f6f3ff; border: 3px solid #e6e1fb; border-radius: 20px; padding: 8px; text-align: center; cursor: pointer; }
+.idee-dob:hover { border-color: var(--paars); }
+.idee-dob .lbl { font-weight: 700; color: #6b6585; font-size: 15px; padding-right: 36px; text-align: left; min-height: 36px; }
+.idee-dob svg { width: 100%; height: 140px; display: block; }
+.idee-dob .w { font-family: var(--comic); font-weight: 700; font-size: 21px; }
+.idee-dob .slot { position: absolute; top: 6px; right: 6px; width: 40px; height: 40px; border-radius: 50%; border: 2px solid #ddd7f5; background: #fff; font-size: 18px; cursor: pointer; padding: 0; }
+.idee-dob .slot.aan { background: var(--geel); border-color: #e0b400; }
+.idee-zin { display: block; width: 100%; text-align: left; border: 0; background: #fff6b3; border-radius: 16px; padding: 12px 16px; font: 700 22px var(--comic); color: var(--ink); cursor: pointer; }
+.idee-knoppen { display: flex; gap: 12px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+.idee-knoppen .tb { font-size: 20px; padding: 12px 20px; min-height: 56px; border-radius: 16px; }
+.idee-nog { background: var(--paars-l); color: var(--ink); }
+@media (max-width: 1100px) { body:not(.tel) .side { width: 400px; grid-template-columns: 76px 1fr; } }
+
 /* ---- telefoon ----
    app.js zet op <body> de klasse "tel" (telefoon), plus "tel-staand" (smal, tot 700px breed: knoppen als
    paneel onderaan) of "tel-liggend" (telefoon dwars, laag scherm: smalle zijbalk). Tablet en laptop
@@ -251,7 +319,24 @@ input, textarea { user-select: text; -webkit-user-select: text; }
 .tel .themas { display: flex; overflow-x: auto; scrollbar-width: none; gap: 6px; margin: 2px -2px 8px; padding: 0 2px 2px; }
 .tel .themas .thema { flex: 0 0 70px; min-height: 56px; }
 .tel .tabs { display: flex; overflow-x: auto; scrollbar-width: none; gap: 2px; padding: 4px 6px; }
-.tel .tab { flex: 0 0 auto; min-width: 62px; min-height: 52px; justify-content: center; }
+.tel .tab { flex: 0 0 auto; min-width: 56px; min-height: 52px; justify-content: center; font-size: 24px; padding: 4px 2px; }
+.tel .side.bewerk .tabs { display: none; }
+.tel .bewerkkop { margin: 0 -12px 8px; }
+.tel .kop { padding: 6px 10px; }
+.tel .kopplaatje { width: 48px; height: 54px; min-width: 48px; }
+.tel .kopplaatje svg { width: 44px; height: 50px; }
+.tel .groepen { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 6px 8px; }
+.tel .groep { flex: 1 0 58px; min-height: 58px; }
+.tel .grid.groot { grid-template-columns: repeat(3, 1fr); }
+.tel .grid.groot .pal svg { height: 92px; }
+.tel .idee-dobbels { gap: 6px; }
+.tel .idee-dob svg { height: 86px; }
+.tel .idee-dob .w { font-size: 16px; }
+.tel .idee-dob .lbl { font-size: 13px; padding-right: 30px; min-height: 34px; }
+.tel .idee-dob .slot { width: 32px; height: 32px; font-size: 15px; top: 4px; right: 4px; }
+.tel .idee-zin { font-size: 18px; }
+.tel .modal-box.ideebox { padding: 14px; }
+.tel .ideebox h2 { font-size: 22px; padding-right: 40px; }
 .tel .tabbody { padding: 10px 12px 24px; }
 .tel .chip { min-height: 44px; }
 .tel .sw { width: 44px; height: 44px; }
@@ -261,7 +346,7 @@ input, textarea { user-select: text; -webkit-user-select: text; }
 /* telefoon rechtop: knoppen als paneel onderaan */
 .tel-staand .workarea { flex-direction: column; }
 .tel-staand .stagewrap, .tel-staand .stage-scroll { min-height: 0; }
-.tel-staand .side { width: auto; height: 40%; flex: none; border-left: 0; border-top: 2px solid #e6e1fb; box-shadow: 0 -4px 16px rgba(40,20,120,.12); border-radius: 18px 18px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+.tel-staand .side { width: auto; height: 44%; flex: none; border-left: 0; border-top: 2px solid #e6e1fb; box-shadow: 0 -4px 16px rgba(40,20,120,.12); border-radius: 18px 18px 0 0; padding-bottom: env(safe-area-inset-bottom); }
 .tel-staand .sheetgreep { display: flex; align-items: center; justify-content: center; border: 0; background: none; height: 22px; min-height: 22px; padding: 0; margin-bottom: -4px; width: 100%; }
 .tel-staand .sheetgreep::before { content: ''; position: absolute; left: 0; right: 0; height: 44px; } /* groter tikvlak */
 .tel-staand .sheetgreep { position: relative; }

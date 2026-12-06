@@ -156,9 +156,15 @@ async function main() {
     const stripId = await b.js(DEMO_STRIP);
     await wacht(800);
     await b.foto('stripmaker-editor');
-    await b.js(`const it = curPage().panels[1].items.find(i => i.kind === 'ufo'); sel = { pi: 1, id: it.id }; activePanel = 1; render(); showTab('aanpassen');
-      await new Promise(r => setTimeout(r, 200)); const h = [...document.querySelectorAll('#tabBody h3, .tabbody h3')].find(x => x.textContent === 'Straal'); if (h) h.scrollIntoView({ block: 'start' });`);
+    await b.js(`const it = curPage().panels[1].items.find(i => i.kind === 'ufo'); selectItem(1, it.id);
+      await new Promise(r => setTimeout(r, 200)); document.querySelector('[data-groep="o:ufo|straal"]').click(); await new Promise(r => setTimeout(r, 200));`);
     await b.foto('stripmaker-opties');
+    await b.js(`const it = curPage().panels[0].items.find(i => i.type === 'person'); selectItem(0, it.id);
+      await new Promise(r => setTimeout(r, 200)); document.querySelector('[data-groep="person|kleren"]').click(); await new Promise(r => setTimeout(r, 200));`);
+    await b.foto('stripmaker-aanpassen');
+    await b.js(`selectItem(0, null); Idee.open(); await new Promise(r => setTimeout(r, 400));`);
+    await b.foto('stripmaker-idee');
+    await b.js(`Idee.dicht();`);
     await b.js(`sel = null; render(); showTab('spullen'); document.querySelector('[data-thema="muziek"]').click(); await new Promise(r => setTimeout(r, 300));`);
     await b.foto('stripmaker-bibliotheek');
     await b.js(`sel = null; render(); openViewer('blad'); await new Promise(r => setTimeout(r, 400)); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' })); await new Promise(r => setTimeout(r, 900)); if (window.MUSIC) MUSIC.stop();`);
@@ -171,7 +177,7 @@ async function main() {
     await b.stuur('Emulation.setDeviceMetricsOverride', { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
     await b.stuur('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     await b.ga(BASIS + '/strip/?telefoon#strip=' + stripId);
-    await b.js(`const it = curPage().panels[0].items.find(i => i.type === 'animal'); selectItem(0, it.id); showTab('dieren'); await new Promise(r => setTimeout(r, 300));`);
+    await b.js(`const it = curPage().panels[0].items.find(i => i.type === 'animal'); selectItem(0, it.id); await new Promise(r => setTimeout(r, 300));`);
     await b.foto('stripmaker-telefoon');
     await b.js(`dirty = false;`);
     await b.stuur('Emulation.setTouchEmulationEnabled', { enabled: false, maxTouchPoints: 1 });

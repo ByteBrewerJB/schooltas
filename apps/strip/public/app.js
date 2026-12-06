@@ -27,7 +27,6 @@ const DRAWCOLORS = [OL, '#ffffff', '#e74c3c', '#ff8c42', '#f4c542', '#7ed957', '
 let strip = null, pageIdx = 0, sel = null, activePanel = 0, zoom = 1, zoomFit = true, tab = 'personen', tool = 'select';
 let drawOpts = { color: OL, width: 6 }, drawing = null, drag = null, clipboard = null;
 let past = [], future = [], dirty = false, saveTimer = null, lastThumb = 0, saving = false;
-let personTarget = null; // geselecteerd poppetje voor 'aanpassen'
 
 /* ================= hulpjes ================= */
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -306,7 +305,7 @@ function renderNow() {
   if (zoomFit) fitZoom();
   $('#stage').innerHTML = pageSVG(pageIdx, { editor: true, scale: zoom });
   $('#stage').classList.toggle('draw', tool === 'draw');
-  renderSelbar(); renderPagebar();
+  renderSelbar(); renderPagebar(); renderZweef();
 }
 function fitZoom() {
   const [W, H] = pageSize(), box = $('#stageScroll');
@@ -319,26 +318,23 @@ function renderPagebar() {
   $('#pgPrev').disabled = pageIdx === 0; $('#pgNext').disabled = pageIdx >= strip.pages.length - 1; $('#pgDel').disabled = strip.pages.length < 2;
 }
 function renderSelbar() {
-  const bar = $('#selbar'), it = selItem();
+  const bar = $('#selbar'), it = selItem(), tel = document.body.classList.contains('tel-staand');
   if (tool === 'draw') { bar.innerHTML = `<span class="hint">${esc(tr('strip.balk.tekenen'))}</span><span class="spacer"></span><button class="sb on" data-act="stopdraw">✔️<small>${esc(tr('strip.balk.klaar'))}</small></button>`; return; }
-  if (!it) { bar.innerHTML = `<span class="hint">${tr(document.body.classList.contains('tel-staand') ? 'strip.balk.uitlegTel' : 'strip.balk.uitleg')}</span>`; return; }
-  const b = (act, ic, sl, cls = '') => { const label = esc(tr('strip.balk.' + sl)); return `<button class="sb ${cls}" data-act="${act}" title="${label}">${ic}<small>${label}</small></button>`; };
-  bar.innerHTML = b('del', '🗑️', 'weg', 'red') + b('dup', '📄', 'kopie') + (it.type === 'text' ? '' : b('flip', '↔️', 'spiegel')) + b('rotl', '↺', 'draai') + b('rotr', '↻', 'draai')
-    + b('front', '⬆️', 'naarVoren') + b('back', '⬇️', 'naarAchter') + b('bigger', '➕', 'groter') + b('smaller', '➖', 'kleiner')
-    + (it.rot ? b('straight', '📐', 'recht') : '') + `<span class="spacer"></span>` + b('desel', '✔️', 'klaar');
+  const uitleg = tr(it ? (tel ? 'strip.balk.gekozenTel' : 'strip.balk.gekozen') : (tel ? 'strip.balk.uitlegTel' : 'strip.balk.uitleg'), { naam: it ? dingNaam(it) : '' });
+  bar.innerHTML = `<span class="hint">${uitleg}</span><button class="zeg" data-zeg="${esc(uitleg)}" title="${esc(tr('strip.voorlezen'))}">🔊</button>`;
 }
 
 /* ================= acties ================= */
-function selectItem(pi, id) { sel = id ? { pi, id } : null; if (id) activePanel = pi; render(); if (id) showTab('aanpassen'); else if (tab === 'aanpassen') showTab(lastTab || 'personen'); }
-let lastTab = 'personen';
+function selectItem(pi, id) { const ander = (sel && sel.id) !== id; sel = id ? { pi, id } : null; if (ander) zweefMenu = null; if (id) activePanel = pi; render(); renderSide(); if (id && ander) requestAnimationFrame(inBeeld); }
 function doAct(act) {
   if (act === 'stopdraw') { tool = 'select'; render(); renderSide(); return; }
   if (act === 'desel') { selectItem(0, null); return; }
+  if (act === 'laag' || act === 'meer') { zweefMenu = zweefMenu === act ? null : act; renderZweef(); return; }
   const it = selItem(); if (!it) return;
   const items = curPage().panels[sel.pi].items;
   snapshot();
   switch (act) {
-    case 'del': items.splice(items.indexOf(it), 1); sel = null; showTab(lastTab || 'personen'); break;
+    case 'del': items.splice(items.indexOf(it), 1); sel = null; zweefMenu = null; break;
     case 'dup': { const c = clone(it); c.id = uid(); c.x += 24; c.y += 24; items.push(c); sel = { pi: sel.pi, id: c.id }; break; }
     case 'flip': if (it.type === 'bubble') { if (it.tail) it.tail.x = -it.tail.x; } else it.flip = !it.flip; break;
     case 'rotl': it.rot = ((it.rot || 0) - 15) % 360; break;
@@ -350,6 +346,87 @@ function doAct(act) {
   }
   render(); markDirty(); if (act === 'del' || act === 'dup') renderSide();
 }
+/* ---- zwevend balkje bij het gekozen ding ----
+   Alleen de vijf knoppen die je echt nodig hebt: Weg, Kopie, Spiegel, Laag (naar voren / naar achter) en ⋯
+   (draaien, recht, groter, kleiner, doorzichtig). Groter maken en draaien kan ook met de bolletjes. */
+let zweefMenu = null; // null | 'laag' | 'meer'
+function renderZweef() {
+  const z = $('#zweef'), it = selItem();
+  if (!it || tool === 'draw' || (drag && drag.moved)) { z.classList.add('hidden'); return; }
+  const el = $(`#stage .item[data-id="${it.id}"]`); if (!el) { z.classList.add('hidden'); return; }
+  const b = (act, ic, sl, cls = '') => { const n = tr('strip.balk.' + sl); return `<button class="zb ${cls}" data-act="${act}" title="${esc(n)}" data-zeg="${esc(n)}">${ic}</button>`; };
+  let h = `<div class="zrij">` + b('del', '🗑️', 'weg', 'red') + b('dup', '📄', 'kopie') + (it.type === 'text' ? '' : b('flip', '↔️', 'spiegel'))
+    + b('laag', '🥞', 'laag', zweefMenu === 'laag' ? 'on' : '') + b('meer', '⋯', 'meer', zweefMenu === 'meer' ? 'on' : '') + `</div>`;
+  if (zweefMenu === 'laag') h += `<div class="zmenu">${b('front', '⬆️', 'naarVoren')}${b('back', '⬇️', 'naarAchter')}</div>`;
+  if (zweefMenu === 'meer') h += `<div class="zmenu">${b('rotl', '↺', 'draaiLinks')}${b('rotr', '↻', 'draaiRechts')}${it.rot ? b('straight', '📐', 'recht') : ''}${b('smaller', '➖', 'kleiner')}${b('bigger', '➕', 'groter')}`
+    + `<label class="zop" title="${esc(tr('strip.aanpassen.doorzichtig'))}" data-zeg="${esc(tr('strip.aanpassen.doorzichtig'))}">👻<input type="range" min="20" max="100" value="${Math.round((it.op != null ? it.op : 1) * 100)}" data-op="1"></label></div>`;
+  if (z.innerHTML !== h) z.innerHTML = h;
+  z.classList.remove('hidden');
+  plaatsZweef();
+}
+function plaatsZweef() {
+  const z = $('#zweef'), it = selItem(); if (!it || z.classList.contains('hidden')) return;
+  const el = $(`#stage .item[data-id="${it.id}"]`); if (!el) return;
+  const r = el.getBoundingClientRect(), w = $('.stagewrap').getBoundingClientRect(), sc = $('#stageScroll').getBoundingClientRect();
+  const zw = z.offsetWidth, zh = z.offsetHeight;
+  let x = r.left + r.width / 2 - zw / 2 - w.left; x = clamp(x, 6, w.width - zw - 6);
+  let y = r.top - zh - 26 - w.top; // boven het ding (en boven het draai-bolletje)
+  if (y < sc.top - w.top + 4) y = r.bottom + 14 - w.top; // geen plek: eronder
+  y = clamp(y, sc.top - w.top + 4, sc.bottom - w.top - zh - 4);
+  z.style.left = x + 'px'; z.style.top = y + 'px';
+}
+// Het gekozen ding in beeld schuiven (bijvoorbeeld in vak 3, onder de rand).
+function inBeeld() {
+  const it = selItem(); if (!it) return;
+  const el = $(`#stage .item[data-id="${it.id}"]`), sc = $('#stageScroll'); if (!el) return;
+  const r = el.getBoundingClientRect(), b = sc.getBoundingClientRect();
+  if (r.bottom > b.bottom - 20 || r.top < b.top + 20) sc.scrollBy({ top: r.top - b.top - (b.height - Math.min(r.height, b.height * 0.6)) / 2, behavior: 'smooth' });
+}
+
+/* ---- voorlezen ----
+   Houd een knop even vast (of tik op 🔊): dan zegt de computer wat het is. Zo kan een kind dat nog leert
+   lezen alles zelf vinden. Met de spraak van de browser, in de taal van de app. */
+const spraak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+if (spraak) speechSynthesis.getVoices(); // Chrome laadt de stemmen pas na de eerste vraag
+function zeg(tekst) {
+  if (!spraak || !tekst) return;
+  const t = String(tekst).replace(/<[^>]*>/g, ' ').replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}…]/gu, ' ').replace(/\s+/g, ' ').trim(); if (!t) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t), taal = (window.I18N && I18N.bcp47) || 'nl-NL', kort = taal.toLowerCase().split(/[-_]/)[0];
+  const vs = speechSynthesis.getVoices(), v = vs.find(x => x.lang.toLowerCase().replace('_', '-') === taal.toLowerCase()) || vs.find(x => x.lang.toLowerCase().split(/[-_]/)[0] === kort);
+  u.lang = taal; if (v) u.voice = v; u.rate = 0.9; u.pitch = 1.05;
+  speechSynthesis.speak(u);
+}
+const ZEG_DOEL = '[data-zeg], .tab, .groep, .pal, .thema, .sfxbtn, .sb, .zb, .chip';
+let lang = null, langGedrukt = false;
+function langDrukStart(e) {
+  if (e.button > 0) return;
+  const el = e.target.closest(ZEG_DOEL); if (!el || el.closest('textarea, input')) return;
+  clearTimeout(lang && lang.t);
+  lang = { x: e.clientX, y: e.clientY, t: setTimeout(() => {
+    const tekst = el.dataset.zeg || el.title || el.innerText; if (!tekst) return;
+    langGedrukt = true; palDrag = null; $('#ghost').classList.add('hidden'); el.classList.add('zegt'); setTimeout(() => el.classList.remove('zegt'), 700);
+    zeg(tekst);
+  }, 550) };
+}
+function langDrukStop(e) { if (!lang) return; if (e.type !== 'pointermove' || Math.hypot(e.clientX - lang.x, e.clientY - lang.y) > 10) { clearTimeout(lang.t); lang = null; } }
+
+/* ---- instappen: sleep een poppetje op een voertuig ---- */
+function stapIn(it, pi) {
+  if (it.type !== 'person' || !it.preset) return false;
+  const items = curPage().panels[pi].items;
+  const v = items.slice().reverse().find(o => o !== it && o.type === 'object' && (ART.OBJ_MAP[o.kind] || {}).zit
+    && Math.abs(it.x - o.x) < o.w / 2 && Math.abs(it.y - o.y) < o.h / 2);
+  if (!v) return false;
+  const plekken = ART.OBJ_MAP[v.kind].zit, opt = v.opt || {};
+  const plek = plekken.find(k => !opt[k] || opt[k] === 'niemand') || plekken[0];
+  v.opt = Object.assign({}, opt, { [plek]: it.preset });
+  items.splice(items.indexOf(it), 1);
+  sel = { pi, id: v.id }; groepKeuze['o:' + v.kind] = plek;
+  toast(tr('strip.aanpassen.stapIn', { wie: dingNaam(it) }));
+  return true;
+}
+
 function addItem(it, pi = activePanel, pos) {
   const page = curPage(), rects = layoutRects(page); if (pi >= rects.length) pi = 0;
   const r = rects[pi]; snapshot(); syncPanels(page);
@@ -359,7 +436,7 @@ function addItem(it, pi = activePanel, pos) {
   it.y = pos ? pos.y : (it.y != null ? it.y : r.h / 2);
   page.panels[pi].items.push(it);
   sel = { pi, id: it.id }; activePanel = pi; tool = 'select';
-  render(); showTab('aanpassen'); markDirty();
+  zweefMenu = null; render(); renderSide(); markDirty();
   return it;
 }
 function sizeFor(kind, r, extra) {
@@ -410,7 +487,7 @@ function onDown(e) {
   }
   const svg = stageEl().querySelector('svg.page'); if (!svg) return;
   const badge = e.target.closest && e.target.closest('[data-sfxbadge]');
-  if (badge) { e.preventDefault(); activePanel = +badge.dataset.sfxbadge; sel = null; render(); showTab('geluid'); SFX.playList(SFX.soundsFor(curPage().panels[activePanel]), 0.05); return; }
+  if (badge) { e.preventDefault(); activePanel = +badge.dataset.sfxbadge; sel = null; render(); groepKeuze.geluid = 'geluidjes'; showTab('geluid'); SFX.playList(SFX.soundsFor(curPage().panels[activePanel]), 0.05); return; }
   const pt = toPage(e), rects = layoutRects(curPage());
   const rand = e.target.closest && e.target.closest('[data-rand]');
   if (rand && tool === 'select') { e.preventDefault(); startRand(rand, pt); stageEl().setPointerCapture(e.pointerId); return; }
@@ -438,7 +515,7 @@ function onDown(e) {
 }
 function kiesPlek(pt) {
   const pi = panelAt(pt);
-  if (pi >= 0) { activePanel = pi; sel = null; render(); if (tab === 'aanpassen') showTab(lastTab); else renderSide(); }
+  if (pi >= 0) { activePanel = pi; sel = null; render(); renderSide(); }
   else if (sel) selectItem(0, null);
 }
 function startDrag(mode, e, pt) {
@@ -508,74 +585,112 @@ function onUp(e) {
       curPage().panels[pi].items.push(dd.it); sel = { pi, id: dd.it.id }; activePanel = pi;
     }
   }
-  if (dd.moved) { markDirty(); render(); if (tab === 'aanpassen' && (dd.it.type === 'bubble' || dd.it.type === 'text')) {/* tekstvak laten staan */ } }
+  if (dd.moved && dd.mode === 'move' && stapIn(dd.it, sel.pi)) { markDirty(); render(); renderSide(); return; }
+  if (dd.moved) { markDirty(); render(); }
 }
 
-/* ================= zijbalk ================= */
-const TABS = [['vakken', '▦'], ['achtergrond', '🏞️'], ['personen', '🧒'], ['dieren', '🐶'], ['spullen', '🌳'],
-  ['wolkjes', '💬'], ['tekst', '🔤'], ['tekenen', '✏️'], ['plaatjes', '📷'], ['muziek', '🎵'], ['geluid', '🔊'], ['aanpassen', '🎨']].map(([id, ic]) => [id, ic, tr('strip.tab.' + id)]);
+/* ================= zijbalk =================
+   Twee standen. Niets gekozen = Toevoegen: links (op de telefoon bovenaan) een rij grote knoppen met een plaatje,
+   rechts wat je in het gekozen vak kunt zetten. Iets gekozen = Aanpassen: bovenaan het ding zelf met 🔊 en Klaar,
+   daaronder groepen (Houding, Gezicht, Kleren...) waarvan je er één tegelijk ziet. Elke soort heeft dezelfde volgorde. */
+const TABS = [['achtergrond', '🏞️'], ['personen', '🧒'], ['dieren', '🐶'], ['spullen', '🌳'], ['praten', '💬'], ['tekenen', '✏️'],
+  ['plaatjes', '📷'], ['geluid', '🔊'], ['blad', '▦']].map(([id, ic]) => [id, ic, tr('strip.tab.' + id)]);
+const OUDE_TABS = { vakken: 'blad', wolkjes: 'praten', tekst: 'praten', muziek: 'geluid', aanpassen: 'personen' };
+const bewerken = () => !!selItem() && tool !== 'draw';
 function renderTabs() {
-  $('#tabs').innerHTML = TABS.map(([id, ic, n]) => `<button class="tab ${tab === id ? 'active' : ''} ${id === 'aanpassen' && sel && tab !== id ? 'attn' : ''}" data-tab="${id}">${ic}<small>${esc(n)}</small></button>`).join('');
+  const b = bewerken();
+  $('#tabs').innerHTML = TABS.map(([id, ic, n]) => `<button class="tab ${!b && tab === id ? 'active' : ''}" data-tab="${id}" data-zeg="${esc(n)}">${ic}<small>${esc(n)}</small></button>`).join('')
+    + `<button class="tab idee" data-idee="1" data-zeg="${esc(tr('strip.idee.knop'))}">💡<small>${esc(tr('strip.idee.knop'))}</small></button>`;
   // op een telefoon schuift de rij met tabbladen: het gekozen tabblad in beeld houden
   if (document.body.classList.contains('tel')) {
     const a = $('#tabs .tab.active'), t = $('#tabs');
     if (a) { const l = a.getBoundingClientRect().left - t.getBoundingClientRect().left + t.scrollLeft; t.scrollLeft = Math.max(0, Math.min(t.scrollLeft, l - 8), l + a.offsetWidth - t.clientWidth + 8); }
   }
 }
-function showTab(t) { if (t !== 'muziek' && window.MUSIC) MUSIC.stop(); if (window.SFX) SFX.stop(); if (t !== 'aanpassen') lastTab = t; tab = t; if (t !== 'tekenen' && tool === 'draw') { tool = 'select'; render(); } renderSide(); }
+// Een knop in de rij: naar Toevoegen, met dat onderwerp (wat gekozen was laat je los).
+function showTab(t) {
+  t = OUDE_TABS[t] || t;
+  if (window.MUSIC && !(t === 'geluid' && groepKeuze.geluid === 'muziek')) MUSIC.stop(); if (window.SFX) SFX.stop();
+  tab = t; if (sel) { sel = null; render(); }
+  if (t !== 'tekenen' && tool === 'draw') { tool = 'select'; render(); }
+  renderSide(); $('#tabBody').scrollTop = 0;
+}
 const mini = (vb, svg) => `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet">${svg}</svg>`;
 const thumbCache = new Map();
 function thumb(key, fn) { if (!thumbCache.has(key)) thumbCache.set(key, fn()); return thumbCache.get(key); }
-function pal(data, inner, label, cls = '') { return `<div class="pal ${cls}" data-add='${esc(JSON.stringify(data))}'>${inner}${label ? `<span>${esc(label)}</span>` : ''}</div>`; }
+function pal(data, inner, label, cls = '') { return `<div class="pal ${cls}" data-add='${esc(JSON.stringify(data))}'${label ? ` data-zeg="${esc(label)}"` : ''}>${inner}${label ? `<span>${esc(label)}</span>` : ''}</div>`; }
 function swatches(list, cur, attr) { return `<div class="swatches">${list.map(c => `<button class="sw ${c === cur ? 'sel' : ''}" style="background:${c}" data-${attr}="${c}" title="${c}"></button>`).join('')}</div>`; }
-function chips(list, cur, attr) { return `<div class="chips">${list.map(([v, n]) => `<button class="chip ${v === cur ? 'sel' : ''}" data-${attr}="${v}">${esc(n)}</button>`).join('')}</div>`; }
+function chips(list, cur, attr) { return `<div class="chips">${list.map(([v, n]) => `<button class="chip ${v === cur ? 'sel' : ''}" data-${attr}="${v}" data-zeg="${esc(n)}">${esc(n)}</button>`).join('')}</div>`; }
+// Een keuze als plaatje met een woord eronder (data = de data-* van de keuze, als [naam, waarde]).
+function keuze([attr, waarde], plaatje, label, aan) { return `<div class="pal ${aan ? 'sel' : ''}" data-${attr}='${esc(waarde)}' data-zeg="${esc(label)}">${plaatje}<span>${esc(label)}</span></div>`; }
+// Een vraag of kopje met een 🔊-knopje erachter.
+function vraag(tekst) { return `<h3 class="vraag">${esc(tekst)}<button class="zeg" data-zeg="${esc(tekst)}" title="${esc(tr('strip.voorlezen'))}">🔊</button></h3>`; }
+function kopje(ic, tekst) { return `<h3 class="kopje"><b>${ic}</b>${esc(tekst)}</h3>`; }
+
+// Groepen: een rij knoppen met een plaatje; je ziet de inhoud van één groep tegelijk.
+// De keuze wordt onthouden per soort ding, zodat het volgende poppetje op dezelfde groep opent.
+const groepKeuze = { praten: 'wolkjes', geluid: 'geluidjes' };
+function groepen(soort, lijst) { // lijst: [{ id, ic, n, html() }]
+  let cur = lijst.find(g => g.id === groepKeuze[soort]); if (!cur) cur = lijst[0];
+  const rij = lijst.length < 2 ? '' : `<div class="groepen">${lijst.map(g => `<button class="groep ${g === cur ? 'sel' : ''}" data-groep="${soort}|${g.id}" data-zeg="${esc(g.n)}"><b>${g.ic}</b><span>${esc(g.n)}</span></button>`).join('')}</div>`;
+  return { rij, inhoud: cur ? cur.html() : '' };
+}
 
 function renderSide() {
   renderTabs();
-  const body = $('#tabBody'); let h = '';
+  const body = $('#tabBody'), b = bewerken();
+  $('.side').classList.toggle('bewerk', b);
+  body.innerHTML = b ? bewerkHTML() : toevoegHTML();
+  if (b) { const ta = body.querySelector('textarea'); if (ta && focusTextNext) { ta.focus(); ta.select(); } }
+  focusTextNext = false;
+}
+let focusTextNext = false;
+
+function toevoegHTML() {
+  let h = '';
   const vakNr = activePanel + 1;
   switch (tab) {
-    case 'vakken': {
+    case 'blad': {
       const [W, H] = pageSize();
       const eigen = curPage().rows || curPage().hs;
       h += `<h3>${esc(tr('strip.vakken.ditVakje', { nr: vakNr }))}</h3><div class="chips"><button class="chip" data-vak="breder">${esc(tr('strip.vakken.knopBreder'))}</button><button class="chip" data-vak="splits">${esc(tr('strip.vakken.knopSplits'))}</button>`
         + (eigen ? `<button class="chip" data-vak="gelijk">${esc(tr('strip.vakken.knopGelijk'))}</button>` : '') + `</div><p class="note">${esc(tr('strip.vakken.uitlegMaat'))}</p>`;
-      h += `<h3>${esc(tr('strip.vakken.hoeveel'))}</h3><div class="grid layout-pick">` + LAYOUTS.map(L => {
-        const rects = layoutRects({ layout: L.id });
-        return `<div class="pal ${curPage().layout === L.id ? 'sel' : ''}" data-layout="${L.id}">${mini(`0 ${HEADER - 20} ${W} ${H - HEADER + 20}`, rects.map(r => `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="#fff" stroke="${OL}" stroke-width="22"/>`).join(''))}<span>${esc(tr('strip.vakken.aantal', { aantal: rects.length }))}</span></div>`;
+      h += vraag(tr('strip.vakken.hoeveel')) + `<div class="grid layout-pick">` + LAYOUTS.map(L => {
+        const rects = layoutRects({ layout: L.id }), n = tr('strip.vakken.aantal', { aantal: rects.length });
+        return `<div class="pal ${curPage().layout === L.id ? 'sel' : ''}" data-layout="${L.id}" data-zeg="${esc(n)}">${mini(`0 ${HEADER - 20} ${W} ${H - HEADER + 20}`, rects.map(r => `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="#fff" stroke="${OL}" stroke-width="22"/>`).join(''))}<span>${esc(n)}</span></div>`;
       }).join('') + `</div><p class="note">${esc(tr('strip.vakken.geenZorgen'))}</p>`;
       h += `<h3>${esc(tr('strip.vakken.blad'))}</h3>${chips([['staand', tr('strip.vakken.staand')], ['liggend', tr('strip.vakken.liggend')]], strip.orient, 'orient')}`;
       h += letterKeuze();
       break;
     }
     case 'achtergrond': {
-      h += `<h3>${esc(tr('strip.achtergrond.voorVak', { nr: vakNr }))}</h3><p class="note">${esc(tr('strip.achtergrond.uitleg'))}</p><div class="grid big">`
-        + ART.SCENES.map(sc => `<div class="pal" data-bg='${JSON.stringify({ type: 'scene', id: sc.id })}'>${thumb('sc' + sc.id, () => mini('0 0 400 300', ART.scene(sc.id)))}<span>${esc(naam('s', sc.id, sc.n))}</span></div>`).join('') + `</div>`;
+      h += vraag(tr('strip.achtergrond.voorVak', { nr: vakNr })) + `<div class="grid big">`
+        + ART.SCENES.map(sc => { const n = naam('s', sc.id, sc.n); return `<div class="pal" data-bg='${JSON.stringify({ type: 'scene', id: sc.id })}' data-zeg="${esc(n)}">${thumb('sc' + sc.id, () => mini('0 0 400 300', ART.scene(sc.id)))}<span>${esc(n)}</span></div>`; }).join('') + `</div>`;
       h += `<h3>${esc(tr('strip.achtergrond.ofKleur'))}</h3>` + `<div class="swatches">${ART.BGCOLORS.map(c => `<button class="sw" style="background:${c}" data-bg='${JSON.stringify({ type: 'color', color: c })}'></button>`).join('')}</div>`;
       h += `<button class="bigbtn yellow" data-act2="bgimg">${esc(tr('strip.achtergrond.eigenFoto'))}</button><div class="row"><button class="chip" data-act2="bgall">${esc(tr('strip.achtergrond.alleVakjes'))}</button><button class="chip" data-bg='null'>${esc(tr('strip.achtergrond.leeg'))}</button></div>`;
       break;
     }
     case 'personen':
-      h += `<h3>${esc(tr('strip.personen.kies'))}</h3><p class="note">${tr('strip.personen.uitleg')}</p><div class="grid">`
+      h += vraag(tr('strip.personen.kies', { nr: vakNr })) + `<div class="grid">`
         + ART.PEOPLE.map(pp => pal({ type: 'person', preset: pp.id }, thumb('pp' + pp.id, () => { const a = ART.person(pp.p); return mini('0 0 200 320', a.svg); }), naam('p', pp.id, pp.n))).join('') + '</div>';
       break;
     case 'dieren':
-      h += `<h3>${esc(tr('strip.dieren.titel'))}</h3><div class="grid">` + ART.ANIMALS.map(a => pal({ type: 'animal', kind: a.id }, thumb('an' + a.id, () => mini('0 0 200 200', ART.animal(a.id).svg)), naam('a', a.id, a.n))).join('') + '</div>';
+      h += vraag(tr('strip.dieren.titel', { nr: vakNr })) + `<div class="grid">` + ART.ANIMALS.map(a => pal({ type: 'animal', kind: a.id }, thumb('an' + a.id, () => mini('0 0 200 200', ART.animal(a.id).svg)), naam('a', a.id, a.n))).join('') + '</div>';
       break;
     case 'spullen':
       h += bibliotheekHtml();
       break;
-    case 'wolkjes':
-      h += `<h3>${esc(tr('strip.wolkjes.titel'))}</h3><div class="grid">` + BUBBLES.map(([k, n]) => pal({ type: 'bubble', kind: k }, bubbleThumb(k), n)).join('') + '</div>';
-      h += `<h3>${esc(tr('strip.wolkjes.effecten'))}</h3><div class="grid small">` + ART.OBJECTS.filter(o => o.cat === 'effect').map(o => pal({ type: 'object', kind: o.id }, thumb('ob' + o.id, () => mini(`-10 -10 ${o.vb[0] + 20} ${o.vb[1] + 20}`, ART.object(o.id).svg)), naam('o', o.id, o.n))).join('') + '</div>';
+    case 'praten': {
+      const g = groepen('praten', [
+        { id: 'wolkjes', ic: '💬', n: tr('strip.praten.wolkjes'), html: () => vraag(tr('strip.wolkjes.titel')) + `<div class="grid">` + BUBBLES.map(([k, n]) => pal({ type: 'bubble', kind: k }, bubbleThumb(k), n)).join('') + '</div>' },
+        { id: 'tekst', ic: '🔤', n: tr('strip.tab.tekst'), html: () => vraag(tr('strip.tekst.toevoegen')) + `<button class="bigbtn" data-act2="text-gewoon">${esc(tr('strip.tekst.gewoon'))}</button><button class="bigbtn" data-act2="text-vet" style="background:#2b2536">${esc(tr('strip.tekst.dik'))}</button>` },
+        { id: 'knal', ic: '💥', n: tr('strip.praten.knal'), html: () => vraag(tr('strip.tekst.knalwoorden')) + `<div class="grid small">` + POW_WORDS.map((w, i) => pal({ type: 'pow', text: w, color: POW_COLORS[i % POW_COLORS.length] }, thumb('pw' + w, () => mini('-80 -40 160 80', textSvg(w, 150, 70, 40, { bold: true, color: POW_COLORS[i % POW_COLORS.length], stroke: OL, strokeW: 0.2 }))), '')).join('') + '</div>' },
+      ]);
+      h += g.rij + g.inhoud;
       break;
-    case 'tekst':
-      h += letterKeuze();
-      h += `<h3>${esc(tr('strip.tekst.toevoegen'))}</h3><button class="bigbtn" data-act2="text-gewoon">${esc(tr('strip.tekst.gewoon'))}</button><button class="bigbtn" data-act2="text-vet" style="background:#2b2536">${esc(tr('strip.tekst.dik'))}</button>`;
-      h += `<h3>${esc(tr('strip.tekst.knalwoorden'))}</h3><div class="grid small">` + POW_WORDS.map((w, i) => pal({ type: 'pow', text: w, color: POW_COLORS[i % POW_COLORS.length] }, thumb('pw' + w, () => mini('-80 -40 160 80', textSvg(w, 150, 70, 40, { bold: true, color: POW_COLORS[i % POW_COLORS.length], stroke: OL, strokeW: 0.2 }))), '')).join('') + '</div>';
-      break;
+    }
     case 'tekenen':
-      h += `<h3>${esc(tr('strip.tekenen.titel'))}</h3><button class="bigbtn ${tool === 'draw' ? 'yellow' : ''}" data-act2="drawtoggle">${esc(tr(tool === 'draw' ? 'strip.tekenen.klaar' : 'strip.tekenen.begin'))}</button>`;
+      h += vraag(tr('strip.tekenen.titel')) + `<button class="bigbtn ${tool === 'draw' ? 'yellow' : ''}" data-act2="drawtoggle">${esc(tr(tool === 'draw' ? 'strip.tekenen.klaar' : 'strip.tekenen.begin'))}</button>`;
       h += `<p class="note">${esc(tr('strip.tekenen.uitleg'))}</p>`;
       h += `<h3>${esc(tr('strip.kleur'))}</h3>${swatches(DRAWCOLORS, drawOpts.color, 'dcolor')}<h3>${esc(tr('strip.tekenen.dikte'))}</h3>${chips([[3, 'dun'], [6, 'normaal'], [12, 'dik'], [24, 'heelDik']].map(([v, n]) => [String(v), tr('strip.tekenen.' + n)]), String(drawOpts.width), 'dwidth')}`;
       break;
@@ -586,89 +701,126 @@ function renderSide() {
       h += `<h3>${esc(tr('strip.plaatjes.computerTitel'))}</h3><button class="bigbtn yellow" data-act2="upload">${esc(tr('strip.plaatjes.kies'))}</button><h3>${esc(tr('strip.plaatjes.mijn'))}</h3><p class="note">${esc(tr('strip.plaatjes.bewaard'))}</p><div id="libGrid" class="grid"><span class="note">${esc(tr('strip.evenLaden'))}</span></div>`;
       setTimeout(loadLibrary, 0);
       break;
-    case 'muziek': {
-      const cur = strip.music || '', on = window.MUSIC ? MUSIC.playing() : null;
-      h += `<h3>${esc(tr('strip.muziek.titel'))}</h3><p class="note">${tr('strip.muziek.uitleg')}</p><div class="musiclist">`
-        + `<div class="mrow ${cur ? '' : 'sel'}"><button class="mpick" data-music="">${esc(tr('strip.muziek.geen'))}</button></div>`
-        + MUSIC.TUNES.map(t => `<div class="mrow ${cur === t.id ? 'sel' : ''}"><button class="mpick" data-music="${t.id}">${t.e} ${esc(naam('m', t.id, t.n))}${cur === t.id ? ' ✔️' : ''}</button><button class="mplay ${on === t.id ? 'on' : ''}" data-mplay="${t.id}" title="${esc(tr('strip.luister'))}">${on === t.id ? '⏹️' : '🔊'}</button></div>`).join('') + `</div>`;
-      break;
-    }
     case 'geluid': {
-      const p = curPage().panels[activePanel], own = Array.isArray(p.sfx), cur = SFX.soundsFor(p);
-      const row = id => { const x = SFX.get(id); return `<div class="mrow"><button class="mpick" data-sfxplay="${id}">${x.e} ${esc(naam('g', id, x.n))}${x.amb ? ` <small>${esc(tr('strip.geluid.achtergrondKort'))}</small>` : ''}</button><button class="mplay" data-sfxplay="${id}" title="${esc(tr('strip.luister'))}">🔊</button><button class="mplay" data-sfxdel="${id}" title="${esc(tr('strip.geluid.weghalen'))}">✖</button></div>`; };
-      h += `<h3>${esc(tr('strip.geluid.inVak', { nr: vakNr }))}</h3><p class="note">${esc(tr(own ? 'strip.geluid.zelfGekozen' : 'strip.geluid.appGekozen'))} ${tr('strip.geluid.klinken')}</p>`;
-      h += cur.length ? `<div class="musiclist">${cur.map(row).join('')}</div><div class="row" style="margin-top:8px"><button class="chip sel" data-sfxact="all">${esc(tr('strip.geluid.allesAfspelen'))}</button></div>` : `<p class="note"><b>${esc(tr('strip.geluid.nogGeen'))}</b> ${own ? '' : esc(tr('strip.geluid.zetErIetsIn'))}</p>`;
-      h += `<div class="row" style="margin-top:6px">${own ? `<button class="chip" data-sfxact="auto">${esc(tr('strip.geluid.appKiest'))}</button>` : ''}${cur.length ? `<button class="chip" data-sfxact="none">${esc(tr('strip.geluid.geenInVak'))}</button>` : ''}</div>`;
-      const gt = geluidThema && window.Pakketten ? Pakketten.THEMAS.find(t => t.id === geluidThema) : null, inThema = x => !gt || gt.geluiden.includes(x.id);
-      h += `<h3>${esc(tr('strip.geluid.kiesZelf'))}</h3><p class="note">${esc(tr('strip.geluid.klikOmTeZetten', { nr: vakNr }))}</p>`;
-      if (window.Pakketten) h += `<div class="themas klein"><button class="thema ${!gt ? 'sel' : ''}" data-gthema=""><b>🔊</b>${esc(tr('strip.geluid.alles'))}</button>${Pakketten.zichtbaar().filter(t => t.geluiden.length).map(t => `<button class="thema ${gt === t ? 'sel' : ''}" data-gthema="${t.id}"><b>${t.e}</b>${esc(naam('t', t.id, t.n))}</button>`).join('')}</div>`;
-      h += `<div class="sfxgrid">` + SFX.LIST.filter(x => !x.amb && inThema(x)).map(x => `<button class="sfxbtn ${cur.includes(x.id) ? 'sel' : ''}" data-sfxadd="${x.id}"><b>${x.e}</b>${esc(naam('g', x.id, x.n))}</button>`).join('') + `</div>`;
-      h += `<h3>${esc(tr('strip.geluid.achtergrond'))}</h3><p class="note">${esc(tr('strip.geluid.achtergrondUitleg'))}</p><div class="sfxgrid">` + SFX.LIST.filter(x => x.amb && inThema(x)).map(x => `<button class="sfxbtn ${cur.includes(x.id) ? 'sel' : ''}" data-sfxadd="${x.id}"><b>${x.e}</b>${esc(naam('g', x.id, x.n))}</button>`).join('') + `</div>`;
-      h += `<div class="row" style="margin-top:10px"><button class="chip" data-sfxact="allauto">${esc(tr('strip.geluid.allesAuto'))}</button></div>`;
+      const g = groepen('geluid', [{ id: 'geluidjes', ic: '🔊', n: tr('strip.geluid.groep'), html: geluidjesHTML }, { id: 'muziek', ic: '🎵', n: tr('strip.tab.muziek'), html: muziekHTML }]);
+      h += g.rij + g.inhoud;
       break;
     }
-    case 'aanpassen': h += propsHTML(); break;
   }
-  body.innerHTML = h;
-  if (tab === 'aanpassen') { const ta = body.querySelector('textarea'); if (ta && focusTextNext) { ta.focus(); ta.select(); } }
-  focusTextNext = false;
+  return h;
 }
-let focusTextNext = false;
+function muziekHTML() {
+  const cur = strip.music || '', on = window.MUSIC ? MUSIC.playing() : null;
+  return vraag(tr('strip.muziek.titel')) + `<p class="note">${tr('strip.muziek.uitleg')}</p><div class="musiclist">`
+    + `<div class="mrow ${cur ? '' : 'sel'}"><button class="mpick" data-music="">${esc(tr('strip.muziek.geen'))}</button></div>`
+    + MUSIC.TUNES.map(t => `<div class="mrow ${cur === t.id ? 'sel' : ''}"><button class="mpick" data-music="${t.id}">${t.e} ${esc(naam('m', t.id, t.n))}${cur === t.id ? ' ✔️' : ''}</button><button class="mplay ${on === t.id ? 'on' : ''}" data-mplay="${t.id}" title="${esc(tr('strip.luister'))}">${on === t.id ? '⏹️' : '🔊'}</button></div>`).join('') + `</div>`;
+}
+function geluidjesHTML() {
+  const vakNr = activePanel + 1, p = curPage().panels[activePanel], own = Array.isArray(p.sfx), cur = SFX.soundsFor(p);
+  const row = id => { const x = SFX.get(id); return `<div class="mrow"><button class="mpick" data-sfxplay="${id}">${x.e} ${esc(naam('g', id, x.n))}${x.amb ? ` <small>${esc(tr('strip.geluid.achtergrondKort'))}</small>` : ''}</button><button class="mplay" data-sfxplay="${id}" title="${esc(tr('strip.luister'))}">🔊</button><button class="mplay" data-sfxdel="${id}" title="${esc(tr('strip.geluid.weghalen'))}">✖</button></div>`; };
+  let h = vraag(tr('strip.geluid.inVak', { nr: vakNr })) + `<p class="note">${esc(tr(own ? 'strip.geluid.zelfGekozen' : 'strip.geluid.appGekozen'))} ${tr('strip.geluid.klinken')}</p>`;
+  h += cur.length ? `<div class="musiclist">${cur.map(row).join('')}</div><div class="row" style="margin-top:8px"><button class="chip sel" data-sfxact="all">${esc(tr('strip.geluid.allesAfspelen'))}</button></div>` : `<p class="note"><b>${esc(tr('strip.geluid.nogGeen'))}</b> ${own ? '' : esc(tr('strip.geluid.zetErIetsIn'))}</p>`;
+  h += `<div class="row" style="margin-top:6px">${own ? `<button class="chip" data-sfxact="auto">${esc(tr('strip.geluid.appKiest'))}</button>` : ''}${cur.length ? `<button class="chip" data-sfxact="none">${esc(tr('strip.geluid.geenInVak'))}</button>` : ''}</div>`;
+  const gt = geluidThema && window.Pakketten ? Pakketten.THEMAS.find(t => t.id === geluidThema) : null, inThema = x => !gt || gt.geluiden.includes(x.id);
+  h += `<h3>${esc(tr('strip.geluid.kiesZelf'))}</h3><p class="note">${esc(tr('strip.geluid.klikOmTeZetten', { nr: vakNr }))}</p>`;
+  if (window.Pakketten) h += `<div class="themas klein"><button class="thema ${!gt ? 'sel' : ''}" data-gthema=""><b>🔊</b>${esc(tr('strip.geluid.alles'))}</button>${Pakketten.zichtbaar().filter(t => t.geluiden.length).map(t => `<button class="thema ${gt === t ? 'sel' : ''}" data-gthema="${t.id}"><b>${t.e}</b>${esc(naam('t', t.id, t.n))}</button>`).join('')}</div>`;
+  h += `<div class="sfxgrid">` + SFX.LIST.filter(x => !x.amb && inThema(x)).map(x => `<button class="sfxbtn ${cur.includes(x.id) ? 'sel' : ''}" data-sfxadd="${x.id}"><b>${x.e}</b>${esc(naam('g', x.id, x.n))}</button>`).join('') + `</div>`;
+  h += `<h3>${esc(tr('strip.geluid.achtergrond'))}</h3><p class="note">${esc(tr('strip.geluid.achtergrondUitleg'))}</p><div class="sfxgrid">` + SFX.LIST.filter(x => x.amb && inThema(x)).map(x => `<button class="sfxbtn ${cur.includes(x.id) ? 'sel' : ''}" data-sfxadd="${x.id}"><b>${x.e}</b>${esc(naam('g', x.id, x.n))}</button>`).join('') + `</div>`;
+  h += `<div class="row" style="margin-top:10px"><button class="chip" data-sfxact="allauto">${esc(tr('strip.geluid.allesAuto'))}</button></div>`;
+  return h;
+}
 
 function bubbleThumb(k) { return thumb('bu' + k, () => { const b = newBubble(k, 0); b.id = 'demo' + k; b.w = 200; b.h = k === 'verteller' ? 80 : 124; b.tail = k === 'verteller' ? null : { x: -40, y: 100 }; b.text = ''; return mini('-120 -80 240 190', bubbleShape(b).s); }); }
-function propsHTML() {
-  const it = selItem();
-  if (!it) return `<h3>${esc(tr('strip.tab.aanpassen'))}</h3><p class="note">${esc(tr('strip.aanpassen.klikOpIets'))}</p>`;
-  let h = '';
+
+/* ---- aanpassen ---- */
+// Naam en plaatje van een ding, voor het kopje bovenaan.
+function dingNaam(it) {
+  switch (it.type) {
+    case 'person': { const pp = it.preset && ART.PEOPLE.find(p => p.id === it.preset); return pp ? naam('p', pp.id, pp.n) : tr('strip.aanpassen.poppetje'); }
+    case 'animal': { const a = ART.ANIMALS.find(x => x.id === it.kind); return a ? naam('a', a.id, a.n) : ''; }
+    case 'object': { const o = ART.OBJ_MAP[it.kind]; return o ? naam('o', it.kind, o.n) : ''; }
+    case 'bubble': return (BUBBLES.find(b => b[0] === it.kind) || [, tr('strip.tab.praten')])[1];
+    case 'text': return tr('strip.tab.tekst');
+    case 'draw': return tr('strip.aanpassen.streep');
+    case 'image': return tr('strip.aanpassen.plaatje');
+  }
+  return '';
+}
+function dingPlaatje(it) {
+  if (it.type === 'bubble') return bubbleThumb(it.kind);
+  if (it.type === 'image') { const src = (strip.assets || {})[it.asset]; return src ? `<img src="${esc(src)}" alt="">` : '🖼️'; }
+  if (it.type === 'text') return `<b class="kopletter">Aa</b>`;
+  if (it.type === 'draw') return `<b class="kopletter">✏️</b>`;
+  const vb = it.type === 'person' ? '0 0 200 320' : it.type === 'animal' ? '-20 -40 240 250' : (o => `-10 -10 ${o.vb[0] + 20} ${o.vb[1] + 20}`)(ART.OBJ_MAP[it.kind]);
+  return mini(vb, getArt(it).svg);
+}
+function bewerkHTML() {
+  const it = selItem(), n = dingNaam(it);
+  const g = groepen(it.type === 'object' ? 'o:' + it.kind : it.type, groepenVoor(it));
+  return `<div class="bewerkkop"><div class="kop"><div class="kopplaatje">${dingPlaatje(it)}</div><div class="kopnaam">${esc(n)}</div>`
+    + `<button class="zeg groot" data-zeg="${esc(n)}" title="${esc(tr('strip.voorlezen'))}">🔊</button><button class="klaar" data-act2="klaar" data-zeg="${esc(tr('strip.balk.klaar'))}">✔️ ${esc(tr('strip.balk.klaar'))}</button></div>${g.rij}</div>`
+    + `<div class="groepinhoud">${g.inhoud}</div>`;
+}
+const PV = '0 0 200 320', HOOFD = '40 -6 120 124', BOVEN = '22 -14 156 196', ONDER = '30 150 140 170';
+function groepenVoor(it) {
+  const T = k => tr('strip.aanpassen.' + k);
   if (it.type === 'person') {
-    const P = Object.assign({}, it.p);
-    const headVB = '40 -6 120 124';
-    h += `<h3>${esc(tr('strip.aanpassen.houding'))}</h3><div class="grid small">` + Object.entries(ART.POSES).map(([k, po]) => `<div class="pal ${P.pose === k ? 'sel' : ''}" data-pp='${JSON.stringify({ pose: k })}'>${mini('0 0 200 320', getArt({ type: 'person', p: Object.assign({}, P, { pose: k }) }).svg)}<span>${esc(naam('h', k, po.n))}</span></div>`).join('') + '</div>';
-    h += `<h3>${esc(tr('strip.aanpassen.gezicht'))}</h3><div class="grid small">` + ART.EXPRS.map(([k, n]) => `<div class="pal ${P.expr === k ? 'sel' : ''}" data-pp='${JSON.stringify({ expr: k })}'>${mini(headVB, getArt({ type: 'person', p: Object.assign({}, P, { expr: k }) }).svg)}<span>${esc(naam('gezicht', k, n))}</span></div>`).join('') + '</div>';
-    h += `<h3>${esc(tr('strip.aanpassen.huid'))}</h3>${swatches(ART.SKINS, P.skin, 'pskin')}`;
-    h += `<h3>${esc(tr('strip.aanpassen.haar'))}</h3><div class="grid small">` + ART.HAIRS.map(([k, n]) => `<div class="pal ${P.hair === k ? 'sel' : ''}" data-pp='${JSON.stringify({ hair: k })}'>${mini(headVB, getArt({ type: 'person', p: Object.assign({}, P, { hair: k, expr: 'blij' }) }).svg)}<span>${esc(naam('haar', k, n))}</span></div>`).join('') + '</div>';
-    h += `<h3>${esc(tr('strip.aanpassen.haarkleur'))}</h3>${swatches(ART.HAIRCOLORS, P.hairColor, 'phair')}`;
-    h += `<h3>${esc(tr('strip.aanpassen.shirt'))}</h3>${swatches(ART.COLORS, P.shirt, 'pshirt')}<div class="row" style="margin-top:8px">${chips([['kort', tr('strip.aanpassen.korteMouwen')], ['lang', tr('strip.aanpassen.langeMouwen')]], P.sleeves || 'kort', 'psleeves')}</div>`;
-    h += `<h3>${esc(tr('strip.aanpassen.broekOfRok'))}</h3>${chips([['broek', tr('strip.aanpassen.langeBroek')], ['kort', tr('strip.aanpassen.korteBroek')], ['rok', tr('strip.aanpassen.rok')]], P.bottom, 'pbottom')}<div style="margin-top:8px">${swatches(ART.COLORS, P.pants, 'ppants')}</div>`;
-    h += `<h3>${esc(tr('strip.aanpassen.schoenen'))}</h3>${swatches(ART.COLORS, P.shoes, 'pshoes')}`;
-    h += `<h3>${esc(tr('strip.aanpassen.extras'))}</h3><div class="chips">${ART.ACCS.map(([k, n]) => `<button class="chip ${(P.acc || []).includes(k) ? 'sel' : ''}" data-pacc="${k}">${esc(naam('extra', k, n))}</button>`).join('')}</div>`;
-    h += `<h3>${esc(tr('strip.aanpassen.kleurExtra'))}</h3>${swatches(ART.COLORS, P.accColor || '#d6334a', 'paccc')}`;
-  } else if (it.type === 'animal') {
-    const pose = it.pose || 'staan';
-    h += `<h3>${esc(tr('strip.aanpassen.houding'))}</h3><div class="grid small">` + ART.ANIMAL_POSES.map(([k, n]) => `<div class="pal ${pose === k ? 'sel' : ''}" data-apose="${k}">${mini('-20 -40 240 250', getArt({ type: 'animal', kind: it.kind, expr: it.expr, color: it.color, pose: k }).svg)}<span>${esc(naam('dierhouding', k, n))}</span></div>`).join('') + '</div>';
-    h += `<h3>${esc(tr('strip.aanpassen.gezicht'))}</h3><div class="grid small">` + ART.EXPRS.map(([k, n]) => `<div class="pal ${it.expr === k ? 'sel' : ''}" data-ap="${k}">${mini('0 0 200 200', ART.animal(it.kind, k, it.color).svg)}<span>${esc(naam('gezicht', k, n))}</span></div>`).join('') + '</div>';
-    if (pose === 'slapen') h += `<p class="note">${esc(tr('strip.aanpassen.slapen'))}</p>`;
-    h += `<h3>${esc(tr('strip.kleur'))}</h3>${swatches([ART.ANIMALS.find(a => a.id === it.kind).c, ...ART.COLORS], it.color || ART.ANIMALS.find(a => a.id === it.kind).c, 'acolor')}`;
-  } else if (it.type === 'bubble') {
-    h += `<h3>${esc(tr('strip.aanpassen.watZegt'))}</h3><textarea class="textedit" data-text="1" placeholder="${esc(tr('strip.aanpassen.typTekst'))}">${esc(it.text || '')}</textarea>`;
-    h += `<h3>${esc(tr('strip.aanpassen.soortWolkje'))}</h3><div class="grid small">` + BUBBLES.map(([k, n]) => `<div class="pal ${it.kind === k ? 'sel' : ''}" data-bkind="${k}">${bubbleThumb(k)}<span>${esc(n)}</span></div>`).join('') + '</div>';
-    h += `<h3>${esc(tr('strip.aanpassen.letters'))}</h3><div class="row"><button class="chip" data-fs="-1">A−  ${esc(tr('strip.aanpassen.kleiner'))}</button><button class="chip" data-fs="1">A+  ${esc(tr('strip.aanpassen.groter'))}</button><button class="chip ${it.bold ? 'sel' : ''}" data-bold="1">𝗕 ${esc(tr('strip.aanpassen.dik'))}</button></div><div style="margin-top:8px">${swatches(TEXTCOLORS, it.color || OL, 'tcolor')}</div>`;
-    h += `<h3>${esc(tr('strip.aanpassen.kleurWolkje'))}</h3>${swatches(['#ffffff', '#fff6b3', '#ffe0e3', '#d4f1ff', '#e0ffd8', '#efe6ff', '#ffd6a5', '#2b2536'], it.fill || (it.kind === 'verteller' ? '#fff6b3' : '#ffffff'), 'bfill')}`;
-    h += `<p class="note">${tr('strip.aanpassen.tipPuntje')}</p>`;
-  } else if (it.type === 'text') {
-    h += `<h3>${esc(tr('strip.tab.tekst'))}</h3><textarea class="textedit" data-text="1" placeholder="${esc(tr('strip.aanpassen.typTekst'))}">${esc(it.text || '')}</textarea>`;
-    h += `<h3>${esc(tr('strip.aanpassen.stijl'))}</h3>${chips([['gewoon', tr('strip.aanpassen.gewoon')], ['vet', tr('strip.aanpassen.dik')], ['knal', tr('strip.aanpassen.knal')]], it.style || 'gewoon', 'tstyle')}`;
-    h += `<h3>${esc(tr('strip.kleur'))}</h3>${swatches([...TEXTCOLORS, ...POW_COLORS], it.color || (it.style === 'knal' ? '#ffd23f' : OL), 'tcolor')}`;
-    h += `<h3>${esc(tr('strip.aanpassen.grootte'))}</h3><div class="row"><button class="chip" data-fs="-1">A− ${esc(tr('strip.aanpassen.kleiner'))}</button><button class="chip" data-fs="1">A+ ${esc(tr('strip.aanpassen.groter'))}</button></div>`;
-  } else if (it.type === 'object') {
-    const o = ART.OBJ_MAP[it.kind];
-    h += `<h3>${esc(naam('o', it.kind, o.n))}</h3>${mini(`-10 -10 ${o.vb[0] + 20} ${o.vb[1] + 20}`, getArt(it).svg).replace('<svg', '<svg style="height:120px;width:100%"')}`;
+    const P = Object.assign({}, it.p), lijf = (extra, vb = PV) => mini(vb, getArt({ type: 'person', p: Object.assign({}, P, extra) }).svg);
+    return [
+      { id: 'houding', ic: '🤸', n: T('houding'), html: () => `<div class="grid groot">` + Object.entries(ART.POSES).map(([k, po]) => keuze(['pp', JSON.stringify({ pose: k })], lijf({ pose: k }), naam('h', k, po.n), P.pose === k)).join('') + '</div>' },
+      { id: 'gezicht', ic: lijf({ expr: 'blij' }, HOOFD), n: T('gezicht'), html: () => `<div class="grid">` + ART.EXPRS.map(([k, n]) => keuze(['pp', JSON.stringify({ expr: k })], lijf({ expr: k }, HOOFD), naam('gezicht', k, n), P.expr === k)).join('') + '</div>'
+        + kopje('🖐️', T('huid')) + swatches(ART.SKINS, P.skin, 'pskin') },
+      { id: 'haar', ic: '💇', n: T('haar'), html: () => `<div class="grid">` + ART.HAIRS.map(([k, n]) => keuze(['pp', JSON.stringify({ hair: k })], lijf({ hair: k, expr: 'blij' }, HOOFD), naam('haar', k, n), P.hair === k)).join('') + '</div>'
+        + kopje('🎨', T('haarkleur')) + swatches(ART.HAIRCOLORS, P.hairColor, 'phair') },
+      { id: 'kleren', ic: '👕', n: T('kleren'), html: () => kopje('👕', T('shirt')) + `<div class="grid">` + [['kort', T('korteMouwen')], ['lang', T('langeMouwen')]].map(([k, n]) => keuze(['psleeves', k], lijf({ sleeves: k, pose: 'armenopen' in ART.POSES ? 'armenopen' : P.pose }, BOVEN), n, (P.sleeves || 'kort') === k)).join('') + '</div>'
+        + `<div style="margin-top:8px">${swatches(ART.COLORS, P.shirt, 'pshirt')}</div>`
+        + kopje('👖', T('broekOfRok')) + `<div class="grid">` + [['broek', T('langeBroek')], ['kort', T('korteBroek')], ['rok', T('rok')]].map(([k, n]) => keuze(['pbottom', k], lijf({ bottom: k, pose: 'staan' }, ONDER), n, P.bottom === k)).join('') + '</div>'
+        + `<div style="margin-top:8px">${swatches(ART.COLORS, P.pants, 'ppants')}</div>`
+        + kopje('👟', T('schoenen')) + swatches(ART.COLORS, P.shoes, 'pshoes') },
+      { id: 'extra', ic: '🎩', n: T('extras'), html: () => `<div class="grid">` + ART.ACCS.map(([k, n]) => keuze(['pacc', k], lijf({ acc: [k], expr: 'blij', pose: 'staan' }, BOVEN), naam('extra', k, n), (P.acc || []).includes(k))).join('') + '</div>'
+        + kopje('🎨', T('kleurExtra')) + swatches(ART.COLORS, P.accColor || '#d6334a', 'paccc') },
+    ];
+  }
+  if (it.type === 'animal') {
+    const pose = it.pose || 'staan', a = ART.ANIMALS.find(x => x.id === it.kind);
+    return [
+      { id: 'houding', ic: '🤸', n: T('houding'), html: () => `<div class="grid groot">` + ART.ANIMAL_POSES.map(([k, n]) => keuze(['apose', k], mini('-20 -40 240 250', getArt({ type: 'animal', kind: it.kind, expr: it.expr, color: it.color, pose: k }).svg), naam('dierhouding', k, n), pose === k)).join('') + '</div>'
+        + (pose === 'slapen' ? `<p class="note">${esc(T('slapen'))}</p>` : '') },
+      { id: 'gezicht', ic: mini('0 0 200 200', ART.animal(it.kind, 'blij', it.color).svg), n: T('gezicht'), html: () => `<div class="grid">` + ART.EXPRS.map(([k, n]) => keuze(['ap', k], mini('0 0 200 200', ART.animal(it.kind, k, it.color).svg), naam('gezicht', k, n), it.expr === k)).join('') + '</div>' },
+      { id: 'kleur', ic: '🎨', n: tr('strip.kleur'), html: () => swatches([a.c, ...ART.COLORS], it.color || a.c, 'acolor') },
+    ];
+  }
+  if (it.type === 'object') {
+    const o = ART.OBJ_MAP[it.kind], vb = `-10 -10 ${o.vb[0] + 20} ${o.vb[1] + 20}`, lijst = [];
     for (const [k, optNaam, keuzes] of (o.opts || [])) {
-      const cur = ((it.opt || {})[k]) || keuzes[0][0], vb = `-10 -10 ${o.vb[0] + 20} ${o.vb[1] + 20}`;
+      const cur = ((it.opt || {})[k]) || keuzes[0][0];
       // een zitplaats (wie zit erin?): de personen als hoofd en schouders, 'niemand' als het lege voertuig
       const zit = (o.zit || []).includes(k), pp = v => zit && ART.PEOPLE.find(x => x.id === v);
       const plaatje = v => pp(v) ? thumb('zit' + v, () => mini('30 14 140 140', ART.person(pp(v).p).svg)) : mini(vb, getArt({ type: 'object', kind: it.kind, color: it.color, opt: Object.assign({}, it.opt, { [k]: v }) }).svg);
       const label = (v, n) => pp(v) ? naam('p', v, n) : naam('optie', it.kind + '.' + k + '_' + v, n);
-      h += `<h3>${esc(naam('optie', it.kind + '.' + k, optNaam))}</h3><div class="grid small">` + keuzes.map(([v, n]) => `<div class="pal ${cur === v ? 'sel' : ''}" data-oopt='${JSON.stringify({ [k]: v })}'>${plaatje(v)}<span>${esc(label(v, n))}</span></div>`).join('') + '</div>';
+      // het knopje van de groep: bij een zitplaats een gezichtje, anders het ding met de andere keuze
+      const ic = zit ? '🧑' : plaatje((keuzes.find(([v]) => v !== keuzes[0][0]) || keuzes[0])[0]);
+      lijst.push({ id: k, ic, n: naam('optie', it.kind + '.' + k, optNaam), html: () => `<div class="grid${zit ? '' : ' groot'}">` + keuzes.map(([v, n]) => keuze(['oopt', JSON.stringify({ [k]: v })], plaatje(v), label(v, n), cur === v)).join('') + '</div>'
+        + (zit ? `<p class="note">${esc(tr('strip.aanpassen.zitSlepen'))}</p>` : '') });
     }
-    h += `<h3>${esc(tr('strip.kleur'))}</h3>${swatches([o.c, ...ART.COLORS.filter(c => c !== o.c)], it.color || o.c, 'ocolor')}`;
-  } else if (it.type === 'draw') {
-    h += `<h3>${esc(tr('strip.aanpassen.streep'))}</h3><h3>${esc(tr('strip.kleur'))}</h3>${swatches(DRAWCOLORS, it.color, 'drcolor')}`;
-  } else if (it.type === 'image') {
-    h += `<h3>${esc(tr('strip.aanpassen.plaatje'))}</h3><p class="note">${esc(tr('strip.aanpassen.plaatjeUitleg'))}</p>${it.credit ? `<p class="note">${esc(tr('strip.aanpassen.gemaaktDoor', { wie: it.credit }))}</p>` : ''}`;
+    lijst.push({ id: 'kleur', ic: '🎨', n: tr('strip.kleur'), html: () => swatches([o.c, ...ART.COLORS.filter(c => c !== o.c)], it.color || o.c, 'ocolor') });
+    return lijst;
   }
-  h += `<h3>${esc(tr('strip.aanpassen.doorzichtig'))}</h3><input type="range" min="20" max="100" value="${Math.round((it.op != null ? it.op : 1) * 100)}" data-op="1" style="width:100%">`;
-  return h;
+  if (it.type === 'bubble') return [
+    { id: 'tekst', ic: '✏️', n: tr('strip.tab.tekst'), html: () => `<textarea class="textedit" data-text="1" placeholder="${esc(T('typTekst'))}">${esc(it.text || '')}</textarea>`
+      + kopje('💬', T('soortWolkje')) + `<div class="grid small">` + BUBBLES.map(([k, n]) => keuze(['bkind', k], bubbleThumb(k), n, it.kind === k)).join('') + '</div>' + `<p class="note">${tr('strip.aanpassen.tipPuntje')}</p>` },
+    { id: 'letters', ic: '🔠', n: T('letters'), html: () => `<div class="row"><button class="chip" data-fs="-1">A−  ${esc(T('kleiner'))}</button><button class="chip" data-fs="1">A+  ${esc(T('groter'))}</button><button class="chip ${it.bold ? 'sel' : ''}" data-bold="1">𝗕 ${esc(T('dik'))}</button></div><div style="margin-top:8px">${swatches(TEXTCOLORS, it.color || OL, 'tcolor')}</div>` },
+    { id: 'kleur', ic: '🎨', n: tr('strip.kleur'), html: () => swatches(['#ffffff', '#fff6b3', '#ffe0e3', '#d4f1ff', '#e0ffd8', '#efe6ff', '#ffd6a5', '#2b2536'], it.fill || (it.kind === 'verteller' ? '#fff6b3' : '#ffffff'), 'bfill') },
+  ];
+  if (it.type === 'text') return [
+    { id: 'tekst', ic: '✏️', n: tr('strip.tab.tekst'), html: () => `<textarea class="textedit" data-text="1" placeholder="${esc(T('typTekst'))}">${esc(it.text || '')}</textarea>`
+      + kopje('✨', T('stijl')) + chips([['gewoon', T('gewoon')], ['vet', T('dik')], ['knal', T('knal')]], it.style || 'gewoon', 'tstyle')
+      + kopje('🔠', T('grootte')) + `<div class="row"><button class="chip" data-fs="-1">A− ${esc(T('kleiner'))}</button><button class="chip" data-fs="1">A+ ${esc(T('groter'))}</button></div>` },
+    { id: 'kleur', ic: '🎨', n: tr('strip.kleur'), html: () => swatches([...TEXTCOLORS, ...POW_COLORS], it.color || (it.style === 'knal' ? '#ffd23f' : OL), 'tcolor') },
+  ];
+  if (it.type === 'draw') return [{ id: 'kleur', ic: '🎨', n: tr('strip.kleur'), html: () => kopje('🎨', tr('strip.kleur')) + swatches(DRAWCOLORS, it.color, 'drcolor') }];
+  if (it.type === 'image') return [{ id: 'info', ic: '🖼️', n: T('plaatje'), html: () => `<p class="note">${esc(T('plaatjeUitleg'))}</p>${it.credit ? `<p class="note">${esc(tr('strip.aanpassen.gemaaktDoor', { wie: it.credit }))}</p>` : ''}` }];
+  return [];
 }
 
 /* ---- bibliotheek: spullen, dieren, personen en achtergronden per thema (zie pakketten/) ---- */
@@ -732,9 +884,13 @@ function letterKeuze() {
 
 /* ---- klikken in de zijbalk ---- */
 function onSideClick(e) {
-  const t = e.target.closest('button, [data-layout], [data-pp], [data-ap], [data-apose], [data-oopt], [data-bkind], [data-bg]'); if (!t) return;
+  if (langGedrukt) return;
+  const t = e.target.closest('button, .pal, [data-bg]'); if (!t) return;
   const d = t.dataset;
+  if (d.zeg !== undefined && t.classList.contains('zeg')) { zeg(d.zeg); return; }
   if (d.tab) { showTab(d.tab); return; }
+  if (d.idee) { Idee.open(); return; }
+  if (d.groep) { const [soort, id] = d.groep.split('|'); groepKeuze[soort] = id; if (soort === 'geluid' && window.MUSIC) MUSIC.stop(); renderSide(); $('#tabBody').scrollTop = 0; return; }
   if (d.layout) { snapshot(); curPage().layout = d.layout; delete curPage().rows; delete curPage().hs; const n = layoutRects(curPage()).length; if (activePanel >= n) activePanel = 0; if (sel && sel.pi >= n) sel = null; render(); renderSide(); markDirty(); return; }
   if (d.vak) {
     if (d.vak === 'breder') vakBreder(activePanel);
@@ -798,6 +954,7 @@ function onSideClick(e) {
 function sideAct(a) {
   const r = layoutRects(curPage())[activePanel];
   switch (a) {
+    case 'klaar': selectItem(0, null); break;
     case 'text-gewoon': case 'text-vet': { const w = r.w * 0.6, h = r.h * 0.2; focusTextNext = true; addItem({ type: 'text', text: tr('strip.tekst.begin'), style: a === 'text-vet' ? 'vet' : 'gewoon', w, h, fs: clamp(r.w * 0.08, 22, 60), y: h / 2 + 14 }); break; }
     case 'drawtoggle': tool = tool === 'draw' ? 'select' : 'draw'; sel = null; render(); renderSide(); break;
     case 'upload': uploadMode = 'item'; $('#fileInput').click(); break;
@@ -811,7 +968,7 @@ function sideAct(a) {
 function addFromPalette(data, pi = activePanel, pos) {
   const sl = { person: 'p:' + data.preset, animal: 'a:' + data.kind, object: 'o:' + data.kind }[data.type]; if (sl) gebruikt(sl);
   const rects = layoutRects(curPage()); if (pi >= rects.length) pi = 0; const r = rects[pi];
-  if (data.type === 'person') { const pp = ART.PEOPLE.find(p => p.id === data.preset); const sz = sizeFor('person', r, pp.k); return addItem({ type: 'person', p: Object.assign({ pose: 'staan', expr: 'blij', acc: [] }, clone(pp.p)), ...sz }, pi, pos); }
+  if (data.type === 'person') { const pp = ART.PEOPLE.find(p => p.id === data.preset); const sz = sizeFor('person', r, pp.k); return addItem({ type: 'person', preset: pp.id, p: Object.assign({ pose: 'staan', expr: 'blij', acc: [] }, clone(pp.p)), ...sz }, pi, pos); }
   if (data.type === 'animal') return addItem({ type: 'animal', kind: data.kind, expr: 'blij', ...sizeFor('animal', r) }, pi, pos);
   if (data.type === 'object') { const o = ART.OBJ_MAP[data.kind]; return addItem({ type: 'object', kind: data.kind, ...(o && o.start ? { opt: o.start() } : {}), ...sizeFor('object', r, data.kind) }, pi, pos); } // start: opties waarmee een nieuw spul begint (het jaartal van nu)
   if (data.type === 'bubble') { focusTextNext = true; return addItem(newBubble(data.kind, pi), pi, pos); }
@@ -1013,7 +1170,7 @@ async function showGallery() {
   let strips = [];
   try { strips = await api('GET', 'api/strips'); } catch { list.innerHTML = `<p>${esc(tr('strip.galerij.geenServer'))}</p>`; return; }
   const fmt = t => I18N.datum(t, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-  list.innerHTML = `<div class="card new" data-new="1"><div class="plus">＋</div>${esc(tr('strip.galerij.nieuw'))}</div>` + strips.map(s => `
+  list.innerHTML = `<div class="card new" data-new="1"><div class="plus">＋</div>${esc(tr('strip.galerij.nieuw'))}</div><div class="card new idee" data-idee="1"><div class="plus">💡</div>${esc(tr('strip.galerij.idee'))}</div>` + strips.map(s => `
     <div class="card" data-open="${s.id}">
       <div class="thumb" style="${s.thumb ? `background-image:url(${s.thumb})` : ''}">${s.thumb ? '' : '📖'}</div>
       <div class="info"><div class="t">${esc(s.title || tr('strip.galerij.zonderTitel'))}</div><div class="d">${esc(fmt(s.updated))}${s.pages > 1 ? ` · ${esc(tr('strip.galerij.bladen', { aantal: s.pages }))}` : ''}</div></div>
@@ -1022,9 +1179,10 @@ async function showGallery() {
   if (window.Nieuws) Nieuws.kijk(); // terug op "Mijn strips": nu mag het nieuws komen
 }
 async function onGalleryClick(e) {
-  const t = e.target.closest('[data-new],[data-open],[data-copy],[data-delete]'); if (!t) return;
+  const t = e.target.closest('[data-new],[data-idee],[data-open],[data-copy],[data-delete]'); if (!t) return;
   e.stopPropagation();
   if (t.dataset.new) return openStrip(newStrip(), true);
+  if (t.dataset.idee) return Idee.open();
   if (t.dataset.delete) { if (await ask(tr('strip.galerij.weggooien', { titel: t.dataset.title }), tr('strip.galerij.jaWeg'), tr('strip.vraag.nee'))) { await api('DELETE', 'api/strips/' + t.dataset.delete); showGallery(); } return; }
   if (t.dataset.copy) { const s = await api('GET', 'api/strips/' + t.dataset.copy); s.id = 's' + uid(); s.title = tr('strip.galerij.kopieTitel', { titel: s.title || tr('strip.galerij.strip') }); s.created = s.updated = Date.now(); await api('PUT', 'api/strips/' + s.id, s); showGallery(); return; }
   if (t.dataset.open) { try { openStrip(await api('GET', 'api/strips/' + t.dataset.open)); } catch { toast(tr('strip.galerij.kanNietOpenen')); } }
@@ -1036,7 +1194,7 @@ function openStrip(s, isNew) {
   $('#gallery').classList.add('hidden'); $('#editor').classList.remove('hidden');
   history.replaceState(null, '', '#strip=' + strip.id);
   syncInputs(); updateUndo(); setSaveState(isNew ? '' : tr('strip.opslaan.klaar'));
-  tab = 'personen'; lastTab = 'personen'; render(); renderSide();
+  tab = 'personen'; zweefMenu = null; render(); renderSide();
   if (window.Letters) Letters.laad(stripLetter()).then(() => { if (strip === s) { render(); renderSide(); } });
   if (isNew) { markDirty(); setTimeout(() => $('#titleInput').focus(), 100); }
 }
@@ -1118,7 +1276,7 @@ async function probeerVerversen() {
   }
   if (strip) {
     const sc = $('.stage-scroll'), tb = $('.tabbody');
-    sessionStorage.setItem('strip-na-update', JSON.stringify({ id: strip.id, pageIdx, activePanel, tab, lastTab, zoom, zoomFit, sx: sc ? sc.scrollLeft : 0, sy: sc ? sc.scrollTop : 0, ty: tb ? tb.scrollTop : 0 }));
+    sessionStorage.setItem('strip-na-update', JSON.stringify({ id: strip.id, pageIdx, activePanel, tab, groepen: groepKeuze, zoom, zoomFit, sx: sc ? sc.scrollLeft : 0, sy: sc ? sc.scrollTop : 0, ty: tb ? tb.scrollTop : 0 }));
   } else {
     const g = $('.gallery-main'); sessionStorage.setItem('strip-na-update', JSON.stringify({ gy: g ? g.scrollTop : 0 }));
   }
@@ -1133,7 +1291,7 @@ function herstelNaUpdate() {
   if (na.id && strip && strip.id === na.id) {
     pageIdx = clamp(na.pageIdx | 0, 0, strip.pages.length - 1); activePanel = na.activePanel | 0;
     zoomFit = na.zoomFit !== false; if (!zoomFit && na.zoom) zoom = na.zoom;
-    lastTab = na.lastTab || lastTab; tab = na.tab === 'aanpassen' ? lastTab : (na.tab || tab);
+    tab = OUDE_TABS[na.tab] || na.tab || tab; if (TABS.every(t => t[0] !== tab)) tab = 'personen'; Object.assign(groepKeuze, na.groepen || {});
     render(); renderSide();
     requestAnimationFrame(() => { const sc = $('.stage-scroll'), tb = $('.tabbody'); if (sc) { sc.scrollLeft = na.sx || 0; sc.scrollTop = na.sy || 0; } if (tb) tb.scrollTop = na.ty || 0; });
   } else if (na.gy != null) {
@@ -1191,8 +1349,19 @@ function init() {
   st.addEventListener('pointermove', onMove);
   st.addEventListener('pointerup', onUp);
   st.addEventListener('pointercancel', onUp);
-  st.addEventListener('dblclick', e => { if (e.target.closest('.item') && selItem() && /bubble|text/.test(selItem().type)) { focusTextNext = true; showTab('aanpassen'); } });
-  $('#selbar').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) doAct(b.dataset.act); });
+  st.addEventListener('dblclick', e => { if (e.target.closest('.item') && selItem() && /bubble|text/.test(selItem().type)) { focusTextNext = true; groepKeuze[selItem().type] = 'tekst'; renderSide(); } });
+  $('#selbar').addEventListener('click', e => { const z = e.target.closest('.zeg'); if (z) { zeg(z.dataset.zeg); return; } const b = e.target.closest('[data-act]'); if (b) doAct(b.dataset.act); });
+  const zw = $('#zweef');
+  zw.addEventListener('click', e => { if (langGedrukt) return; const b = e.target.closest('[data-act]'); if (b) doAct(b.dataset.act); });
+  zw.addEventListener('input', onSideInput);
+  zw.addEventListener('change', () => { typing = false; });
+  $('#stageScroll').addEventListener('scroll', plaatsZweef, { passive: true });
+  // voorlezen: een knop even vasthouden; de klik die daarna komt telt niet
+  const ed = $('#editor'), idee = $('#ideeModal');
+  for (const el of [ed, idee]) { el.addEventListener('pointerdown', langDrukStart); el.addEventListener('pointermove', langDrukStop); el.addEventListener('pointerup', langDrukStop); el.addEventListener('pointercancel', langDrukStop); }
+  document.addEventListener('click', e => { if (langGedrukt) { langGedrukt = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  document.addEventListener('contextmenu', e => { if (e.target.closest('#editor .side, #zweef, #ideeModal')) e.preventDefault(); });
+  idee.addEventListener('click', e => { if (langGedrukt) return; Idee.klik(e); });
   $('#tabs').addEventListener('click', onSideClick);
   const tb = $('#tabBody');
   tb.addEventListener('click', e => { if (e.target.closest('[data-dellib]')) { e.stopPropagation(); const u = e.target.closest('[data-dellib]').dataset.dellib; ask(tr('strip.plaatjes.weggooienVraag')).then(ok => ok && api('DELETE', 'api/images/' + u.split('/').pop()).then(loadLibrary)); return; } onSideClick(e); });

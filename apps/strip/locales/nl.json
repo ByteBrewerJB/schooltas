@@ -36,7 +36,11 @@
       "streep": "Getekende streep",
       "tipPuntje": "Tip: sleep het <b style=\"color:#ff8c42\">oranje bolletje</b> om het puntje van het wolkje naar iemand te laten wijzen.",
       "typTekst": "Typ hier je tekst…",
-      "watZegt": "Wat zegt hij/zij?"
+      "watZegt": "Wat zegt hij/zij?",
+      "kleren": "Kleren",
+      "poppetje": "Poppetje",
+      "zitSlepen": "Tip: sleep een poppetje op het voertuig, dan stapt het in!",
+      "stapIn": "{wie} stapt in!"
     },
     "achtergrond": {
       "alleVakjes": "🔁 Deze achtergrond in álle vakjes",
@@ -45,15 +49,13 @@
       "gezet": "Achtergrond voor vak {nr} ✓",
       "leeg": "⬜ Leeg maken",
       "ofKleur": "Of een kleur",
-      "uitleg": "Klik eerst op een vakje in je strip, en kies dan hieronder.",
-      "voorVak": "Achtergrond voor vak {nr}"
+      "voorVak": "Welke plek is vak {nr}?"
     },
     "app": {
       "logo": "💥 Stripmaker",
       "titel": "Stripmaker"
     },
     "balk": {
-      "draai": "Draai",
       "groter": "Groter",
       "klaar": "Klaar",
       "kleiner": "Kleiner",
@@ -65,7 +67,13 @@
       "tekenen": "✏️ Je bent aan het tekenen in de vakjes. Kies rechts een kleur en dikte.",
       "uitleg": "👉 Klik op een vakje en kies rechts wat je erin wilt zetten. Je kunt dingen ook naar een vakje <b>slepen</b>!",
       "uitlegTel": "👉 Tik op een vakje en kies hieronder wat je erin wilt zetten.",
-      "weg": "Weg"
+      "weg": "Weg",
+      "gekozen": "👉 Sleep <b>{naam}</b> om het te verplaatsen. Met de bolletjes maak je het groter of draai je het.",
+      "gekozenTel": "👉 Sleep <b>{naam}</b> met je vinger. Bolletjes: groter of draaien.",
+      "laag": "Voor of achter",
+      "meer": "Meer",
+      "draaiLinks": "Draai naar links",
+      "draaiRechts": "Draai naar rechts"
     },
     "bestandBlad": "blad{nr}",
     "bestandsnaam": "mijn-strip",
@@ -95,7 +103,7 @@
       "weggooien": "Blad {nr} weggooien?"
     },
     "dieren": {
-      "titel": "Dieren & figuren"
+      "titel": "Welk dier zet je in vak {nr}?"
     },
     "editor": {
       "auteur": "Gemaakt door…",
@@ -132,7 +140,8 @@
       "titel": "Mijn strips",
       "verder": "✏️ Verder",
       "weggooien": "\"{titel}\" weggooien?",
-      "zonderTitel": "Zonder titel"
+      "zonderTitel": "Zonder titel",
+      "idee": "💡 Ik weet niet wat ik wil maken"
     },
     "gekopieerd": "Gekopieerd",
     "geluid": {
@@ -154,7 +163,8 @@
       "weerAuto": "De app kiest weer overal de geluiden 🪄",
       "weghalen": "Weghalen",
       "zelfGekozen": "✋ Deze geluiden heb je zelf gekozen.",
-      "zetErIetsIn": "Zet er iets in (zoals een dier, een knal of een wolkje met BOEM!) of kies hieronder zelf een geluid."
+      "zetErIetsIn": "Zet er iets in (zoals een dier, een knal of een wolkje met BOEM!) of kies hieronder zelf een geluid.",
+      "groep": "Geluidjes"
     },
     "kijker": {
       "begin": "Druk op ▶ of tik op het scherm om te beginnen",
@@ -280,8 +290,7 @@
       "door": "door {auteur}"
     },
     "personen": {
-      "kies": "Kies een persoon",
-      "uitleg": "Daarna kun je bij 🎨 <b>Aanpassen</b> de houding, het gezicht en de kleren veranderen!"
+      "kies": "Wie zet je in vak {nr}?"
     },
     "plaatjeKlaar": "Plaatje staat in je Downloads 🎉",
     "plaatjeMaken": "Plaatje maken…",
@@ -319,18 +328,17 @@
     },
     "printen": "Printen voorbereiden…",
     "tab": {
-      "aanpassen": "Aanpassen",
-      "achtergrond": "Achtergrond",
+      "achtergrond": "Plek",
+      "personen": "Mensen",
       "dieren": "Dieren",
-      "geluid": "Geluiden",
-      "muziek": "Muziek",
-      "personen": "Personen",
-      "plaatjes": "Plaatjes",
       "spullen": "Spullen",
+      "praten": "Praten",
       "tekenen": "Tekenen",
-      "tekst": "Tekst",
-      "vakken": "Vakken",
-      "wolkjes": "Wolkjes"
+      "plaatjes": "Foto's",
+      "geluid": "Geluid",
+      "blad": "Blad",
+      "muziek": "Muziek",
+      "tekst": "Tekst"
     },
     "tekenen": {
       "begin": "✏️ Begin met tekenen",
@@ -385,8 +393,7 @@
       "verteller": "Verteller"
     },
     "wolkjes": {
-      "effecten": "Effecten",
-      "titel": "Spreekwolkjes"
+      "titel": "Welk wolkje wil je?"
     },
     "zoom": {
       "groter": "Groter",
@@ -397,6 +404,106 @@
     "paneel": {
       "dicht": "Knoppen wegschuiven",
       "open": "Knoppen tevoorschijn halen"
+    },
+    "praten": {
+      "wolkjes": "Wolkjes",
+      "knal": "Knal!"
+    },
+    "voorlezen": "Voorlezen",
+    "idee": {
+      "knop": "Idee",
+      "titelVenster": "💡 Een idee voor jou!",
+      "vraag": {
+        "wie": "Wie?",
+        "waar": "Waar?",
+        "wat": "Wat gebeurt er?"
+      },
+      "dier": "de {dier}",
+      "zin": "{Wie} is {waar}. {wat} Wat gaat {wie} doen?",
+      "titel": "{wie} en {ding}",
+      "nog": "Nog een keer",
+      "maak": "Maak deze strip!",
+      "vastzetten": "Deze houden",
+      "losmaken": "Weer laten rollen",
+      "vak1": "Op een dag is {wie} {waar}.",
+      "vak3": "Toen…",
+      "vak4": "En zo…",
+      "klaar": "Je strip staat klaar! Maak het verhaal af.",
+      "plek": {
+        "park": "in het park",
+        "strand": "op het strand",
+        "zee": "op zee",
+        "stad": "in de stad",
+        "bos": "in het bos",
+        "bergen": "in de bergen",
+        "woestijn": "in de woestijn",
+        "ruimte": "in de ruimte",
+        "onderwater": "onder water",
+        "nacht": "buiten in de nacht",
+        "kamer": "in de slaapkamer",
+        "klas": "in de klas",
+        "boerderij": "op de boerderij",
+        "speeltuin": "in de speeltuin",
+        "kasteelberg": "bij het kasteel",
+        "jungle": "in de jungle",
+        "heuvels": "op de heuvels",
+        "straat": "op straat",
+        "kerstkamer": "in de kamer bij de kerstboom",
+        "sneeuwstraat": "buiten in de sneeuw",
+        "vuurwerknacht": "buiten bij het vuurwerk"
+      },
+      "gebeurt": {
+        "draak": "Opeens komt er een draak aanvliegen!",
+        "ufo": "Opeens landt er een ufo!",
+        "monster": "Opeens staat er een monster!",
+        "spook": "Opeens roept een spook: Boe!",
+        "alien": "Opeens zwaait er een alien!",
+        "robot": "Opeens komt er een robot langs!",
+        "schatkist": "Opeens vindt {wie} een schatkist!",
+        "regenwolk": "Opeens gaat het heel hard regenen!",
+        "bliksem": "Opeens begint het te onweren!",
+        "taart": "Opeens staat er een grote taart!",
+        "cadeau": "Opeens ligt er een cadeau!",
+        "voetbal": "Opeens is de bal weg!",
+        "ballon": "Opeens vliegt de ballon weg!",
+        "toverstaf": "Opeens vindt {wie} een toverstaf!",
+        "raket": "Opeens staat er een raket klaar!",
+        "dino": "Opeens komt er een dino!",
+        "leeuw": "Opeens brult er een leeuw!",
+        "kerstboom": "Opeens staat er een kerstboom!",
+        "sneeuwpop": "Opeens staat er een sneeuwpop!",
+        "paraplu": "Opeens waait de paraplu weg!",
+        "ijsje": "Opeens valt het ijsje op de grond!",
+        "strandbal": "Opeens rolt de strandbal weg!",
+        "paddenstoel": "Opeens groeit er een reuzenpaddenstoel!",
+        "rendier": "Opeens staat er een rendier!"
+      },
+      "ding": {
+        "draak": "de draak",
+        "ufo": "de ufo",
+        "monster": "het monster",
+        "spook": "het spook",
+        "alien": "de alien",
+        "robot": "de robot",
+        "schatkist": "de schat",
+        "regenwolk": "de regen",
+        "bliksem": "het onweer",
+        "taart": "de taart",
+        "cadeau": "het cadeau",
+        "voetbal": "de bal",
+        "ballon": "de ballon",
+        "toverstaf": "de toverstaf",
+        "raket": "de raket",
+        "dino": "de dino",
+        "leeuw": "de leeuw",
+        "kerstboom": "de kerstboom",
+        "sneeuwpop": "de sneeuwpop",
+        "paraplu": "de paraplu",
+        "ijsje": "het ijsje",
+        "strandbal": "de strandbal",
+        "paddenstoel": "de paddenstoel",
+        "rendier": "het rendier"
+      }
     }
   }
 }
