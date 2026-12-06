@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stripmaker</title>
+<title data-tr="strip.app.titel">Stripmaker</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💥</text></svg>">
 <link rel="preload" href="../fonts/Andika-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/ComicNeue-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script src="../taal.js"></script>
+<script src="../i18n.js"></script>
 <script src="../letters.js"></script>
 </head>
 <body>
@@ -15,14 +17,14 @@
 <!-- ============ MIJN STRIPS ============ -->
 <div id="gallery" class="view">
   <header class="topbar">
-    <a href="../" id="naarSchool" class="tb" title="Terug naar het startscherm">🏫<span>School</span></a>
-    <div class="logo">💥 Stripmaker</div>
+    <a href="../" id="naarSchool" class="tb" data-tr-title="strip.knop.naarSchoolTitel" title="Terug naar het startscherm">🏫<span id="schoolNaam">School</span></a> <!-- i18n-ok: de naam komt uit I18N_DATA.titel -->
+    <div class="logo" data-tr="strip.app.logo">💥 Stripmaker</div>
     <div class="spacer"></div>
     <span id="wie" class="wie"></span>
-    <button id="btnWissel" class="tb" title="Iemand anders laten inloggen">🔄<span>Wisselen</span></button>
+    <button id="btnWissel" class="tb" data-tr-title="strip.knop.wisselTitel" title="Iemand anders laten inloggen">🔄<span data-tr="strip.knop.wissel">Wisselen</span></button>
   </header>
   <main class="gallery-main">
-    <h1>Mijn strips</h1>
+    <h1 data-tr="strip.galerij.titel">Mijn strips</h1>
     <div id="stripList" class="cards"></div>
   </main>
 </div>
@@ -30,18 +32,18 @@
 <!-- ============ EDITOR ============ -->
 <div id="editor" class="view hidden">
   <header class="topbar">
-    <button id="btnHome" class="tb" title="Terug naar al je strips">🏠<span>Mijn strips</span></button>
-    <input id="titleInput" class="title-input" placeholder="Titel van je strip" maxlength="60">
-    <input id="authorInput" class="author-input" placeholder="Gemaakt door…" maxlength="40">
+    <button id="btnHome" class="tb" data-tr-title="strip.knop.homeTitel" title="Terug naar al je strips">🏠<span data-tr="strip.galerij.titel">Mijn strips</span></button>
+    <input id="titleInput" class="title-input" data-tr-placeholder="strip.editor.titel" placeholder="Titel van je strip" maxlength="60">
+    <input id="authorInput" class="author-input" data-tr-placeholder="strip.editor.auteur" placeholder="Gemaakt door…" maxlength="40">
     <div class="spacer"></div>
-    <button id="btnUndo" class="tb icon" title="Ongedaan maken (Ctrl+Z)">↶</button>
-    <button id="btnRedo" class="tb icon" title="Opnieuw (Ctrl+Y)">↷</button>
-    <span id="saveState" class="savestate">✓ Opgeslagen</span>
-    <button id="btnSave" class="tb green" title="Opslaan">💾<span>Opslaan</span></button>
-    <button id="btnView" class="tb yellowbtn" title="Bekijk je strip groot op het scherm">▶️<span>Bekijken</span></button>
-    <button id="btnPng" class="tb" title="Bewaar als plaatje">🖼️<span>Plaatje</span></button>
-    <button id="btnPrint" class="tb" title="Printen">🖨️<span>Printen</span></button>
-    <button id="btnMail" class="tb mailbtn" title="Mail je strip naar iemand">📧<span>Mailen</span></button>
+    <button id="btnUndo" class="tb icon" data-tr-title="strip.knop.terugTitel" title="Ongedaan maken (Ctrl+Z)">↶</button>
+    <button id="btnRedo" class="tb icon" data-tr-title="strip.knop.opnieuwTitel" title="Opnieuw (Ctrl+Y)">↷</button>
+    <span id="saveState" class="savestate" data-tr="strip.opslaan.klaar">✓ Opgeslagen</span>
+    <button id="btnSave" class="tb green" data-tr-title="strip.knop.opslaan" title="Opslaan">💾<span data-tr="strip.knop.opslaan">Opslaan</span></button>
+    <button id="btnView" class="tb yellowbtn" data-tr-title="strip.knop.bekijkenTitel" title="Bekijk je strip groot op het scherm">▶️<span data-tr="strip.knop.bekijken">Bekijken</span></button>
+    <button id="btnPng" class="tb" data-tr-title="strip.knop.plaatjeTitel" title="Bewaar als plaatje">🖼️<span data-tr="strip.knop.plaatje">Plaatje</span></button>
+    <button id="btnPrint" class="tb" data-tr-title="strip.knop.printen" title="Printen">🖨️<span data-tr="strip.knop.printen">Printen</span></button>
+    <button id="btnMail" class="tb mailbtn" data-tr-title="strip.knop.mailenTitel" title="Mail je strip naar iemand">📧<span data-tr="strip.knop.mailen">Mailen</span></button>
   </header>
   <div class="workarea">
     <section class="stagewrap">
@@ -49,14 +51,14 @@
       <div id="stageScroll" class="stage-scroll"><div id="stage" class="stage"></div></div>
       <div class="pagebar">
         <button id="pgPrev" class="pb">◀</button>
-        <span id="pgLabel" class="pglabel">Blad 1 van 1</span>
+        <span id="pgLabel" class="pglabel"></span>
         <button id="pgNext" class="pb">▶</button>
-        <button id="pgAdd" class="pb" title="Nieuw blad">➕<span> Nieuw blad</span></button>
-        <button id="pgDel" class="pb" title="Blad weg">🗑️<span> Blad weg</span></button>
+        <button id="pgAdd" class="pb" data-tr-title="strip.blad.nieuw" title="Nieuw blad">➕<span> <span data-tr="strip.blad.nieuw">Nieuw blad</span></span></button>
+        <button id="pgDel" class="pb" data-tr-title="strip.blad.weg" title="Blad weg">🗑️<span> <span data-tr="strip.blad.weg">Blad weg</span></span></button>
         <span class="spacer"></span>
-        <button id="zoomOut" class="pb" title="Kleiner">🔍−</button>
-        <button id="zoomFit" class="pb" title="Passend maken">Passend</button>
-        <button id="zoomIn" class="pb" title="Groter">🔍+</button>
+        <button id="zoomOut" class="pb" data-tr-title="strip.zoom.kleiner" title="Kleiner">🔍−</button>
+        <button id="zoomFit" class="pb" data-tr-title="strip.zoom.passendTitel" title="Passend maken" data-tr="strip.zoom.passend">Passend</button>
+        <button id="zoomIn" class="pb" data-tr-title="strip.zoom.groter" title="Groter">🔍+</button>
       </div>
     </section>
     <aside class="side">
@@ -69,10 +71,10 @@
 <div id="printArea"></div>
 <input type="file" id="fileInput" accept="image/*" multiple hidden>
 <div id="toast" class="toast"></div>
-<div id="modal" class="modal hidden"><div class="modal-box"><p id="modalText"></p><div class="modal-btns"><button id="modalNo" class="tb">Nee</button><button id="modalYes" class="tb red">Ja</button></div></div></div>
+<div id="modal" class="modal hidden"><div class="modal-box"><p id="modalText"></p><div class="modal-btns"><button id="modalNo" class="tb"></button><button id="modalYes" class="tb red"></button></div></div></div>
 <div id="mailModal" class="modal hidden"><div class="modal-box mailbox">
-  <button class="mclose" data-m="close" title="Sluiten">✖</button>
-  <h2>📧 Strip mailen</h2>
+  <button class="mclose" data-m="close" data-tr-title="strip.knop.sluiten" title="Sluiten">✖</button>
+  <h2 data-tr="strip.mail.titel">📧 Strip mailen</h2>
   <div id="mailBody"></div>
 </div></div>
 <div id="ghost" class="ghost hidden"></div>

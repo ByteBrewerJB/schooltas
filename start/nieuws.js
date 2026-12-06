@@ -8,6 +8,7 @@
   const BASIS = new URL('.', document.currentScript ? document.currentScript.src : location.href).href;
   const ELKE = 3 * 60 * 1000;          // zo vaak opnieuw kijken (ms)
   const NIET_VAKER = 20 * 1000;        // bij focus/zichtbaar: niet vaker dan dit
+  const T = (k, v) => (window.tr ? window.tr('school.nieuws.' + k, v) : k);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const css = `
@@ -30,15 +31,20 @@
   /* ---------- voorlezen ---------- */
   const spraak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
   const zonderEmoji = t => t.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim();
-  const nlStem = () => { const vs = speechSynthesis.getVoices(); return vs.find(v => /^nl[-_]NL/i.test(v.lang)) || vs.find(v => /^nl/i.test(v.lang)) || null; };
+  // Stem in de taal van de gebruiker (bcp47 uit de taal, bijvoorbeeld nl-NL): eerst precies, dan alleen de taal.
+  const stemTaal = () => (window.I18N && I18N.bcp47) || 'nl-NL';
+  const stem = () => {
+    const vs = speechSynthesis.getVoices(), b = stemTaal().toLowerCase().replace('_', '-'), kort = b.split('-')[0];
+    return vs.find(v => v.lang.toLowerCase().replace('_', '-') === b) || vs.find(v => v.lang.toLowerCase().split(/[-_]/)[0] === kort) || null;
+  };
   if (spraak) speechSynthesis.getVoices(); // Chrome laadt de stemmen pas na de eerste vraag
   function voorlezen(tekst, knop) {
     if (!spraak) return;
     if (speechSynthesis.speaking) { speechSynthesis.cancel(); return; }
     const u = new SpeechSynthesisUtterance(zonderEmoji(tekst));
-    u.lang = 'nl-NL'; const v = nlStem(); if (v) u.voice = v; // geen Nederlandse stem? dan kiest de browser zelf
+    u.lang = stemTaal(); const v = stem(); if (v) u.voice = v; // geen stem in deze taal? dan kiest de browser zelf
     u.rate = 0.85; u.pitch = 1.05;
-    if (knop) { knop.textContent = '⏹ Stop'; u.onend = u.onerror = () => { knop.textContent = '🔊 Voorlezen'; }; }
+    if (knop) { knop.textContent = T('stop'); u.onend = u.onerror = () => { knop.textContent = T('voorlezen'); }; }
     speechSynthesis.speak(u);
   }
 
@@ -76,11 +82,11 @@
     ov.className = 'nws-overlay'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
     const voorleesTekst = tonen.map(b => `${b.titel}. ${b.tekst}`).join(' ... ');
     ov.innerHTML = `<div class="nws-kaart">
-      <h2>📣 Wat is er nieuw?</h2>
-      ${tonen.length ? tonen.map(b => `<div class="nws-bericht${b.gezien ? '' : ' nieuw'}"><span class="nws-emoji">${esc(b.emoji)}</span><div><b>${esc(b.titel)}</b><p>${esc(b.tekst)}</p></div></div>`).join('') : '<p>Er is nog geen nieuws.</p>'}
+      <h2>${esc(T('titel'))}</h2>
+      ${tonen.length ? tonen.map(b => `<div class="nws-bericht${b.gezien ? '' : ' nieuw'}"><span class="nws-emoji">${esc(b.emoji)}</span><div><b>${esc(b.titel)}</b><p>${esc(b.tekst)}</p></div></div>`).join('') : `<p>${esc(T('leeg'))}</p>`}
       <div class="nws-knoppen">
-        ${spraak && tonen.length ? '<button class="nws-knop geel" data-lees>🔊 Voorlezen</button>' : ''}
-        <button class="nws-knop" data-ok>👍 Leuk!</button>
+        ${spraak && tonen.length ? `<button class="nws-knop geel" data-lees>${esc(T('voorlezen'))}</button>` : ''}
+        <button class="nws-knop" data-ok>${esc(T('leuk'))}</button>
       </div></div>`;
     document.body.appendChild(ov);
     const dicht = async () => {

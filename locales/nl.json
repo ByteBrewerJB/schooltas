@@ -1,0 +1,138 @@
+{
+  "_meta": {
+    "naam": "Nederlands",
+    "bcp47": "nl-NL",
+    "kiesbaar": true
+  },
+  "_uitleg": "Teksten van School zelf (startscherm, ouderscherm, foutmeldingen van de server) in het Nederlands, de basistaal. Teksten van een app staan in apps/<app>/locales/. Zie docs/vertalen.md.",
+  "school": {
+    "apps": {
+      "binnenkort": "Binnenkort",
+      "groet": "{groet} {naam}! {avatar}",
+      "meekijken": "👀 Je kijkt mee bij {avatar} {naam}",
+      "meerApps": "Er komen nog meer apps!",
+      "stoppen": "Stoppen",
+      "watGaanWeDoen": "Wat gaan we doen?"
+    },
+    "code": {
+      "geenCode": "Je hebt nog geen code. Vraag papa of mama om een code! 🙂",
+      "goedZo": "Goed zo! 🎉",
+      "metAantal": "{uitleg} ({aantal} plaatjes)",
+      "nietHetzelfde": "Die waren niet hetzelfde. Begin opnieuw.",
+      "nogEens": "Nog een keer dezelfde plaatjes, ter controle",
+      "ouder": "Jouw code van {aantal} plaatjes",
+      "plaatje": "plaatje {nummer}",
+      "tikKind": "Tik je {aantal} geheime plaatjes",
+      "weer": "Probeer het maar weer!"
+    },
+    "fout": {
+      "algemeen": "Er ging iets mis",
+      "server": "Kan de server niet bereiken 😕"
+    },
+    "groet": {
+      "avond": "Goedenavond",
+      "middag": "Hoi",
+      "ochtend": "Goedemorgen"
+    },
+    "kies": {
+      "geenKinderen": "Er zijn nog geen kinderen. Vraag papa of mama!",
+      "groet": "{groet}!",
+      "ouders": "👪 Ouders",
+      "wieBenJij": "Wie ben jij?"
+    },
+    "knop": {
+      "codeTerug": "✖ Terug",
+      "letters": "🔤 Letters",
+      "lettersTitel": "Kies je letters",
+      "naarApps": "🏫 Naar de apps",
+      "nieuw": "📣 Wat is er nieuw?",
+      "ouderscherm": "👪 Ouderscherm",
+      "terug": "⬅ Terug",
+      "uitloggen": "🚪 Uitloggen",
+      "wisselen": "🔄 Wisselen",
+      "wissen": "⌫ Wissen"
+    },
+    "letters": {
+      "andika": {
+        "naam": "Leesletter",
+        "uitleg": "Makkelijk te lezen"
+      },
+      "comic": {
+        "naam": "Stripletter",
+        "uitleg": "Zoals in een stripboek"
+      },
+      "kies": "🔤 Kies je letters",
+      "klaar": "👍 Klaar",
+      "lexend": {
+        "naam": "Rustige letter",
+        "uitleg": "Met veel ruimte"
+      },
+      "schrijf": {
+        "naam": "Schrijfletter",
+        "uitleg": "Alsof je het zelf schrijft"
+      },
+      "voorbeeld": "Sam zag een ufo in de tuin."
+    },
+    "nieuws": {
+      "leeg": "Er is nog geen nieuws.",
+      "leuk": "👍 Leuk!",
+      "stop": "⏹ Stop",
+      "titel": "📣 Wat is er nieuw?",
+      "voorlezen": "🔊 Voorlezen"
+    },
+    "ouders": {
+      "bedenkCode": "Bedenk jouw geheime code",
+      "eersteKeer": "Eerste keer: tik op jezelf en bedenk een geheime code van plaatjes. Daarna kun je codes voor de kinderen maken.",
+      "geenOuders": "Er staan geen ouders in de configuratie.",
+      "tikOpJezelf": "Tik op jezelf en vul je code in.",
+      "titel": "Ouders"
+    },
+    "ouderscherm": {
+      "codeInstellen": "Code instellen",
+      "geenCode": "nog geen code ⚠️",
+      "geenKinderen": "Nog geen kinderen.",
+      "heeftCode": "heeft een code ✅",
+      "kindToevoegen": "Kind toevoegen",
+      "kinderen": "Kinderen",
+      "lettersTitel": "🔤 Letters voor {naam}",
+      "lettersVoor": "Lettertype voor {naam}",
+      "naam": "Naam",
+      "nieuweCode": "Nieuwe code",
+      "nieuweCodeVoor": "Nieuwe code voor {naam}",
+      "ouders": "Ouders",
+      "rolKind": "kind",
+      "rolOuder": "ouder",
+      "taalVoor": "Taal voor {naam}",
+      "titel": "Ouderscherm",
+      "toevoegen": "Toevoegen",
+      "uitleg": "Codes instellen, meekijken en kinderen beheren.",
+      "verwijderen": "Verwijderen",
+      "weghalen": "{naam} uit de lijst halen? Het werk blijft bewaard op de server.",
+      "werkBekijken": "Werk bekijken"
+    },
+    "titel": "School"
+  },
+  "server": {
+    "fout": {
+      "alEenOuder": "Er is al een ouder met een code. Log in als ouder.",
+      "alleenOuders": "Alleen voor ouders",
+      "codeFout": "Oeps, dat was niet goed. Probeer het nog eens!",
+      "eerstInloggen": "Eerst inloggen",
+      "evenWachten": "Even wachten… over {tellen} tellen mag je het weer proberen.",
+      "geenCode": "Nog geen code ingesteld",
+      "geenCodeKind": "Je hebt nog geen code. Vraag papa of mama om een code!",
+      "kiesOuder": "Kies een ouder",
+      "kiesPlaatjes": "Kies precies {aantal} plaatjes",
+      "kindBestaatNiet": "Dat kind bestaat niet",
+      "naamInvullen": "Vul een naam in",
+      "nietGevonden": "niet gevonden",
+      "onbekend": "onbekend",
+      "onbekendeLetter": "Onbekend lettertype",
+      "onbekendeTaal": "Onbekende taal",
+      "ongeldig": "ongeldig",
+      "persoonBestaatNiet": "Die persoon bestaat niet",
+      "teGroot": "te groot",
+      "teVaakFout": "Oeps, te vaak fout. Even {tellen} tellen wachten."
+    }
+  }
+}

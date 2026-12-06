@@ -9,6 +9,7 @@ const path = require('path');
 const { send, readBody, writeAtomic, serveFile } = require('../../lib/http');
 const web = require('./webimages');
 const mailer = require('./mailer');
+const { Fout } = require('../../lib/i18n');
 
 const ID_RE = /^[a-z0-9]{6,40}$/;
 const IMG_RE = /^[a-z0-9]{6,40}\.(png|jpg|jpeg|gif|webp)$/;
@@ -30,7 +31,7 @@ function create({ dataDir, rootDataDir, legacyEigenaar, log = console.log }) {
   mailer.setDataDir(dataDir);
 
   function mappen(id) {
-    if (!USER_RE.test(id || '')) throw new Error('ongeldige gebruiker');
+    if (!USER_RE.test(id || '')) throw Fout(400, 'server.fout.ongeldig');
     const base = path.join(dataDir, id);
     const m = { STRIPS: path.join(base, 'strips'), TRASH: path.join(base, 'prullenbak'), IMGS: path.join(base, 'plaatjes') };
     for (const d of Object.values(m)) fs.mkdirSync(d, { recursive: true });
@@ -51,7 +52,7 @@ function create({ dataDir, rootDataDir, legacyEigenaar, log = console.log }) {
       const schoon = (l, max) => [...new Set((Array.isArray(l) ? l : []).map(String).filter(k => SLEUTEL.test(k)))].slice(0, max);
       if (req.method === 'GET') { let j = {}; try { j = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { } return send(res, 200, { favorieten: schoon(j.favorieten, 200), recent: schoon(j.recent, 24) }); }
       if (req.method === 'PUT') {
-        let j; try { j = JSON.parse((await readBody(req, 64 * 1024)).toString('utf8')); } catch { return send(res, 400, { error: 'ongeldige gegevens' }); }
+        let j; try { j = JSON.parse((await readBody(req, 64 * 1024)).toString('utf8')); } catch { throw Fout(400, 'server.fout.ongeldig'); }
         const uit = { favorieten: schoon(j.favorieten, 200), recent: schoon(j.recent, 24) };
         writeAtomic(file, JSON.stringify(uit)); return send(res, 200, uit);
       }
@@ -67,17 +68,17 @@ function create({ dataDir, rootDataDir, legacyEigenaar, log = console.log }) {
     }
     if (parts[0] === 'strips' && parts.length === 2) {
       const id = parts[1];
-      if (!ID_RE.test(id)) return send(res, 400, { error: 'ongeldige id' });
+      if (!ID_RE.test(id)) throw Fout(400, 'server.fout.ongeldig');
       const file = path.join(STRIPS, id + '.json');
       const meta = path.join(STRIPS, id + '.meta.json');
       if (req.method === 'GET') {
-        if (!fs.existsSync(file)) return send(res, 404, { error: 'niet gevonden' });
+        if (!fs.existsSync(file)) throw Fout(404, 'server.fout.nietGevonden');
         return send(res, 200, fs.readFileSync(file, 'utf8'));
       }
       if (req.method === 'PUT') {
         const body = await readBody(req);
         let strip;
-        try { strip = JSON.parse(body); } catch { return send(res, 400, { error: 'geen geldige JSON' }); }
+        try { strip = JSON.parse(body); } catch { throw Fout(400, 'server.fout.ongeldig'); }
         strip.id = id;
         writeAtomic(file, JSON.stringify(strip));
         writeAtomic(meta, JSON.stringify({
@@ -103,9 +104,9 @@ function create({ dataDir, rootDataDir, legacyEigenaar, log = console.log }) {
       }
       if (req.method === 'POST') {
         const body = await readBody(req, 30 * 1024 * 1024);
-        let j; try { j = JSON.parse(body); } catch { return send(res, 400, { error: 'geen JSON' }); }
+        let j; try { j = JSON.parse(body); } catch { throw Fout(400, 'server.fout.ongeldig'); }
         const m = /^data:image\/(png|jpeg|gif|webp);base64,(.+)$/.exec(j.dataUrl || '');
-        if (!m) return send(res, 400, { error: 'geen plaatje' });
+        if (!m) throw Fout(400, 'strip.fout.geenPlaatje');
         const ext = m[1] === 'jpeg' ? 'jpg' : m[1];
         const name = Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + '.' + ext;
         fs.writeFileSync(path.join(IMGS, name), Buffer.from(m[2], 'base64'));
@@ -114,31 +115,31 @@ function create({ dataDir, rootDataDir, legacyEigenaar, log = console.log }) {
     }
     if (parts[0] === 'websearch' && req.method === 'GET') {
       const q = new URL(req.url, 'http://x').searchParams;
-      try { return send(res, 200, await web.search(q.get('q') || '', q.get('soort') || 'tekening', Number(q.get('page')) || 1)); }
-      catch (e) { return send(res, 502, { error: e.message }); }
+      try { return send(res, 200, await web.search(q.get('q') || '', q.get('soort') || 'tekening', Number(q.get('page')) || 1, ctx.taal)); }
+      catch (e) { throw Object.assign(e, { status: e.status || 502 }); }
     }
     if (parts[0] === 'webimage' && req.method === 'POST') {
       // Haalt een plaatje van internet op en geeft het terug als data-URL (de browser verkleint en bewaart het).
-      let j; try { j = JSON.parse(await readBody(req, 64 * 1024)); } catch { return send(res, 400, { error: 'geen JSON' }); }
+      let j; try { j = JSON.parse(await readBody(req, 64 * 1024)); } catch { throw Fout(400, 'server.fout.ongeldig'); }
       try {
         const { type, buf } = await web.fetchImage(j.url);
         return send(res, 200, { dataUrl: `data:${type};base64,${buf.toString('base64')}` });
-      } catch (e) { return send(res, 400, { error: e.message }); }
+      } catch (e) { throw Object.assign(e, { status: e.status || 400 }); }
     }
     if (parts[0] === 'mail' && req.method === 'GET') return send(res, 200, mailer.publicInfo());
     if (parts[0] === 'mail' && req.method === 'POST') {
-      let j; try { j = JSON.parse(await readBody(req, 45 * 1024 * 1024)); } catch { return send(res, 400, { error: 'geen JSON' }); }
-      try { await mailer.sendStrip({ ...j, kind: ctx.gebruiker.naam }); return send(res, 200, { ok: true }); }
-      catch (e) { console.error('mail:', e.message); return send(res, 400, { error: e.message }); }
+      let j; try { j = JSON.parse(await readBody(req, 45 * 1024 * 1024)); } catch { throw Fout(400, 'server.fout.ongeldig'); }
+      try { await mailer.sendStrip({ ...j, kind: ctx.gebruiker.naam }, ctx.tr); return send(res, 200, { ok: true }); }
+      catch (e) { console.error('mail:', e.message); throw Object.assign(e, { status: e.status || 400 }); }
     }
     if (parts[0] === 'images' && parts.length === 2 && req.method === 'DELETE') {
       const name = parts[1];
-      if (!IMG_RE.test(name)) return send(res, 400, { error: 'ongeldig' });
+      if (!IMG_RE.test(name)) throw Fout(400, 'server.fout.ongeldig');
       const f = path.join(IMGS, name);
       if (fs.existsSync(f)) fs.renameSync(f, path.join(TRASH, name));
       return send(res, 200, { ok: true });
     }
-    send(res, 404, { error: 'onbekend' });
+    throw Fout(404, 'server.fout.onbekend');
   }
 
   // rel = het pad na /strip, bijvoorbeeld "/api/strips"; ctx.gebruiker = voor wie (kind of ouder).
@@ -147,7 +148,7 @@ function create({ dataDir, rootDataDir, legacyEigenaar, log = console.log }) {
     if (rel.startsWith('/api/')) { await api(req, res, rel.slice(5).split('/').filter(Boolean), ctx); return true; }
     if (rel.startsWith('/plaatjes/')) {
       const name = rel.slice('/plaatjes/'.length);
-      if (!IMG_RE.test(name)) send(res, 404, 'Niet gevonden', 'text/plain; charset=utf-8');
+      if (!IMG_RE.test(name)) send(res, 404, 'Niet gevonden', 'text/plain; charset=utf-8'); // i18n-ok: kaal HTTP-antwoord
       else serveFile(res, path.join(mappen(ctx.gebruiker.id).IMGS, name));
       return true;
     }
@@ -171,7 +172,7 @@ function migrate(van, naar, namen, log, label) {
     const doel = path.relative(path.dirname(van), to).split(path.sep).join('/');
     if (!fs.existsSync(to)) {
       fs.renameSync(from, to);
-      log(`migratie: ${label}${name} -> ${doel}`);
+      log(`migratie: ${label}${name} -> ${doel}`); // i18n-ok: logboek
       continue;
     }
     if (fs.statSync(from).isDirectory() && fs.statSync(to).isDirectory()) {
@@ -183,9 +184,9 @@ function migrate(van, naar, namen, log, label) {
         fs.renameSync(path.join(from, f), t); moved++;
       }
       if (!fs.readdirSync(from).length) fs.rmdirSync(from);
-      log(`migratie: ${label}${name}: ${moved} bestand(en) verplaatst naar ${doel}` + (kept ? `, ${kept} bleven staan (bestond al)` : ''));
+      log(`migratie: ${label}${name}: ${moved} bestand(en) verplaatst naar ${doel}` + (kept ? `, ${kept} bleven staan (bestond al)` : '')); // i18n-ok: logboek
     } else {
-      log(`migratie: ${label}${name} blijft staan, want ${doel} bestaat al`);
+      log(`migratie: ${label}${name} blijft staan, want ${doel} bestaat al`); // i18n-ok: logboek
     }
   }
 }

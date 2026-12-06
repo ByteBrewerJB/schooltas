@@ -9,6 +9,8 @@
 //              muted, sfxOff }
 'use strict';
 (function () {
+  // Teksten via start/i18n.js (in de app, en ingebakken in het losse filmpje); zonder i18n de sleutel zelf.
+  const T = (k, vars) => (window.tr ? window.tr('strip.kijker.' + k, vars) : k);
   const CSS = `
 .kijker { position: fixed; inset: 0; z-index: 80; background: #1b1530; display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; font-family: var(--lees, 'Andika', system-ui, sans-serif); }
 .kijker.dicht { display: none; }
@@ -57,8 +59,8 @@
         <button class="vbtn small" data-v="sfx" data-k="sfx"></button>
         <button class="vbtn small" data-v="mute" data-k="mute"></button>
         <button class="vbtn small" data-v="mode" data-k="mode"></button>
-        <button class="vbtn small" data-v="fs" data-k="fs">⛶ Groot scherm</button>
-        <button class="vbtn small" data-v="close" data-k="close">✖ Sluiten</button>
+        <button class="vbtn small" data-v="fs" data-k="fs">${esc(T('grootScherm'))}</button>
+        <button class="vbtn small" data-v="close" data-k="close">${esc(T('sluiten'))}</button>
       </div>`;
     document.body.appendChild(root);
     $ = k => root.querySelector(`[data-k="${k}"]`);
@@ -132,8 +134,8 @@
   function render() {
     const d = v.data, s = v.slides[v.i], box = $('slide');
     let h = '';
-    if (s.kind === 'title') h = `<div class="vtitle"><div class="vt1">${esc(d.title || 'Mijn strip')}</div>${d.author ? `<div class="vt2">door ${esc(d.author)}</div>` : ''}<div class="vt3">Druk op ▶ of tik op het scherm om te beginnen</div></div>`;
-    else if (s.kind === 'end') h = `<div class="vtitle"><div class="vt1">Einde!</div><div class="vt2">🎉 👏 🎉</div><div class="vt3"><button class="vbtn" data-v="again">↺ Nog een keer</button>${v.onClose ? ' <button class="vbtn" data-v="close">✖ Terug naar maken</button>' : ''}</div></div>`;
+    if (s.kind === 'title') h = `<div class="vtitle"><div class="vt1">${esc(d.title || T('mijnStrip'))}</div>${d.author ? `<div class="vt2">${esc(T('door', { auteur: d.author }))}</div>` : ''}<div class="vt3">${esc(T('begin'))}</div></div>`;
+    else if (s.kind === 'end') h = `<div class="vtitle"><div class="vt1">${esc(T('einde'))}</div><div class="vt2">🎉 👏 🎉</div><div class="vt3"><button class="vbtn" data-v="again">${esc(T('nogEenKeer'))}</button>${v.onClose ? ` <button class="vbtn" data-v="close">${esc(T('terugNaarMaken'))}</button>` : ''}</div></div>`;
     else {
       const page = d.pages[s.pi], W = page.W, H = page.H;
       const vb = s.kind === 'panel' ? `${f(s.r.x - 6)} ${f(s.r.y - 6)} ${f(s.r.w + 12)} ${f(s.r.h + 12)}` : `0 0 ${W} ${H}`;
@@ -146,14 +148,14 @@
     box.innerHTML = h;
     box.classList.remove('in-l', 'in-r'); if (v.dir) { void box.offsetWidth; box.classList.add(v.dir < 0 ? 'in-l' : 'in-r'); }
     const total = v.slides.length - 2, cur = Math.min(Math.max(v.i, 0), total);
-    $('label').textContent = s.kind === 'panel' ? `Vakje ${cur} van ${total}` : s.kind === 'page' ? `Blad ${s.pi + 1} van ${d.pages.length}` : s.kind === 'title' ? 'Begin' : 'Einde';
+    $('label').textContent = s.kind === 'panel' ? T('vakje', { nr: cur, totaal: total }) : s.kind === 'page' ? T('blad', { nr: s.pi + 1, totaal: d.pages.length }) : T(s.kind === 'title' ? 'labelBegin' : 'labelEinde');
     $('prev').disabled = v.i === 0; $('next').disabled = v.i === v.slides.length - 1;
-    $('mute').textContent = v.muted ? '🔇 Muziek aan' : '🔊 Muziek uit'; $('mute').style.display = d.music && geluid() ? '' : 'none';
-    $('sfx').textContent = v.sfxOff ? '🔇 Geluidjes aan' : '💥 Geluidjes uit'; $('sfx').style.display = geluid() ? '' : 'none';
-    $('mode').textContent = v.mode === 'vakjes' ? '📄 Hele blad' : '🔍 Vakje voor vakje';
+    $('mute').textContent = T(v.muted ? 'muziekAan' : 'muziekUit'); $('mute').style.display = d.music && geluid() ? '' : 'none';
+    $('sfx').textContent = T(v.sfxOff ? 'geluidjesAan' : 'geluidjesUit'); $('sfx').style.display = geluid() ? '' : 'none';
+    $('mode').textContent = T(v.mode === 'vakjes' ? 'heleBlad' : 'vakjeVoorVakje');
     $('close').style.display = v.onClose ? '' : 'none';
     $('fs').style.display = !v.onClose && document.fullscreenEnabled ? '' : 'none';
-    $('fs').textContent = document.fullscreenElement ? '⛶ Klein scherm' : '⛶ Groot scherm';
+    $('fs').textContent = T(document.fullscreenElement ? 'kleinScherm' : 'grootScherm');
     sounds(s);
   }
 

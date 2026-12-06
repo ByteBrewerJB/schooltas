@@ -16,6 +16,7 @@
 | Pagina | Over |
 |--------|------|
 | [ARCHITECTUUR.md](ARCHITECTUUR.md) | Server, apps, API, opslag, configuratie, gegevensmodel |
+| [vertalen.md](vertalen.md) | Teksten in taalbestanden, een taal toevoegen, de vertaal-check |
 | [DEPLOY.md](DEPLOY.md) | Een nieuwe versie op de server zetten, terugdraaien, back-ups |
 | [ROADMAP.md](ROADMAP.md) | Wat er nog komt |
 | [AGENTS.md](../AGENTS.md) | Afspraken, berichtjes schrijven, een nieuwe app toevoegen |

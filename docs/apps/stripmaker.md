@@ -69,7 +69,34 @@ aanroept. [`pakket.js`](../../apps/strip/public/pakketten/pakket.js) legt alle v
 4. **Id's veranderen nooit** en bestaande dingen worden niet anders getekend: oude strips moeten er hetzelfde
    uitzien. Een pakket kan een bestaand id niet overschrijven.
 5. Voeg zoekwoorden toe (`woorden`): andere woorden die kinderen zouden typen.
+   Namen en zoekwoorden in een andere taal staan in `locales/<taal>.json` onder `dingen` en `zoekwoorden`
+   (zie [vertalen.md](../vertalen.md)); knoppen en andere tekst van de app in `apps/strip/locales/`.
 6. Maak de screenshots opnieuw (`node tools/screenshots.js`) en schrijf een berichtje in `apps/nieuws.json`.
+
+### Een houding met een ding toevoegen
+
+Iets vasthouden (drumstokken, een gitaar, een microfoon) is geen aparte keuze bij een persoon: de **houding**
+neemt het ding mee. Een kind kiest bij een persoon 🎨 Aanpassen > Houding > Drummen, en de stokken zitten in
+de handen. Zo blijft de keuzelijst kort en is een nieuwe houding met een ding gewoon een stukje data in een
+pakket (zie `houdingen` in [`muziek.js`](../../apps/strip/public/pakketten/muziek.js)):
+
+```js
+houdingen: {
+  drummen: {
+    n: 'Drummen',                     // naam in de lijst (andere talen: "dingen.h.drummen")
+    aL: [-44, 30], aR: [62, 150],     // hoek van boven- en onderarm, links en rechts (graden)
+    lL: [-8, -3],  lR: [8, 3],        // hoek van de benen
+    vast: (l, r, P) => stok(l[0], l[1], l[0] - 40, l[1] + 18) + stok(r[0], r[1], r[0] + 30, r[1] - 38),
+  },
+},
+klank: { 'houding:drummen': 'drumroffel' },   // optioneel: welk geluid erbij past
+```
+
+- `vast(l, r, P)` krijgt de plek van de linker- en rechterhand (`[x, y]` in het 200×300-vlak van een persoon)
+  en de persoon zelf (`P`: kleuren, kleren). Het geeft SVG terug; de handen worden er daarna weer overheen
+  getekend, zodat het lijkt alsof de persoon het ding echt vasthoudt.
+- Begin met de hoeken van een bestaande houding die erop lijkt en schuif tot de handen goed staan.
+- De id (`drummen`) verandert nooit, want strips bewaren die. Bestaande houdingen worden niet anders getekend.
 
 ### Opties van spullen
 

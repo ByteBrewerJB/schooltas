@@ -17,6 +17,9 @@
   ook zelf vóór een commit. Zie `CONTRIBUTING.md` voor de afspraken met andere bijdragers
   (eigen werk, geen namaak van bestaande apps, zelf hosten).
 - Documentatie bijwerken bij elke wijziging aan API, opslag, configuratie of deploy (`docs/`).
+- **Geen vaste tekst in de code.** Nieuwe tekst voor gebruikers is een sleutel in `locales/nl.json` (School)
+  of `apps/<id>/locales/nl.json` (een app), gebruikt met `tr('...')`, `data-tr="..."` of `Fout(status, '...')`.
+  Controleer met `node tools/check-i18n.js` (de deploy en GitHub draaien die ook). Zie `docs/vertalen.md`.
 
 ## Wat is er nieuw?
 

@@ -17,3 +17,5 @@ Een ouder logt in via **👪 Ouders** op het startscherm en kiest daarna **👪 
 - De eerste keer (nog geen enkele oudercode) bedenkt de ouder hier een eigen code van 4 plaatjes.
 - Ouders blijven korter ingelogd dan kinderen (standaard 2 uur).
 - Een ouder krijgt "Wat is er nieuw?" niet vanzelf te zien, alleen een rood stipje op de knop 📣.
+- Zijn er meer talen af (zie [vertalen.md](../vertalen.md)), dan staat er per persoon ook een keuze voor de taal.
+  Met alleen Nederlands is die keuze er niet.

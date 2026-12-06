@@ -12,14 +12,14 @@ let ouderModus = false; // ouderscherm open?
 async function api(method, url, body) {
   const r = await fetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
   let j = {}; try { j = await r.json(); } catch { }
-  if (!r.ok) { const e = new Error(j.error || 'Er ging iets mis'); e.status = r.status; e.wacht = j.wacht; throw e; }
+  if (!r.ok) { const e = new Error(j.error || tr('school.fout.algemeen')); e.status = r.status; e.wacht = j.wacht; throw e; }
   return j;
 }
-const groet = () => { const u = new Date().getHours(); return u < 12 ? 'Goedemorgen' : u < 18 ? 'Hoi' : 'Goedenavond'; };
+const groet = () => { const u = new Date().getHours(); return tr(u < 12 ? 'school.groet.ochtend' : u < 18 ? 'school.groet.middag' : 'school.groet.avond'); };
 
 async function laad() {
   try { site = await api('GET', 'api/site'); }
-  catch { $('#scherm').innerHTML = '<p class="fout">Kan de server niet bereiken 😕</p>'; return; }
+  catch { $('#scherm').innerHTML = `<p class="fout">${esc(tr('school.fout.server'))}</p>`; return; }
   document.title = site.titel;
   $('#titel').textContent = '🏫 ' + site.titel;
   // Letters van wie er werkt (bij meekijken: die van het kind); niemand ingelogd: de standaard.
@@ -35,26 +35,26 @@ function topKnoppen(html) { $('#topKnoppen').innerHTML = html; }
 function kiesScherm() {
   topKnoppen('');
   const kids = site.gebruikers.filter(u => u.rol === 'kind');
-  $('#scherm').innerHTML = `<h1>${groet()}!</h1><p class="sub">Wie ben jij?</p>
+  $('#scherm').innerHTML = `<h1>${esc(tr('school.kies.groet', { groet: groet() }))}</h1><p class="sub">${esc(tr('school.kies.wieBenJij'))}</p>
     <div class="tegels">${kids.map(u => `<button class="tegel" style="--kleur:${esc(u.kleur)}" data-login="${esc(u.id)}">
-      <span class="icoon">${esc(u.avatar)}</span><span class="naam">${esc(u.naam)}</span></button>`).join('') || '<p class="fout">Er zijn nog geen kinderen. Vraag papa of mama!</p>'}</div>
-    <button class="ouderlink" id="naarOuders">👪 Ouders</button>`;
+      <span class="icoon">${esc(u.avatar)}</span><span class="naam">${esc(u.naam)}</span></button>`).join('') || `<p class="fout">${esc(tr('school.kies.geenKinderen'))}</p>`}</div>
+    <button class="ouderlink" id="naarOuders">${esc(tr('school.kies.ouders'))}</button>`;
   $('#scherm').querySelectorAll('[data-login]').forEach(b => b.onclick = () => login(site.gebruikers.find(u => u.id === b.dataset.login)));
   $('#naarOuders').onclick = oudersKiezen;
 }
 
 function oudersKiezen() {
   const ouders = site.gebruikers.filter(u => u.rol === 'ouder');
-  topKnoppen('<button class="topknop" id="terug">⬅ Terug</button>');
+  topKnoppen(`<button class="topknop" id="terug">${esc(tr('school.knop.terug'))}</button>`);
   $('#terug').onclick = kiesScherm;
   const setup = site.setupNodig;
-  $('#scherm').innerHTML = `<h1>Ouders</h1>
-    <p class="sub">${setup ? 'Eerste keer: tik op jezelf en bedenk een geheime code van plaatjes. Daarna kun je codes voor de kinderen maken.' : 'Tik op jezelf en vul je code in.'}</p>
+  $('#scherm').innerHTML = `<h1>${esc(tr('school.ouders.titel'))}</h1>
+    <p class="sub">${esc(tr(setup ? 'school.ouders.eersteKeer' : 'school.ouders.tikOpJezelf'))}</p>
     <div class="tegels">${ouders.map(u => `<button class="tegel klein" style="--kleur:${esc(u.kleur)}" data-ouder="${esc(u.id)}">
-      <span class="icoon">${esc(u.avatar)}</span><span class="naam">${esc(u.naam)}</span></button>`).join('') || '<p class="fout">Er staan geen ouders in de configuratie.</p>'}</div>`;
+      <span class="icoon">${esc(u.avatar)}</span><span class="naam">${esc(u.naam)}</span></button>`).join('') || `<p class="fout">${esc(tr('school.ouders.geenOuders'))}</p>`}</div>`;
   $('#scherm').querySelectorAll('[data-ouder]').forEach(b => b.onclick = () => {
     const u = site.gebruikers.find(x => x.id === b.dataset.ouder);
-    if (setup) return nieuweCode(u, 'api/setup', 'Bedenk jouw geheime code', () => { ouderModus = true; laad(); });
+    if (setup) return nieuweCode(u, 'api/setup', tr('school.ouders.bedenkCode'), () => { ouderModus = true; laad(); });
     login(u, () => { ouderModus = true; });
   });
 }
@@ -67,7 +67,7 @@ function codePad({ wie, lengte, uitleg, klaar }) {
   $('#codeWie').innerHTML = `<span class="av">${esc(wie.avatar)}</span>${esc(wie.naam)}`;
   $('#codeUitleg').textContent = uitleg;
   mel.textContent = ''; mel.className = 'melding';
-  grid.innerHTML = PLAATJES.map((p, i) => `<button class="plaatje" data-i="${i}" aria-label="plaatje ${i + 1}">${p}</button>`).join('');
+  grid.innerHTML = PLAATJES.map((p, i) => `<button class="plaatje" data-i="${i}" aria-label="${esc(tr('school.code.plaatje', { nummer: i + 1 }))}">${p}</button>`).join('');
   const teken = () => { $('#codeStipjes').innerHTML = Array.from({ length: lengte }, (_, i) => `<span class="stipje${i < code.length ? ' vol' : ''}">${i < code.length ? PLAATJES[code[i]] : ''}</span>`).join(''); };
   const sluit = () => { ov.classList.add('hidden'); document.removeEventListener('keydown', toets); };
   const toets = e => { if (e.key === 'Escape') sluit(); if (e.key === 'Backspace') { code.pop(); teken(); } };
@@ -80,13 +80,13 @@ function codePad({ wie, lengte, uitleg, klaar }) {
     try {
       const vervolg = await klaar(code.slice());
       if (vervolg) { code = []; teken(); mel.className = 'melding goed'; mel.textContent = vervolg; bezig = false; return; }
-      mel.className = 'melding goed'; mel.textContent = 'Goed zo! 🎉';
+      mel.className = 'melding goed'; mel.textContent = tr('school.code.goedZo');
       setTimeout(sluit, 500);
     } catch (err) {
       mel.className = 'melding fout'; mel.textContent = err.message;
       $('.codekaart').classList.remove('schud'); void $('.codekaart').offsetWidth; $('.codekaart').classList.add('schud');
       code = []; teken();
-      if (err.wacht) { zetUit(true); setTimeout(() => { zetUit(false); mel.textContent = 'Probeer het maar weer!'; mel.className = 'melding goed'; }, err.wacht * 1000); }
+      if (err.wacht) { zetUit(true); setTimeout(() => { zetUit(false); mel.textContent = tr('school.code.weer'); mel.className = 'melding goed'; }, err.wacht * 1000); }
     }
     bezig = false;
   };
@@ -103,24 +103,24 @@ function login(u, daarna) {
     if (u.rol === 'kind') return codeMeldingZonderCode(u);
   }
   codePad({
-    wie: u, lengte: u.codeLengte, uitleg: u.rol === 'kind' ? `Tik je ${u.codeLengte} geheime plaatjes` : `Jouw code van ${u.codeLengte} plaatjes`,
+    wie: u, lengte: u.codeLengte, uitleg: tr(u.rol === 'kind' ? 'school.code.tikKind' : 'school.code.ouder', { aantal: u.codeLengte }),
     klaar: async code => { await api('POST', 'api/login', { id: u.id, code }); if (daarna) daarna(); setTimeout(laad, 450); },
   });
 }
 function codeMeldingZonderCode(u) {
   codePad({ wie: u, lengte: 0, uitleg: '', klaar: async () => { } });
   $('#codeGrid').innerHTML = ''; $('#codeStipjes').innerHTML = '';
-  $('#codeMelding').className = 'melding'; $('#codeMelding').textContent = 'Je hebt nog geen code. Vraag papa of mama om een code! 🙂';
+  $('#codeMelding').className = 'melding'; $('#codeMelding').textContent = tr('school.code.geenCode');
 }
 
 // Twee keer dezelfde code kiezen; daarna naar `url` sturen met { id, code }.
 function nieuweCode(u, url, uitleg, klaar) {
   let eerste = null;
   codePad({
-    wie: u, lengte: u.codeLengte, uitleg: `${uitleg} (${u.codeLengte} plaatjes)`,
+    wie: u, lengte: u.codeLengte, uitleg: tr('school.code.metAantal', { uitleg, aantal: u.codeLengte }),
     klaar: async code => {
-      if (!eerste) { eerste = code; return 'Nog een keer dezelfde plaatjes, ter controle'; }
-      if (eerste.join() !== code.join()) { eerste = null; throw new Error('Die waren niet hetzelfde. Begin opnieuw.'); }
+      if (!eerste) { eerste = code; return tr('school.code.nogEens'); }
+      if (eerste.join() !== code.join()) { eerste = null; throw new Error(tr('school.code.nietHetzelfde')); }
       await api('POST', url, { id: u.id, code });
       if (klaar) setTimeout(klaar, 450);
     },
@@ -130,16 +130,17 @@ function nieuweCode(u, url, uitleg, klaar) {
 /* ---------- apps ---------- */
 function appsScherm() {
   const ik = site.ik, ouder = ik.rol === 'ouder';
-  topKnoppen('<button class="topknop" id="nieuwKnop">📣 Wat is er nieuw?</button><button class="topknop" id="letterKnop" title="Kies je letters">🔤 Letters</button>' + (ouder ? '<button class="topknop" id="ouderscherm">👪 Ouderscherm</button>' : '') + '<button class="topknop" id="wissel">🔄 Wisselen</button>');
+  topKnoppen(`<button class="topknop" id="nieuwKnop">${esc(tr('school.knop.nieuw'))}</button><button class="topknop" id="letterKnop" title="${esc(tr('school.knop.lettersTitel'))}">${esc(tr('school.knop.letters'))}</button>`
+    + (ouder ? `<button class="topknop" id="ouderscherm">${esc(tr('school.knop.ouderscherm'))}</button>` : '') + `<button class="topknop" id="wissel">${esc(tr('school.knop.wisselen'))}</button>`);
   $('#nieuwKnop').onclick = () => Nieuws.knop();
   $('#letterKnop').onclick = async () => { await Letters.kiesZelf(); laad(); };
   $('#wissel').onclick = async () => { await api('POST', 'api/logout'); ouderModus = false; laad(); };
   if (ouder) $('#ouderscherm').onclick = () => { ouderModus = true; laad(); };
-  const mee = ik.als ? `<div class="balk">👀 Je kijkt mee bij ${esc(ik.als.avatar)} ${esc(ik.als.naam)} <button class="knop klein zacht" id="stopMee">Stoppen</button></div>` : '';
-  $('#scherm').innerHTML = `${mee}<h1>${groet()} ${esc(ik.naam)}! ${esc(ik.avatar)}</h1><p class="sub">Wat gaan we doen?</p>
+  const mee = ik.als ? `<div class="balk">${esc(tr('school.apps.meekijken', { avatar: ik.als.avatar, naam: ik.als.naam }))} <button class="knop klein zacht" id="stopMee">${esc(tr('school.apps.stoppen'))}</button></div>` : '';
+  $('#scherm').innerHTML = `${mee}<h1>${esc(tr('school.apps.groet', { groet: groet(), naam: ik.naam, avatar: ik.avatar }))}</h1><p class="sub">${esc(tr('school.apps.watGaanWeDoen'))}</p>
     <div class="tegels">${site.apps.map(a => `<a class="tegel" href="${esc(a.url)}" style="--kleur:${esc(a.kleur)}">
       <span class="icoon">${esc(a.icoon)}</span><span class="naam">${esc(a.naam)}</span><span class="uitleg">${esc(a.uitleg)}</span></a>`).join('')}
-      <div class="tegel binnenkort"><span class="icoon">✨</span><span class="naam">Binnenkort</span><span class="uitleg">Er komen nog meer apps!</span></div></div>`;
+      <div class="tegel binnenkort"><span class="icoon">✨</span><span class="naam">${esc(tr('school.apps.binnenkort'))}</span><span class="uitleg">${esc(tr('school.apps.meerApps'))}</span></div></div>`;
   if (ik.als) $('#stopMee').onclick = async () => { await api('POST', 'api/ouders/als', {}); laad(); };
   // Wat is er nieuw? Bij elke keer laden (ook F5) en daarna af en toe: een kind krijgt nieuwe
   // berichtjes vanzelf te zien, een ouder alleen het rode stipje (zie nieuws.js).
@@ -154,41 +155,49 @@ function appsScherm() {
 
 /* ---------- ouderscherm ---------- */
 function ouderScherm() {
-  topKnoppen('<button class="topknop" id="naarApps">🏫 Naar de apps</button><button class="topknop" id="uit">🚪 Uitloggen</button>');
+  topKnoppen(`<button class="topknop" id="naarApps">${esc(tr('school.knop.naarApps'))}</button><button class="topknop" id="uit">${esc(tr('school.knop.uitloggen'))}</button>`);
   $('#naarApps').onclick = () => { ouderModus = false; laad(); };
   $('#uit').onclick = async () => { await api('POST', 'api/logout'); ouderModus = false; laad(); };
+  const talen = site.talen || [];
   const rij = u => `<div class="rij">
     <span class="av" style="background:${esc(u.kleur)}">${esc(u.avatar)}</span>
-    <span class="info"><b>${esc(u.naam)}</b><small>${u.rol === 'ouder' ? 'ouder' : 'kind'} · ${u.heeftCode ? 'heeft een code ✅' : 'nog geen code ⚠️'}</small></span>
-    <button class="knop klein" data-code="${esc(u.id)}">${u.heeftCode ? 'Nieuwe code' : 'Code instellen'}</button>
-    <button class="knop klein zacht" data-letters="${esc(u.id)}" title="Lettertype voor ${esc(u.naam)}">🔤 ${esc(Letters.vind(u.letters).naam)}</button>
-    ${u.rol === 'kind' ? `<button class="knop klein geel" data-mee="${esc(u.id)}">Werk bekijken</button>
-    <button class="knop klein zacht" data-weg="${esc(u.id)}">Verwijderen</button>` : ''}</div>`;
+    <span class="info"><b>${esc(u.naam)}</b><small>${esc(tr(u.rol === 'ouder' ? 'school.ouderscherm.rolOuder' : 'school.ouderscherm.rolKind'))} · ${esc(tr(u.heeftCode ? 'school.ouderscherm.heeftCode' : 'school.ouderscherm.geenCode'))}</small></span>
+    <button class="knop klein" data-code="${esc(u.id)}">${esc(tr(u.heeftCode ? 'school.ouderscherm.nieuweCode' : 'school.ouderscherm.codeInstellen'))}</button>
+    <button class="knop klein zacht" data-letters="${esc(u.id)}" title="${esc(tr('school.ouderscherm.lettersVoor', { naam: u.naam }))}">🔤 ${esc(Letters.naam(u.letters))}</button>
+    ${talen.length > 1 ? `<select class="knop klein zacht" data-taal="${esc(u.id)}" title="${esc(tr('school.ouderscherm.taalVoor', { naam: u.naam }))}">${talen.map(t => `<option value="${esc(t.code)}"${t.code === u.taal ? ' selected' : ''}>🌐 ${esc(t.naam)}</option>`).join('')}</select>` : ''}
+    ${u.rol === 'kind' ? `<button class="knop klein geel" data-mee="${esc(u.id)}">${esc(tr('school.ouderscherm.werkBekijken'))}</button>
+    <button class="knop klein zacht" data-weg="${esc(u.id)}">${esc(tr('school.ouderscherm.verwijderen'))}</button>` : ''}</div>`;
   const kids = site.gebruikers.filter(u => u.rol === 'kind'), ouders = site.gebruikers.filter(u => u.rol === 'ouder');
   let av = AVATARS[0];
-  $('#scherm').innerHTML = `<h1>Ouderscherm</h1>
-    <p class="sub">Codes instellen, meekijken en kinderen beheren.</p>
-    <h2>Kinderen</h2><div class="lijst">${kids.map(rij).join('') || '<p>Nog geen kinderen.</p>'}</div>
-    <h2>Kind toevoegen</h2>
-    <div class="toevoegen"><input id="nieuwNaam" placeholder="Naam" maxlength="30">
+  $('#scherm').innerHTML = `<h1>${esc(tr('school.ouderscherm.titel'))}</h1>
+    <p class="sub">${esc(tr('school.ouderscherm.uitleg'))}</p>
+    <h2>${esc(tr('school.ouderscherm.kinderen'))}</h2><div class="lijst">${kids.map(rij).join('') || `<p>${esc(tr('school.ouderscherm.geenKinderen'))}</p>`}</div>
+    <h2>${esc(tr('school.ouderscherm.kindToevoegen'))}</h2>
+    <div class="toevoegen"><input id="nieuwNaam" placeholder="${esc(tr('school.ouderscherm.naam'))}" maxlength="30">
       <div class="avkeuze" id="avKeuze">${AVATARS.map((a, i) => `<button data-av="${a}" class="${i ? '' : 'aan'}">${a}</button>`).join('')}</div>
-      <button class="knop" id="toevoegen">Toevoegen</button></div>
-    <h2>Ouders</h2><div class="lijst">${ouders.map(rij).join('')}</div>`;
+      <button class="knop" id="toevoegen">${esc(tr('school.ouderscherm.toevoegen'))}</button></div>
+    <h2>${esc(tr('school.ouderscherm.ouders'))}</h2><div class="lijst">${ouders.map(rij).join('')}</div>`;
   const s = $('#scherm');
   s.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { av = b.dataset.av; s.querySelectorAll('[data-av]').forEach(x => x.classList.toggle('aan', x === b)); });
   s.querySelectorAll('[data-code]').forEach(b => b.onclick = () => {
     const u = site.gebruikers.find(x => x.id === b.dataset.code);
-    nieuweCode(u, 'api/ouders/code', `Nieuwe code voor ${u.naam}`, laad);
+    nieuweCode(u, 'api/ouders/code', tr('school.ouderscherm.nieuweCodeVoor', { naam: u.naam }), laad);
   });
   s.querySelectorAll('[data-letters]').forEach(b => b.onclick = async () => {
     const u = site.gebruikers.find(x => x.id === b.dataset.letters);
-    await Letters.kiezer({ huidig: u.letters, titel: `🔤 Letters voor ${esc(u.naam)}`, opKies: id => api('POST', 'api/ouders/letters', { id: u.id, letters: id }) });
+    await Letters.kiezer({ huidig: u.letters, titel: esc(tr('school.ouderscherm.lettersTitel', { naam: u.naam })), opKies: id => api('POST', 'api/ouders/letters', { id: u.id, letters: id }) });
     laad();
+  });
+  // Taal per persoon (alleen te zien als er meer dan één taal te kiezen is). Een nieuwe taal voor jezelf:
+  // de pagina opnieuw laden, dan komen alle teksten in die taal.
+  s.querySelectorAll('[data-taal]').forEach(k => k.onchange = async () => {
+    await api('POST', 'api/ouders/taal', { id: k.dataset.taal, taal: k.value });
+    if (k.dataset.taal === site.ik.id) location.reload(); else laad();
   });
   s.querySelectorAll('[data-mee]').forEach(b => b.onclick = async () => { await api('POST', 'api/ouders/als', { id: b.dataset.mee }); ouderModus = false; laad(); });
   s.querySelectorAll('[data-weg]').forEach(b => b.onclick = async () => {
     const u = site.gebruikers.find(x => x.id === b.dataset.weg);
-    if (!confirm(`${u.naam} uit de lijst halen? Het werk blijft bewaard op de server.`)) return;
+    if (!confirm(tr('school.ouderscherm.weghalen', { naam: u.naam }))) return;
     await api('DELETE', 'api/ouders/kind/' + encodeURIComponent(u.id)); laad();
   });
   $('#toevoegen').onclick = async () => {

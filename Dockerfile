@@ -11,6 +11,7 @@ COPY server.js ./
 COPY lib ./lib
 COPY start ./start
 COPY apps ./apps
+COPY locales ./locales
 
 # data/ is een volume met een map per app (data/strip/: strips, plaatjes, prullenbak, mail.json)
 RUN mkdir -p /app/data && chown -R node:node /app/data

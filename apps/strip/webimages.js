@@ -4,8 +4,10 @@
 'use strict';
 const dns = require('dns').promises;
 const net = require('net');
+const { Fout } = require('../../lib/i18n');
 
-// Kinderen typen in het Nederlands; Openverse kent vooral Engelse woorden.
+// Kinderen typen in hun eigen taal; Openverse kent vooral Engelse woorden. Dit woordenboekje is voor Nederlands;
+// andere talen gaan meteen naar de vertaaldienst (zie translate).
 const NL = {
   hond: 'dog', puppy: 'puppy', kat: 'cat', poes: 'cat', kitten: 'kitten', paard: 'horse', koe: 'cow', varken: 'pig', schaap: 'sheep',
   kip: 'chicken', eend: 'duck', vogel: 'bird', uil: 'owl', vis: 'fish', haai: 'shark', walvis: 'whale', dolfijn: 'dolphin',
@@ -43,25 +45,27 @@ const BLOCK = /\b(sex|seks|naakt|naked|nude|porn|porno|bloot|xxx|bikini|lingerie
 // Eerst ons eigen woordenboekje; kent dat een woord niet, dan vertalen we de hele zoekvraag
 // met de gratis vertaaldienst MyMemory (Nederlands -> Engels). Lukt dat niet, dan zoeken we gewoon met wat er getypt is.
 const tCache = new Map();
-async function translate(q) {
-  const words = String(q).toLowerCase().trim().split(/\s+/).filter(w => w && !SKIP.has(w));
-  if (words.every(w => NL[w])) return words.map(w => NL[w]).join(' ');
-  const key = words.join(' ');
+async function translate(q, taal = 'nl') {
+  const nl = taal === 'nl';
+  const words = String(q).toLowerCase().trim().split(/\s+/).filter(w => w && !(nl && SKIP.has(w)));
+  if (taal === 'en') return words.join(' ');
+  if (nl && words.every(w => NL[w])) return words.map(w => NL[w]).join(' ');
+  const key = taal + ':' + words.join(' ');
   if (tCache.has(key)) return tCache.get(key);
   try {
-    const r = await fetch('https://api.mymemory.translated.net/get?langpair=nl|en&q=' + encodeURIComponent(key), { signal: AbortSignal.timeout(6000) });
+    const r = await fetch('https://api.mymemory.translated.net/get?langpair=' + encodeURIComponent(taal) + '|en&q=' + encodeURIComponent(words.join(' ')), { signal: AbortSignal.timeout(6000) });
     const j = await r.json();
     const t = String(j && j.responseData && j.responseData.translatedText || '').toLowerCase().replace(/[^a-z0-9 \-']/g, ' ').replace(/\s+/g, ' ').trim();
     if (r.ok && t && !/mymemory|quota|invalid/i.test(t)) { tCache.set(key, t); return t; }
   } catch { /* geen vertaling, dan het woordenboekje */ }
-  return words.map(w => NL[w] || w).join(' ');
+  return words.map(w => (nl && NL[w]) || w).join(' ');
 }
 
 const ALLOWED_EXT = /^(jpg|jpeg|png|gif|svg|webp)$/i;
-async function search(q, soort = 'tekening', page = 1) {
+async function search(q, soort = 'tekening', page = 1, taal = 'nl') {
   if (!q || !q.trim()) return { results: [] };
   if (BLOCK.test(q)) return { results: [], blocked: true };
-  const en = await translate(q);
+  const en = await translate(q, taal);
   if (BLOCK.test(en)) return { results: [], blocked: true };
   // Eerst precies zoeken; vinden we niets, dan steeds wat ruimer (bij meer woorden: het langste woord).
   const words = en.split(' ').filter(w => w.length > 2 && !['with', 'and', 'the'].includes(w));
@@ -86,8 +90,8 @@ async function searchOnce(term, soort, page) {
     p.set('category', 'illustration,digitized_artwork');
   }
   const r = await fetch('https://api.openverse.org/v1/images/?' + p, { headers: { 'User-Agent': 'Stripmaker/1.0 (kids comic maker)' }, signal: AbortSignal.timeout(15000) });
-  if (r.status === 429) throw new Error('Even te veel gezocht, probeer het zo nog eens');
-  if (!r.ok) throw new Error('Zoeken lukte niet (' + r.status + ')');
+  if (r.status === 429) throw Fout(429, 'strip.fout.teVeelGezocht');
+  if (!r.ok) throw Fout(502, 'strip.fout.zoekenLuktNiet', { code: r.status });
   const j = await r.json();
   const results = (j.results || [])
     .filter(x => !x.mature && (!x.filetype || ALLOWED_EXT.test(x.filetype)))
@@ -106,22 +110,22 @@ function isPrivate(ip) {
 }
 // Haalt een plaatje op van internet. Niet naar adressen in het eigen netwerk (dat is voor de veiligheid).
 async function fetchImage(raw, max = 15 * 1024 * 1024) {
-  let u; try { u = new URL(String(raw).trim()); } catch { throw new Error('Dat is geen goede link'); }
+  let u; try { u = new URL(String(raw).trim()); } catch { throw Fout(400, 'strip.fout.geenGoedeLink'); }
   for (let hop = 0; hop < 5; hop++) {
-    if (!/^https?:$/.test(u.protocol)) throw new Error('Alleen http- of https-links');
-    const addrs = await dns.lookup(u.hostname, { all: true }).catch(() => { throw new Error('Die website bestaat niet'); });
-    if (!addrs.length || addrs.some(a => isPrivate(a.address))) throw new Error('Die link mag niet');
+    if (!/^https?:$/.test(u.protocol)) throw Fout(400, 'strip.fout.alleenHttp');
+    const addrs = await dns.lookup(u.hostname, { all: true }).catch(() => { throw Fout(400, 'strip.fout.websiteBestaatNiet'); });
+    if (!addrs.length || addrs.some(a => isPrivate(a.address))) throw Fout(400, 'strip.fout.linkMagNiet');
     const r = await fetch(u, { redirect: 'manual', headers: { 'User-Agent': 'Mozilla/5.0 Stripmaker/1.0', Accept: 'image/*' }, signal: AbortSignal.timeout(20000) });
     const loc = r.headers.get('location');
     if (r.status >= 300 && r.status < 400 && loc) { u = new URL(loc, u); continue; }
-    if (!r.ok) throw new Error('Plaatje ophalen lukte niet (' + r.status + ')');
+    if (!r.ok) throw Fout(400, 'strip.fout.ophalenLuktNiet', { code: r.status });
     const ct = (r.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
-    if (!/^image\/(png|jpeg|jpg|gif|webp|svg\+xml)$/.test(ct)) throw new Error('Die link is geen plaatje. Klik met rechts op een plaatje en kies "Afbeeldingsadres kopiëren".');
+    if (!/^image\/(png|jpeg|jpg|gif|webp|svg\+xml)$/.test(ct)) throw Fout(400, 'strip.fout.geenPlaatjeLink');
     const chunks = []; let size = 0;
-    for await (const c of r.body) { size += c.length; if (size > max) throw new Error('Dat plaatje is te groot'); chunks.push(c); }
+    for await (const c of r.body) { size += c.length; if (size > max) throw Fout(400, 'strip.fout.plaatjeTeGroot'); chunks.push(c); }
     return { type: ct === 'image/jpg' ? 'image/jpeg' : ct, buf: Buffer.concat(chunks) };
   }
-  throw new Error('Te veel doorverwijzingen');
+  throw Fout(400, 'strip.fout.teVeelDoorverwijzingen');
 }
 
 module.exports = { search, fetchImage, translate };

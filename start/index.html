@@ -3,16 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>School</title>
+<title>School</title> <!-- i18n-ok: wordt de titel uit /api/site -->
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏫</text></svg>">
 <link rel="preload" href="fonts/Andika-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/ComicNeue-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="start.css">
+<script src="taal.js"></script>
+<script src="i18n.js"></script>
 <script src="letters.js"></script>
 </head>
 <body>
   <header class="top">
-    <div class="logo" id="titel">🏫 School</div>
+    <div class="logo" id="titel">🏫 School</div> <!-- i18n-ok: wordt de titel uit /api/site -->
     <div class="spacer"></div>
     <div id="topKnoppen"></div>
   </header>
@@ -27,8 +29,8 @@
       <div id="codeGrid" class="codegrid"></div>
       <p id="codeMelding" class="melding" aria-live="polite"></p>
       <div class="codeknoppen">
-        <button id="codeWis" class="knop zacht">⌫ Wissen</button>
-        <button id="codeTerug" class="knop zacht">✖ Terug</button>
+        <button id="codeWis" class="knop zacht" data-tr="school.knop.wissen">⌫ Wissen</button>
+        <button id="codeTerug" class="knop zacht" data-tr="school.knop.codeTerug">✖ Terug</button>
       </div>
     </div>
   </div>

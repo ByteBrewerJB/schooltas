@@ -50,7 +50,13 @@ Bewuste keuzes:
   (`{ "<id>": { "letters": "andika" } }`, `lib/instellingen.js`); keuzes: `andika` (standaard), `comic`,
   `schrijf`, `lexend`. De browser onthoudt de laatste keuze in `localStorage` om zonder flits te starten.
   `Letters.ingebakken(ids)` geeft `@font-face` met data-URL's, voor SVG-plaatjes en losse HTML-bestanden.
-- **Nieuwe versie live**: de server rekent bij het starten een `versie` uit (hash van `start/` en `apps/`) en
+- **Talen**: alle tekst voor gebruikers staat in `locales/<taal>.json` en `apps/<id>/locales/<taal>.json`
+  (`lib/i18n.js` voegt ze samen; Nederlands is de basis en vult ontbrekende sleutels aan). De taal van
+  iemand staat in `data/instellingen.json` (`{ "<id>": { "taal": "en" } }`), anders `site.taal`, anders `nl`.
+  De browser krijgt de teksten via `/taal.js` en gebruikt `start/i18n.js` (`tr`, `data-tr`, `I18N.datum`);
+  fouten van de server zijn `Fout(status, sleutel)` en worden vertaald in de taal van wie het vroeg. Een app
+  krijgt `ctx.taal` en `ctx.tr`. Zie [vertalen.md](vertalen.md).
+- **Nieuwe versie live**: de server rekent bij het starten een `versie` uit (hash van `start/`, `apps/` en `locales/`) en
   geeft die mee in `/health` en `/api/nieuws`. Ziet een open pagina een andere versie, dan ververst hij
   stilletjes: het startscherm meteen (als er geen venster open is), de Stripmaker op een rustig moment (niet
   slepen, tekenen of typen, geen venster open, een paar tellen niets gedaan of tabblad weg) en pas nadat
@@ -67,9 +73,11 @@ Bewuste keuzes:
 | POST | `/api/ouders/kind` | (ouder) kind toevoegen: `{ naam, avatar, kleur }` |
 | DELETE | `/api/ouders/kind/:id` | (ouder) kind uit de lijst halen (werk blijft bewaard) |
 | POST | `/api/ouders/als` | (ouder) meekijken bij `{ id }`, of stoppen met `{}` |
-| GET | `/api/instellingen` | `{ letters, keuzes }` van wie er werkt (bij meekijken: het kind) |
-| POST | `/api/instellingen` | `{ letters }` bewaren voor wie er werkt |
+| GET | `/api/instellingen` | `{ letters, keuzes, taal, talen }` van wie er werkt (bij meekijken: het kind) |
+| POST | `/api/instellingen` | `{ letters }` en/of `{ taal }` bewaren (letters voor wie er werkt, taal voor wie er achter het scherm zit) |
 | POST | `/api/ouders/letters` | (ouder) letters instellen voor iemand: `{ id, letters }` |
+| POST | `/api/ouders/taal` | (ouder) taal instellen voor iemand: `{ id, taal }` (leeg = standaard van de school) |
+| GET | `/taal.js` | `window.I18N_DATA`: alle teksten in de taal van wie er kijkt (aangevuld met Nederlands) |
 | GET | `/api/nieuws` | `{ berichten, versie, rol, meekijken }`: berichtjes "Wat is er nieuw?" voor wie er ingelogd is (met `gezien` per berichtje) en de versie die live staat |
 | POST | `/api/nieuws/gezien` | `{ ids }` als gezien bewaren (per gebruiker, in `data/nieuws-gezien.json`) |
 
@@ -81,7 +89,7 @@ Zonder sessie geven de API's van apps `401` en gaat de app-pagina terug naar het
 
 - De server leest de sectie `site` (titel, gebruikers, login, legacyEigenaar), `lokaal.poort` en
   `lokaal.dataMap` (`lib/config.js`). Omgevingsvariabelen gaan voor: `SCHOOL_SITE_B64` (de hele
-  `site`-sectie als base64-JSON), `SCHOOL_TITEL`, `PORT`, `DATA_DIR`. In Docker zet de Portainer-stack die
+  `site`-sectie als base64-JSON), `SCHOOL_TITEL`, `SCHOOL_TAAL` (standaardtaal, anders `site.taal`, anders `nl`), `PORT`, `DATA_DIR`. In Docker zet de Portainer-stack die
   variabelen; zonder configuratie zijn er geen gebruikers en kan niemand inloggen.
 - `deploy/deploy.py` leest de server-, Portainer- en webwaarden en maakt daar de stackvariabelen van.
 - Het School-menu leest de poort, het domein en de titel.

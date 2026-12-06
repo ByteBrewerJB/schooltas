@@ -9,7 +9,8 @@
      geluiden:       { id: { n, e, d, f } }                    -> nieuwe geluiden (met SFX.bouw)
      themaGeluiden:  ['woef', ...]                             -> bestaande geluiden die bij dit thema horen
      klank:          { 'o:spul' | 'houding:x': id | (opt) => id } -> welk geluid de app voorstelt
-     woorden:        { 'o:boom': 'bomen tak' }                 -> extra zoekwoorden (ook in andere pakketten)
+     woorden:        { 'o:boom': 'bomen tak' }                 -> extra Nederlandse zoekwoorden (ook in andere pakketten);
+                                                                  andere talen: "zoekwoorden" in locales/<taal>.json
    Id's van bestaande dingen veranderen nooit: oude strips moeten er altijd hetzelfde uitzien.
    Dit bestand werkt ook zonder ART (in het losse filmpje): dan tellen alleen de geluiden. */
 (function () {
@@ -64,7 +65,9 @@ function zoek(vraag, items) {
   const qs = norm(vraag).split(' ').filter(Boolean); if (!qs.length) return [];
   const uit = [];
   for (const it of items) {
-    const woorden = [...norm(it.naam).split(' '), norm(it.naam).replace(/ /g, ''), ...(WOORDEN.get(it.sleutel) || [])];
+    // it.naam is al in de taal van de gebruiker (I18N.ding); een taal kan extra zoekwoorden geven (I18N.zoekwoorden).
+    const extra = window.I18N ? I18N.zoekwoorden(it.sleutel).split(/[\s,]+/).filter(Boolean).map(norm) : [];
+    const woorden = [...norm(it.naam).split(' '), norm(it.naam).replace(/ /g, ''), ...(WOORDEN.get(it.sleutel) || []), ...extra];
     let score = 0, alle = true;
     for (const q of qs) { const b = Math.max(0, ...woorden.map(w => past(q, w))); if (!b) { alle = false; break; } score += b; }
     if (alle) uit.push({ it, score });

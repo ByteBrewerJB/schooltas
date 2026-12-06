@@ -22,7 +22,7 @@ De code staat openbaar op GitHub (repo `schooltas`, remote `origin`). Na elke co
 en `git push` (ook via het School-menu: **Naar GitHub pushen**). Op GitHub draait dan:
 
 - **CI** (`.github/workflows/ci.yml`, bij elke push en pull request): de publiek-check inclusief de hele
-  geschiedenis, `tools/rooktest.js` (syntax van alle JS, geldige JSON, server starten met de
+  geschiedenis, de vertaal-check (`tools/check-i18n.js`), `tools/rooktest.js` (syntax van alle JS, geldige JSON, server starten met de
   voorbeeldconfiguratie) en een Docker-build met gezondheidscontrole. Op GitHub is er geen
   `school.config.json`, dus daar controleert de publiek-check alleen de algemene patronen; de check met je
   eigen privéwoorden draait lokaal en in `deploy.py`.
@@ -56,7 +56,8 @@ python deploy\deploy.py
 
 Wat `deploy.py` doet:
 
-1. **Controles**: Git schoon, de publiek-check (`tools/check-publiek.js`) slaagt, de stack bestaat in
+1. **Controles**: Git schoon, de publiek-check (`tools/check-publiek.js`) slaagt, de vertaal-check
+   (`tools/check-i18n.js`) vindt geen ontbrekende sleutels (vaste tekst geeft alleen een waarschuwing), de stack bestaat in
    Portainer, de datamap bestaat en er is genoeg schijfruimte. Bij `--dry-run` stopt het hier en laat het
    zien wat het zou doen.
 2. **Bouwen**: de code van de huidige commit gaat naar de server en wordt daar gebouwd als

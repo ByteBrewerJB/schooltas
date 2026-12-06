@@ -25,6 +25,8 @@ jobs:
         run: node tools/check-publiek.js --historie
       - name: Rooktest (syntax, JSON, server starten)
         run: node tools/rooktest.js
+      - name: Vertaal-check (ontbrekende sleutels)
+        run: node tools/check-i18n.js
 
   docker:
     name: Docker-image bouwen

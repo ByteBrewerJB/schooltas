@@ -8,13 +8,15 @@
 (function () {
   const BASIS = new URL('.', document.currentScript ? document.currentScript.src : location.href).href;
   const FONTS = BASIS + 'fonts/';
-  const VOORBEELD = 'Sam zag een ufo in de tuin.';
+  // Namen, uitleg en de voorbeeldzin staan in locales/<taal>.json onder school.letters (start/i18n.js).
+  const T = (k, v) => (window.tr ? window.tr('school.letters.' + k, v) : k);
   const LIJST = [
-    { id: 'andika', naam: 'Leesletter', uitleg: 'Makkelijk te lezen', familie: 'Andika', bestanden: [['Andika-Regular.woff2', '400'], ['Andika-Bold.woff2', '700']] },
-    { id: 'comic', naam: 'Stripletter', uitleg: 'Zoals in een stripboek', familie: 'Comic Neue', bestanden: [['ComicNeue-Regular.woff2', '400'], ['ComicNeue-Bold.woff2', '700']] },
-    { id: 'schrijf', naam: 'Schrijfletter', uitleg: 'Alsof je het zelf schrijft', familie: 'Playpen Sans', bestanden: [['PlaypenSans.woff2', '100 800']] },
-    { id: 'lexend', naam: 'Rustige letter', uitleg: 'Met veel ruimte', familie: 'Lexend', bestanden: [['Lexend.woff2', '100 900']] },
+    { id: 'andika', familie: 'Andika', bestanden: [['Andika-Regular.woff2', '400'], ['Andika-Bold.woff2', '700']] },
+    { id: 'comic', familie: 'Comic Neue', bestanden: [['ComicNeue-Regular.woff2', '400'], ['ComicNeue-Bold.woff2', '700']] },
+    { id: 'schrijf', familie: 'Playpen Sans', bestanden: [['PlaypenSans.woff2', '100 800']] },
+    { id: 'lexend', familie: 'Lexend', bestanden: [['Lexend.woff2', '100 900']] },
   ];
+  for (const l of LIJST) Object.defineProperties(l, { naam: { get: () => T(l.id + '.naam'), enumerable: true }, uitleg: { get: () => T(l.id + '.uitleg'), enumerable: true } });
   const STANDAARD = 'andika';
   const KOP = 'comic';
   const vind = id => LIJST.find(l => l.id === id) || LIJST[0];
@@ -59,13 +61,13 @@
   }
 
   // Keuzevenster. opties: { huidig, titel, opKies(id) } ; opKies mag een Promise teruggeven.
-  function kiezer({ huidig: nu = huidig, titel = '🔤 Kies je letters', opKies } = {}) {
+  function kiezer({ huidig: nu = huidig, titel = T('kies'), opKies } = {}) {
     let keuze = nu;
     const ov = document.createElement('div'); ov.className = 'ltr-overlay'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
     const teken = () => {
       ov.innerHTML = `<div class="ltr-kaart"><h2>${titel}</h2>
-        ${LIJST.map(l => `<button class="ltr-keuze${l.id === keuze ? ' sel' : ''}" data-l="${l.id}"><b>${l.naam} · ${l.uitleg}</b><span style="font-family:${stack(l.id).replace(/"/g, '')}">${VOORBEELD}</span></button>`).join('')}
-        <div class="ltr-knoppen"><button class="ltr-ok" data-ok>👍 Klaar</button></div></div>`;
+        ${LIJST.map(l => `<button class="ltr-keuze${l.id === keuze ? ' sel' : ''}" data-l="${l.id}"><b>${l.naam} · ${l.uitleg}</b><span style="font-family:${stack(l.id).replace(/"/g, '')}">${T('voorbeeld')}</span></button>`).join('')}
+        <div class="ltr-knoppen"><button class="ltr-ok" data-ok>${T('klaar')}</button></div></div>`;
     };
     teken(); document.body.appendChild(ov);
     return new Promise(klaar => {
@@ -91,5 +93,5 @@
     return kiezer({ opKies: async id => { zet(id); await fetch(BASIS + 'api/instellingen', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ letters: id }) }); } });
   }
 
-  window.Letters = { LIJST, STANDAARD, KOP, VOORBEELD, vind, stack, zet, laad, ingebakken, kiezer, kiesZelf, vanServer, klaar, get huidig() { return huidig; } };
+  window.Letters = { LIJST, STANDAARD, KOP, get VOORBEELD() { return T('voorbeeld'); }, vind, naam: id => vind(id).naam, stack, zet, laad, ingebakken, kiezer, kiesZelf, vanServer, klaar, get huidig() { return huidig; } };
 })();

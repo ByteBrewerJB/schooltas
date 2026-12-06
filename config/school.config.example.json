@@ -5,6 +5,8 @@
     "_uitleg": "Wat de kinderen zien, en wie er mag inloggen. Deze sectie gaat bij de deploy als SCHOOL_SITE_B64 naar de server.",
     "titel": "School",
     "_titel": "Titel bovenaan en in het tabblad.",
+    "taal": "nl",
+    "_taal": "Standaardtaal (een bestand in locales/). Een ouder kan per persoon een andere taal kiezen zodra er meer talen zijn. Zie docs/vertalen.md.",
     "gebruikers": [
       { "id": "sam",   "naam": "Sam",   "rol": "kind",  "avatar": "🦖", "kleur": "#ff8c42" },
       { "id": "noor",  "naam": "Noor",  "rol": "kind",  "avatar": "🦄", "kleur": "#ff7eb6" },

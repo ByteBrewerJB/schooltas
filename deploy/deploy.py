@@ -188,6 +188,15 @@ def main():
         log('    ' + r)
     if p.returncode:
         raise Stop('De publiek-check vond privégegevens in de repo; eerst oplossen')
+    log('-- Vertaal-check (alle teksten in locales/, zie docs/vertalen.md)')
+    p = subprocess.run(['node', str(REPO / 'tools' / 'check-i18n.js')], cwd=REPO, capture_output=True, text=True,
+                       encoding='utf-8', errors='replace')
+    for r in (p.stdout + p.stderr).strip().splitlines():
+        log('    ' + r)
+    if p.returncode:
+        raise Stop('De vertaal-check vond ontbrekende sleutels in locales/nl.json (of HTML die er niet mee klopt); eerst oplossen')
+    if 'Vaste tekst in de code' in p.stdout:
+        log('LET OP: er staat nog vaste tekst in de code (zie hierboven); zet die in locales/nl.json')
 
     # 2. Huidige stack in Portainer
     log('-- Portainer: huidige stack')

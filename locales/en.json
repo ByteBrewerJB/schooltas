@@ -1,0 +1,17 @@
+{
+  "_meta": { "naam": "English", "bcp47": "en-GB", "kiesbaar": false },
+  "_uitleg": "Test fixture only (kiesbaar: false, so nobody can pick it yet). Shows how a translation works: what is missing here falls back to Dutch. Try it locally with SCHOOL_TAAL=en. See docs/vertalen.md.",
+  "school": {
+    "groet": { "ochtend": "Good morning", "middag": "Hi", "avond": "Good evening" },
+    "kies": { "wieBenJij": "Who are you?", "ouders": "👪 Parents" },
+    "apps": { "watGaanWeDoen": "What shall we do?", "binnenkort": "Coming soon", "meerApps": "More apps are on the way!" },
+    "knop": { "wisselen": "🔄 Switch", "nieuw": "📣 What's new?" }
+  },
+  "apps": { "strip": { "naam": "Comic maker", "uitleg": "Draw and tell your own comic" } },
+  "strip": {
+    "galerij": { "titel": "My comics", "nieuw": "New comic", "bladen": { "one": "{aantal} page", "other": "{aantal} pages" } },
+    "tab": { "personen": "People", "dieren": "Animals", "spullen": "Things" }
+  },
+  "dingen": { "o": { "drumstel": "Drum kit", "gitaar": "Guitar" }, "t": { "muziek": "Music" } },
+  "zoekwoorden": { "o:drumstel": "drums kit", "o:gitaar": "guitar" }
+}
