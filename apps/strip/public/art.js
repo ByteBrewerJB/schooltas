@@ -205,6 +205,7 @@ const PEOPLE = [
   { id: 'piraat', n: 'Piraat', k: 0.95, p: { skin: SKINS[2], hair: 'krullen', hairColor: '#1f1a1a', shirt: '#f5f5f5', bottom: 'kort', pants: '#2c3e50', shoes: '#5d4037', acc: ['ooglap', 'snor', 'pet'], accColor: '#c0392b' } },
   { id: 'heks', n: 'Heks', k: 0.95, p: { skin: SKINS[5], hair: 'lang', hairColor: '#9b59b6', shirt: '#2c2c54', sleeves: 'lang', bottom: 'rok', pants: '#2c2c54', shoes: '#1e1e1e', expr: 'knipoog', acc: ['heksenhoed'], accColor: '#7ed957' } },
   { id: 'robin', n: 'Robin', k: 0.85, p: { skin: SKINS[3], hair: 'kort', hairColor: '#1f1a1a', shirt: '#7ed957', bottom: 'kort', pants: '#e74c3c', shoes: '#f5f5f5', acc: ['pet', 'zonnebril'], accColor: '#2d4fd6' } },
+  { id: 'chauffeur', n: 'Buschauffeur', k: 1, p: { skin: SKINS[2], hair: 'kort', hairColor: '#3b2416', shirt: '#5b8def', sleeves: 'lang', bottom: 'broek', pants: '#2c3e50', shoes: '#1e1e1e', acc: ['pet', 'snor'], accColor: '#2c3e50' } },
 ];
 
 /* ---------------- Dieren & figuren ---------------- */
@@ -497,7 +498,16 @@ const OBJECTS = [
   { id: 'lantaarn', n: 'Lantaarnpaal', cat: 'gebouw', vb: [80, 260], k: 0.85, c: '#2c3e50', opts: [['lamp', 'Lamp', [['aan', 'Lamp aan'], ['uit', 'Lamp uit']]]], svg: (c, v = {}) => `<rect x="34" y="60" width="12" height="190" fill="${c}" ${S(3)}/><rect x="20" y="246" width="40" height="12" rx="3" fill="${c}" ${S(3)}/><path d="M20,60 L60,60 L52,22 L28,22Z" fill="${v.lamp === 'uit' ? '#b8c2cc' : '#ffe680'}" ${S(3)}/><path d="M22,22 L58,22 L40,6Z" fill="${c}" ${S(3)}/>` },
   // voertuigen
   { id: 'auto', n: 'Auto', cat: 'voertuig', vb: [260, 140], k: 0.35, c: '#e74c3c', opts: [['soort', 'Soort auto', [['gewoon', 'Gewone auto'], ['politie', 'Politie'], ['taxi', 'Taxi'], ['brandweer', 'Brandweer'], ['ambulance', 'Ambulance']]]], svg: (c, v = {}) => { if (HULPDIENST[v.soort]) return HULPDIENST[v.soort](c); const s = `<path d="M10,100 L14,70 Q20,60 50,58 L80,22 Q88,14 104,14 L170,14 Q184,14 192,24 L218,58 Q246,60 250,74 L252,100 Q252,110 240,110 L20,110 Q10,110 10,100Z" fill="${c}" ${S()}/><path d="M92,28 L84,56 L130,56 L130,28Z M140,28 L140,56 L202,56 L184,28Z" fill="#bfe9ff" ${S(3)}/><path d="M135,60 L135,104" stroke="${OL}" stroke-width="3"/><ellipse cx="244" cy="80" rx="6" ry="8" fill="#ffd23f" ${S(2.5)}/><circle cx="66" cy="110" r="24" fill="#333" ${S()}/><circle cx="66" cy="110" r="10" fill="#ccc"/><circle cx="196" cy="110" r="24" fill="#333" ${S()}/><circle cx="196" cy="110" r="10" fill="#ccc"/>`; if (v.soort === 'taxi') return `<rect x="112" y="0" width="48" height="16" rx="4" fill="#ffd23f" ${S(2.5)}/><text x="136" y="13" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="12" fill="${OL}">TAXI</text>` + s + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<rect x="${20 + i * 22}" y="${i % 2 ? 74 : 68}" width="11" height="6" fill="${OL}"/>`).join(''); return s; } },
-  { id: 'bus', n: 'Bus', cat: 'voertuig', vb: [300, 170], k: 0.4, c: '#f4c430', svg: c => `<rect x="10" y="20" width="280" height="120" rx="18" fill="${c}" ${S()}/>` + [24, 78, 132, 186].map(x => `<rect x="${x}" y="36" width="44" height="40" rx="5" fill="#bfe9ff" ${S(3)}/>`).join('') + `<rect x="240" y="36" width="38" height="96" rx="5" fill="#bfe9ff" ${S(3)}/><rect x="10" y="96" width="230" height="12" fill="${shade(c, -0.25)}"/><circle cx="70" cy="140" r="24" fill="#333" ${S()}/><circle cx="70" cy="140" r="10" fill="#ccc"/><circle cx="226" cy="140" r="24" fill="#333" ${S()}/><circle cx="226" cy="140" r="10" fill="#ccc"/>` },
+  // stadsbus van opzij, voorkant rechts: grote voorruit met de chauffeur, een rij ramen, twee deuren en een lijnbord
+  { id: 'bus', n: 'Bus', cat: 'voertuig', vb: [300, 170], k: 0.4, c: '#f4c430', svg: c => `<rect x="8" y="14" width="284" height="126" rx="14" fill="${c}" ${S()}/>`
+    + `<rect x="8" y="102" width="284" height="12" fill="${shade(c, -0.25)}"/><rect x="8" y="126" width="284" height="14" rx="6" fill="#4a4a4a" ${S(3)}/>`
+    + [16, 58, 100].map(x => `<rect x="${x}" y="30" width="38" height="44" rx="5" fill="#bfe9ff" ${S(3)}/>`).join('')
+    + [[142, 186], [196, 240]].map(([a, b]) => `<rect x="${a}" y="30" width="${b - a}" height="96" rx="4" fill="#bfe9ff" ${S(3)}/><path d="M${(a + b) / 2},30 V126" stroke="${OL}" stroke-width="3"/><path d="M${a + 4},78 H${b - 4}" stroke="${shade(c, -0.25)}" stroke-width="4"/>`).join('')
+    + `<path d="M246,30 L276,30 Q290,30 290,46 L290,96 L246,96Z" fill="#bfe9ff" ${S(3)}/>`
+    + `<path d="M270,96 L276,80" stroke="${OL}" stroke-width="4" stroke-linecap="round"/><ellipse cx="277" cy="80" rx="4" ry="12" transform="rotate(-25 277 80)" fill="#333" ${S(2)}/>`
+    + `<rect x="232" y="16" width="56" height="12" rx="3" fill="#1b1b24" ${S(2)}/><text x="260" y="26" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="10" fill="#ffb020">12</text><path d="M273,22 h8 m-3,-3 l3,3 l-3,3" fill="none" stroke="#ffb020" stroke-width="1.8"/>`
+    + `<ellipse cx="286" cy="112" rx="5" ry="7" fill="#fff59d" ${S(2.5)}/><rect x="10" y="108" width="8" height="10" rx="2" fill="#e74c3c" ${S(2)}/>`
+    + `<circle cx="66" cy="140" r="22" fill="#333" ${S()}/><circle cx="66" cy="140" r="9" fill="#ccc"/><circle cx="250" cy="140" r="22" fill="#333" ${S()}/><circle cx="250" cy="140" r="9" fill="#ccc"/>` },
   { id: 'fiets', n: 'Fiets', cat: 'voertuig', vb: [240, 150], k: 0.32, c: '#2d4fd6', svg: c => `<circle cx="56" cy="104" r="40" fill="none" ${S(7)}/><circle cx="184" cy="104" r="40" fill="none" ${S(7)}/><path d="M56,104 L110,104 L150,52 L92,52 Z M110,104 L84,36 M184,104 L150,52 L156,28 L176,24" fill="none" stroke="${OL}" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><path d="M56,104 L110,104 L150,52 L92,52 Z M110,104 L84,36 M184,104 L150,52 L156,28 L176,24" fill="none" stroke="${c}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="68" y="28" width="32" height="10" rx="5" fill="${OL}"/><circle cx="110" cy="104" r="9" fill="#aaa" ${S(3)}/>` },
   { id: 'raket', n: 'Raket', cat: 'voertuig', vb: [140, 260], k: 0.6, c: '#f0f0f0', opts: [['vuur', 'Vuur', [['aan', 'Vuur aan'], ['uit', 'Vuur uit']]]], svg: (c, v = {}) => (v.vuur === 'uit' ? '' : `<path d="M50,196 Q70,262 90,196Z" fill="#ff8c42" ${S(3)}/><path d="M58,196 Q70,236 82,196Z" fill="#ffd23f"/>`) + `<path d="M38,140 L6,204 L42,194Z M102,140 L134,204 L98,194Z" fill="#e74c3c" ${S()}/><path d="M70,6 Q122,60 104,198 L36,198 Q18,60 70,6Z" fill="${c}" ${S()}/><path d="M70,6 Q96,30 104,62 L36,62 Q44,30 70,6Z" fill="#e74c3c" ${S()}/><circle cx="70" cy="106" r="20" fill="#7fd3ff" ${S(5)}/><circle cx="64" cy="100" r="5" fill="#fff"/>` },
   { id: 'boot', n: 'Zeilboot', cat: 'voertuig', vb: [240, 210], k: 0.5, c: '#e74c3c', svg: c => `<path d="M120,10 L120,150" ${S(5)}/><path d="M126,18 L126,138 L214,138Z" fill="#fff" ${S()}/><path d="M114,34 L114,138 L46,138Z" fill="${c}" ${S()}/><path d="M120,10 L146,18 L120,26" fill="#ffd23f" ${S(2.5)}/><path d="M12,146 L228,146 L196,200 L44,200Z" fill="#8d5a3b" ${S()}/><path d="M28,166 L212,166" stroke="${shade('#8d5a3b', 0.3)}" stroke-width="5"/>` },
@@ -632,8 +642,8 @@ const EXTRA_OPTS = [
   ['auto', [['lichten', 'Koplampen', [['uit', 'Lampen uit'], ['aan', 'Lampen aan']]]], (oud, c, v) => `<path d="M248,72 L330,48 L330,112 L248,88Z" fill="#fff59d" opacity=".75"/>` + oud(c, v)],
   ['bus', [['mensen', 'Mensen', ja('Met mensen', 'Leeg')], ['deur', 'Deur', [['dicht', 'Deur dicht'], ['open', 'Deur open']]]], (oud, c, v) => {
     let s = oud(c);
-    if (v.deur === 'open') s += `<rect x="240" y="36" width="38" height="96" rx="5" fill="#3b2a20" ${S(3)}/><rect x="244" y="40" width="10" height="88" rx="3" fill="#bfe9ff" ${S(2)}/>`;
-    if (v.mensen === 'ja') s += [[46, '#f2c09c', '#5a3a22'], [100, '#c68863', '#1b1b24'], [154, '#f2c09c', '#e8b23a'], [208, '#8d5a3b', '#1b1b24']].map(([x, huid, haar]) => `<path d="M${x - 14},76 Q${x - 14},62 ${x},62 Q${x + 14},62 ${x + 14},76Z" fill="#7b61ff" ${S(2.5)}/><circle cx="${x}" cy="54" r="11" fill="${huid}" ${S(2.5)}/><path d="M${x - 11},52 Q${x},38 ${x + 11},52 Q${x},46 ${x - 11},52Z" fill="${haar}" ${S(2)}/><circle cx="${x - 4}" cy="54" r="1.8" fill="${OL}"/><circle cx="${x + 4}" cy="54" r="1.8" fill="${OL}"/><path d="M${x - 4},59 Q${x},62 ${x + 4},59" fill="none" stroke="${OL}" stroke-width="1.8"/>`).join('');
+    if (v.deur === 'open') s += [[142, 186], [196, 240]].map(([a, b]) => `<rect x="${a}" y="30" width="${b - a}" height="96" rx="4" fill="#3b2a20" ${S(3)}/><rect x="${a + 3}" y="33" width="8" height="90" rx="3" fill="#bfe9ff" ${S(2)}/><rect x="${b - 11}" y="33" width="8" height="90" rx="3" fill="#bfe9ff" ${S(2)}/>`).join('');
+    if (v.mensen === 'ja') s += [[35, '#f2c09c', '#5a3a22'], [77, '#c68863', '#1b1b24'], [119, '#8d5a3b', '#e8b23a']].map(([x, huid, haar]) => `<path d="M${x - 14},76 Q${x - 14},62 ${x},62 Q${x + 14},62 ${x + 14},76Z" fill="#7b61ff" ${S(2.5)}/><circle cx="${x}" cy="54" r="11" fill="${huid}" ${S(2.5)}/><path d="M${x - 11},52 Q${x},38 ${x + 11},52 Q${x},46 ${x - 11},52Z" fill="${haar}" ${S(2)}/><circle cx="${x - 4}" cy="54" r="1.8" fill="${OL}"/><circle cx="${x + 4}" cy="54" r="1.8" fill="${OL}"/><path d="M${x - 4},59 Q${x},62 ${x + 4},59" fill="none" stroke="${OL}" stroke-width="1.8"/>`).join('');
     return s;
   }],
   ['fiets', [['mandje', 'Mandje', ja('Met mandje', 'Zonder mandje')], ['bel', 'Bel', ja('Met bel', 'Zonder bel')], ['wieltjes', 'Zijwieltjes', ja('Met zijwieltjes', 'Zonder')]], (oud, c, v) => {
@@ -806,8 +816,9 @@ const ZIT = {
       { k: 'zit2', n: 'Wie zit achterin?', x: 189, y: 46, s: 0.3, raam: 'M178,32 h22 v26 h-22Z' }]
     : [{ k: 'zit1', n: 'Wie rijdt er?', x: 168, y: 45, s: 0.33, raam: 'M140,28 L140,56 L202,56 L184,28Z' },
       { k: 'zit2', n: 'Wie zit achterin?', x: 111, y: 45, s: 0.33, raam: 'M92,28 L84,56 L130,56 L130,28Z' }],
-  bus: [{ k: 'zit1', n: 'Wie rijdt er?', x: 259, y: 58, s: 0.32, raam: 'M240,36 h38 v96 h-38Z' },
-    { k: 'zit2', n: 'Wie zit in de bus?', x: 46, y: 56, s: 0.3, raam: 'M24,36 h44 v40 h-44Z' }],
+  bus: [{ k: 'zit1', n: 'Wie rijdt er?', x: 262, y: 56, s: 0.3, raam: 'M246,30 L276,30 Q290,30 290,46 L290,96 L246,96Z',
+      erover: `<path d="M270,96 L276,80" stroke="${OL}" stroke-width="4" stroke-linecap="round"/><ellipse cx="277" cy="80" rx="4" ry="12" transform="rotate(-25 277 80)" fill="#333" ${S(2)}/>` },
+    { k: 'zit2', n: 'Wie zit in de bus?', x: 35, y: 52, s: 0.28, raam: 'M16,30 h38 v44 h-38Z' }],
   raket: v => [{ k: 'zit1', n: 'Wie zit erin?', x: 70, y: 106, s: 0.34, raam: 'M50,106 a20,20 0 1,0 40,0 a20,20 0 1,0 -40,0Z', tf: v.plek === 'vliegen' ? 'rotate(14 70 130)' : '' }],
   vliegtuig: [{ k: 'zit1', n: 'Wie vliegt er?', x: 262, y: 71, s: 0.15, raam: 'M246,62 Q272,64 282,76 L246,76Z' }],
   boot: [{ k: 'zit1', n: 'Wie vaart er?', x: 40, y: 92, s: 0.42, achter: true }],
@@ -827,6 +838,7 @@ for (const [id, plekken] of Object.entries(ZIT)) {
       const lijf = person(Object.assign({}, pp.p, p.pose ? { pose: p.pose } : {})).svg;
       let g = `<g transform="translate(${f(p.x - 100 * p.s)} ${f(p.y - 66 * p.s)}) scale(${p.s})">${lijf}</g>`;
       if (p.raam) { const id = 'zit' + hashStr(p.raam).toString(36); g = `<clipPath id="${id}"><path d="${p.raam}"/></clipPath><g clip-path="url(#${id})">${g}</g><path d="${p.raam}" fill="none" ${S(3)}/>`; }
+      if (p.erover) g += p.erover; // iets voor de persoon, zoals een stuur
       if (p.tf) g = `<g transform="${p.tf}">${g}</g>`;
       if (p.achter) achter += g; else voor += g;
     }
@@ -834,6 +846,8 @@ for (const [id, plekken] of Object.entries(ZIT)) {
   };
 }
 const OBJ_MAP = Object.fromEntries(OBJECTS.map(o => [o.id, o]));
+// Een nieuwe bus krijgt meteen een buschauffeur (start: opties waarmee een nieuw neergezet spul begint).
+OBJ_MAP.bus.start = () => ({ zit1: 'chauffeur' });
 const objCache = new Map();
 // Spullen kunnen opties hebben (opts: [[sleutel, naam, [[waarde, naam], ...]], ...]); de eerste waarde is
 // de standaard en tekent het spul precies zoals vroeger. opt = { sleutel: waarde } uit de strip.

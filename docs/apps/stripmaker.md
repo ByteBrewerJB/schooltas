@@ -218,6 +218,9 @@ boot: [{ k: 'zit1', n: 'Wie vaart er?', x: 40, y: 92, s: 0.42, achter: true }],
   de persoon achter het voertuig (in de boot). Een functie `v => [...]` mag ook, als de plek met een andere
   optie meebeweegt (de raket die vliegt).
 - Elke plek wordt een optie (`zit1`, `zit2`...) met `niemand` als standaard: oude strips blijven precies gelijk.
+- `erover`: SVG die over de persoon heen komt, zoals het stuur van de bus.
+- Een nieuw neergezette bus krijgt meteen de **Buschauffeur** (een persoon met pet) achter het stuur, via
+  `start` (zie Seizoenen). Een bus uit een oude strip krijgt de nieuwe tekening, maar geen chauffeur, tenzij je er een kiest.
 
 ### Vakjes breder of smaller
 
