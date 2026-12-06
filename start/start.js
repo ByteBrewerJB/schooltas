@@ -22,7 +22,7 @@ async function laad() {
   catch { $('#scherm').innerHTML = '<p class="fout">Kan de server niet bereiken 😕</p>'; return; }
   document.title = site.titel;
   $('#titel').textContent = '🏫 ' + site.titel;
-  if (!site.ik) { ouderModus = false; return kiesScherm(); }
+  if (!site.ik) { ouderModus = false; Nieuws.stop(); return kiesScherm(); }
   if (site.ik.rol === 'ouder' && ouderModus) return ouderScherm();
   return appsScherm();
 }
@@ -129,7 +129,7 @@ function nieuweCode(u, url, uitleg, klaar) {
 function appsScherm() {
   const ik = site.ik, ouder = ik.rol === 'ouder';
   topKnoppen('<button class="topknop" id="nieuwKnop">📣 Wat is er nieuw?</button>' + (ouder ? '<button class="topknop" id="ouderscherm">👪 Ouderscherm</button>' : '') + '<button class="topknop" id="wissel">🔄 Wisselen</button>');
-  $('#nieuwKnop').onclick = () => nieuwsTonen('knop');
+  $('#nieuwKnop').onclick = () => Nieuws.knop();
   $('#wissel').onclick = async () => { await api('POST', 'api/logout'); ouderModus = false; laad(); };
   if (ouder) $('#ouderscherm').onclick = () => { ouderModus = true; laad(); };
   const mee = ik.als ? `<div class="balk">👀 Je kijkt mee bij ${esc(ik.als.avatar)} ${esc(ik.als.naam)} <button class="knop klein zacht" id="stopMee">Stoppen</button></div>` : '';
@@ -138,56 +138,15 @@ function appsScherm() {
       <span class="icoon">${esc(a.icoon)}</span><span class="naam">${esc(a.naam)}</span><span class="uitleg">${esc(a.uitleg)}</span></a>`).join('')}
       <div class="tegel binnenkort"><span class="icoon">✨</span><span class="naam">Binnenkort</span><span class="uitleg">Er komen nog meer apps!</span></div></div>`;
   if (ik.als) $('#stopMee').onclick = async () => { await api('POST', 'api/ouders/als', {}); laad(); };
-  // Een kind krijgt na het inloggen vanzelf te zien wat er nieuw is (nog niet gezien).
-  nieuwsTonen(!ouder && !ik.als ? 'vanzelf' : 'stip');
-}
-
-/* ---------- wat is er nieuw? ---------- */
-const spraak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-const zonderEmoji = t => t.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim();
-function nlStem() {
-  const vs = speechSynthesis.getVoices();
-  return vs.find(v => /^nl[-_]NL/i.test(v.lang)) || vs.find(v => /^nl/i.test(v.lang)) || null;
-}
-if (spraak) speechSynthesis.getVoices(); // laadt de stemmen alvast (Chrome laadt ze pas na de eerste vraag)
-function voorlezen(tekst, knop) {
-  if (!spraak) return;
-  if (speechSynthesis.speaking) { speechSynthesis.cancel(); return; }
-  const u = new SpeechSynthesisUtterance(zonderEmoji(tekst));
-  u.lang = 'nl-NL'; const v = nlStem(); if (v) u.voice = v; // geen Nederlandse stem? dan kiest de browser zelf
-  u.rate = 0.85; u.pitch = 1.05;
-  if (knop) { knop.textContent = '⏹ Stop'; u.onend = u.onerror = () => { knop.textContent = '🔊 Voorlezen'; }; }
-  speechSynthesis.speak(u);
-}
-// wijze: 'vanzelf' = na het inloggen, alleen als er iets ongeziens is (max. 3);
-// 'knop' = via de knop, de laatste 5; 'stip' = alleen het rode stipje op de knop bijwerken.
-async function nieuwsTonen(wijze) {
-  const vanzelf = wijze === 'vanzelf';
-  let lijst; try { lijst = (await api('GET', 'api/nieuws')).berichten || []; } catch { return; }
-  const ongezien = lijst.filter(b => !b.gezien);
-  const knop = $('#nieuwKnop'); if (knop) knop.classList.toggle('stip', ongezien.length > 0);
-  const tonen = vanzelf ? ongezien.slice(0, 3) : lijst.slice(0, 5);
-  if (wijze === 'stip' || (vanzelf && !tonen.length)) return;
-  const ov = $('#nieuws');
-  const voorleesTekst = tonen.map(b => `${b.titel}. ${b.tekst}`).join(' ... ');
-  ov.innerHTML = `<div class="nieuwskaart">
-    <h2>📣 Wat is er nieuw?</h2>
-    ${tonen.length ? tonen.map(b => `<div class="bericht${b.gezien ? '' : ' nieuw'}"><span class="bemoji">${esc(b.emoji)}</span><div><b>${esc(b.titel)}</b><p>${esc(b.tekst)}</p></div></div>`).join('') : '<p>Er is nog geen nieuws.</p>'}
-    <div class="nieuwsknoppen">
-      ${spraak && tonen.length ? '<button class="knop geel groot" id="nieuwsLees">🔊 Voorlezen</button>' : ''}
-      <button class="knop groot" id="nieuwsOk">👍 Leuk!</button>
-    </div></div>`;
-  ov.classList.remove('hidden');
-  const dicht = async () => {
-    if (spraak) speechSynthesis.cancel();
-    ov.classList.add('hidden'); ov.innerHTML = '';
-    const ids = tonen.filter(b => !b.gezien).map(b => b.id);
-    if (ids.length) { try { await api('POST', 'api/nieuws/gezien', { ids }); } catch { } }
-    if (knop) knop.classList.toggle('stip', ongezien.length > ids.length);
-  };
-  $('#nieuwsOk').onclick = dicht;
-  ov.onclick = e => { if (e.target === ov) dicht(); };
-  if ($('#nieuwsLees')) $('#nieuwsLees').onclick = e => voorlezen(voorleesTekst, e.currentTarget);
+  // Wat is er nieuw? Bij elke keer laden (ook F5) en daarna af en toe: een kind krijgt nieuwe
+  // berichtjes vanzelf te zien, een ouder alleen het rode stipje (zie nieuws.js).
+  Nieuws.koppel({
+    knoppen: () => $('#nieuwKnop'),
+    magTonen: () => $('#code').classList.contains('hidden'),
+    // Nieuwe versie live gezet terwijl het startscherm openstaat: stilletjes verversen (hier is niets
+    // op te slaan). Staat er net een venster open, dan bij de volgende keer kijken.
+    opNieuweVersie: () => { if (!Nieuws.open && $('#code').classList.contains('hidden')) location.reload(); return true; },
+  });
 }
 
 /* ---------- ouderscherm ---------- */

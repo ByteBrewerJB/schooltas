@@ -6,7 +6,7 @@
 Browser  ──HTTP──►  server.js (Node, poort 8800)
                       ├─ /                startscherm (start/): wie ben jij?, plaatjescode, apps, ouderscherm
                       ├─ /api/...         School zelf: site-info, inloggen, ouderscherm (lib/auth.js)
-                      ├─ /health          voor de Docker-healthcheck
+                      ├─ /health          voor de Docker-healthcheck (met `versie`)
                       └─ /<id>/...        een app uit apps/<id>/ (alleen na inloggen)
                             ├─ public/    browserkant (statische bestanden)
                             └─ api.js     serverkant (bijvoorbeeld /strip/api/...)
@@ -37,9 +37,19 @@ Bewuste keuzes:
   "Wisselen" logt uit. Een nieuwe code maakt oude sessies van die persoon ongeldig.
 - **Meekijken**: een ouder kan bij een kind meekijken; de apps werken dan in de data van dat kind.
 - **Wat is er nieuw?**: berichtjes in `apps/nieuws.json` (in Git, zonder namen; `{naam}` wordt ingevuld).
-  Een kind ziet na het inloggen wat het nog niet gezien heeft, met een knop 🔊 Voorlezen (de spraak van de
-  browser, Nederlandse stem als die er is). Wat gezien is staat per gebruiker in `data/nieuws-gezien.json`,
-  dus het werkt op elk apparaat. Ouders zien de lijst via de knop 📣.
+  De browserkant is `start/nieuws.js`, gedeeld door het startscherm en de apps (`<script src="../nieuws.js">`,
+  `Nieuws.koppel({ knoppen, magTonen, opNieuweVersie })`). Bij elk laden (ook F5), elke 3 minuten en als het
+  tabblad weer in beeld komt wordt `/api/nieuws` opgehaald. Een kind (geen meekijkende ouder) krijgt wat
+  het nog niet gezien heeft vanzelf te zien, met een knop 🔊 Voorlezen (de spraak van de browser, Nederlandse
+  stem als die er is); in de Stripmaker alleen op "Mijn strips", in de editor komt er een rood stipje op de
+  terugknop. Ouders krijgen alleen het stipje en zien de lijst via de knop 📣. Wat gezien is staat per
+  gebruiker in `data/nieuws-gezien.json`, dus het werkt op elk apparaat.
+- **Nieuwe versie live**: de server rekent bij het starten een `versie` uit (hash van `start/` en `apps/`) en
+  geeft die mee in `/health` en `/api/nieuws`. Ziet een open pagina een andere versie, dan ververst hij
+  stilletjes: het startscherm meteen (als er geen venster open is), de Stripmaker op een rustig moment (niet
+  slepen, tekenen of typen, geen venster open, een paar tellen niets gedaan of tabblad weg) en pas nadat
+  de strip via de gewone weg is opgeslagen; mislukt dat, dan later opnieuw. Na het verversen staan strip,
+  blad, vakje, tabblad en scrollplek weer goed (`sessionStorage`) en verschijnt het nieuws.
 
 | Methode | Pad | Doel |
 |---------|-----|------|
@@ -51,7 +61,7 @@ Bewuste keuzes:
 | POST | `/api/ouders/kind` | (ouder) kind toevoegen: `{ naam, avatar, kleur }` |
 | DELETE | `/api/ouders/kind/:id` | (ouder) kind uit de lijst halen (werk blijft bewaard) |
 | POST | `/api/ouders/als` | (ouder) meekijken bij `{ id }`, of stoppen met `{}` |
-| GET | `/api/nieuws` | Berichtjes "Wat is er nieuw?" voor wie er ingelogd is, met `gezien` per berichtje |
+| GET | `/api/nieuws` | `{ berichten, versie, rol, meekijken }`: berichtjes "Wat is er nieuw?" voor wie er ingelogd is (met `gezien` per berichtje) en de versie die live staat |
 | POST | `/api/nieuws/gezien` | `{ ids }` als gezien bewaren (per gebruiker, in `data/nieuws-gezien.json`) |
 
 Zonder sessie geven de API's van apps `401` en gaat de app-pagina terug naar het startscherm.
