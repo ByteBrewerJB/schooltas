@@ -12,6 +12,10 @@
   eenvoudig). De publiek-check, een back-up vooraf en automatisch terugdraaien zitten erin. Mislukt de
   deploy, stop dan en meld het aan de eigenaar. Geen git-hook hiervoor: de ontwikkelaar doet het zelf.
   Credentials staan in de private beheermap uit de configuratie, nooit in deze repo.
+- De repo heet **Schooltas** en staat openbaar op GitHub (AGPL-3.0). Na de deploy ook `git push`;
+  GitHub draait dan de publiek-check, `node tools/rooktest.js` en een Docker-build. Draai de rooktest
+  ook zelf vóór een commit. Zie `CONTRIBUTING.md` voor de afspraken met andere bijdragers
+  (eigen werk, geen namaak van bestaande apps, zelf hosten).
 - Documentatie bijwerken bij elke wijziging aan API, opslag, configuratie of deploy (`docs/`).
 
 ## Wat is er nieuw?

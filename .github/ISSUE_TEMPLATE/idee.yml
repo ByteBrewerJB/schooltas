@@ -1,0 +1,29 @@
+name: Idee voor een app of verbetering
+description: Een nieuwe app voor de Schooltas, of iets wat een bestaande app leuker maakt
+labels: [idee]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Schooltas-apps zijn **eigen werk**: geen namaak van een bestaande app of spel. Laat je gerust
+        inspireren door een soort spel (rekenen oefenen, woordjes leren), maar bedenk het zelf.
+  - type: textarea
+    id: idee
+    attributes:
+      label: Wat is het idee?
+      description: Wat kan een kind ermee doen, en wat leert of ontdekt het?
+    validations:
+      required: true
+  - type: input
+    id: leeftijd
+    attributes:
+      label: Voor welke leeftijd?
+      placeholder: 6 tot 9 jaar
+  - type: dropdown
+    id: zelf
+    attributes:
+      label: Wil je er zelf aan werken?
+      options:
+        - Ja, graag
+        - Misschien, met wat hulp
+        - Nee, het is een idee voor iemand anders

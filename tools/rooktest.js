@@ -1,0 +1,78 @@
+// Rooktest: start de server met de voorbeeldconfiguratie en een lege, tijdelijke datamap, en kijkt of
+// de belangrijkste adressen antwoorden. Geen npm-pakketten nodig. Draait ook in GitHub Actions.
+//   node tools/rooktest.js
+'use strict';
+const { spawn, execFileSync } = require('child_process');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const REPO = path.join(__dirname, '..');
+const PORT = 18800 + Math.floor(Math.random() * 1000);
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'schooltas-rooktest-'));
+const BASIS = `http://127.0.0.1:${PORT}`;
+
+// 1. Alle JavaScript moet te parsen zijn (server- en browserkant).
+const jsBestanden = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '*.js'], { cwd: REPO, encoding: 'utf8' })
+  .split(/\r?\n/).filter(Boolean).filter(f => fs.existsSync(path.join(REPO, f)));
+for (const f of jsBestanden) execFileSync(process.execPath, ['--check', path.join(REPO, f)], { stdio: 'inherit' });
+console.log(`Syntax: in orde (${jsBestanden.length} JS-bestanden).`);
+
+// 2. Alle JSON in de repo moet geldig zijn.
+const jsonBestanden = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '*.json'], { cwd: REPO, encoding: 'utf8' })
+  .split(/\r?\n/).filter(Boolean).filter(f => fs.existsSync(path.join(REPO, f)));
+for (const f of jsonBestanden) JSON.parse(fs.readFileSync(path.join(REPO, f), 'utf8'));
+console.log(`JSON: in orde (${jsonBestanden.length} bestanden).`);
+
+// 3. Server starten en een paar adressen opvragen.
+const CONTROLES = [
+  { pad: '/health', status: [200] },
+  { pad: '/', status: [200], bevat: '<html' },
+  { pad: '/strip/', status: [200, 302, 401] }, // zonder inloggen: doorsturen of weigeren, nooit een fout
+  { pad: '/bestaat-niet-' + Date.now(), status: [302, 404] },
+];
+
+const server = spawn(process.execPath, ['server.js'], {
+  cwd: REPO,
+  env: { ...process.env, PORT: String(PORT), DATA_DIR: DATA,
+         SCHOOL_CONFIG: path.join(REPO, 'config', 'school.config.example.json') },
+  stdio: ['ignore', 'pipe', 'pipe'],
+});
+let uitvoer = '';
+server.stdout.on('data', d => { uitvoer += d; });
+server.stderr.on('data', d => { uitvoer += d; });
+
+const wacht = ms => new Promise(r => setTimeout(r, ms));
+async function vraag(pad) {
+  const r = await fetch(BASIS + pad, { redirect: 'manual' });
+  return { status: r.status, tekst: await r.text() };
+}
+
+(async () => {
+  let fouten = 0;
+  try {
+    for (let i = 0; ; i++) {
+      try { if ((await vraag('/health')).status === 200) break; } catch { /* nog niet klaar */ }
+      if (i > 50 || server.exitCode !== null) throw new Error('server start niet');
+      await wacht(200);
+    }
+    for (const c of CONTROLES) {
+      const r = await vraag(c.pad);
+      const goed = c.status.includes(r.status) && (!c.bevat || r.tekst.includes(c.bevat));
+      console.log(`  ${goed ? 'ok  ' : 'FOUT'} ${c.pad} -> ${r.status}`);
+      if (!goed) fouten++;
+    }
+  } catch (e) {
+    console.log('FOUT: ' + e.message);
+    fouten++;
+  } finally {
+    server.kill();
+    fs.rmSync(DATA, { recursive: true, force: true });
+  }
+  if (fouten) {
+    console.log('Serveruitvoer:\n' + uitvoer);
+    console.log(`Rooktest: ${fouten} fout(en).`);
+    process.exit(1);
+  }
+  console.log('Rooktest: in orde.');
+})();

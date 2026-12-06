@@ -1,0 +1,44 @@
+# Controle bij elke push en pull request: geen privégegevens, alles te parsen, server start, Docker-image bouwt.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  controle:
+    name: Publiek-check en rooktest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # de publiek-check bekijkt ook de hele geschiedenis
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Publiek-check (bestanden en geschiedenis)
+        run: node tools/check-publiek.js --historie
+      - name: Rooktest (syntax, JSON, server starten)
+        run: node tools/rooktest.js
+
+  docker:
+    name: Docker-image bouwen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Bouwen
+        run: docker build -t schooltas:ci .
+      - name: Container starten en gezondheid controleren
+        run: |
+          docker run -d --name schooltas -p 8800:8800 schooltas:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8800/health; then echo; exit 0; fi
+            sleep 1
+          done
+          docker logs schooltas
+          exit 1
