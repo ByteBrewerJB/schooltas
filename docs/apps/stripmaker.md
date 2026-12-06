@@ -184,7 +184,8 @@ figuur al in staat, laat die altijd gewoon zien. Geef de figuur het geheime woor
 
 Personen kunnen een paar extra's hebben die alleen getekend worden als ze er zijn (zo blijft iedereen gelijk):
 `print` (lijst kleuren: bloemetjes op shirt en rok), `logo` (rondje op het shirt), `riem` (met strik),
-`benen` (legging onder een rok), `sokken` en `sokPrint` (stipjes op de sokken).
+`benen` (legging onder een rok), `sokken` en `sokPrint` (stipjes op de sokken), `voeten: 'bloot'` (blote
+voeten met teentjes in plaats van schoenen).
 
 ### Zelf iets typen op een spul
 

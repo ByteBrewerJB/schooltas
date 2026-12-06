@@ -138,7 +138,8 @@ function hairFront(h, c) {
 const bloemetjes = (plekken, kleuren) => plekken.map(([x, y], i) => { const c = kleuren[i % kleuren.length];
   return [[0, -3], [3, 0], [0, 3], [-3, 0]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${y + dy}" r="2.4" fill="${c}"/>`).join('') + `<circle cx="${x}" cy="${y}" r="1.5" fill="#fff"/>`; }).join('');
 // Extra's die alleen getekend worden als ze er zijn (anders blijft iedereen precies gelijk):
-// print (bloemetjes op shirt en rok), logo (rondje op het shirt), riem, benen (legging onder een rok), sokken en sokPrint.
+// print (bloemetjes op shirt en rok), logo (rondje op het shirt), riem, benen (legging onder een rok), sokken en sokPrint,
+// voeten: 'bloot' (blote voeten met teentjes in plaats van schoenen).
 function person(pp) {
   const P = Object.assign({}, PDEF, pp || {}); const pose = POSES[P.pose] || POSES.staan; const acc = new Set(P.acc || []);
   const sk = P.skin, hc = P.hairColor, rad = Math.PI / 180;
@@ -155,7 +156,10 @@ function person(pp) {
   const dir = pose.dir || 0;
   const LL = limb([89, 200], pose.lL, 46, 46, 21, ...legC), LR = limb([111, 200], pose.lR, 46, 46, 21, ...legC);
   const AL = limb([78, 128], pose.aL, 36, 34, 16, ...armC), AR = limb([122, 128], pose.aR, 36, 34, 16, ...armC);
-  const shoe = (h, d) => `<ellipse cx="${f(h[0] + d * 7)}" cy="${f(h[1] + 4)}" rx="15" ry="9" fill="${P.shoes}" ${S(3)}/>`;
+  const shoe = (h, d) => P.voeten === 'bloot' // blote voeten: een voet in huidkleur met teentjes vooraan
+    ? `<ellipse cx="${f(h[0] + d * 6)}" cy="${f(h[1] + 5)}" rx="15" ry="7.5" fill="${sk}" ${S(3)}/>`
+      + [[-30, 3.4], [0, 3], [28, 2.7], [55, 2.4]].map(([a, r]) => `<circle cx="${f(h[0] + d * (6 + 14 * Math.cos(a * rad)))}" cy="${f(h[1] + 5 + 7 * Math.sin(a * rad))}" r="${r}" fill="${sk}" ${S(2)}/>`).join('')
+    : `<ellipse cx="${f(h[0] + d * 7)}" cy="${f(h[1] + 4)}" rx="15" ry="9" fill="${P.shoes}" ${S(3)}/>`;
   const hand = h => `<circle cx="${f(h[0])}" cy="${f(h[1])}" r="8.5" fill="${sk}" ${S(3)}/>`;
   let s = '';
   if (acc.has('cape')) s += `<path d="M80,122 L120,122 L152,262 Q100,276 48,262Z" fill="${P.accColor}" ${S()}/>`;
@@ -218,7 +222,7 @@ const PEOPLE = [
   { id: 'robin', n: 'Robin', k: 0.85, p: { skin: SKINS[3], hair: 'kort', hairColor: '#1f1a1a', shirt: '#7ed957', bottom: 'kort', pants: '#e74c3c', shoes: '#f5f5f5', acc: ['pet', 'zonnebril'], accColor: '#2d4fd6' } },
   { id: 'chauffeur', n: 'Buschauffeur', k: 1, p: { skin: SKINS[2], hair: 'kort', hairColor: '#3b2416', shirt: '#5b8def', sleeves: 'lang', bottom: 'broek', pants: '#2c3e50', shoes: '#1e1e1e', acc: ['pet', 'snor'], accColor: '#2c3e50' } },
   // Geheim: pas te zien als je het geheime woord zoekt (zie docs/apps/stripmaker.md, "Geheime figuren").
-  { id: 'thomas', n: 'Thomas', k: 0.9, geheim: true, p: { skin: SKINS[0], hair: 'stekels', hairColor: '#a8774a', shirt: '#cde23a', sleeves: 'lang', logo: '#2e9e4f', bottom: 'broek', pants: '#4b5059', shoes: '#f5f5f5' } },
+  { id: 'thomas', n: 'Thomas', k: 0.9, geheim: true, p: { skin: SKINS[0], hair: 'stekels', hairColor: '#a8774a', shirt: '#cde23a', sleeves: 'lang', logo: '#2e9e4f', bottom: 'broek', pants: '#4b5059', shoes: '#f5f5f5', voeten: 'bloot' } },
   { id: 'naomi', n: 'Naomi', k: 0.78, geheim: true, p: { skin: SKINS[0], hair: 'lang', hairColor: '#f3d77a', shirt: '#1f2a4d', bottom: 'rok', pants: '#1f2a4d', print: ['#ff8fc8', '#7fb8ff'], riem: '#ff7eb6', benen: '#8e5cc9', sokken: '#ff9ecd', sokPrint: '#fff', shoes: '#e84393' } },
 ];
 
