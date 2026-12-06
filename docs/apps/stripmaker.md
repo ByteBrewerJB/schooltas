@@ -173,6 +173,21 @@ thema: { id: 'pasen', n: 'Pasen', e: '🐣', seizoen: { pasen: [-14, 1] } },
   waarden staat vast, zodat een bewaard jaartal altijd geldig blijft.
 - Ideeën voor meer seizoenen staan in de [roadmap](../ROADMAP.md).
 
+### Zelf iets typen op een spul
+
+Een spul kan een tekst krijgen die het kind zelf typt, zoals de naam op de verjaardagstaart
+(`pakketten/verjaardag.js`):
+
+```js
+{ id: 'verjaardagstaart', opts: [...], tekst: { k: 'naam', n: 'Naam op de taart', max: 14 }, svg: (c, v) => ... }
+```
+
+- Bij Aanpassen staat dan vooraan een groep met een tekstvak. Wat het kind typt komt in `opt[k]` (net als een
+  optie) en wordt afgekapt op `max` tekens.
+- In `svg` staat de tekst in `v[k]` (leeg als er niets getypt is). **Altijd escapen** voor je hem in de SVG zet
+  (`&`, `<`, `>`, `"`).
+- Spullen zonder `tekst` veranderen niet: hun tekening en hun opties blijven precies gelijk.
+
 ### Een houding met een ding toevoegen
 
 Iets vasthouden (drumstokken, een gitaar, een microfoon) is geen aparte keuze bij een persoon: de **houding**

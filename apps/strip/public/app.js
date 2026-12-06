@@ -792,6 +792,9 @@ function groepenVoor(it) {
   }
   if (it.type === 'object') {
     const o = ART.OBJ_MAP[it.kind], vb = `-10 -10 ${o.vb[0] + 20} ${o.vb[1] + 20}`, lijst = [];
+    // zelf iets typen op het ding (zoals een naam op de taart): staat vooraan
+    if (o.tekst) lijst.push({ id: 'otekst', ic: '✏️', n: naam('optie', it.kind + '.' + o.tekst.k, o.tekst.n),
+      html: () => `<input class="textedit" data-otekst="${esc(o.tekst.k)}" maxlength="${o.tekst.max || 20}" placeholder="${esc(T('typNaam'))}" value="${esc((it.opt || {})[o.tekst.k] || '')}" autocomplete="off">` });
     for (const [k, optNaam, keuzes] of (o.opts || [])) {
       const cur = ((it.opt || {})[k]) || keuzes[0][0];
       // een zitplaats (wie zit erin?): de personen als hoofd en schouders, 'niemand' als het lege voertuig
@@ -1005,6 +1008,7 @@ function onSideInput(e) {
   if (e.target.dataset.bibzoek !== undefined) { bibZoek = e.target.value; const g = $('#bibGrid'); if (g) g.innerHTML = bibInhoud(); document.querySelectorAll('.themas [data-thema]').forEach(b => b.classList.toggle('sel', !bibZoek.trim() && b.dataset.thema === bibThema)); return; }
   const it = selItem(); if (!it) return;
   if (e.target.dataset.text) { if (!typing) { snapshot(); typing = true; } it.text = e.target.value; render(); markDirty(); }
+  if (e.target.dataset.otekst && it.type === 'object') { if (!typing) { snapshot(); typing = true; } it.opt = Object.assign({}, it.opt, { [e.target.dataset.otekst]: e.target.value }); render(); markDirty(); }
   if (e.target.dataset.op) { if (!typing) { snapshot(); typing = true; } it.op = e.target.value / 100; render(); markDirty(); }
 }
 

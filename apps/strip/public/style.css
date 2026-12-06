@@ -106,6 +106,8 @@ a.tb { text-decoration: none; }
 .bigbtn:hover { filter: brightness(1.07); }
 textarea.textedit { width: 100%; min-height: 96px; font-family: var(--strip-letter, var(--comic)); font-size: 22px; border: 3px solid #ddd7f5; border-radius: 14px; padding: 10px; resize: vertical; }
 textarea.textedit:focus { outline: none; border-color: var(--paars); }
+input.textedit { width: 100%; font-family: var(--strip-letter, var(--comic)); font-size: 24px; border: 3px solid #ddd7f5; border-radius: 14px; padding: 10px 12px; box-sizing: border-box; }
+input.textedit:focus { outline: none; border-color: var(--paars); }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .layout-pick svg { height: 84px; }
 .libimg { position: relative; }

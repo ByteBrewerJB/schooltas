@@ -8,6 +8,7 @@
                                                                   De spullen blijven het hele jaar te vinden met zoeken.
      bestaand:       ['o:boom', 'a:hond', 'p:sam', 's:park'] -> wat er al is (spul, dier, persoon, achtergrond)
      spullen:        [{ id, n, vb, k, c, opts, svg }]          -> nieuwe spullen (zelfde vorm als ART.OBJECTS)
+                     met tekst: { k, n, max } typt het kind zelf iets (zoals de naam op de verjaardagstaart)
      achtergronden:  [{ id, n, svg }]                          -> nieuwe achtergronden (400 x 300)
      houdingen:      { id: { n, aL, aR, lL, lR, vast } }       -> nieuwe houdingen voor personen
      geluiden:       { id: { n, e, d, f } }                    -> nieuwe geluiden (met SFX.bouw)
