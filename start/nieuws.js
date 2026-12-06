@@ -13,9 +13,9 @@
   const css = `
 .nws-stip { position: relative; }
 .nws-stip::after { content: ''; position: absolute; top: 4px; right: 4px; width: 12px; height: 12px; border-radius: 50%; background: #ff4d5e; border: 2px solid #fff; pointer-events: none; }
-.nws-overlay { position: fixed; inset: 0; background: rgba(43,37,54,.55); display: flex; align-items: center; justify-content: center; padding: 12px; z-index: 1000; font-family: "Comic Sans MS", "Chalkboard SE", "Comic Neue", system-ui, sans-serif; color: #2b2536; }
+.nws-overlay { position: fixed; inset: 0; background: rgba(43,37,54,.55); display: flex; align-items: center; justify-content: center; padding: 12px; z-index: 1000; font-family: var(--lees, 'Andika', system-ui, sans-serif); color: #2b2536; }
 .nws-kaart { background: #fff; border-radius: 28px; padding: 18px 22px 0; width: min(620px, 100%); max-height: 92vh; overflow: auto; text-align: left; box-shadow: 0 12px 40px rgba(0,0,0,.3); }
-.nws-kaart h2 { text-align: center; margin: 4px 0 14px; font-size: 28px; }
+.nws-kaart h2 { text-align: center; margin: 4px 0 14px; font-size: 28px; font-family: var(--kop, 'Comic Neue', 'Andika', system-ui, sans-serif); }
 .nws-bericht { display: flex; gap: 14px; align-items: flex-start; background: #f6f3ff; border-radius: 18px; padding: 12px 14px; margin-bottom: 10px; }
 .nws-bericht.nieuw { background: #fff6d6; }
 .nws-bericht .nws-emoji { font-size: 44px; line-height: 1; }

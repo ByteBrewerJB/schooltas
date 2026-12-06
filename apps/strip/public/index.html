@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stripmaker</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💥</text></svg>">
+<link rel="preload" href="../fonts/Andika-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ComicNeue-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script src="../letters.js"></script>
 </head>
 <body>
 
@@ -48,8 +51,8 @@
         <button id="pgPrev" class="pb">◀</button>
         <span id="pgLabel" class="pglabel">Blad 1 van 1</span>
         <button id="pgNext" class="pb">▶</button>
-        <button id="pgAdd" class="pb">➕ Nieuw blad</button>
-        <button id="pgDel" class="pb">🗑️ Blad weg</button>
+        <button id="pgAdd" class="pb" title="Nieuw blad">➕<span> Nieuw blad</span></button>
+        <button id="pgDel" class="pb" title="Blad weg">🗑️<span> Blad weg</span></button>
         <span class="spacer"></span>
         <button id="zoomOut" class="pb" title="Kleiner">🔍−</button>
         <button id="zoomFit" class="pb" title="Passend maken">Passend</button>

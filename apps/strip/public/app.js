@@ -1,7 +1,11 @@
 /* Stripmaker – de editor */
 'use strict';
 const $ = s => document.querySelector(s);
-const FONT = "'Comic Sans MS','Comic Neue','Chalkboard SE','Segoe Print',cursive,sans-serif";
+// Letters van de strip: elke strip onthoudt zijn eigen letter (strip.font), zodat een gemailde of
+// geprinte strip er hetzelfde uitziet. Oude strips (zonder font) krijgen de Stripletter.
+const OUDE_LETTER = 'comic';
+const stripLetter = () => (strip && strip.font) || OUDE_LETTER;
+const fontStack = () => window.Letters ? Letters.stack(stripLetter()) : "'Comic Neue', system-ui, sans-serif";
 const OL = ART.OL, f = ART.f;
 const PAGE = { staand: [1000, 1400], liggend: [1400, 1000] };
 const HEADER = 110, MARGIN = 30, GUTTER = 18, MAXP = 9;
@@ -46,7 +50,7 @@ async function api(method, url, body) {
 /* ================= strip-gegevens ================= */
 const newPanel = () => ({ bg: null, items: [], rw: 0, rh: 0 });
 const newPage = (layout = '6') => ({ layout, panels: Array.from({ length: MAXP }, newPanel) });
-const newStrip = () => ({ id: 's' + uid(), title: '', author: '', orient: 'staand', pages: [newPage('6')], assets: {}, created: Date.now(), updated: Date.now() });
+const newStrip = () => ({ id: 's' + uid(), title: '', author: '', font: window.Letters ? Letters.huidig : 'andika', orient: 'staand', pages: [newPage('6')], assets: {}, created: Date.now(), updated: Date.now() });
 const curPage = () => strip.pages[pageIdx];
 const pageSize = () => PAGE[strip.orient] || PAGE.staand;
 
@@ -76,9 +80,9 @@ function findItem(pi, id) { const p = curPage().panels[pi]; return p ? p.items.f
 const selItem = () => sel ? findItem(sel.pi, sel.id) : null;
 
 /* ================= ongedaan maken ================= */
-const snapState = () => JSON.stringify({ title: strip.title, author: strip.author, orient: strip.orient, pages: strip.pages, pageIdx });
+const snapState = () => JSON.stringify({ title: strip.title, author: strip.author, orient: strip.orient, font: strip.font, pages: strip.pages, pageIdx });
 function snapshot() { past.push(snapState()); if (past.length > 100) past.shift(); future = []; updateUndo(); }
-function restore(s) { const o = JSON.parse(s); strip.title = o.title; strip.author = o.author; strip.orient = o.orient; strip.pages = o.pages; pageIdx = clamp(o.pageIdx || 0, 0, strip.pages.length - 1); sel = null; syncInputs(); render(); renderSide(); markDirty(); updateUndo(); }
+function restore(s) { const o = JSON.parse(s); strip.title = o.title; strip.author = o.author; strip.orient = o.orient; strip.font = o.font; strip.pages = o.pages; pageIdx = clamp(o.pageIdx || 0, 0, strip.pages.length - 1); sel = null; syncInputs(); render(); renderSide(); markDirty(); updateUndo(); }
 function undo() { if (!past.length) return; future.push(snapState()); restore(past.pop()); }
 function redo() { if (!future.length) return; past.push(snapState()); restore(future.pop()); }
 function updateUndo() { $('#btnUndo').disabled = !past.length; $('#btnRedo').disabled = !future.length; }
@@ -86,7 +90,7 @@ function updateUndo() { $('#btnUndo').disabled = !past.length; $('#btnRedo').dis
 /* ================= tekst ================= */
 const mctx = document.createElement('canvas').getContext('2d');
 function wrap(text, maxW, size, bold) {
-  mctx.font = `${bold ? 'bold ' : ''}${size}px ${FONT}`; const lines = []; let widest = 0;
+  mctx.font = `${bold ? 'bold ' : ''}${size}px ${fontStack()}`; const lines = []; let widest = 0;
   for (const para of String(text).split('\n')) {
     let line = '';
     for (const w of para.split(/\s+/).filter(Boolean)) {
@@ -105,7 +109,7 @@ function textSvg(text, bw, bh, maxSize, o = {}) {
   r = r || wrap(text, bw, s, o.bold);
   const lh = s * 1.15, y0 = -(r.lines.length - 1) * lh / 2 + s * 0.35;
   const stroke = o.stroke ? ` stroke="${o.stroke}" stroke-width="${f(s * (o.strokeW || 0.16))}" stroke-linejoin="round" paint-order="stroke"` : '';
-  return `<text text-anchor="middle" font-family="${FONT.replace(/"/g, '')}" font-size="${f(s)}" font-weight="${o.bold ? 'bold' : 'normal'}" fill="${o.color || OL}"${stroke}>`
+  return `<text text-anchor="middle" font-family="${fontStack()}" font-size="${f(s)}" font-weight="${o.bold ? 'bold' : 'normal'}" fill="${o.color || OL}"${stroke}>`
     + r.lines.map((l, i) => `<tspan x="0" y="${f(y0 + i * lh)}">${esc(l) || ' '}</tspan>`).join('') + '</text>';
 }
 
@@ -185,12 +189,12 @@ function pageSVG(i, o = {}) {
   const page = strip.pages[i]; syncPanels(page);
   const [W, H] = pageSize(), rects = layoutRects(page), sc = o.scale || 1, ed = !!o.editor;
   let s = `<svg xmlns="http://www.w3.org/2000/svg" class="page" viewBox="0 0 ${W} ${H}" width="${f(W * sc)}" height="${f(H * sc)}">`;
-  s += `<defs>${rects.map((r, j) => `<clipPath id="${o.idp || 'cp'}${j}"><rect width="${f(r.w)}" height="${f(r.h)}" rx="6"/></clipPath>`).join('')}</defs>`;
+  s += `<defs>${o.fontCss ? `<style>${o.fontCss}</style>` : ''}${rects.map((r, j) => `<clipPath id="${o.idp || 'cp'}${j}"><rect width="${f(r.w)}" height="${f(r.h)}" rx="6"/></clipPath>`).join('')}</defs>`;
   s += `<rect width="${W}" height="${H}" fill="#fff"/>`;
   const title = strip.title || (ed ? 'Titel van je strip' : '');
-  s += `<text x="${MARGIN}" y="80" font-family="${FONT}" font-size="58" font-weight="bold" fill="${strip.title ? OL : '#cfc9e3'}">${esc(title)}</text>`;
+  s += `<text x="${MARGIN}" y="80" font-family="${fontStack()}" font-size="58" font-weight="bold" fill="${strip.title ? OL : '#cfc9e3'}">${esc(title)}</text>`;
   const right = [strip.author ? 'door ' + strip.author : '', strip.pages.length > 1 ? `blad ${i + 1}/${strip.pages.length}` : ''].filter(Boolean).join('  ·  ');
-  if (right) s += `<text x="${W - MARGIN}" y="80" text-anchor="end" font-family="${FONT}" font-size="26" fill="#6b6585">${esc(right)}</text>`;
+  if (right) s += `<text x="${W - MARGIN}" y="80" text-anchor="end" font-family="${fontStack()}" font-size="26" fill="#6b6585">${esc(right)}</text>`;
   rects.forEach((r, j) => {
     const p = page.panels[j];
     s += `<g data-panel="${j}" transform="translate(${f(r.x)} ${f(r.y)})"><g clip-path="url(#${o.idp || 'cp'}${j})">${bgSVG(p.bg, r)}${p.items.map(renderItem).join('')}`;
@@ -229,6 +233,7 @@ const pathD = pts => pts.length === 1 ? `M${f(pts[0][0])},${f(pts[0][1])} l0.1,0
 let rq = 0;
 function render() { if (rq) return; rq = requestAnimationFrame(() => { rq = 0; renderNow(); }); }
 function renderNow() {
+  if (strip) document.documentElement.style.setProperty('--strip-letter', fontStack());
   if (!strip) return;
   if (zoomFit) fitZoom();
   $('#stage').innerHTML = pageSVG(pageIdx, { editor: true, scale: zoom });
@@ -413,6 +418,7 @@ function renderSide() {
         return `<div class="pal ${curPage().layout === L.id ? 'sel' : ''}" data-layout="${L.id}">${mini(`0 ${HEADER - 20} ${W} ${H - HEADER + 20}`, rects.map(r => `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="#fff" stroke="${OL}" stroke-width="22"/>`).join(''))}<span>${rects.length} ${rects.length === 1 ? 'vak' : 'vakken'}</span></div>`;
       }).join('') + `</div><p class="note">Geen zorgen: als je minder vakjes kiest, blijft alles bewaard. Kies je weer meer, dan komt het terug.</p>`;
       h += `<h3>Blad</h3>${chips([['staand', '📄 Staand'], ['liggend', '📃 Liggend']], strip.orient, 'orient')}`;
+      h += letterKeuze();
       break;
     }
     case 'achtergrond': {
@@ -439,6 +445,7 @@ function renderSide() {
       h += `<h3>Effecten</h3><div class="grid small">` + ART.OBJECTS.filter(o => o.cat === 'effect').map(o => pal({ type: 'object', kind: o.id }, thumb('ob' + o.id, () => mini(`-10 -10 ${o.vb[0] + 20} ${o.vb[1] + 20}`, ART.object(o.id).svg)), o.n)).join('') + '</div>';
       break;
     case 'tekst':
+      h += letterKeuze();
       h += `<h3>Tekst toevoegen</h3><button class="bigbtn" data-act2="text-gewoon">🔤 Gewone tekst</button><button class="bigbtn" data-act2="text-vet" style="background:#2b2536">𝗕 Dikke tekst</button>`;
       h += `<h3>Knal-woorden 💥</h3><div class="grid small">` + POW_WORDS.map((w, i) => pal({ type: 'pow', text: w, color: POW_COLORS[i % POW_COLORS.length] }, thumb('pw' + w, () => mini('-80 -40 160 80', textSvg(w, 150, 70, 40, { bold: true, color: POW_COLORS[i % POW_COLORS.length], stroke: OL, strokeW: 0.2 }))), '')).join('') + '</div>';
       break;
@@ -532,12 +539,18 @@ function propsHTML() {
   return h;
 }
 
+function letterKeuze() {
+  if (!window.Letters) return '';
+  return `<h3>Letters in deze strip</h3><div class="chips letterkeuze">${Letters.LIJST.map(l => `<button class="chip ${l.id === stripLetter() ? 'sel' : ''}" data-sletter="${l.id}" style="font-family:${Letters.stack(l.id)}">${esc(l.naam)}</button>`).join('')}</div>`;
+}
+
 /* ---- klikken in de zijbalk ---- */
 function onSideClick(e) {
   const t = e.target.closest('button, [data-layout], [data-pp], [data-ap], [data-apose], [data-oopt], [data-bkind], [data-bg]'); if (!t) return;
   const d = t.dataset;
   if (d.tab) { showTab(d.tab); return; }
   if (d.layout) { snapshot(); curPage().layout = d.layout; const n = layoutRects(curPage()).length; if (activePanel >= n) activePanel = 0; if (sel && sel.pi >= n) sel = null; render(); renderSide(); markDirty(); return; }
+  if (d.sletter) { if (stripLetter() === d.sletter) return; snapshot(); strip.font = d.sletter; Letters.laad(d.sletter).then(() => { render(); renderSide(); }); render(); renderSide(); markDirty(); toast('Andere letters ✓'); return; }
   if (d.orient) { if (strip.orient === d.orient) return; snapshot(); strip.orient = d.orient; zoomFit = true; render(); renderSide(); markDirty(); return; }
   if (d.bg !== undefined) { snapshot(); const p = curPage().panels[activePanel]; p.bg = JSON.parse(d.bg); render(); markDirty(); toast(`Achtergrond voor vak ${activePanel + 1} ✓`); return; }
   if (d.act2) return sideAct(d.act2);
@@ -759,8 +772,12 @@ async function save(withThumb) {
     dirty = true; setSaveState('⚠️ Opslaan mislukt'); toast('Opslaan lukte niet. Staat de computer met de server aan?', 4000);
   } finally { saving = false; }
 }
+// Een plaatje van een SVG kan de letters van de pagina niet gebruiken: daarom gaan ze mee in de SVG.
+const letterCss = async () => window.Letters ? Letters.ingebakken([stripLetter()]).catch(() => '') : '';
+const letterKlaar = () => window.Letters ? Letters.laad(stripLetter()) : Promise.resolve();
 async function pageCanvas(i, scale) {
-  const [W, H] = pageSize(), svg = pageSVG(i, { scale });
+  await letterKlaar();
+  const [W, H] = pageSize(), svg = pageSVG(i, { scale, fontCss: await letterCss() });
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
   try {
     const img = new Image(); img.src = url; await img.decode();
@@ -823,6 +840,7 @@ function openStrip(s, isNew) {
   history.replaceState(null, '', '#strip=' + strip.id);
   syncInputs(); updateUndo(); setSaveState(isNew ? '' : '✓ Opgeslagen');
   tab = 'personen'; lastTab = 'personen'; render(); renderSide();
+  if (window.Letters) Letters.laad(stripLetter()).then(() => { if (strip === s) { render(); renderSide(); } });
   if (isNew) { markDirty(); setTimeout(() => $('#titleInput').focus(), 100); }
 }
 function syncInputs() { $('#titleInput').value = strip.title || ''; $('#authorInput').value = strip.author || ''; }
@@ -1022,6 +1040,7 @@ async function stripHtml() {
     assets[id] = /^data:/.test(u) || !u ? u : await alsDataUrl(u).catch(() => '');
   }
   d.assets = assets;
+  const letters = window.Letters ? await Letters.ingebakken([stripLetter(), Letters.KOP]).catch(() => '') : '';
   const [music, sfx, kijker] = await Promise.all(['music.js', 'sfx.js', 'kijker.js'].map(n => fetch(n).then(r => { if (!r.ok) throw new Error(n); return r.text(); })));
   const js = t => t.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
   const json = JSON.stringify(d).replace(/</g, '\\u003c');
@@ -1031,7 +1050,9 @@ async function stripHtml() {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(strip.title || 'Mijn strip')}</title>
-<style>html, body { margin: 0; height: 100%; background: #1b1530; overflow: hidden; }</style>
+<style>${letters}
+:root { --kop: 'Comic Neue', ${fontStack()}; --lees: ${fontStack()}; }
+html, body { margin: 0; height: 100%; background: #1b1530; overflow: hidden; font-family: var(--lees); }</style>
 </head>
 <body>
 <!-- Gemaakt met de Stripmaker. Open dit bestand in een webbrowser om de strip te bekijken. -->

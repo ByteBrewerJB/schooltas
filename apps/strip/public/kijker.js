@@ -10,7 +10,7 @@
 'use strict';
 (function () {
   const CSS = `
-.kijker { position: fixed; inset: 0; z-index: 80; background: #1b1530; display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; font-family: 'Segoe UI', Roboto, 'Nunito', system-ui, sans-serif; }
+.kijker { position: fixed; inset: 0; z-index: 80; background: #1b1530; display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; font-family: var(--lees, 'Andika', system-ui, sans-serif); }
 .kijker.dicht { display: none; }
 .kijker .vslide { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 2vh 2vw; cursor: pointer; }
 .kijker .vslide.in-r { animation: kvin-r .35s ease-out; }
@@ -19,7 +19,7 @@
 @keyframes kvin-l { from { opacity: 0; transform: translateX(-60px) scale(.97); } to { opacity: 1; transform: none; } }
 .kijker .vimg { width: 100%; height: 100%; flex: none; }
 .kijker .vimg svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 10px 30px rgba(0,0,0,.5)); }
-.kijker .vtitle { text-align: center; color: #fff; font-family: 'Comic Sans MS', 'Comic Neue', 'Chalkboard SE', 'Segoe Print', cursive, sans-serif; padding: 0 12px; }
+.kijker .vtitle { text-align: center; color: #fff; font-family: var(--kop, 'Comic Neue', 'Andika', system-ui, sans-serif); padding: 0 12px; }
 .kijker .vt1 { font-size: clamp(40px, 8vw, 110px); font-weight: bold; text-shadow: 5px 5px 0 #7b61ff; overflow-wrap: anywhere; }
 .kijker .vt2 { font-size: clamp(22px, 3.5vw, 44px); margin-top: 10px; color: #ffd23f; }
 .kijker .vt3 { font-size: 20px; margin-top: 40px; opacity: .85; }
@@ -29,7 +29,7 @@
 .kijker .vbtn.small { font-size: 17px; background: rgba(255,255,255,.15); }
 .kijker .vbtn:disabled { opacity: .3; }
 .kijker .vbtn:hover:not(:disabled) { filter: brightness(1.15); }
-.kijker .vlabel { color: #fff; font-family: 'Comic Sans MS', 'Comic Neue', 'Chalkboard SE', cursive, sans-serif; font-size: 22px; min-width: 170px; text-align: center; }
+.kijker .vlabel { color: #fff; font-family: var(--lees, 'Andika', system-ui, sans-serif); font-size: 22px; min-width: 170px; text-align: center; }
 @media (max-width: 700px) {
   .kijker .vbar { gap: 6px; padding: 6px 8px; justify-content: center; }
   .kijker .vspacer { flex-basis: 100%; height: 0; }
