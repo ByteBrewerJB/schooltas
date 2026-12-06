@@ -583,7 +583,11 @@ function propsHTML() {
     h += `<h3>${esc(naam('o', it.kind, o.n))}</h3>${mini(`-10 -10 ${o.vb[0] + 20} ${o.vb[1] + 20}`, getArt(it).svg).replace('<svg', '<svg style="height:120px;width:100%"')}`;
     for (const [k, optNaam, keuzes] of (o.opts || [])) {
       const cur = ((it.opt || {})[k]) || keuzes[0][0], vb = `-10 -10 ${o.vb[0] + 20} ${o.vb[1] + 20}`;
-      h += `<h3>${esc(naam('optie', it.kind + '.' + k, optNaam))}</h3><div class="grid small">` + keuzes.map(([v, n]) => `<div class="pal ${cur === v ? 'sel' : ''}" data-oopt='${JSON.stringify({ [k]: v })}'>${mini(vb, getArt({ type: 'object', kind: it.kind, color: it.color, opt: Object.assign({}, it.opt, { [k]: v }) }).svg)}<span>${esc(naam('optie', it.kind + '.' + k + '_' + v, n))}</span></div>`).join('') + '</div>';
+      // een zitplaats (wie zit erin?): de personen als hoofd en schouders, 'niemand' als het lege voertuig
+      const zit = (o.zit || []).includes(k), pp = v => zit && ART.PEOPLE.find(x => x.id === v);
+      const plaatje = v => pp(v) ? thumb('zit' + v, () => mini('30 14 140 140', ART.person(pp(v).p).svg)) : mini(vb, getArt({ type: 'object', kind: it.kind, color: it.color, opt: Object.assign({}, it.opt, { [k]: v }) }).svg);
+      const label = (v, n) => pp(v) ? naam('p', v, n) : naam('optie', it.kind + '.' + k + '_' + v, n);
+      h += `<h3>${esc(naam('optie', it.kind + '.' + k, optNaam))}</h3><div class="grid small">` + keuzes.map(([v, n]) => `<div class="pal ${cur === v ? 'sel' : ''}" data-oopt='${JSON.stringify({ [k]: v })}'>${plaatje(v)}<span>${esc(label(v, n))}</span></div>`).join('') + '</div>';
     }
     h += `<h3>${esc(tr('strip.kleur'))}</h3>${swatches([o.c, ...ART.COLORS.filter(c => c !== o.c)], it.color || o.c, 'ocolor')}`;
   } else if (it.type === 'draw') {

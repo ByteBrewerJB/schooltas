@@ -117,6 +117,27 @@ klank: { 'houding:drummen': 'drumroffel' },   // optioneel: welk geluid erbij pa
 - Begin met de hoeken van een bestaande houding die erop lijkt en schuif tot de handen goed staan.
 - De id (`drummen`) verandert nooit, want strips bewaren die. Bestaande houdingen worden niet anders getekend.
 
+### Zitplaatsen in een voertuig
+
+In de auto, de bus, de raket, het vliegtuig, de zeilboot en op het skateboard kan iemand zitten (of staan).
+Kies het voertuig en dan bij 🎨 Aanpassen **Wie rijdt er?**, **Wie zit erin?** enzovoort: niemand, of een van
+de personen. Die rijdt dan mee: groter maken, draaien en spiegelen gaat vanzelf mee, ook in Bekijken, het
+plaatje en het filmpje.
+
+Het is gewone data in `art.js` (`ZIT`), net als een houding met een ding:
+
+```js
+auto: [{ k: 'zit1', n: 'Wie rijdt er?', x: 168, y: 45, s: 0.33, raam: 'M140,28 L140,56 L202,56 L184,28Z' }, ...],
+boot: [{ k: 'zit1', n: 'Wie vaart er?', x: 40, y: 92, s: 0.42, achter: true }],
+```
+
+- `x`, `y`: waar het midden van het hoofd komt (in de tekening van het voertuig); `s`: hoe groot (1 = een
+  gewone persoon).
+- `raam`: het raam waarbinnen je de persoon ziet; zonder raam zie je de hele persoon. `achter: true` tekent
+  de persoon achter het voertuig (in de boot). Een functie `v => [...]` mag ook, als de plek met een andere
+  optie meebeweegt (de raket die vliegt).
+- Elke plek wordt een optie (`zit1`, `zit2`...) met `niemand` als standaard: oude strips blijven precies gelijk.
+
 ### Opties van spullen
 
 Elk spul heeft eigen keuzes, met een klein voorbeeldplaatje per keuze. Een paar voorbeelden: de ufo

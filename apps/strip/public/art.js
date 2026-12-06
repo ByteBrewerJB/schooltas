@@ -758,6 +758,44 @@ for (const [id, opts, teken] of EXTRA_OPTS) {
   o.opts = (o.opts || []).concat(opts);
   o.svg = (c, v = {}) => opts.every(([k, , ch]) => v[k] === undefined || v[k] === ch[0][0]) ? oud(c, v) : teken(oud, c, v);
 }
+
+// ---- zitplaatsen: wie zit erin? ----
+// Een voertuig zegt in gewone data waar mensen kunnen zitten. Elke plek wordt een optie (zit1, zit2...) met
+// 'niemand' als standaard (dan ziet het voertuig er precies uit als vroeger) en daarna alle personen.
+// Een plek: { k: optie, n: vraag, x, y: waar het midden van het hoofd komt, s: grootte (1 = gewone persoon),
+//   raam: pad waarbinnen je de persoon ziet (zonder raam: helemaal), achter: true = achter het voertuig
+//   (in een boot), pose: houding (standaard staan), tf: extra transform }.
+// ZIT[id] is een lijst of een functie (v) => lijst, voor als de plek met een andere optie meebeweegt.
+const ZIT = {
+  auto: [{ k: 'zit1', n: 'Wie rijdt er?', x: 168, y: 45, s: 0.33, raam: 'M140,28 L140,56 L202,56 L184,28Z' },
+    { k: 'zit2', n: 'Wie zit achterin?', x: 111, y: 45, s: 0.33, raam: 'M92,28 L84,56 L130,56 L130,28Z' }],
+  bus: [{ k: 'zit1', n: 'Wie rijdt er?', x: 259, y: 58, s: 0.32, raam: 'M240,36 h38 v96 h-38Z' },
+    { k: 'zit2', n: 'Wie zit in de bus?', x: 46, y: 56, s: 0.3, raam: 'M24,36 h44 v40 h-44Z' }],
+  raket: v => [{ k: 'zit1', n: 'Wie zit erin?', x: 70, y: 106, s: 0.34, raam: 'M50,106 a20,20 0 1,0 40,0 a20,20 0 1,0 -40,0Z', tf: v.plek === 'vliegen' ? 'rotate(14 70 130)' : '' }],
+  vliegtuig: [{ k: 'zit1', n: 'Wie vliegt er?', x: 262, y: 71, s: 0.15, raam: 'M246,62 Q272,64 282,76 L246,76Z' }],
+  boot: [{ k: 'zit1', n: 'Wie vaart er?', x: 40, y: 92, s: 0.42, achter: true }],
+  skateboard: v => [{ k: 'zit1', n: 'Wie staat erop?', x: 110, y: 26 - 236 * 0.62, s: 0.62 }],
+};
+for (const [id, plekken] of Object.entries(ZIT)) {
+  const o = OBJECTS.find(x => x.id === id); if (!o) continue;
+  const lijst = typeof plekken === 'function' ? plekken : () => plekken, keuzes = [['niemand', 'Niemand'], ...PEOPLE.map(pp => [pp.id, pp.n])];
+  const sleutels = lijst({}).map(p => p.k), oud = o.svg;
+  o.zit = sleutels;
+  o.opts = (o.opts || []).concat(lijst({}).map(p => [p.k, p.n, keuzes]));
+  o.svg = (c, v = {}) => {
+    if (sleutels.every(k => !v[k] || v[k] === 'niemand')) return oud(c, v);
+    let voor = '', achter = '';
+    for (const p of lijst(v)) {
+      const pp = PEOPLE.find(x => x.id === v[p.k]); if (!pp) continue;
+      const lijf = person(Object.assign({}, pp.p, p.pose ? { pose: p.pose } : {})).svg;
+      let g = `<g transform="translate(${f(p.x - 100 * p.s)} ${f(p.y - 66 * p.s)}) scale(${p.s})">${lijf}</g>`;
+      if (p.raam) { const id = 'zit' + hashStr(p.raam).toString(36); g = `<clipPath id="${id}"><path d="${p.raam}"/></clipPath><g clip-path="url(#${id})">${g}</g><path d="${p.raam}" fill="none" ${S(3)}/>`; }
+      if (p.tf) g = `<g transform="${p.tf}">${g}</g>`;
+      if (p.achter) achter += g; else voor += g;
+    }
+    return achter + oud(c, v) + voor;
+  };
+}
 const OBJ_MAP = Object.fromEntries(OBJECTS.map(o => [o.id, o]));
 const objCache = new Map();
 // Spullen kunnen opties hebben (opts: [[sleutel, naam, [[waarde, naam], ...]], ...]); de eerste waarde is
