@@ -134,6 +134,11 @@ function hairFront(h, c) {
   }
 }
 
+// Kleine bloemetjes als print op kleren: print = [kleur, kleur, ...], om en om.
+const bloemetjes = (plekken, kleuren) => plekken.map(([x, y], i) => { const c = kleuren[i % kleuren.length];
+  return [[0, -3], [3, 0], [0, 3], [-3, 0]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${y + dy}" r="2.4" fill="${c}"/>`).join('') + `<circle cx="${x}" cy="${y}" r="1.5" fill="#fff"/>`; }).join('');
+// Extra's die alleen getekend worden als ze er zijn (anders blijft iedereen precies gelijk):
+// print (bloemetjes op shirt en rok), logo (rondje op het shirt), riem, benen (legging onder een rok), sokken en sokPrint.
 function person(pp) {
   const P = Object.assign({}, PDEF, pp || {}); const pose = POSES[P.pose] || POSES.staan; const acc = new Set(P.acc || []);
   const sk = P.skin, hc = P.hairColor, rad = Math.PI / 180;
@@ -145,7 +150,7 @@ function person(pp) {
       + `<line x1="${f(o[0])}" y1="${f(o[1])}" x2="${f(e[0])}" y2="${f(e[1])}" stroke="${c1}" stroke-width="${w}" stroke-linecap="round"/>`
       + `<line x1="${f(e[0])}" y1="${f(e[1])}" x2="${f(h[0])}" y2="${f(h[1])}" stroke="${c2}" stroke-width="${w}" stroke-linecap="round"/>` };
   };
-  const legC = P.bottom === 'broek' ? [P.pants, P.pants] : P.bottom === 'kort' ? [P.pants, sk] : [sk, sk];
+  const legC = P.bottom === 'broek' ? [P.pants, P.pants] : P.bottom === 'kort' ? [P.pants, sk] : P.benen ? [P.benen, P.benen] : [sk, sk]; // benen: legging onder een rok
   const armC = P.sleeves === 'lang' ? [P.shirt, P.shirt] : [P.shirt, sk];
   const dir = pose.dir || 0;
   const LL = limb([89, 200], pose.lL, 46, 46, 21, ...legC), LR = limb([111, 200], pose.lR, 46, 46, 21, ...legC);
@@ -155,14 +160,20 @@ function person(pp) {
   let s = '';
   if (acc.has('cape')) s += `<path d="M80,122 L120,122 L152,262 Q100,276 48,262Z" fill="${P.accColor}" ${S()}/>`;
   s += hairBack(P.hair, hc);
-  s += LL.svg + LR.svg + shoe(LL.h, dir || -1) + shoe(LR.h, dir || 1);
+  s += LL.svg + LR.svg;
+  if (P.sokken) s += [LL.h, LR.h].map(h => `<rect x="${f(h[0] - 11)}" y="${f(h[1] - 18)}" width="22" height="20" rx="6" fill="${P.sokken}" ${S(3)}/>` + (P.sokPrint ? `<circle cx="${f(h[0] - 4)}" cy="${f(h[1] - 11)}" r="2.2" fill="${P.sokPrint}"/><circle cx="${f(h[0] + 4)}" cy="${f(h[1] - 5)}" r="2.2" fill="${P.sokPrint}"/>` : '')).join('');
+  s += shoe(LL.h, dir || -1) + shoe(LR.h, dir || 1);
   if (P.bottom !== 'rok') s += `<path d="M73,186 L127,186 L129,214 L71,214Z" fill="${P.pants}" ${S()}/>`;
   const backL = pose.back === 'L';
   if (backL) s += AL.svg + hand(AL.h);
   s += `<rect x="91" y="100" width="18" height="26" fill="${sk}" ${S(3)}/>`;
   s += `<path d="M76,121 Q100,113 124,121 Q132,150 128,202 L72,202 Q68,150 76,121Z" fill="${P.shirt}" ${S()}/>`;
+  if (P.print) s += bloemetjes([[88, 142], [113, 152], [94, 170], [116, 178]], P.print);
+  if (P.logo) s += `<circle cx="104" cy="146" r="5.5" fill="${P.logo}" ${S(2)}/>`;
   s += `<path d="M90,118 Q100,129 110,118" fill="${sk}" ${S(3)}/>`;
   if (P.bottom === 'rok') s += `<path d="M73,186 L127,186 L144,238 Q100,250 56,238Z" fill="${P.pants}" ${S()}/>`;
+  if (P.bottom === 'rok' && P.print) s += bloemetjes([[78, 220], [100, 232], [122, 218], [92, 204], [112, 202], [66, 236], [134, 234]], P.print);
+  if (P.riem) s += `<path d="M72,182 L128,182 L128,192 L72,192Z" fill="${P.riem}" ${S(2.5)}/><path d="M100,187 L92,200 M100,187 L108,200" stroke="${P.riem}" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="187" r="4.5" fill="${P.riem}" ${S(2)}/>`;
   if (!backL) s += AL.svg + hand(AL.h);
   s += AR.svg + hand(AR.h);
   // Houdingen uit een pakket kunnen iets in de handen tekenen (gitaar, microfoon…); de handen komen er weer overheen.
@@ -206,6 +217,9 @@ const PEOPLE = [
   { id: 'heks', n: 'Heks', k: 0.95, p: { skin: SKINS[5], hair: 'lang', hairColor: '#9b59b6', shirt: '#2c2c54', sleeves: 'lang', bottom: 'rok', pants: '#2c2c54', shoes: '#1e1e1e', expr: 'knipoog', acc: ['heksenhoed'], accColor: '#7ed957' } },
   { id: 'robin', n: 'Robin', k: 0.85, p: { skin: SKINS[3], hair: 'kort', hairColor: '#1f1a1a', shirt: '#7ed957', bottom: 'kort', pants: '#e74c3c', shoes: '#f5f5f5', acc: ['pet', 'zonnebril'], accColor: '#2d4fd6' } },
   { id: 'chauffeur', n: 'Buschauffeur', k: 1, p: { skin: SKINS[2], hair: 'kort', hairColor: '#3b2416', shirt: '#5b8def', sleeves: 'lang', bottom: 'broek', pants: '#2c3e50', shoes: '#1e1e1e', acc: ['pet', 'snor'], accColor: '#2c3e50' } },
+  // Geheim: pas te zien als je het geheime woord zoekt (zie docs/apps/stripmaker.md, "Geheime figuren").
+  { id: 'thomas', n: 'Thomas', k: 0.9, geheim: true, p: { skin: SKINS[0], hair: 'stekels', hairColor: '#a8774a', shirt: '#cde23a', sleeves: 'lang', logo: '#2e9e4f', bottom: 'broek', pants: '#4b5059', shoes: '#f5f5f5' } },
+  { id: 'naomi', n: 'Naomi', k: 0.78, geheim: true, p: { skin: SKINS[0], hair: 'lang', hairColor: '#f3d77a', shirt: '#1f2a4d', bottom: 'rok', pants: '#1f2a4d', print: ['#ff8fc8', '#7fb8ff'], riem: '#ff7eb6', benen: '#8e5cc9', sokken: '#ff9ecd', sokPrint: '#fff', shoes: '#e84393' } },
 ];
 
 /* ---------------- Dieren & figuren ---------------- */

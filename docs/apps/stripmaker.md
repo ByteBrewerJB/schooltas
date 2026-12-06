@@ -173,6 +173,19 @@ thema: { id: 'pasen', n: 'Pasen', e: '🐣', seizoen: { pasen: [-14, 1] } },
   waarden staat vast, zodat een bewaard jaartal altijd geldig blijft.
 - Ideeën voor meer seizoenen staan in de [roadmap](../ROADMAP.md).
 
+### Geheime figuren
+
+Een persoon in `ART.PEOPLE` (`art.js`) met `geheim: true` staat niet bij Mensen, niet in de zoekresultaten en
+niet bij de zitplaatsen van voertuigen, tot het kind bij Spullen het geheime woord zoekt (`GEHEIM_WOORD` in
+`app.js`). Dan komt er een berichtje (`strip.geheim.gevonden`) en een tada, en vanaf dan zijn de geheime
+figuren er voor dat kind (onthouden in `localStorage`, `strip-geheim-<gebruiker>`). Een strip waar een geheime
+figuur al in staat, laat die altijd gewoon zien. Geef de figuur het geheime woord als zoekwoord (in
+`pakketten/personen.js`), dan staan ze meteen in beeld als het woord gevonden is.
+
+Personen kunnen een paar extra's hebben die alleen getekend worden als ze er zijn (zo blijft iedereen gelijk):
+`print` (lijst kleuren: bloemetjes op shirt en rok), `logo` (rondje op het shirt), `riem` (met strik),
+`benen` (legging onder een rok), `sokken` en `sokPrint` (stipjes op de sokken).
+
 ### Zelf iets typen op een spul
 
 Een spul kan een tekst krijgen die het kind zelf typt, zoals de naam op de verjaardagstaart

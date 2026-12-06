@@ -672,7 +672,7 @@ function toevoegHTML() {
     }
     case 'personen':
       h += vraag(tr('strip.personen.kies', { nr: vakNr })) + `<div class="grid">`
-        + ART.PEOPLE.map(pp => pal({ type: 'person', preset: pp.id }, thumb('pp' + pp.id, () => { const a = ART.person(pp.p); return mini('0 0 200 320', a.svg); }), naam('p', pp.id, pp.n))).join('') + '</div>';
+        + ART.PEOPLE.filter(toonPersoon).map(pp => pal({ type: 'person', preset: pp.id }, thumb('pp' + pp.id, () => { const a = ART.person(pp.p); return mini('0 0 200 320', a.svg); }), naam('p', pp.id, pp.n))).join('') + '</div>';
       break;
     case 'dieren':
       h += vraag(tr('strip.dieren.titel', { nr: vakNr })) + `<div class="grid">` + ART.ANIMALS.map(a => pal({ type: 'animal', kind: a.id }, thumb('an' + a.id, () => mini('0 0 200 200', ART.animal(a.id).svg)), naam('a', a.id, a.n))).join('') + '</div>';
@@ -803,7 +803,7 @@ function groepenVoor(it) {
       const label = (v, n) => pp(v) ? naam('p', v, n) : naam('optie', it.kind + '.' + k + '_' + v, n);
       // het knopje van de groep: bij een zitplaats een gezichtje, anders het ding met de andere keuze
       const ic = zit ? '🧑' : plaatje((keuzes.find(([v]) => v !== keuzes[0][0]) || keuzes[0])[0]);
-      lijst.push({ id: k, ic, n: naam('optie', it.kind + '.' + k, optNaam), html: () => `<div class="grid${zit ? '' : ' groot'}">` + keuzes.map(([v, n]) => keuze(['oopt', JSON.stringify({ [k]: v })], plaatje(v), label(v, n), cur === v)).join('') + '</div>'
+      lijst.push({ id: k, ic, n: naam('optie', it.kind + '.' + k, optNaam), html: () => `<div class="grid${zit ? '' : ' groot'}">` + keuzes.filter(([v]) => !pp(v) || toonPersoon(pp(v)) || cur === v).map(([v, n]) => keuze(['oopt', JSON.stringify({ [k]: v })], plaatje(v), label(v, n), cur === v)).join('') + '</div>'
         + (zit ? `<p class="note">${esc(tr('strip.aanpassen.zitSlepen'))}</p>` : '') });
     }
     lijst.push({ id: 'kleur', ic: '🎨', n: tr('strip.kleur'), html: () => swatches([o.c, ...ART.COLORS.filter(c => c !== o.c)], it.color || o.c, 'ocolor') });
@@ -829,6 +829,15 @@ function groepenVoor(it) {
 /* ---- bibliotheek: spullen, dieren, personen en achtergronden per thema (zie pakketten/) ---- */
 // Thema-knoppen bovenaan (eerst ⭐ Favorieten en 🕘 Laatst gebruikt), daaronder alleen dat thema, of wat
 // er bij de zoekwoorden past. Favorieten en laatst gebruikt staan per kind op de server.
+// Geheime figuren (geheim: true in ART.PEOPLE) zie je pas als je het geheime woord zoekt; daarna blijven ze (per kind).
+const GEHEIM_WOORD = 'geheim';
+const geheimOpen = () => { try { return localStorage.getItem('strip-geheim-' + mijnId) === '1'; } catch { return false; } };
+const toonPersoon = pp => !pp.geheim || geheimOpen();
+function zoekGeheim(tekst) {
+  if (geheimOpen() || Pakketten.norm(tekst) !== GEHEIM_WOORD) return;
+  try { localStorage.setItem('strip-geheim-' + mijnId, '1'); } catch { }
+  toast(tr('strip.geheim.gevonden'), 4500); SFX.play('tada');
+}
 let bib = { favorieten: [], recent: [] }, bibThema = null, bibZoek = '', geluidThema = '', bibTimer = 0;
 async function laadBibliotheek() {
   try { bib = await api('GET', 'api/bibliotheek'); } catch { }
@@ -850,7 +859,7 @@ function bibItem(sl) { // sleutel -> { sleutel, naam, html }
   if (t === 's') { const sc = ART.SCENES.find(x => x.id === id); return sc && { sleutel: sl, naam: naam('s', id, sc.n), bg: { type: 'scene', id }, svg: () => thumb('sc' + id, () => mini('0 0 400 300', ART.scene(id))) }; }
   return null;
 }
-const alleItems = () => [...ART.OBJECTS.map(o => 'o:' + o.id), ...ART.ANIMALS.map(a => 'a:' + a.id), ...ART.PEOPLE.map(p => 'p:' + p.id), ...ART.SCENES.map(x => 's:' + x.id)].map(bibItem).filter(Boolean);
+const alleItems = () => [...ART.OBJECTS.map(o => 'o:' + o.id), ...ART.ANIMALS.map(a => 'a:' + a.id), ...ART.PEOPLE.filter(toonPersoon).map(p => 'p:' + p.id), ...ART.SCENES.map(x => 's:' + x.id)].map(bibItem).filter(Boolean);
 function bibTegel(it) {
   const fav = bib.favorieten.includes(it.sleutel);
   const ster = `<button class="ster ${fav ? 'aan' : ''}" data-ster="${it.sleutel}" title="${esc(tr(fav ? 'strip.bib.nietFavoriet' : 'strip.bib.favorietMaken'))}" aria-label="${esc(tr('strip.bib.favoriet'))}">${fav ? '⭐' : '☆'}</button>`;
@@ -1005,7 +1014,7 @@ function onPalUp(e) {
 /* ---- tekst typen / doorzichtig ---- */
 let typing = false;
 function onSideInput(e) {
-  if (e.target.dataset.bibzoek !== undefined) { bibZoek = e.target.value; const g = $('#bibGrid'); if (g) g.innerHTML = bibInhoud(); document.querySelectorAll('.themas [data-thema]').forEach(b => b.classList.toggle('sel', !bibZoek.trim() && b.dataset.thema === bibThema)); return; }
+  if (e.target.dataset.bibzoek !== undefined) { bibZoek = e.target.value; zoekGeheim(bibZoek); const g = $('#bibGrid'); if (g) g.innerHTML = bibInhoud(); document.querySelectorAll('.themas [data-thema]').forEach(b => b.classList.toggle('sel', !bibZoek.trim() && b.dataset.thema === bibThema)); return; }
   const it = selItem(); if (!it) return;
   if (e.target.dataset.text) { if (!typing) { snapshot(); typing = true; } it.text = e.target.value; render(); markDirty(); }
   if (e.target.dataset.otekst && it.type === 'object') { if (!typing) { snapshot(); typing = true; } it.opt = Object.assign({}, it.opt, { [e.target.dataset.otekst]: e.target.value }); render(); markDirty(); }
