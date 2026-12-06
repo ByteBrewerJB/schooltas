@@ -1,0 +1,35 @@
+{
+  "_uitleg": "Berichtjes voor 'Wat is er nieuw?' op het startscherm. Schrijf voor een kind van 6 tot 9 jaar: korte zinnen, concreet, in het Nederlands. Geen echte namen: {naam} wordt de naam van wie kijkt. Nieuwste bovenaan. Velden: id (uniek, verandert nooit), datum (JJJJ-MM-DD), emoji, titel, tekst, app (optioneel, bijvoorbeeld 'strip'), voor (optioneel: lijst met 'kind', 'ouder' of gebruikers-id's; leeg = iedereen).",
+  "berichten": [
+    {
+      "id": "2026-12-06-dieren-en-spullen",
+      "datum": "2026-12-06",
+      "app": "strip",
+      "emoji": "🐶",
+      "titel": "Dieren kunnen nu bewegen!",
+      "tekst": "Hoi {naam}! In de Stripmaker kunnen dieren nu lopen, rennen, springen, zitten, zwaaien en slapen. Tik op een dier en dan op Aanpassen. Spullen kun je ook veranderen. Zet de deur open, doe de lamp aan of maak van de auto een taxi!"
+    },
+    {
+      "id": "2026-12-06-strip-mailen-bekijken",
+      "datum": "2026-12-06",
+      "app": "strip",
+      "emoji": "📧",
+      "titel": "Je strip groot bekijken in de mail",
+      "tekst": "Mail je een strip? Dan kan opa of oma hem nu ook groot bekijken. Vakje voor vakje, met muziek en geluidjes!"
+    },
+    {
+      "id": "2026-12-06-eigen-school",
+      "datum": "2026-12-06",
+      "emoji": "🏫",
+      "titel": "Je eigen School",
+      "tekst": "Welkom in School! Tik op jouw plaatje en tik je geheime plaatjes. Dan zie je alleen jouw eigen strips. Vertel je geheime plaatjes aan niemand!"
+    },
+    {
+      "id": "2026-12-06-wat-is-er-nieuw",
+      "datum": "2026-12-06",
+      "emoji": "🔊",
+      "titel": "Wat is er nieuw?",
+      "tekst": "Komt er iets nieuws in School? Dan zie je het hier. Druk op Voorlezen, dan lees ik het voor!"
+    }
+  ]
+}

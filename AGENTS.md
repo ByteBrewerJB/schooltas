@@ -14,6 +14,19 @@
   Credentials staan in de private beheermap uit de configuratie, nooit in deze repo.
 - Documentatie bijwerken bij elke wijziging aan API, opslag, configuratie of deploy (`docs/`).
 
+## Wat is er nieuw?
+
+Verandert er iets wat de kinderen zien of kunnen doen, zet dan in dezelfde commit een berichtje bovenaan
+`apps/nieuws.json`. Ze krijgen het na het inloggen te zien, en het kan worden voorgelezen.
+
+- Schrijf voor een kind van 6 tot 9 jaar: korte zinnen, concreet ("tik op een dier en dan op Aanpassen"),
+  geen vaktaal. Eén emoji, een korte titel en 2 tot 4 zinnen.
+- Gebruik geen echte namen; `{naam}` wordt de naam van het kind dat kijkt.
+- Een `id` verandert nooit (dan zou iedereen het opnieuw zien). `voor` is optioneel (`["kind"]`, `["ouder"]`
+  of gebruikers-id's).
+- `deploy.py` waarschuwt als `start/` of een `apps/*/public/` veranderd is zonder nieuw berichtje.
+  Gaat het om iets onzichtbaars (een bugfix achter de schermen), dan mag je de waarschuwing negeren.
+
 ## Een nieuwe app toevoegen
 
 1. Maak een map `apps/<id>/` (`<id>` = kleine letters, bijvoorbeeld `rekenen`).
