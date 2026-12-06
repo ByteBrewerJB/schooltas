@@ -94,7 +94,7 @@ Zonder sessie geven de API's van apps `401` en gaat de app-pagina terug naar het
 | GET | `/strip/api/websearch?q=&soort=&page=` | Plaatjes zoeken op internet |
 | POST | `/strip/api/webimage` | Plaatje van internet ophalen en als data-URL teruggeven |
 | GET | `/strip/api/mail` | Is mail ingesteld, en welke ontvangers (alleen namen) |
-| POST | `/strip/api/mail` | Strip mailen naar een ontvanger uit `mail.json`: `{ naar, titel, auteur, bericht, png, html }`. `png` is een data-URL; `html` is de losse bekijk-pagina (optioneel, max. 15 MB; samen met de PNG max. 18 MB, anders gaat alleen de PNG mee) |
+| POST | `/strip/api/mail` | Strip mailen naar een ontvanger uit `mail.json`: `{ naar, titel, auteur, bericht, soort, png, html }`. `soort: 'plaatje'` stuurt alleen `png` (data-URL) mee, `soort: 'filmpje'` alleen `html` (de losse bekijk-pagina, max. 15 MB; te groot of leeg = foutmelding "stuur het plaatje"). Zonder `soort` gaan ze allebei mee (oude app; html valt weg boven 15 MB of samen 18 MB) |
 
 Alles werkt in de map van de ingelogde gebruiker (of het kind waarbij een ouder meekijkt).
 ID's en bestandsnamen worden met een strikte regex gecontroleerd; paden buiten `public/` worden geweigerd.

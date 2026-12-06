@@ -171,6 +171,17 @@ input, textarea { user-select: text; -webkit-user-select: text; }
 .mto { display: flex; flex-wrap: wrap; gap: 8px; }
 .mtobtn { font: inherit; font-size: 18px; font-weight: 700; padding: 10px 18px; border-radius: 14px; border: 3px solid #e3dcef; background: #fff; color: var(--ink); cursor: pointer; }
 .mtobtn.sel { border-color: #2b2536; background: #fff4b8; }
+.msoort { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.msoortbtn { font: inherit; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 8px; border-radius: 18px; border: 3px solid #e3dcef; background: #fff; color: var(--ink); cursor: pointer; }
+.msoortbtn .mi { font-size: 40px; line-height: 1.1; }
+.msoortbtn b { font-size: 20px; }
+.msoortbtn small { font-size: 13px; opacity: .75; text-align: center; }
+.msoortbtn.sel { border-color: #2b2536; background: #fff4b8; }
+.msoortbtn:disabled { opacity: .4; cursor: not-allowed; }
+.mprevwrap { position: relative; width: fit-content; margin: 0 auto; }
+.mprevwrap.film .mprev { filter: brightness(.85); }
+.mplay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 56px; text-shadow: 0 2px 8px rgba(0,0,0,.4); pointer-events: none; }
+.note.waarsch { color: #c0392b; font-weight: 700; }
 #mailMsg { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 8px; border-radius: 10px; border: 2px solid #e3dcef; }
 .mdone { font-size: 22px; text-align: center; padding: 30px 0; }
 .tb[disabled] { opacity: .5; cursor: default; }

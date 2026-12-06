@@ -852,9 +852,11 @@ function onKey(e) {
 
 /* ================= opstarten ================= */
 // Wie is er ingelogd? (een ouder kan meekijken bij een kind)
+let mijnId = '';
 async function showWho() {
   try {
     const ik = await api('GET', 'api/ik');
+    mijnId = ik.id || ik.naam || '';
     const el = $('#wie');
     el.textContent = `${ik.avatar} ${ik.naam}` + (ik.meekijken ? ` (${ik.ingelogd} kijkt mee)` : '');
     el.classList.toggle('meekijken', !!ik.meekijken);
@@ -1053,53 +1055,74 @@ async function stripPngData() { // alle bladen onder elkaar in één plaatje
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); let y = 0; for (const c of cs) { g.drawImage(c, 0, y); y += c.height + gap; }
   return out.toDataURL('image/png');
 }
+// Wat er meegaat: 'plaatje' (PNG) of 'filmpje' (het losse bekijk-bestand). De laatste keuze wordt per
+// kind onthouden (op dit apparaat).
+const soortSleutel = () => 'strip-mailsoort-' + mijnId;
+function onthoudSoort(s) { try { localStorage.setItem(soortSleutel(), s); } catch { } }
+function vorigeSoort() { try { return localStorage.getItem(soortSleutel()) === 'filmpje' ? 'filmpje' : 'plaatje'; } catch { return 'plaatje'; } }
+async function maakFilmpje() { // vult mail.html: tekst, of '' als het niet lukt of te groot is
+  if (!mail || mail.html != null || mail.htmlBezig) return;
+  mail.htmlBezig = true;
+  try { const h = await stripHtml(); if (mail) mail.html = new Blob([h]).size <= HTML_MAX ? h : ''; if (mail && !mail.html) mail.teGroot = true; }
+  catch (err) { console.warn('bekijk-bestand:', err); if (mail) mail.html = ''; }
+  if (mail) { mail.htmlBezig = false; if (mail.teGroot && mail.soort === 'filmpje') mail.soort = 'plaatje'; renderMail(); }
+}
 async function openMail() {
   if (!strip) return;
   if (dirty) save();
-  mail = { info: null, to: null, busy: false, done: false };
+  mail = { info: null, to: null, busy: false, done: false, soort: vorigeSoort(), html: null };
   $('#mailModal').classList.remove('hidden'); renderMail();
   try { mail.info = await api('GET', 'api/mail'); } catch { mail.info = { ingesteld: false, ontvangers: [] }; }
+  if (!mail) return;
   mail.png = await stripPngData(); renderMail();
-  try { const h = await stripHtml(); mail.html = new Blob([h]).size <= HTML_MAX ? h : ''; }
-  catch (err) { console.warn('bekijk-bestand:', err); mail.html = ''; }
-  renderMail();
+  if (mail && mail.soort === 'filmpje') maakFilmpje();
 }
+const mailKlaar = () => mail.soort === 'filmpje' ? !!mail.html : !!mail.png;
 function closeMail() { mail = null; $('#mailModal').classList.add('hidden'); }
 function renderMail() {
   if (!mail) return; const b = $('#mailBody'); const t = esc(strip.title || 'Mijn strip');
-  const prev = (mail.png ? `<img class="mprev" src="${mail.png}" alt="">` : `<div class="mprev wait">Plaatje maken…</div>`)
-    + (mail.html ? `<p class="note">📎 Er gaat ook een bestand mee om je strip te <b>▶️ bekijken</b>, met muziek en geluidjes.</p>` : '');
+  const film = mail.soort === 'filmpje';
+  const keuze = `<h3>Wat wil je sturen?</h3><div class="msoort">
+      <button class="msoortbtn ${film ? '' : 'sel'}" data-msoort="plaatje"><span class="mi">🖼️</span><b>Plaatje</b><small>Je hele strip in één plaatje</small></button>
+      <button class="msoortbtn ${film ? 'sel' : ''}" data-msoort="filmpje" ${mail.teGroot ? 'disabled' : ''}><span class="mi">🎬</span><b>Filmpje</b><small>Vakje voor vakje, met muziek en geluidjes</small></button>
+    </div>` + (mail.teGroot ? `<p class="note waarsch">😕 Je filmpje is te groot om te mailen. Stuur het plaatje maar!</p>` : '');
+  const prev = keuze + (!mail.png ? `<div class="mprev wait">Plaatje maken…</div>`
+    : `<div class="mprevwrap${film ? ' film' : ''}"><img class="mprev" src="${mail.png}" alt="">${film ? `<span class="mplay">${mail.html ? '▶️' : '⏳'}</span>` : ''}</div>`)
+    + (film && mail.html == null ? `<p class="note">Filmpje maken…</p>` : '');
   if (mail.done) { b.innerHTML = `<div class="mdone">✅ Verstuurd naar <b>${esc(mail.to)}</b>!</div><div class="modal-btns"><button class="tb green" data-m="close">Klaar</button></div>`; return; }
   if (!mail.info) { b.innerHTML = prev + '<p class="note">Even kijken…</p>'; return; }
   if (!mail.info.ingesteld) {
     b.innerHTML = prev + `<p>Mailen met één klik is nog niet ingesteld. Vraag papa of mama om het in te stellen.</p>
-      <p class="note">Wat wel kan: druk hieronder. Het plaatje komt in je Downloads en er gaat een nieuwe mail open. Sleep het plaatje dan in de mail.</p>
-      <div class="modal-btns"><button class="tb" data-m="close">Sluiten</button><button class="tb green" data-m="manual">⬇️ Plaatje bewaren en mail openen</button></div>`;
+      <p class="note">Wat wel kan: druk hieronder. Het ${film ? 'filmpje' : 'plaatje'} komt in je Downloads en er gaat een nieuwe mail open. Sleep het ${film ? 'filmpje' : 'plaatje'} dan in de mail.</p>
+      <div class="modal-btns"><button class="tb" data-m="close">Sluiten</button><button class="tb green" data-m="manual" ${mailKlaar() ? '' : 'disabled'}>⬇️ ${film ? 'Filmpje' : 'Plaatje'} bewaren en mail openen</button></div>`;
     return;
   }
   b.innerHTML = prev + `<h3>Naar wie?</h3><div class="mto">${mail.info.ontvangers.map(n => `<button class="mtobtn ${mail.to === n ? 'sel' : ''}" data-mto="${esc(n)}">${esc(n)}</button>`).join('')}</div>
     <h3>Wil je er iets bij schrijven? <small>(hoeft niet)</small></h3><textarea id="mailMsg" maxlength="500" rows="3" placeholder="Bijvoorbeeld: Kijk eens wat ik gemaakt heb!">${esc(mail.msg || '')}</textarea>
-    <div class="modal-btns"><button class="tb" data-m="close">Sluiten</button><button class="tb green" data-m="send" ${!mail.to || !mail.png || mail.html == null || mail.busy ? 'disabled' : ''}>${mail.busy ? 'Versturen…' : '📧 Versturen' + (mail.to ? ' naar ' + esc(mail.to) : '')}</button></div>`;
+    <div class="modal-btns"><button class="tb" data-m="close">Sluiten</button><button class="tb green" data-m="send" ${!mail.to || !mailKlaar() || mail.busy ? 'disabled' : ''}>${mail.busy ? 'Versturen…' : '📧 Versturen' + (mail.to ? ' naar ' + esc(mail.to) : '')}</button></div>`;
 }
 async function onMailClick(e) {
   if (e.target.id === 'mailModal') return closeMail();
-  const t = e.target.closest('[data-m],[data-mto]'); if (!t || !mail) return;
+  const t = e.target.closest('[data-m],[data-mto],[data-msoort]'); if (!t || !mail) return;
   const ta = $('#mailMsg'); if (ta) mail.msg = ta.value;
+  if (t.dataset.msoort) { if (t.disabled) return; mail.soort = t.dataset.msoort; onthoudSoort(mail.soort); renderMail(); if (mail.soort === 'filmpje') maakFilmpje(); return; }
   if (t.dataset.mto) { mail.to = t.dataset.mto; renderMail(); return; }
   const a = t.dataset.m;
   if (a === 'close') return closeMail();
   if (a === 'manual') {
-    if (!mail.png) return;
+    if (!mailKlaar()) return;
     const dl = (naam, href) => { const l = document.createElement('a'); l.download = naam; l.href = href; document.body.appendChild(l); l.click(); l.remove(); };
-    dl(fileName(0), mail.png);
-    let hurl = null; if (mail.html) { hurl = URL.createObjectURL(new Blob([mail.html], { type: 'text/html' })); setTimeout(() => dl(htmlNaam(), hurl), 300); setTimeout(() => URL.revokeObjectURL(hurl), 60000); }
-    const subj = 'Een strip voor jou: ' + (strip.title || 'Mijn strip'), body = `Hoi!\n\nKijk eens, ik heb een strip gemaakt: "${strip.title || 'Mijn strip'}". Het plaatje zit bij deze mail.${hurl ? `\nOpen de bijlage ${htmlNaam()} om de strip te bekijken, met muziek en geluid.` : ''}\n\n${strip.author || ''}`;
+    const film = mail.soort === 'filmpje';
+    if (film) { const hurl = URL.createObjectURL(new Blob([mail.html], { type: 'text/html' })); dl(htmlNaam(), hurl); setTimeout(() => URL.revokeObjectURL(hurl), 60000); }
+    else dl(fileName(0), mail.png);
+    const subj = 'Een strip voor jou: ' + (strip.title || 'Mijn strip'), body = `Hoi!\n\nKijk eens, ik heb een strip gemaakt: "${strip.title || 'Mijn strip'}". ${film ? `Open de bijlage ${htmlNaam()} om de strip te bekijken, vakje voor vakje, met muziek en geluid.` : 'Het plaatje zit bij deze mail.'}\n\n${strip.author || ''}`;
     setTimeout(() => { location.href = 'mailto:?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body); }, 800);
-    toast(hurl ? 'Het plaatje en het bekijk-bestand staan in je Downloads. Sleep ze in je mail!' : 'Plaatje staat in je Downloads. Sleep het in je mail!', 5000); return;
+    toast(film ? 'Het filmpje staat in je Downloads. Sleep het in je mail!' : 'Het plaatje staat in je Downloads. Sleep het in je mail!', 5000); return;
   }
-  if (a === 'send' && mail.to && mail.png && !mail.busy) {
+  if (a === 'send' && mail.to && mailKlaar() && !mail.busy) {
     mail.busy = true; renderMail();
-    try { await api('POST', 'api/mail', { naar: mail.to, titel: strip.title, auteur: strip.author, bericht: mail.msg || '', png: mail.png, html: mail.html || '' }); mail.done = true; if (window.SFX) SFX.play('tada'); }
+    const film = mail.soort === 'filmpje';
+    try { await api('POST', 'api/mail', { naar: mail.to, titel: strip.title, auteur: strip.author, bericht: mail.msg || '', soort: mail.soort, ...(film ? { html: mail.html } : { png: mail.png }) }); mail.done = true; if (window.SFX) SFX.play('tada'); }
     catch (err) { toast('Versturen lukte niet: ' + (err.message || err), 5000); }
     if (mail) { mail.busy = false; renderMail(); }
   }
