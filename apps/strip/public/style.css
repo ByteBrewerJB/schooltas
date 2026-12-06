@@ -215,3 +215,74 @@ input, textarea { user-select: text; -webkit-user-select: text; }
 .pal .ster:hover { opacity: 1; border-color: var(--paars); }
 .tabbody h3 small { font-weight: 400; opacity: .7; font-size: 14px; }
 .bibgrid .pal span { hyphens: auto; font-size: 12px; max-width: 100%; }
+
+/* ---- telefoon ----
+   app.js zet op <body> de klasse "tel" (telefoon), plus "tel-staand" (smal, tot 700px breed: knoppen als
+   paneel onderaan) of "tel-liggend" (telefoon dwars, laag scherm: smalle zijbalk). Tablet en laptop
+   blijven zoals ze waren. */
+.meer, .sheetgreep { display: none; }
+.view { height: 100dvh; }
+.tel .meer { display: inline-flex; }
+.tel .topbar { height: 56px; padding: 6px 8px; gap: 6px; padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
+.tel .logo { font-size: 22px; }
+.tel .title-input { flex: 1 1 auto; width: auto; min-width: 0; min-height: 44px; font-size: 18px; padding: 6px 10px; }
+.tel .tb { padding: 6px 10px; min-width: 44px; justify-content: center; }
+.tel .tb.icon { padding: 4px 8px; }
+.tel .tb span, .tel .pb span { display: none; }
+/* meer-menu */
+.meermenu { position: fixed; top: 60px; right: 8px; z-index: 40; width: min(290px, calc(100vw - 16px)); max-height: calc(100dvh - 76px); overflow: auto; background: #fff; border-radius: 18px; padding: 10px; box-shadow: 0 10px 40px rgba(30,20,60,.35); display: flex; flex-direction: column; gap: 6px; }
+.meermenu .tb, .meermenu .pb { width: 100%; display: flex; align-items: center; gap: 6px; justify-content: flex-start; background: var(--paars-l); color: var(--ink); font-size: 17px; min-height: 48px; padding: 8px 14px; border-radius: 12px; }
+.meermenu .tb.green { background: var(--groen); color: #fff; }
+.meermenu .tb.mailbtn { background: #ff7eb6; color: #fff; }
+.meermenu .tb span, .meermenu .pb span { display: inline !important; }
+.meermenu .author-input { width: 100%; flex: none; border: 3px solid #ddd7f5; min-height: 48px; }
+.meermenu .savestate { text-align: left; color: #6b6585; flex: none; padding: 0 4px; }
+/* balken: één rij die opzij schuift, knoppen groot genoeg voor een vinger */
+.tel .selbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-height: 56px; padding: 4px 8px; }
+.tel .selbar > * { flex-shrink: 0; }
+.tel .selbar .hint { flex-shrink: 1; font-size: 14px; line-height: 1.25; }
+.tel .sb { min-height: 48px; min-width: 52px; padding: 4px 8px; }
+.tel .pagebar { padding: 4px 8px; gap: 5px; }
+.tel .pagebar .tb { background: var(--paars-l); color: var(--ink); min-height: 44px; font-size: 20px; padding: 4px 10px; }
+.tel .pb { min-height: 44px; min-width: 44px; }
+.tel .pglabel { font-size: 16px; }
+.tel .stage { padding: 8px; }
+/* thema's: één rij die opzij schuift */
+.tel .themas { display: flex; overflow-x: auto; scrollbar-width: none; gap: 6px; margin: 2px -2px 8px; padding: 0 2px 2px; }
+.tel .themas .thema { flex: 0 0 70px; min-height: 56px; }
+.tel .tabs { display: flex; overflow-x: auto; scrollbar-width: none; gap: 2px; padding: 4px 6px; }
+.tel .tab { flex: 0 0 auto; min-width: 62px; min-height: 52px; justify-content: center; }
+.tel .tabbody { padding: 10px 12px 24px; }
+.tel .chip { min-height: 44px; }
+.tel .sw { width: 44px; height: 44px; }
+.tel .pal .ster { width: 32px; height: 32px; }
+/* een vinger moet de lijst kunnen schuiven; tikken zet het ding in het vakje */
+.tel .pal { touch-action: pan-x pan-y; }
+/* telefoon rechtop: knoppen als paneel onderaan */
+.tel-staand .workarea { flex-direction: column; }
+.tel-staand .stagewrap, .tel-staand .stage-scroll { min-height: 0; }
+.tel-staand .side { width: auto; height: 40%; flex: none; border-left: 0; border-top: 2px solid #e6e1fb; box-shadow: 0 -4px 16px rgba(40,20,120,.12); border-radius: 18px 18px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+.tel-staand .sheetgreep { display: flex; align-items: center; justify-content: center; border: 0; background: none; height: 22px; min-height: 22px; padding: 0; margin-bottom: -4px; width: 100%; }
+.tel-staand .sheetgreep::before { content: ''; position: absolute; left: 0; right: 0; height: 44px; } /* groter tikvlak */
+.tel-staand .sheetgreep { position: relative; }
+.tel-staand .sheetgreep span { width: 48px; height: 6px; border-radius: 3px; background: #cfc7ee; }
+.tel-staand.sheet-dicht .side { height: auto; }
+.tel-staand.sheet-dicht .tabbody { display: none; }
+.tel-staand .tabs { border-bottom: 2px solid #e6e1fb; background: #fff; border-radius: 18px 18px 0 0; }
+/* telefoon dwars: smalle zijbalk, lage balken */
+.tel-liggend .topbar { height: 50px; }
+.tel-liggend .side { width: 300px; }
+.tel-liggend .selbar { min-height: 52px; }
+.tel-liggend .selbar .hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tel-liggend .sb { min-height: 44px; }
+.tel-liggend .meermenu { top: 54px; max-height: calc(100dvh - 62px); }
+/* galerij en vensters */
+.tel .gallery-main { padding: 14px 12px 40px; }
+.tel .gallery-main h1 { font-size: 30px; margin: 2px 0 12px; }
+.tel .cards { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.tel .card.new { min-height: 220px; }
+.tel .card .acts button { min-height: 44px; }
+.tel .modal-box { max-width: calc(100vw - 24px); padding: 18px; }
+.tel .modal-box p { font-size: 20px; }
+.tel .modal-box.mailbox { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
+.tel .mclose { width: 44px; height: 44px; top: 4px; right: 4px; }

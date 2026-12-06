@@ -153,7 +153,7 @@ async function main() {
     await b.js(`document.querySelector('.ltr-overlay [data-ok]').click();`);
 
     await b.ga(BASIS + '/strip/');
-    await b.js(DEMO_STRIP);
+    const stripId = await b.js(DEMO_STRIP);
     await wacht(800);
     await b.foto('stripmaker-editor');
     await b.js(`const it = curPage().panels[1].items.find(i => i.kind === 'ufo'); sel = { pi: 1, id: it.id }; activePanel = 1; render(); showTab('aanpassen');
@@ -167,6 +167,15 @@ async function main() {
     await b.foto('stripmaker-mailen');
     await b.js(`closeMail(); await showGallery();`);
     await b.foto('stripmaker-mijn-strips');
+    // de editor op een telefoon (rechtop)
+    await b.stuur('Emulation.setDeviceMetricsOverride', { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
+    await b.stuur('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    await b.ga(BASIS + '/strip/?telefoon#strip=' + stripId);
+    await b.js(`const it = curPage().panels[0].items.find(i => i.type === 'animal'); selectItem(0, it.id); showTab('dieren'); await new Promise(r => setTimeout(r, 300));`);
+    await b.foto('stripmaker-telefoon');
+    await b.js(`dirty = false;`);
+    await b.stuur('Emulation.setTouchEmulationEnabled', { enabled: false, maxTouchPoints: 1 });
+    await b.stuur('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
 
     await b.js(`await fetch('../api/logout', { method: 'POST' }); await fetch('../api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: 'papa', code: ${JSON.stringify(OUDERCODE)} }) });`);
     await b.ga(BASIS + '/');

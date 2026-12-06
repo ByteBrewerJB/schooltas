@@ -245,7 +245,8 @@ function renderNow() {
 }
 function fitZoom() {
   const [W, H] = pageSize(), box = $('#stageScroll');
-  const zw = (box.clientWidth - 52) / W, zh = (box.clientHeight - 52) / H;
+  const pad = parseFloat(getComputedStyle($('#stage')).paddingLeft) * 2 + 4;
+  const zw = (box.clientWidth - pad) / W, zh = (box.clientHeight - pad) / H;
   zoom = clamp(strip.orient === 'liggend' ? Math.min(zw, zh * 1.0) : Math.max(Math.min(zw, zh), Math.min(zw, 0.75)), 0.2, 1.6);
 }
 function renderPagebar() {
@@ -255,7 +256,7 @@ function renderPagebar() {
 function renderSelbar() {
   const bar = $('#selbar'), it = selItem();
   if (tool === 'draw') { bar.innerHTML = `<span class="hint">${esc(tr('strip.balk.tekenen'))}</span><span class="spacer"></span><button class="sb on" data-act="stopdraw">✔️<small>${esc(tr('strip.balk.klaar'))}</small></button>`; return; }
-  if (!it) { bar.innerHTML = `<span class="hint">${tr('strip.balk.uitleg')}</span>`; return; }
+  if (!it) { bar.innerHTML = `<span class="hint">${tr(document.body.classList.contains('tel-staand') ? 'strip.balk.uitlegTel' : 'strip.balk.uitleg')}</span>`; return; }
   const b = (act, ic, sl, cls = '') => { const label = esc(tr('strip.balk.' + sl)); return `<button class="sb ${cls}" data-act="${act}" title="${label}">${ic}<small>${label}</small></button>`; };
   bar.innerHTML = b('del', '🗑️', 'weg', 'red') + b('dup', '📄', 'kopie') + (it.type === 'text' ? '' : b('flip', '↔️', 'spiegel')) + b('rotl', '↺', 'draai') + b('rotr', '↻', 'draai')
     + b('front', '⬆️', 'naarVoren') + b('back', '⬇️', 'naarAchter') + b('bigger', '➕', 'groter') + b('smaller', '➖', 'kleiner')
@@ -313,8 +314,35 @@ function newBubble(kind, pi = activePanel) {
 const stageEl = () => $('#stage');
 function toPage(e) { const svg = stageEl().querySelector('svg.page'); const m = svg.getScreenCTM().inverse(); const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m); return { x: p.x, y: p.y }; }
 function panelAt(pt) { return layoutRects(curPage()).findIndex(r => pt.x >= r.x && pt.x <= r.x + r.w && pt.y >= r.y && pt.y <= r.y + r.h); }
+/* Vingers: met twee vingers knijpen = in- of uitzoomen; met één vinger op een leeg stuk schuiven =
+   de pagina verschuiven (tikken zonder schuiven kiest het vakje, zoals met de muis). */
+const vingers = new Map();
+let knijp = null, schuif = null;
+function startKnijp() {
+  if (drawing) drawing = null;
+  if (drag) { if (drag.moved) markDirty(); drag = null; }
+  schuif = null;
+  const [a, b] = [...vingers.values()], sc = $('#stageScroll'), rc = sc.getBoundingClientRect();
+  const mx = (a.x + b.x) / 2 - rc.left, my = (a.y + b.y) / 2 - rc.top;
+  knijp = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: zoom, cx: sc.scrollLeft + mx, cy: sc.scrollTop + my, mx, my };
+  render();
+}
+function knijpBeweeg() {
+  if (vingers.size < 2) return;
+  const [a, b] = [...vingers.values()], sc = $('#stageScroll'), rc = sc.getBoundingClientRect();
+  const z = clamp(knijp.z0 * Math.hypot(a.x - b.x, a.y - b.y) / knijp.d0, 0.2, 3);
+  if (Math.abs(z - zoom) < 0.005) return;
+  const k = z / knijp.z0, mx = (a.x + b.x) / 2 - rc.left, my = (a.y + b.y) / 2 - rc.top;
+  zoomFit = false; zoom = z; renderNow();
+  sc.scrollLeft = knijp.cx * k - mx; sc.scrollTop = knijp.cy * k - my;
+}
 function onDown(e) {
   if (!strip || e.button > 0) return;
+  if (e.pointerType === 'touch') {
+    vingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); stageEl().setPointerCapture(e.pointerId);
+    if (vingers.size === 2 && !knijp) { startKnijp(); return; }
+    if (vingers.size > 1 || knijp) return;
+  }
   const svg = stageEl().querySelector('svg.page'); if (!svg) return;
   const badge = e.target.closest && e.target.closest('[data-sfxbadge]');
   if (badge) { e.preventDefault(); activePanel = +badge.dataset.sfxbadge; sel = null; render(); showTab('geluid'); SFX.playList(SFX.soundsFor(curPage().panels[activePanel]), 0.05); return; }
@@ -334,6 +362,14 @@ function onDown(e) {
     if (!sel || sel.id !== id) selectItem(pi, id);
     startDrag('move', e, pt); return;
   }
+  if (e.pointerType === 'touch') { // pas bij loslaten kiezen: misschien wil de vinger schuiven
+    const sc = $('#stageScroll');
+    schuif = { x: e.clientX, y: e.clientY, sl: sc.scrollLeft, st: sc.scrollTop, pt, moved: false };
+    stageEl().setPointerCapture(e.pointerId); return;
+  }
+  kiesPlek(pt);
+}
+function kiesPlek(pt) {
   const pi = panelAt(pt);
   if (pi >= 0) { activePanel = pi; sel = null; render(); if (tab === 'aanpassen') showTab(lastTab); else renderSide(); }
   else if (sel) selectItem(0, null);
@@ -345,6 +381,14 @@ function startDrag(mode, e, pt) {
   stageEl().setPointerCapture(e.pointerId);
 }
 function onMove(e) {
+  if (vingers.has(e.pointerId)) vingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (knijp) { knijpBeweeg(); return; }
+  if (schuif) {
+    const dx = e.clientX - schuif.x, dy = e.clientY - schuif.y;
+    if (!schuif.moved && Math.hypot(dx, dy) > 8) schuif.moved = true;
+    if (schuif.moved) { const sc = $('#stageScroll'); sc.scrollLeft = schuif.sl - dx; sc.scrollTop = schuif.st - dy; }
+    return;
+  }
   if (drawing) {
     const r = layoutRects(curPage())[drawing.pi], pt = toPage(e), p = [pt.x - r.x, pt.y - r.y], last = drawing.pts[drawing.pts.length - 1];
     if (Math.hypot(p[0] - last[0], p[1] - last[1]) > 2) { drawing.pts.push(p); render(); }
@@ -370,6 +414,9 @@ function onMove(e) {
   render();
 }
 function onUp(e) {
+  vingers.delete(e.pointerId);
+  if (knijp) { if (!vingers.size) knijp = null; return; }
+  if (schuif) { const s = schuif; schuif = null; if (!s.moved && e.type === 'pointerup') kiesPlek(s.pt); return; }
   if (drawing) {
     const d = drawing; drawing = null;
     if (d.pts.length) {
@@ -400,6 +447,11 @@ const TABS = [['vakken', '▦'], ['achtergrond', '🏞️'], ['personen', '🧒'
   ['wolkjes', '💬'], ['tekst', '🔤'], ['tekenen', '✏️'], ['plaatjes', '📷'], ['muziek', '🎵'], ['geluid', '🔊'], ['aanpassen', '🎨']].map(([id, ic]) => [id, ic, tr('strip.tab.' + id)]);
 function renderTabs() {
   $('#tabs').innerHTML = TABS.map(([id, ic, n]) => `<button class="tab ${tab === id ? 'active' : ''} ${id === 'aanpassen' && sel && tab !== id ? 'attn' : ''}" data-tab="${id}">${ic}<small>${esc(n)}</small></button>`).join('');
+  // op een telefoon schuift de rij met tabbladen: het gekozen tabblad in beeld houden
+  if (document.body.classList.contains('tel')) {
+    const a = $('#tabs .tab.active'), t = $('#tabs');
+    if (a) { const l = a.getBoundingClientRect().left - t.getBoundingClientRect().left + t.scrollLeft; t.scrollLeft = Math.max(0, Math.min(t.scrollLeft, l - 8), l + a.offsetWidth - t.clientWidth + 8); }
+  }
 }
 function showTab(t) { if (t !== 'muziek' && window.MUSIC) MUSIC.stop(); if (window.SFX) SFX.stop(); if (t !== 'aanpassen') lastTab = t; tab = t; if (t !== 'tekenen' && tool === 'draw') { tool = 'select'; render(); } renderSide(); }
 const mini = (vb, svg) => `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet">${svg}</svg>`;
@@ -1006,8 +1058,52 @@ function herstelNaUpdate() {
     requestAnimationFrame(() => { const g = $('.gallery-main'); if (g) g.scrollTop = na.gy; });
   }
 }
+/* ================= telefoon ================= */
+// Op een telefoon (smal, of dwars met een laag scherm) verhuizen een paar knoppen: Ongedaan/Opnieuw naar
+// de balk onder de strip, en wat minder vaak nodig is naar het menu ⋯. Op tablet en laptop blijft alles staan.
+const TEL_STAAND = matchMedia('(max-width: 700px)'), TEL_LIGGEND = matchMedia('(max-height: 500px) and (orientation: landscape) and (max-width: 1000px)');
+const VERHUIS = [['authorInput', 'meerMenu'], ['saveState', 'meerMenu'], ['btnSave', 'meerMenu'], ['btnPng', 'meerMenu'], ['btnPrint', 'meerMenu'], ['btnMail', 'meerMenu'],
+  ['pgAdd', 'meerMenu'], ['pgDel', 'meerMenu'], ['btnUndo', 'pagebar'], ['btnRedo', 'pagebar']];
+const plekVan = new Map();
+let wasTel = null;
+function telefoon() {
+  const staand = TEL_STAAND.matches, tel = staand || TEL_LIGGEND.matches;
+  document.body.classList.toggle('tel', tel);
+  document.body.classList.toggle('tel-staand', staand);
+  document.body.classList.toggle('tel-liggend', tel && !staand);
+  if (tel === wasTel) return; wasTel = tel;
+  meerMenu(false);
+  const balk = document.querySelector('#editor .pagebar');
+  for (const [id, waar] of VERHUIS) {
+    const el = document.getElementById(id);
+    if (!plekVan.has(id)) { const m = document.createComment(id); el.before(m); plekVan.set(id, m); }
+    if (!tel) plekVan.get(id).after(el);
+    else if (waar === 'meerMenu') $('#meerMenu').append(el);
+    else balk.insertBefore(el, $('#pgPrev'));
+  }
+  render();
+}
+function meerMenu(open) {
+  $('#meerMenu').classList.toggle('hidden', !open);
+  $('#btnMeer').setAttribute('aria-expanded', String(!!open));
+}
+function paneel(open) {
+  document.body.classList.toggle('sheet-dicht', !open);
+  const g = $('#sheetGreep'); g.setAttribute('aria-expanded', String(open));
+  g.title = tr(open ? 'strip.paneel.dicht' : 'strip.paneel.open');
+}
+
 function init() {
   showWho();
+  telefoon();
+  TEL_STAAND.addEventListener('change', telefoon); TEL_LIGGEND.addEventListener('change', telefoon);
+  $('#btnMeer').onclick = e => { e.stopPropagation(); meerMenu($('#meerMenu').classList.contains('hidden')); };
+  $('#meerMenu').addEventListener('click', e => { if (e.target.closest('button')) setTimeout(() => meerMenu(false), 0); });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('#meerMenu, #btnMeer')) meerMenu(false); });
+  $('#sheetGreep').onclick = () => paneel(document.body.classList.contains('sheet-dicht'));
+  $('#tabs').addEventListener('click', () => paneel(true), true);
+  // het podium verandert van maat (paneel open/dicht, telefoon draaien): opnieuw passend maken
+  if (window.ResizeObserver) new ResizeObserver(() => { if (strip && zoomFit) render(); }).observe($('#stageScroll'));
   const st = $('#stage');
   st.addEventListener('pointerdown', onDown);
   st.addEventListener('pointermove', onMove);

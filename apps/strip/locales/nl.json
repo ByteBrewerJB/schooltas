@@ -64,6 +64,7 @@
       "spiegel": "Spiegel",
       "tekenen": "✏️ Je bent aan het tekenen in de vakjes. Kies rechts een kleur en dikte.",
       "uitleg": "👉 Klik op een vakje en kies rechts wat je erin wilt zetten. Je kunt dingen ook naar een vakje <b>slepen</b>!",
+      "uitlegTel": "👉 Tik op een vakje en kies hieronder wat je erin wilt zetten.",
       "weg": "Weg"
     },
     "bestandBlad": "blad{nr}",
@@ -194,7 +195,9 @@
       "sluiten": "Sluiten",
       "terugTitel": "Ongedaan maken (Ctrl+Z)",
       "wissel": "Wisselen",
-      "wisselTitel": "Iemand anders laten inloggen"
+      "wisselTitel": "Iemand anders laten inloggen",
+      "meer": "Meer",
+      "meerTitel": "Meer knoppen"
     },
     "letters": {
       "anders": "Andere letters ✓",
@@ -380,6 +383,10 @@
       "kleiner": "Kleiner",
       "passend": "Passend",
       "passendTitel": "Passend maken"
+    },
+    "paneel": {
+      "dicht": "Knoppen wegschuiven",
+      "open": "Knoppen tevoorschijn halen"
     }
   }
 }

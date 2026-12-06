@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title data-tr="strip.app.titel">Stripmaker</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💥</text></svg>">
 <link rel="preload" href="../fonts/Andika-Regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -44,7 +44,10 @@
     <button id="btnPng" class="tb" data-tr-title="strip.knop.plaatjeTitel" title="Bewaar als plaatje">🖼️<span data-tr="strip.knop.plaatje">Plaatje</span></button>
     <button id="btnPrint" class="tb" data-tr-title="strip.knop.printen" title="Printen">🖨️<span data-tr="strip.knop.printen">Printen</span></button>
     <button id="btnMail" class="tb mailbtn" data-tr-title="strip.knop.mailenTitel" title="Mail je strip naar iemand">📧<span data-tr="strip.knop.mailen">Mailen</span></button>
+    <button id="btnMeer" class="tb icon meer" data-tr-title="strip.knop.meerTitel" title="Meer knoppen" aria-expanded="false">⋯</button>
   </header>
+  <!-- Op een telefoon gaan de minder gebruikte knoppen hierin (zie telefoon() in app.js) -->
+  <div id="meerMenu" class="meermenu hidden"></div>
   <div class="workarea">
     <section class="stagewrap">
       <div id="selbar" class="selbar"></div>
@@ -62,6 +65,7 @@
       </div>
     </section>
     <aside class="side">
+      <button id="sheetGreep" class="sheetgreep" data-tr-title="strip.paneel.dicht" title="Knoppen wegschuiven" aria-expanded="true"><span></span></button>
       <nav id="tabs" class="tabs"></nav>
       <div id="tabBody" class="tabbody"></div>
     </aside>

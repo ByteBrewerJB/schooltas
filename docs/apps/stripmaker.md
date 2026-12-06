@@ -34,6 +34,25 @@ Rechts staan de tabbladen; sleep iets naar een vakje of tik op een vakje en daar
 | Geluiden | Geluidjes per vakje: de app stelt ze voor, het kind kan ze zelf kiezen (ook per thema) |
 | Aanpassen | Alles van het gekozen ding: kleur, houding, opties, doorzichtig, groter/kleiner, draaien, spiegelen |
 
+### Op een telefoon
+
+Op een smal scherm (tot 700 pixels breed) staan de tabbladen in een **paneel onderaan** en krijgt de strip de
+hele breedte. Tik op het streepje boven de tabbladen om het paneel weg te schuiven, en op een tabblad om het
+terug te halen. Opslaan, Plaatje, Printen, Mailen, de naam van de maker en Nieuw blad/Blad weg zitten onder
+**⋯**; Ongedaan maken en Opnieuw staan in de balk onder de strip. Een telefoon dwars (een laag scherm) houdt
+de zijbalk rechts, maar smaller.
+
+- **Tik** op iets in het paneel en het staat in het gekozen vakje; daarna kun je het met een vinger schuiven.
+- **Knijpen** met twee vingers zoomt in en uit; met één vinger op een leeg stuk schuif je de strip heen en weer.
+  De pagina zelf schuift niet mee.
+- Rijen met knoppen (bovenaan bij een gekozen ding, de tabbladen, de thema's) schuiven opzij.
+- Tablet en laptop zien er hetzelfde uit als eerst (op een tablet werkt knijpen ook).
+
+![De Stripmaker op een telefoon](../img/stripmaker-telefoon.png)
+
+Hoe het werkt: `telefoon()` in `app.js` zet `tel`, `tel-staand` of `tel-liggend` op `<body>` en verhuist
+een paar knoppen; de opmaak staat onderaan `style.css`.
+
 ### De bibliotheek (Spullen)
 
 Er is zoveel dat het niet meer in één lange lijst past. Daarom staat alles in **thema's**: Buiten, Thuis &
