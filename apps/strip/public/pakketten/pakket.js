@@ -1,0 +1,77 @@
+/* Stripmaker – pakketten: de bibliotheek van spullen, achtergronden, houdingen en geluiden, per thema.
+   Elk thema is één bestand in deze map dat Pakket({...}) aanroept (zie muziek.js voor een compleet voorbeeld
+   en docs/apps/stripmaker.md, "Een pakket maken"). Een pakket kan:
+     thema:          { id, n: 'Naam', e: '🥁' }               -> een knop in de kiezer
+     bestaand:       ['o:boom', 'a:hond', 'p:sam', 's:park'] -> wat er al is (spul, dier, persoon, achtergrond)
+     spullen:        [{ id, n, vb, k, c, opts, svg }]          -> nieuwe spullen (zelfde vorm als ART.OBJECTS)
+     achtergronden:  [{ id, n, svg }]                          -> nieuwe achtergronden (400 x 300)
+     houdingen:      { id: { n, aL, aR, lL, lR, vast } }       -> nieuwe houdingen voor personen
+     geluiden:       { id: { n, e, d, f } }                    -> nieuwe geluiden (met SFX.bouw)
+     themaGeluiden:  ['woef', ...]                             -> bestaande geluiden die bij dit thema horen
+     klank:          { 'o:spul' | 'houding:x': id | (opt) => id } -> welk geluid de app voorstelt
+     woorden:        { 'o:boom': 'bomen tak' }                 -> extra zoekwoorden (ook in andere pakketten)
+   Id's van bestaande dingen veranderen nooit: oude strips moeten er altijd hetzelfde uitzien.
+   Dit bestand werkt ook zonder ART (in het losse filmpje): dan tellen alleen de geluiden. */
+(function () {
+'use strict';
+const THEMAS = [];
+const WOORDEN = new Map(); // sleutel -> Set van woorden
+const voegWoordenToe = (k, w) => { if (!WOORDEN.has(k)) WOORDEN.set(k, new Set()); for (const x of String(w).split(/[\s,]+/)) if (x) WOORDEN.get(k).add(norm(x)); };
+
+function Pakket(def) {
+  if (window.ART) ART.voegToe({ spullen: def.spullen, achtergronden: def.achtergronden, houdingen: def.houdingen });
+  if (window.SFX) {
+    for (const [id, g] of Object.entries(def.geluiden || {})) SFX.voegToe(id, g);
+    for (const [k, v] of Object.entries(def.klank || {})) SFX.klankBij(k, v);
+  }
+  for (const [k, w] of Object.entries(def.woorden || {})) voegWoordenToe(k, w);
+  if (def.thema) {
+    const inhoud = [...(def.bestaand || []), ...(def.spullen || []).map(o => 'o:' + o.id), ...(def.achtergronden || []).map(s => 's:' + s.id)];
+    const geluiden = [...(def.themaGeluiden || []), ...Object.keys(def.geluiden || {})];
+    const t = THEMAS.find(x => x.id === def.thema.id);
+    if (t) { t.inhoud.push(...inhoud); t.geluiden.push(...geluiden); }
+    else THEMAS.push({ ...def.thema, inhoud, geluiden });
+  }
+}
+
+// ---------- zoeken ----------
+// Kleine letters, zonder accenten en leestekens: "Pinguïn!" -> "pinguin".
+function norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+// Hoeveel letters verschillen er (toevoegen, weghalen, veranderen, twee omgewisseld)?
+function afstand(a, b) {
+  const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 9;
+  const d = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]); for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[m][n];
+}
+// Hoe goed past één zoekwoord bij één woord? 0 = niet.
+function past(q, w) {
+  if (w === q) return 10;
+  if (w.startsWith(q)) return q.length >= 2 ? 8 : 0;
+  if (q.length >= 3 && w.includes(q)) return 6;
+  if (q.length >= 4 && w.length >= 4) { // tikfoutjes: "drumsel", "gitar", "pingwin"
+    const max = q.length >= 7 ? 2 : 1;
+    if (afstand(q, w) <= max) return 5;
+    if (q.length < w.length && afstand(q, w.slice(0, q.length)) <= max) return 4; // begin van een woord
+  }
+  return 0;
+}
+// items: [{ sleutel, naam }]. Geeft de items terug die passen, beste eerst.
+function zoek(vraag, items) {
+  const qs = norm(vraag).split(' ').filter(Boolean); if (!qs.length) return [];
+  const uit = [];
+  for (const it of items) {
+    const woorden = [...norm(it.naam).split(' '), norm(it.naam).replace(/ /g, ''), ...(WOORDEN.get(it.sleutel) || [])];
+    let score = 0, alle = true;
+    for (const q of qs) { const b = Math.max(0, ...woorden.map(w => past(q, w))); if (!b) { alle = false; break; } score += b; }
+    if (alle) uit.push({ it, score });
+  }
+  return uit.sort((a, b) => b.score - a.score || a.it.naam.localeCompare(b.it.naam)).map(x => x.it);
+}
+
+window.Pakket = Pakket;
+window.Pakketten = { THEMAS, zoek, norm, afstand };
+})();

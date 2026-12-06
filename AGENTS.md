@@ -31,6 +31,13 @@ Verandert er iets wat de kinderen zien of kunnen doen, zet dan in dezelfde commi
 - `deploy.py` waarschuwt als `start/` of een `apps/*/public/` veranderd is zonder nieuw berichtje.
   Gaat het om iets onzichtbaars (een bugfix achter de schermen), dan mag je de waarschuwing negeren.
 
+## Spullen, achtergronden en geluiden toevoegen (Stripmaker)
+
+Nieuwe dingen voor de Stripmaker komen in een **pakket**: één bestand per thema in
+`apps/strip/public/pakketten/` (uitleg in `pakket.js`, voorbeeld `muziek.js`, stappen in
+`docs/apps/stripmaker.md`, "Een pakket maken"). Id's van bestaande dingen veranderen nooit en bestaande
+tekeningen blijven precies gelijk. Alles zelf tekenen (SVG) en geluiden zelf maken (Web Audio).
+
 ## Een nieuwe app toevoegen
 
 1. Maak een map `apps/<id>/` (`<id>` = kleine letters, bijvoorbeeld `rekenen`).

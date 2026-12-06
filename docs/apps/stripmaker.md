@@ -25,14 +25,51 @@ Rechts staan de tabbladen; sleep iets naar een vakje of tik op een vakje en daar
 | Achtergrond | 19 getekende plekken (park, ruimte, onderwater…), een kleur of een eigen foto |
 | Personen | 18 poppetjes; houding, gezicht, haar, kleding en spullen aan te passen |
 | Dieren | 15 dieren en figuren, elk met een gezicht en een houding (lopen, rennen, springen, zitten, zwaaien, slapen) |
-| Spullen | 60 spullen, elk met opties (zie hieronder) |
+| Spullen | De bibliotheek: alle spullen, dieren, personen en achtergronden per thema, met ⭐ favorieten, 🕘 laatst gebruikt en zoeken (zie hieronder) |
 | Wolkjes | Praten, denken, roepen, fluisteren en verteller |
 | Tekst | Knalwoorden (BOEM!, ZOEF!…) en gewone tekst, de letters van de strip |
 | Tekenen | Zelf tekenen met een stift |
 | Plaatjes | Eigen plaatjes uploaden, of zoeken naar vrije plaatjes op internet (ook in het Nederlands) |
 | Muziek | 9 eigen deuntjes voor bij het bekijken |
-| Geluiden | Geluidjes per vakje: de app stelt ze voor, het kind kan ze zelf kiezen |
+| Geluiden | Geluidjes per vakje: de app stelt ze voor, het kind kan ze zelf kiezen (ook per thema) |
 | Aanpassen | Alles van het gekozen ding: kleur, houding, opties, doorzichtig, groter/kleiner, draaien, spiegelen |
+
+### De bibliotheek (Spullen)
+
+Er is zoveel dat het niet meer in één lange lijst past. Daarom staat alles in **thema's**: Buiten, Thuis &
+school, Eten, Spelen, Voertuigen, Ruimte, Weer & lucht, Effecten, Fantasie, Dieren, Personen en Muziek. Een
+kind tikt op een thema en ziet alleen dat, met de achtergronden van dat thema eronder.
+
+- **⭐ Favorieten**: tik op het sterretje bij een plaatje. **🕘 Laatst** laat zien wat het kind net gebruikt
+  heeft. Allebei per kind op de server (`bibliotheek.json`), dus op elk apparaat hetzelfde.
+- **🔍 Zoeken** voor wie al kan lezen. Het zoeken is vergevingsgezind: hoofdletters en accenten maken niet
+  uit, kleine tikfoutjes ook niet ("gitar", "pingwin"), en er zijn andere woorden voor hetzelfde ("drums",
+  "trommel" en "slagwerk" vinden allemaal het drumstel).
+- Bij **🔊 Geluiden** staan dezelfde thema's.
+
+![De bibliotheek met het thema Muziek](../img/stripmaker-bibliotheek.png)
+
+**Muziek** is het eerste grote pakket: een drumstel (stil of spelend), drumstokken, een drumkruk, een bekken,
+een gitaar (gewoon of elektrisch), een microfoon, een keyboard, een versterker en een luidspreker, de
+achtergronden **podium** en **oefenkamer**, de houdingen **drummen**, **gitaar spelen** en **zingen** (met het
+instrument in de handen) en de geluiden drumritme, roffel, bekken, gitaar, applaus en microfoon tik-tik.
+Geluiden passen bij de stand: een stil drumstel maakt geen geluid, een spelend drumstel een drumritme.
+
+### Een pakket maken
+
+Alles in de bibliotheek komt uit `apps/strip/public/pakketten/`: één bestand per thema dat `Pakket({...})`
+aanroept. [`pakket.js`](../../apps/strip/public/pakketten/pakket.js) legt alle velden uit en
+[`muziek.js`](../../apps/strip/public/pakketten/muziek.js) is een compleet voorbeeld. In het kort:
+
+1. Maak `pakketten/<thema>.js` met `Pakket({ thema: { id, n, e }, bestaand: [...], spullen: [...],
+   achtergronden: [...], houdingen: {...}, geluiden: {...}, klank: {...}, woorden: {...} })`.
+2. Zet een `<script src="pakketten/<thema>.js">` in `apps/strip/public/index.html` (na `pakket.js`).
+3. Nieuwe tekeningen zijn eigen SVG in de stijl van `art.js` (dikke donkere lijn, vrolijke kleuren); geen
+   plaatjes of geluiden van anderen. Geluiden maak je met `SFX.bouw` (Web Audio).
+4. **Id's veranderen nooit** en bestaande dingen worden niet anders getekend: oude strips moeten er hetzelfde
+   uitzien. Een pakket kan een bestaand id niet overschrijven.
+5. Voeg zoekwoorden toe (`woorden`): andere woorden die kinderen zouden typen.
+6. Maak de screenshots opnieuw (`node tools/screenshots.js`) en schrijf een berichtje in `apps/nieuws.json`.
 
 ### Opties van spullen
 

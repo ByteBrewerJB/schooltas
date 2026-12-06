@@ -435,11 +435,9 @@ function renderSide() {
     case 'dieren':
       h += `<h3>Dieren & figuren</h3><div class="grid">` + ART.ANIMALS.map(a => pal({ type: 'animal', kind: a.id }, thumb('an' + a.id, () => mini('0 0 200 200', ART.animal(a.id).svg)), a.n)).join('') + '</div>';
       break;
-    case 'spullen': {
-      const cats = [['natuur', 'Natuur'], ['gebouw', 'Gebouwen & dingen'], ['voertuig', 'Voertuigen'], ['spel', 'Speelgoed & eten'], ['lucht', 'In de lucht']];
-      for (const [c, n] of cats) h += `<h3>${n}</h3><div class="grid small">` + ART.OBJECTS.filter(o => o.cat === c).map(o => pal({ type: 'object', kind: o.id }, thumb('ob' + o.id, () => mini(`0 0 ${o.vb[0]} ${o.vb[1]}`, ART.object(o.id).svg)), o.n)).join('') + '</div>';
+    case 'spullen':
+      h += bibliotheekHtml();
       break;
-    }
     case 'wolkjes':
       h += `<h3>Spreekwolkjes</h3><div class="grid">` + BUBBLES.map(([k, n]) => pal({ type: 'bubble', kind: k }, bubbleThumb(k), n)).join('') + '</div>';
       h += `<h3>Effecten</h3><div class="grid small">` + ART.OBJECTS.filter(o => o.cat === 'effect').map(o => pal({ type: 'object', kind: o.id }, thumb('ob' + o.id, () => mini(`-10 -10 ${o.vb[0] + 20} ${o.vb[1] + 20}`, ART.object(o.id).svg)), o.n)).join('') + '</div>';
@@ -474,8 +472,11 @@ function renderSide() {
       h += `<h3>🔊 Geluiden in vak ${vakNr}</h3><p class="note">${own ? '✋ Deze geluiden heb je zelf gekozen.' : '🪄 De app heeft geluiden gekozen die passen bij wat er in je vakje staat. Je kunt ze veranderen!'} Ze klinken als je je strip gaat <b>▶️ Bekijken</b>.</p>`;
       h += cur.length ? `<div class="musiclist">${cur.map(row).join('')}</div><div class="row" style="margin-top:8px"><button class="chip sel" data-sfxact="all">▶ Alles afspelen</button></div>` : `<p class="note"><b>Nog geen geluid in dit vakje.</b> ${own ? '' : 'Zet er iets in (zoals een dier, een knal of een wolkje met BOEM!) of kies hieronder zelf een geluid.'}</p>`;
       h += `<div class="row" style="margin-top:6px">${own ? '<button class="chip" data-sfxact="auto">🪄 Laat de app kiezen</button>' : ''}${cur.length ? '<button class="chip" data-sfxact="none">🔇 Geen geluid in dit vakje</button>' : ''}</div>`;
-      h += `<h3>Kies zelf een geluid</h3><p class="note">Klik om het in vak ${vakNr} te zetten.</p><div class="sfxgrid">` + SFX.LIST.filter(x => !x.amb).map(x => `<button class="sfxbtn ${cur.includes(x.id) ? 'sel' : ''}" data-sfxadd="${x.id}"><b>${x.e}</b>${esc(x.n)}</button>`).join('') + `</div>`;
-      h += `<h3>Achtergrondgeluid</h3><p class="note">Dit blijft zachtjes klinken zolang je het vakje bekijkt.</p><div class="sfxgrid">` + SFX.LIST.filter(x => x.amb).map(x => `<button class="sfxbtn ${cur.includes(x.id) ? 'sel' : ''}" data-sfxadd="${x.id}"><b>${x.e}</b>${esc(x.n)}</button>`).join('') + `</div>`;
+      const gt = geluidThema && window.Pakketten ? Pakketten.THEMAS.find(t => t.id === geluidThema) : null, inThema = x => !gt || gt.geluiden.includes(x.id);
+      h += `<h3>Kies zelf een geluid</h3><p class="note">Klik om het in vak ${vakNr} te zetten.</p>`;
+      if (window.Pakketten) h += `<div class="themas klein"><button class="thema ${!gt ? 'sel' : ''}" data-gthema=""><b>🔊</b>Alles</button>${Pakketten.THEMAS.filter(t => t.geluiden.length).map(t => `<button class="thema ${gt === t ? 'sel' : ''}" data-gthema="${t.id}"><b>${t.e}</b>${esc(t.n)}</button>`).join('')}</div>`;
+      h += `<div class="sfxgrid">` + SFX.LIST.filter(x => !x.amb && inThema(x)).map(x => `<button class="sfxbtn ${cur.includes(x.id) ? 'sel' : ''}" data-sfxadd="${x.id}"><b>${x.e}</b>${esc(x.n)}</button>`).join('') + `</div>`;
+      h += `<h3>Achtergrondgeluid</h3><p class="note">Dit blijft zachtjes klinken zolang je het vakje bekijkt.</p><div class="sfxgrid">` + SFX.LIST.filter(x => x.amb && inThema(x)).map(x => `<button class="sfxbtn ${cur.includes(x.id) ? 'sel' : ''}" data-sfxadd="${x.id}"><b>${x.e}</b>${esc(x.n)}</button>`).join('') + `</div>`;
       h += `<div class="row" style="margin-top:10px"><button class="chip" data-sfxact="allauto">🪄 In álle vakjes de app laten kiezen</button></div>`;
       break;
     }
@@ -539,6 +540,60 @@ function propsHTML() {
   return h;
 }
 
+/* ---- bibliotheek: spullen, dieren, personen en achtergronden per thema (zie pakketten/) ---- */
+// Thema-knoppen bovenaan (eerst ⭐ Favorieten en 🕘 Laatst gebruikt), daaronder alleen dat thema, of wat
+// er bij de zoekwoorden past. Favorieten en laatst gebruikt staan per kind op de server.
+let bib = { favorieten: [], recent: [] }, bibThema = null, bibZoek = '', geluidThema = '', bibTimer = 0;
+async function laadBibliotheek() {
+  try { bib = await api('GET', 'api/bibliotheek'); } catch { }
+  try { bibThema = localStorage.getItem('strip-thema-' + mijnId); } catch { }
+  if (tab === 'spullen' && strip) renderSide();
+}
+function bewaarBibliotheek() { clearTimeout(bibTimer); bibTimer = setTimeout(() => api('PUT', 'api/bibliotheek', bib).catch(() => { }), 800); }
+function gebruikt(sl) { bib.recent = [sl, ...bib.recent.filter(k => k !== sl)].slice(0, 24); bewaarBibliotheek(); }
+function zetFavoriet(sl) {
+  const aan = !bib.favorieten.includes(sl);
+  bib.favorieten = aan ? [sl, ...bib.favorieten] : bib.favorieten.filter(k => k !== sl);
+  bewaarBibliotheek(); renderSide(); toast(aan ? '⭐ Bij je favorieten gezet' : 'Niet meer bij je favorieten');
+}
+function bibItem(sl) { // sleutel -> { sleutel, naam, html }
+  const [t, id] = sl.split(':');
+  if (t === 'o') { const o = ART.OBJ_MAP[id]; return o && { sleutel: sl, naam: o.n, data: { type: 'object', kind: id }, svg: () => thumb('ob' + id, () => mini(`0 0 ${o.vb[0]} ${o.vb[1]}`, ART.object(id).svg)) }; }
+  if (t === 'a') { const a = ART.ANIMALS.find(x => x.id === id); return a && { sleutel: sl, naam: a.n, data: { type: 'animal', kind: id }, svg: () => thumb('an' + id, () => mini('0 0 200 200', ART.animal(id).svg)) }; }
+  if (t === 'p') { const pp = ART.PEOPLE.find(x => x.id === id); return pp && { sleutel: sl, naam: pp.n, data: { type: 'person', preset: id }, svg: () => thumb('pp' + id, () => mini('0 0 200 320', ART.person(pp.p).svg)) }; }
+  if (t === 's') { const sc = ART.SCENES.find(x => x.id === id); return sc && { sleutel: sl, naam: sc.n, bg: { type: 'scene', id }, svg: () => thumb('sc' + id, () => mini('0 0 400 300', ART.scene(id))) }; }
+  return null;
+}
+const alleItems = () => [...ART.OBJECTS.map(o => 'o:' + o.id), ...ART.ANIMALS.map(a => 'a:' + a.id), ...ART.PEOPLE.map(p => 'p:' + p.id), ...ART.SCENES.map(x => 's:' + x.id)].map(bibItem).filter(Boolean);
+function bibTegel(it) {
+  const fav = bib.favorieten.includes(it.sleutel);
+  const ster = `<button class="ster ${fav ? 'aan' : ''}" data-ster="${it.sleutel}" title="${fav ? 'Niet meer favoriet' : 'Favoriet maken'}" aria-label="Favoriet">${fav ? '⭐' : '☆'}</button>`;
+  if (it.bg) return `<div class="pal bibbg" data-bg='${esc(JSON.stringify(it.bg))}' title="Achtergrond voor het gekozen vakje">${it.svg()}<span>${esc(it.naam)}</span>${ster}</div>`;
+  return `<div class="pal" data-add='${esc(JSON.stringify(it.data))}'>${it.svg()}<span>${esc(it.naam)}</span>${ster}</div>`;
+}
+function bibLijst(items, leeg) {
+  if (!items.length) return `<p class="note">${leeg}</p>`;
+  const dingen = items.filter(x => !x.bg), plekken = items.filter(x => x.bg);
+  let h = dingen.length ? `<div class="grid bibgrid">${dingen.map(bibTegel).join('')}</div>` : '';
+  if (plekken.length) h += `<h3>Achtergronden <small>(voor vak ${activePanel + 1})</small></h3><div class="grid bibgrid">${plekken.map(bibTegel).join('')}</div>`;
+  return h;
+}
+function bibInhoud() {
+  if (bibZoek.trim()) return bibLijst(Pakketten.zoek(bibZoek, alleItems()).slice(0, 40), `Niets gevonden voor "${esc(bibZoek)}". Probeer een ander woord, of kies een thema hierboven.`);
+  if (bibThema === 'favorieten') return bibLijst(bib.favorieten.map(bibItem).filter(Boolean), 'Nog geen favorieten. Tik op het ☆ sterretje bij iets wat je vaak gebruikt!');
+  if (bibThema === 'recent') return bibLijst(bib.recent.map(bibItem).filter(Boolean), 'Hier komt te staan wat je net gebruikt hebt.');
+  const t = Pakketten.THEMAS.find(x => x.id === bibThema) || Pakketten.THEMAS[0];
+  return bibLijst([...new Set(t.inhoud)].map(bibItem).filter(Boolean), 'Dit thema is nog leeg.');
+}
+function bibliotheekHtml() {
+  if (!window.Pakketten) return '';
+  if (!bibThema || (!['favorieten', 'recent'].includes(bibThema) && !Pakketten.THEMAS.some(t => t.id === bibThema))) bibThema = bib.recent.length ? 'recent' : Pakketten.THEMAS[0].id;
+  const knop = (id, e, n) => `<button class="thema ${!bibZoek && bibThema === id ? 'sel' : ''}" data-thema="${id}"><b>${e}</b>${esc(n)}</button>`;
+  return `<div class="themas">${knop('favorieten', '⭐', 'Favorieten')}${knop('recent', '🕘', 'Laatst')}${Pakketten.THEMAS.map(t => knop(t.id, t.e, t.n)).join('')}</div>`
+    + `<input class="bibzoek" data-bibzoek type="search" placeholder="🔍 Zoeken…" value="${esc(bibZoek)}" autocomplete="off">`
+    + `<p class="note">Tik op iets om het in vak ${activePanel + 1} te zetten, of sleep het naar een vakje.</p><div id="bibGrid">${bibInhoud()}</div>`;
+}
+
 function letterKeuze() {
   if (!window.Letters) return '';
   return `<h3>Letters in deze strip</h3><div class="chips letterkeuze">${Letters.LIJST.map(l => `<button class="chip ${l.id === stripLetter() ? 'sel' : ''}" data-sletter="${l.id}" style="font-family:${Letters.stack(l.id)}">${esc(l.naam)}</button>`).join('')}</div>`;
@@ -552,7 +607,10 @@ function onSideClick(e) {
   if (d.layout) { snapshot(); curPage().layout = d.layout; const n = layoutRects(curPage()).length; if (activePanel >= n) activePanel = 0; if (sel && sel.pi >= n) sel = null; render(); renderSide(); markDirty(); return; }
   if (d.sletter) { if (stripLetter() === d.sletter) return; snapshot(); strip.font = d.sletter; Letters.laad(d.sletter).then(() => { render(); renderSide(); }); render(); renderSide(); markDirty(); toast('Andere letters ✓'); return; }
   if (d.orient) { if (strip.orient === d.orient) return; snapshot(); strip.orient = d.orient; zoomFit = true; render(); renderSide(); markDirty(); return; }
-  if (d.bg !== undefined) { snapshot(); const p = curPage().panels[activePanel]; p.bg = JSON.parse(d.bg); render(); markDirty(); toast(`Achtergrond voor vak ${activePanel + 1} ✓`); return; }
+  if (d.ster) { zetFavoriet(d.ster); return; }
+  if (d.thema !== undefined) { bibThema = d.thema; bibZoek = ''; try { localStorage.setItem('strip-thema-' + mijnId, bibThema); } catch { } renderSide(); $('#tabBody').scrollTop = 0; return; }
+  if (d.gthema !== undefined) { geluidThema = d.gthema; renderSide(); return; }
+  if (d.bg !== undefined) { snapshot(); const p = curPage().panels[activePanel]; p.bg = JSON.parse(d.bg); if (p.bg.type === 'scene') gebruikt('s:' + p.bg.id); render(); markDirty(); toast(`Achtergrond voor vak ${activePanel + 1} ✓`); return; }
   if (d.act2) return sideAct(d.act2);
   if (d.music !== undefined) { if ((strip.music || '') !== d.music) { snapshot(); strip.music = d.music || undefined; markDirty(); } if (d.music) MUSIC.play(d.music); else MUSIC.stop(); renderSide(); toast(d.music ? 'Muziek gekozen ✓' : 'Geen muziek'); return; }
   if (d.sfxplay) { SFX.play(d.sfxplay); return; }
@@ -614,6 +672,7 @@ function sideAct(a) {
   }
 }
 function addFromPalette(data, pi = activePanel, pos) {
+  const sl = { person: 'p:' + data.preset, animal: 'a:' + data.kind, object: 'o:' + data.kind }[data.type]; if (sl) gebruikt(sl);
   const rects = layoutRects(curPage()); if (pi >= rects.length) pi = 0; const r = rects[pi];
   if (data.type === 'person') { const pp = ART.PEOPLE.find(p => p.id === data.preset); const sz = sizeFor('person', r, pp.k); return addItem({ type: 'person', p: Object.assign({ pose: 'staan', expr: 'blij', acc: [] }, clone(pp.p)), ...sz }, pi, pos); }
   if (data.type === 'animal') return addItem({ type: 'animal', kind: data.kind, expr: 'blij', ...sizeFor('animal', r) }, pi, pos);
@@ -627,7 +686,7 @@ function addFromPalette(data, pi = activePanel, pos) {
 /* ---- slepen vanuit de zijbalk ---- */
 let palDrag = null;
 function onPalDown(e) {
-  const p = e.target.closest('.pal[data-add]'); if (!p || e.button > 0) return;
+  const p = e.target.closest('.pal[data-add]'); if (!p || e.button > 0 || e.target.closest('[data-ster]')) return;
   e.preventDefault(); palDrag = { el: p, data: JSON.parse(p.dataset.add), x: e.clientX, y: e.clientY, moved: false, id: e.pointerId };
   p.setPointerCapture(e.pointerId);
 }
@@ -649,6 +708,7 @@ function onPalUp(e) {
 /* ---- tekst typen / doorzichtig ---- */
 let typing = false;
 function onSideInput(e) {
+  if (e.target.dataset.bibzoek !== undefined) { bibZoek = e.target.value; const g = $('#bibGrid'); if (g) g.innerHTML = bibInhoud(); document.querySelectorAll('.themas [data-thema]').forEach(b => b.classList.toggle('sel', !bibZoek.trim() && b.dataset.thema === bibThema)); return; }
   const it = selItem(); if (!it) return;
   if (e.target.dataset.text) { if (!typing) { snapshot(); typing = true; } it.text = e.target.value; render(); markDirty(); }
   if (e.target.dataset.op) { if (!typing) { snapshot(); typing = true; } it.op = e.target.value / 100; render(); markDirty(); }
@@ -875,6 +935,7 @@ async function showWho() {
   try {
     const ik = await api('GET', 'api/ik');
     mijnId = ik.id || ik.naam || '';
+    laadBibliotheek();
     const el = $('#wie');
     el.textContent = `${ik.avatar} ${ik.naam}` + (ik.meekijken ? ` (${ik.ingelogd} kijkt mee)` : '');
     el.classList.toggle('meekijken', !!ik.meekijken);
@@ -1041,7 +1102,9 @@ async function stripHtml() {
   }
   d.assets = assets;
   const letters = window.Letters ? await Letters.ingebakken([stripLetter(), Letters.KOP]).catch(() => '') : '';
-  const [music, sfx, kijker] = await Promise.all(['music.js', 'sfx.js', 'kijker.js'].map(n => fetch(n).then(r => { if (!r.ok) throw new Error(n); return r.text(); })));
+  // de pakketten gaan mee voor hun geluiden (hun tekeningen staan al in de SVG's)
+  const pakNamen = [...document.querySelectorAll('script[src^="pakketten/"]')].map(x => x.getAttribute('src'));
+  const [music, sfx, kijker, ...pakken] = await Promise.all(['music.js', 'sfx.js', 'kijker.js', ...pakNamen].map(n => fetch(n).then(r => { if (!r.ok) throw new Error(n); return r.text(); })));
   const js = t => t.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
   const json = JSON.stringify(d).replace(/</g, '\\u003c');
   return `<!DOCTYPE html>
@@ -1059,6 +1122,7 @@ html, body { margin: 0; height: 100%; background: #1b1530; overflow: hidden; fon
 <noscript><p style="color:#fff;font:20px sans-serif;padding:20px">Open dit bestand in een webbrowser (bijvoorbeeld Chrome, Safari of Edge) om de strip te bekijken.</p></noscript>
 <script>${js(music)}</script>
 <script>${js(sfx)}</script>
+<script>${pakken.map(js).join(';')}</script>
 <script>${js(kijker)}</script>
 <script>Kijker.open(${json});</script>
 </body>

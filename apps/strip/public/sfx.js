@@ -113,6 +113,10 @@ function suggest(panel) {
   for (const it of panel.items || []) {
     if (/bubble|pow|text/.test(it.type)) { const tx = textOf(it); for (const [re, id] of WORDS) if (re.test(tx)) words.push(id); }
     // een spul dat 'uit' staat (kampvuur, raket, lamp, kaarsjes, scherm) maakt geen geluid
+    // Pakketten kunnen per spul of houding zelf zeggen welk geluid er past, afhankelijk van de opties
+    // (een stil drumstel maakt geen geluid, een spelend drumstel wel).
+    const k = it.type === 'object' ? 'o:' + it.kind : it.type === 'person' ? 'houding:' + ((it.p || {}).pose || '') : null;
+    if (k && KLANK[k]) { const id = typeof KLANK[k] === 'function' ? KLANK[k](it.opt || {}, it) : KLANK[k]; if (id && S[id]) (S[id].amb ? amb : things).push(id); continue; }
     if (it.type === 'object' && OBJ[it.kind] && !['vuur', 'lamp', 'kaarsjes', 'scherm'].some(k => (it.opt || {})[k] === 'uit')) { const id = OBJ[it.kind]; (S[id].amb ? amb : things).push(id); }
     if (it.type === 'animal') {
       if (it.pose === 'slapen') things.push('snurk'); else if (ANI[it.kind]) things.push(ANI[it.kind]);
@@ -151,6 +155,12 @@ function playList(ids, delay = 0.35) { // alles van een vakje: achtergrondgeluid
     tick(); ambTimer = setInterval(tick, 250);
   }
 }
-const LIST = Object.keys(S).map(id => ({ id, n: S[id].n, e: S[id].e, amb: !!S[id].amb }));
-window.SFX = { LIST, get: id => S[id], suggest, soundsFor, play, playList, stop: stopAll };
+// ---------- pakketten ----------
+// Een pakket (pakketten/*.js) kan geluiden toevoegen (zelfde vorm als hierboven, met SFX.bouw) en zeggen
+// welk geluid bij een spul of houding hoort: klankBij('o:drumstel', opt => opt.toestand === 'spelen' ? 'drumroffel' : null).
+const KLANK = {};
+function voegToe(id, g) { if (!S[id]) S[id] = g; }
+function klankBij(sleutel, wat) { KLANK[sleutel] = wat; }
+const bouw = { T, N, hz, rnd, filt };
+window.SFX = { get LIST() { return Object.keys(S).map(id => ({ id, n: S[id].n, e: S[id].e, amb: !!S[id].amb })); }, get: id => S[id], suggest, soundsFor, play, playList, stop: stopAll, voegToe, klankBij, bouw };
 })();

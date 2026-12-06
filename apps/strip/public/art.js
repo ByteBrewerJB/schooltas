@@ -165,6 +165,8 @@ function person(pp) {
   if (P.bottom === 'rok') s += `<path d="M73,186 L127,186 L144,238 Q100,250 56,238Z" fill="${P.pants}" ${S()}/>`;
   if (!backL) s += AL.svg + hand(AL.h);
   s += AR.svg + hand(AR.h);
+  // Houdingen uit een pakket kunnen iets in de handen tekenen (gitaar, microfoon…); de handen komen er weer overheen.
+  if (pose.vast) s += pose.vast(AL.h, AR.h, P) + hand(AL.h) + hand(AR.h);
   // hoofd
   s += `<circle cx="57" cy="70" r="9" fill="${sk}" ${S(3)}/><circle cx="143" cy="70" r="9" fill="${sk}" ${S(3)}/>`;
   s += `<circle cx="100" cy="66" r="44" fill="${sk}" ${S()}/>`;
@@ -800,6 +802,15 @@ const sceneCache = new Map();
 function scene(id) { if (!sceneCache.has(id)) sceneCache.set(id, (SCENE_MAP[id] || SCENES[0]).svg()); return sceneCache.get(id); }
 const BGCOLORS = ['#ffffff', '#fff3b0', '#ffd6a5', '#ffadad', '#ffc6ff', '#bdb2ff', '#a0c4ff', '#9bf6ff', '#caffbf', '#d8f3dc', '#e9ecef', '#adb5bd', '#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93', '#2b2536'];
 
+// Pakketten (pakketten/*.js) voegen hiermee spullen, achtergronden en houdingen toe. Bestaande id's
+// worden nooit overschreven, zodat oude strips er altijd hetzelfde uitzien.
+function voegToe({ spullen = [], achtergronden = [], houdingen = {} } = {}) {
+  for (const o of spullen) if (!OBJ_MAP[o.id]) { OBJECTS.push(o); OBJ_MAP[o.id] = o; }
+  for (const sc of achtergronden) if (!SCENE_MAP[sc.id]) { SCENES.push(sc); SCENE_MAP[sc.id] = sc; }
+  for (const [k, po] of Object.entries(houdingen)) if (!POSES[k]) POSES[k] = po;
+}
+const hulp = { S, S2, sky, cloudAt, stars, objAt, lijn, golfjes, glimmers, ja };
+
 window.ART = { OL, f, shade, rng, hashStr, starD, heartD, blob, face, person, PEOPLE, POSES, EXPRS, HAIRS, ACCS, SKINS, COLORS, HAIRCOLORS,
-  animal, ANIMALS, ANIMAL_POSES, object, OBJECTS, OBJ_MAP, scene, SCENES, BGCOLORS };
+  animal, ANIMALS, ANIMAL_POSES, object, OBJECTS, OBJ_MAP, scene, SCENES, BGCOLORS, voegToe, hulp };
 })();

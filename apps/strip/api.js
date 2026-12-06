@@ -43,6 +43,19 @@ function create({ dataDir, rootDataDir, legacyEigenaar, log = console.log }) {
       return send(res, 200, { id: ctx.gebruiker.id, naam: ctx.gebruiker.naam, avatar: ctx.gebruiker.avatar, rol: ctx.gebruiker.rol,
         meekijken: ctx.meekijken, ingelogd: ctx.ingelogd.naam });
     }
+    // Favorieten en laatst gebruikt in de spullen-kiezer: { favorieten: [sleutel], recent: [sleutel] },
+    // sleutel = 'o:<spul>', 'a:<dier>', 'p:<persoon>' of 's:<achtergrond>'.
+    if (parts[0] === 'bibliotheek' && parts.length === 1) {
+      const file = path.join(dataDir, ctx.gebruiker.id, 'bibliotheek.json');
+      const SLEUTEL = /^[oaps]:[a-z0-9_-]{1,40}$/;
+      const schoon = (l, max) => [...new Set((Array.isArray(l) ? l : []).map(String).filter(k => SLEUTEL.test(k)))].slice(0, max);
+      if (req.method === 'GET') { let j = {}; try { j = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { } return send(res, 200, { favorieten: schoon(j.favorieten, 200), recent: schoon(j.recent, 24) }); }
+      if (req.method === 'PUT') {
+        let j; try { j = JSON.parse((await readBody(req, 64 * 1024)).toString('utf8')); } catch { return send(res, 400, { error: 'ongeldige gegevens' }); }
+        const uit = { favorieten: schoon(j.favorieten, 200), recent: schoon(j.recent, 24) };
+        writeAtomic(file, JSON.stringify(uit)); return send(res, 200, uit);
+      }
+    }
     if (parts[0] === 'strips' && parts.length === 1 && req.method === 'GET') {
       const list = [];
       for (const f of fs.readdirSync(STRIPS)) {
