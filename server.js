@@ -9,6 +9,7 @@ const os = require('os');
 const { send, redirect, readBody, serveStatic } = require('./lib/http');
 const CONFIG = require('./lib/config').load();
 const auth = require('./lib/auth').create({ dataDir: CONFIG.dataMap, config: CONFIG, log: m => console.log('[login] ' + m) });
+const nieuws = require('./lib/nieuws').create({ bestand: path.join(__dirname, 'apps', 'nieuws.json'), dataDir: CONFIG.dataMap, log: m => console.log('[nieuws] ' + m) });
 
 const PORT = CONFIG.poort;
 const ROOT = __dirname;
@@ -83,6 +84,12 @@ async function schoolApi(req, res, parts, s) {
     const { token, maxAge } = auth.nieuweSessie(u);
     cookie(req, res, token, maxAge);
     return send(res, 200, { ok: true });
+  }
+  if (a === 'nieuws') {
+    // Wat er nieuw is voor wie er ingelogd is (een meekijkende ouder ziet zijn eigen lijst).
+    if (!s) return send(res, 401, { error: 'Eerst inloggen' });
+    if (!b && req.method === 'GET') return send(res, 200, { berichten: nieuws.voor(s.gebruiker) });
+    if (b === 'gezien' && req.method === 'POST') { const j = await json(req); nieuws.markeer(s.gebruiker, Array.isArray(j.ids) ? j.ids.map(String) : []); return send(res, 200, { ok: true }); }
   }
   if (a === 'ouders') {
     if (!ouder) return send(res, 403, { error: 'Alleen voor ouders' });

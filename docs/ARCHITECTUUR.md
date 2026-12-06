@@ -36,6 +36,10 @@ Bewuste keuzes:
   bewaard in `data/sessies.json`. Kinderen blijven 30 dagen ingelogd, ouders 2 uur (instelbaar).
   "Wisselen" logt uit. Een nieuwe code maakt oude sessies van die persoon ongeldig.
 - **Meekijken**: een ouder kan bij een kind meekijken; de apps werken dan in de data van dat kind.
+- **Wat is er nieuw?**: berichtjes in `apps/nieuws.json` (in Git, zonder namen; `{naam}` wordt ingevuld).
+  Een kind ziet na het inloggen wat het nog niet gezien heeft, met een knop 🔊 Voorlezen (de spraak van de
+  browser, Nederlandse stem als die er is). Wat gezien is staat per gebruiker in `data/nieuws-gezien.json`,
+  dus het werkt op elk apparaat. Ouders zien de lijst via de knop 📣.
 
 | Methode | Pad | Doel |
 |---------|-----|------|
@@ -47,6 +51,8 @@ Bewuste keuzes:
 | POST | `/api/ouders/kind` | (ouder) kind toevoegen: `{ naam, avatar, kleur }` |
 | DELETE | `/api/ouders/kind/:id` | (ouder) kind uit de lijst halen (werk blijft bewaard) |
 | POST | `/api/ouders/als` | (ouder) meekijken bij `{ id }`, of stoppen met `{}` |
+| GET | `/api/nieuws` | Berichtjes "Wat is er nieuw?" voor wie er ingelogd is, met `gezien` per berichtje |
+| POST | `/api/nieuws/gezien` | `{ ids }` als gezien bewaren (per gebruiker, in `data/nieuws-gezien.json`) |
 
 Zonder sessie geven de API's van apps `401` en gaat de app-pagina terug naar het startscherm.
 

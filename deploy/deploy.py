@@ -140,6 +140,22 @@ print('data teruggezet uit ' + v['backup'] + '; de mislukte data staat apart in 
 '''
 
 
+def nieuws_check(vorige_commit):
+    """Waarschuwt (stopt niet) als er iets zichtbaars voor de kinderen veranderd is zonder nieuw berichtje
+    in apps/nieuws.json. Zichtbaar = het startscherm of de browserkant van een app."""
+    try:
+        namen = git('diff', '--name-only', f'{vorige_commit}..HEAD').splitlines()
+    except Exception:
+        log(f'    (nieuws-check overgeslagen: vorige versie {vorige_commit} niet gevonden in Git)')
+        return
+    zichtbaar = [n for n in namen if n.startswith('start/') or (n.startswith('apps/') and '/public/' in n)]
+    if zichtbaar and 'apps/nieuws.json' not in namen:
+        log('LET OP: er is iets veranderd dat de kinderen zien, maar er staat geen nieuw berichtje in apps/nieuws.json:')
+        for n in zichtbaar[:8]:
+            log('    ' + n)
+        log('    (zie AGENTS.md, "Wat is er nieuw?". De deploy gaat gewoon door.)')
+
+
 def main():
     global _logbestand
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
@@ -188,6 +204,7 @@ def main():
         log('    stackvariabelen die veranderen: ' + ', '.join(veranderd))
     if vorige == nieuw and not veranderd:
         raise Stop(f'{nieuw} is al live. Eerst iets veranderen en committen.')
+    nieuws_check(vorige.split(':')[-1])
 
     # 3. Status van de server
     log('-- Server: status')
