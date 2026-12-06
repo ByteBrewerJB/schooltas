@@ -21,6 +21,8 @@ tegels, en achter elke tegel een app.
       (nu alleen een back-up vóór elke deploy)
 - [ ] Oude images op de server opruimen (bijvoorbeeld de laatste 5 tags bewaren)
 - [ ] Back-ups ook buiten de server bewaren
+- [ ] Branch protection: pull requests en geslaagde checks verplicht op `main` zodra er andere bijdragers
+      zijn; dan het deployen verplaatsen naar ná de merge (nu pusht alleen de eigenaar)
 
 ## Seizoenen in de Stripmaker
 Seizoenspakketten (zie "Seizoenen" in [stripmaker.md](apps/stripmaker.md)). Klaar: Kerst & Oud en Nieuw.
