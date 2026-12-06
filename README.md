@@ -78,6 +78,6 @@ Met de knop 📧 Mailen kan het kind een strip mailen, alleen naar de namen in
 de ontvangers in, plus een Gmail-adres met een app-wachtwoord. Maximaal 20 mails per dag;
 verstuurde mails staan in `data/strip/mail.log`. Dit bestand bevat een wachtwoord en staat daarom niet in Git.
 
-Bij de mail zitten twee bijlagen: de strip als plaatje (`.png`) en een bekijk-bestand (`.html`). Wie dat
-bestand opent in een browser, ziet de strip vakje voor vakje op het hele scherm, met muziek en geluidjes,
+Bij het mailen kiest het kind wat er meegaat: 🖼️ een **plaatje** (`.png`, de hele strip) of 🎬 een **filmpje**
+(een bekijk-bestand, `.html`); de laatste keuze wordt per kind onthouden. Wie het filmpje opent in een browser, ziet de strip vakje voor vakje op het hele scherm, met muziek en geluidjes,
 net als ▶️ Bekijken in de app. Er is geen internet of inloggen voor nodig.
