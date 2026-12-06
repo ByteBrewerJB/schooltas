@@ -80,6 +80,9 @@ const S = {
   verdrietig: { n: 'Jammer', e: '😢', d: 2, f: (o, t) => [[0, 67, 0.35], [0.4, 66, 0.35], [0.8, 65, 0.35], [1.2, 64, 0.9]].forEach(([x, n, d], i) => T(o, t + x, 'square', [[0, hz(n)]], d, 0.12, { a: 0.03, r: 0.2, filt: { f: 1000 }, lfo: i === 3 ? { rate: 5, depth: 8 } : null })) },
   ding: { n: 'Tring', e: '🔔', d: 1.2, f: (o, t) => [0, 0.2].forEach(x => { T(o, t + x, 'sine', [[0, 1320]], 1, 0.25, { perc: 1 }); T(o, t + x, 'sine', [[0, 2640]], 0.6, 0.1, { perc: 1 }); }) },
   zwaard: { n: 'Zwiing', e: '⚔️', d: 0.6, f: (o, t) => { N(o, t, 0.3, 0.4, { a: 0.05, perc: 1, filt: { type: 'highpass', f: 3000 } }); T(o, t + 0.05, 'sine', [[0, 2400], [0.4, 3600]], 0.5, 0.12, { perc: 1 }); } },
+  // Sirene van politie, brandweer en ambulance: twee tonen om en om (een kwart uit elkaar), met een hoorn-klank.
+  // Aan het eind zakt de toon een beetje: de auto rijdt voorbij.
+  sirene: { n: 'Sirene', e: '🚨', d: 3.4, f: (o, t) => { for (let i = 0; i < 6; i++) { const f = (i % 2 ? 587 : 440) * (i >= 4 ? 0.96 : 1), v = i >= 4 ? 0.14 - (i - 4) * 0.04 : 0.14, x = t + i * 0.55; T(o, x, 'sawtooth', [[0, f]], 0.56, v, { a: 0.02, r: 0.04, filt: { f: 2200, q: 1.5 }, lfo: { rate: 7, depth: 3 } }); T(o, x, 'square', [[0, f * 2]], 0.56, v * 0.35, { a: 0.02, r: 0.04, filt: { f: 2800 } }); } } },
   stap: { n: 'Stappen', e: '👣', d: 1.4, f: (o, t) => [0, 0.35, 0.7, 1.05].forEach(x => { N(o, t + x, 0.09, 0.45, { perc: 1, filt: { f: 900 } }); T(o, t + x, 'sine', [[0, 120], [0.08, 60]], 0.1, 0.35, { perc: 1 }); }) },
   // ---- achtergrondgeluiden (blijven klinken zolang je het vakje bekijkt) ----
   vogels: { n: 'Vogeltjes', e: '🌳', amb: 1, p: 2, f: (o, t) => { for (let k = 0; k < (Math.random() < 0.6 ? 1 : 2); k++) { const s = t + rnd(0, 1.6), b = rnd(2600, 3800); for (let i = 0; i < 3 + (Math.random() * 3 | 0); i++) T(o, s + i * 0.09, 'sine', [[0, b], [0.05, b * rnd(1.2, 1.5)]], 0.06, 0.07, { perc: 1 }); } } },
@@ -153,6 +156,7 @@ const WORDS = [
   [/\b(help+|aa+h+|nee+|eng|bang|schrik\w*)\b/, 'schrik'], [/\b(z{3,}|slaap\w*|welterusten|moe)\b/, 'snurk'], [/\b(abracadabra|hocus|pocus|magie|tover\w*)\b/, 'pling'],
   [/\b(tada+|klaar|gelukt|verrassing|cadeau)\b/, 'tada'], [/\b(verdrietig|huil\w*|snik|jammer|boehoe)\b/, 'verdrietig'], [/\b(lief|liefde|hou van)\b/, 'hartjes'],
   [/\b(la{2,}|lalala|zing\w*|liedje)\b/, 'muziek'], [/\b(tri+ng|ring|bel)\b/, 'ding'], [/\b(spook|boe+)\b/, 'spook'], [/\b(bliep|biep|piep)\b/, 'robot'],
+  [/\b(ta+tu+|tu+ta+|ta+ta+|nino|sirene|politie|ambulance|brandweer|112)\b/, 'sirene'],
 ];
 function textOf(it) { return String(it.text || '').toLowerCase().replace(/[^a-z0-9à-ÿ ]+/g, ' ').replace(/\s+/g, ' '); }
 function suggest(panel) {
@@ -164,6 +168,7 @@ function suggest(panel) {
     // Pakketten kunnen per spul of houding zelf zeggen welk geluid er past, afhankelijk van de opties
     // (een stil drumstel maakt geen geluid, een spelend drumstel wel).
     const k = it.type === 'object' ? 'o:' + it.kind : it.type === 'person' ? 'houding:' + ((it.p || {}).pose || '') : null;
+    if (it.type === 'object' && it.kind === 'auto' && ['politie', 'brandweer', 'ambulance'].includes((it.opt || {}).soort)) { things.push('sirene'); continue; }
     if (k && KLANK[k]) { const id = typeof KLANK[k] === 'function' ? KLANK[k](it.opt || {}, it) : KLANK[k]; if (id && S[id]) (S[id].amb ? amb : things).push(id); continue; }
     if (it.type === 'object' && OBJ[it.kind] && !['vuur', 'lamp', 'kaarsjes', 'scherm'].some(k => (it.opt || {})[k] === 'uit')) { const id = OBJ[it.kind]; (S[id].amb ? amb : things).push(id); }
     if (it.type === 'animal') {
