@@ -351,11 +351,19 @@ function fitZoom() {
   zoom = clamp(strip.orient === 'liggend' ? Math.min(zw, zh * 1.0) : Math.max(Math.min(zw, zh), Math.min(zw, 0.75)), 0.2, 1.6);
 }
 function renderPagebar() {
+  $('#pgVakjes').classList.toggle('on', tab === 'blad' && !sel);
   $('#pgLabel').textContent = tr('strip.blad.label', { nr: pageIdx + 1, totaal: strip.pages.length });
   $('#pgPrev').disabled = pageIdx === 0; $('#pgNext').disabled = pageIdx >= strip.pages.length - 1; $('#pgDel').classList.toggle('hidden', strip.pages.length < 2);
 }
+// De uitleg bovenaan heb je na een paar keer niet meer nodig: alleen in een lege strip en de eerste 5 keer.
+let uitlegKeren = null;
+function uitlegNodig() {
+  if (uitlegKeren == null) { try { uitlegKeren = +localStorage.getItem('strip-uitleg-' + mijnId) || 0; localStorage.setItem('strip-uitleg-' + mijnId, String(uitlegKeren + 1)); } catch { uitlegKeren = 0; } }
+  return uitlegKeren < 5 || !strip.pages.some(pg => pg.panels.some(p => p.items.length));
+}
 function renderSelbar() {
   const bar = $('#selbar'), it = selItem(), tel = document.body.classList.contains('tel-staand');
+  bar.classList.toggle('hidden', tool !== 'draw' && !uitlegNodig());
   if (tool === 'draw') { bar.innerHTML = `<span class="hint">${esc(tr('strip.balk.tekenen'))}</span><span class="spacer"></span><button class="sb on" data-act="stopdraw">✔️<small>${esc(tr('strip.balk.klaar'))}</small></button>`; return; }
   const uitleg = tr(it ? (tel ? 'strip.balk.gekozenTel' : 'strip.balk.gekozen') : (tel ? 'strip.balk.uitlegTel' : 'strip.balk.uitleg'), { naam: it ? dingNaam(it) : '' });
   bar.innerHTML = `<span class="hint">${uitleg}</span><button class="zeg" data-zeg="${esc(uitleg)}" title="${esc(tr('strip.voorlezen'))}">🗣️</button>`;
@@ -628,9 +636,11 @@ function onUp(e) {
    Twee standen. Niets gekozen = Toevoegen: links (op de telefoon bovenaan) een rij grote knoppen met een plaatje,
    rechts wat je in het gekozen vak kunt zetten. Iets gekozen = Aanpassen: bovenaan het ding zelf met 🔊 en Klaar,
    daaronder groepen (Houding, Gezicht, Kleren...) waarvan je er één tegelijk ziet. Elke soort heeft dezelfde volgorde. */
+// 'blad' (de vakjes en het blad) staat niet in de rij: die open je met ▦ Vakjes onder de strip.
 const TABS = [['achtergrond', '🏞️'], ['personen', '🧒'], ['dieren', '🐶'], ['spullen', '🌳'], ['praten', '💬'], ['tekenen', '✏️'],
-  ['plaatjes', '📷'], ['geluid', '🔊'], ['blad', '▦']].map(([id, ic]) => [id, ic, tr('strip.tab.' + id)]);
-const OUDE_TABS = { vakken: 'blad', wolkjes: 'praten', tekst: 'praten', muziek: 'geluid', aanpassen: 'personen' };
+  ['geluid', '🔊']].map(([id, ic]) => [id, ic, tr('strip.tab.' + id)]);
+const OUDE_TABS = { vakken: 'blad', wolkjes: 'praten', tekst: 'praten', muziek: 'geluid', aanpassen: 'personen', plaatjes: 'spullen' };
+const bestaatTab = t => t === 'blad' || TABS.some(x => x[0] === t);
 const bewerken = () => !!selItem() && tool !== 'draw';
 function renderTabs() {
   const b = bewerken();
@@ -644,11 +654,12 @@ function renderTabs() {
 }
 // Een knop in de rij: naar Toevoegen, met dat onderwerp (wat gekozen was laat je los).
 function showTab(t) {
+  if (t === 'plaatjes') bibThema = 'fotos';
   t = OUDE_TABS[t] || t;
   if (window.MUSIC && !(t === 'geluid' && groepKeuze.geluid === 'muziek')) MUSIC.stop(); if (window.SFX) SFX.stop();
   tab = t; if (sel) { sel = null; render(); }
   if (t !== 'tekenen' && tool === 'draw') { tool = 'select'; render(); }
-  renderSide(); $('#tabBody').scrollTop = 0;
+  render(); renderSide(); $('#tabBody').scrollTop = 0; // render: de knop Vakjes en de geluid-bolletjes
 }
 const mini = (vb, svg) => `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet">${svg}</svg>`;
 const thumbCache = new Map();
@@ -705,7 +716,7 @@ function toevoegHTML() {
         const n = tr(p.leef ? 'strip.plek.stil' : 'strip.plek.beweeg');
         return `<div class="pal plekleeft ${p.leef ? 'sel' : ''}" data-leef="1" data-zeg="${esc(n)}"><i class="a-plek">${mini('0 0 400 300', ART.scene(p.bg.id))}</i><span>✨ ${esc(n)}</span></div>`;
       };
-      const plek = () => vraag(tr('strip.achtergrond.voorVak', { nr: vakNr })) + leeft() + `<div class="grid big">`
+      const plek = () => vraag(tr('strip.achtergrond.voorVak', { nr: vakNr })) + `<div class="grid big">`
         + ART.SCENES.map(sc => { const n = naam('s', sc.id, sc.n); return `<div class="pal" data-bg='${JSON.stringify({ type: 'scene', id: sc.id })}' data-zeg="${esc(n)}">${thumb('sc' + sc.id, () => mini('0 0 400 300', ART.scene(sc.id)))}<span>${esc(n)}</span></div>`; }).join('') + `</div>`
         + `<h3>${esc(tr('strip.achtergrond.ofKleur'))}</h3>` + `<div class="swatches">${ART.BGCOLORS.map(c => `<button class="sw" style="background:${c}" data-bg='${JSON.stringify({ type: 'color', color: c })}'></button>`).join('')}</div>`
         + `<button class="bigbtn yellow" data-act2="bgimg">${esc(tr('strip.achtergrond.eigenFoto'))}</button><div class="row"><button class="chip" data-act2="bgall">${esc(tr('strip.achtergrond.alleVakjes'))}</button><button class="chip" data-bg='null'>${esc(tr('strip.achtergrond.leeg'))}</button></div>`;
@@ -714,11 +725,10 @@ function toevoegHTML() {
         const p = curPage().panels[activePanel], nu = (p.weer || []).filter(w => ANIM.WEER.includes(w));
         const achter = p.bg && p.bg.type === 'scene' ? ART.scene(p.bg.id) : `<rect width="400" height="300" fill="${p.bg && p.bg.type === 'color' ? p.bg.color : '#bfe3ff'}"/>`;
         const tegel = (id, n, aan) => keuze(['weer', id], mini('0 0 400 300', achter + ANIM.weer(id ? [id] : [], 400, 300, { beweeg: true, zaad: 3, groot: 2.2 })), n, aan);
-        return vraag(tr('strip.weer.voorVak', { nr: vakNr })) + `<div class="grid big weer">` + tegel('', tr('strip.weer.geen'), !nu.length)
-          + ANIM.WEER.map(id => tegel(id, tr('strip.weer.' + id), nu.includes(id))).join('') + '</div>'
-          + (beweegt() ? '' : `<p class="note">${esc(tr('strip.weer.stil'))}</p>`);
+        return leeft() + vraag(tr('strip.weer.voorVak', { nr: vakNr })) + `<div class="grid big weer">` + tegel('', tr('strip.weer.geen'), !nu.length)
+          + ANIM.WEER.map(id => tegel(id, tr('strip.weer.' + id), nu.includes(id))).join('') + '</div>';
       };
-      const g = groepen('achtergrond', [{ id: 'plek', ic: '🏞️', n: tr('strip.achtergrond.groepPlek'), html: plek }, { id: 'weer', ic: '❄️', n: tr('strip.weer.groep'), html: weer }]);
+      const g = groepen('achtergrond', [{ id: 'plek', ic: '🏞️', n: tr('strip.achtergrond.groepPlek'), html: plek }, { id: 'weer', ic: '✨', n: tr('strip.weer.groep'), html: weer }]);
       h += g.rij + g.inhoud;
       break;
     }
@@ -746,13 +756,6 @@ function toevoegHTML() {
       h += `<p class="note">${esc(tr('strip.tekenen.uitleg'))}</p>`;
       h += `<h3>${esc(tr('strip.kleur'))}</h3>${swatches(DRAWCOLORS, drawOpts.color, 'dcolor')}<h3>${esc(tr('strip.tekenen.dikte'))}</h3>${chips([[3, 'dun'], [6, 'normaal'], [12, 'dik'], [24, 'heelDik']].map(([v, n]) => [String(v), tr('strip.tekenen.' + n)]), String(drawOpts.width), 'dwidth')}`;
       break;
-    case 'plaatjes':
-      h += `<h3>${esc(tr('strip.plaatjes.zoekTitel'))}</h3><div class="row"><input id="webQ" class="webinput" placeholder="${esc(tr('strip.plaatjes.zoekVoorbeeld'))}" value="${esc(webSearch.q)}"><button class="chip sel" data-act2="websearch">${esc(tr('strip.plaatjes.zoek'))}</button></div>`
-        + `<div class="row" style="margin-top:6px">${chips([['tekening', tr('strip.plaatjes.tekeningen')], ['foto', tr('strip.plaatjes.fotos')]], webSearch.soort, 'websoort')}</div><div id="webGrid">${webGridHTML()}</div>`;
-      h += `<h3>${esc(tr('strip.plaatjes.linkTitel'))}</h3><div class="row"><input id="webUrl" class="webinput" placeholder="${esc(tr('strip.plaatjes.linkPlak'))}"><button class="chip sel" data-act2="weburl">${esc(tr('strip.plaatjes.toevoegen'))}</button></div><p class="note">${esc(tr('strip.plaatjes.linkTip'))}</p>`;
-      h += `<h3>${esc(tr('strip.plaatjes.computerTitel'))}</h3><button class="bigbtn yellow" data-act2="upload">${esc(tr('strip.plaatjes.kies'))}</button><h3>${esc(tr('strip.plaatjes.mijn'))}</h3><p class="note">${esc(tr('strip.plaatjes.bewaard'))}</p><div id="libGrid" class="grid"><span class="note">${esc(tr('strip.evenLaden'))}</span></div>`;
-      setTimeout(loadLibrary, 0);
-      break;
     case 'geluid': {
       const g = groepen('geluid', [{ id: 'geluidjes', ic: '🔊', n: tr('strip.geluid.groep'), html: geluidjesHTML }, { id: 'muziek', ic: '🎵', n: tr('strip.tab.muziek'), html: muziekHTML }]);
       h += g.rij + g.inhoud;
@@ -760,6 +763,13 @@ function toevoegHTML() {
     }
   }
   return h;
+}
+// Foto's (een thema in Spullen): zoeken op internet, een eigen foto, en de foto's die je al eerder gebruikte.
+function fotosHTML() {
+  setTimeout(loadLibrary, 0);
+  return `<h3>${esc(tr('strip.plaatjes.zoekTitel'))}</h3><div class="row"><input id="webQ" class="webinput" placeholder="${esc(tr('strip.plaatjes.zoekVoorbeeld'))}" value="${esc(webSearch.q)}"><button class="chip sel" data-act2="websearch">${esc(tr('strip.plaatjes.zoek'))}</button></div>`
+    + `<div class="row" style="margin-top:6px">${chips([['tekening', tr('strip.plaatjes.tekeningen')], ['foto', tr('strip.plaatjes.fotos')]], webSearch.soort, 'websoort')}</div><div id="webGrid">${webGridHTML()}</div>`
+    + `<h3>${esc(tr('strip.plaatjes.computerTitel'))}</h3><button class="bigbtn yellow" data-act2="upload">${esc(tr('strip.plaatjes.kies'))}</button><h3>${esc(tr('strip.plaatjes.mijn'))}</h3><div id="libGrid" class="grid"><span class="note">${esc(tr('strip.evenLaden'))}</span></div>`;
 }
 function muziekHTML() {
   const cur = strip.music || '', on = window.MUSIC ? MUSIC.playing() : null;
@@ -770,15 +780,10 @@ function muziekHTML() {
 function geluidjesHTML() {
   const vakNr = activePanel + 1, p = curPage().panels[activePanel], own = Array.isArray(p.sfx), cur = SFX.soundsFor(p);
   const row = id => { const x = SFX.get(id); return `<div class="mrow"><button class="mpick" data-sfxplay="${id}">${x.e} ${esc(naam('g', id, x.n))}${x.amb ? ` <small>${esc(tr('strip.geluid.achtergrondKort'))}</small>` : ''}</button><button class="mplay" data-sfxplay="${id}" title="${esc(tr('strip.luister'))}">🔊</button><button class="mplay" data-sfxdel="${id}" title="${esc(tr('strip.geluid.weghalen'))}">✖</button></div>`; };
-  let h = vraag(tr('strip.geluid.inVak', { nr: vakNr })) + `<p class="note">${esc(tr(own ? 'strip.geluid.zelfGekozen' : 'strip.geluid.appGekozen'))} ${tr('strip.geluid.klinken')}</p>`;
-  h += cur.length ? `<div class="musiclist">${cur.map(row).join('')}</div><div class="row" style="margin-top:8px"><button class="chip sel" data-sfxact="all">${esc(tr('strip.geluid.allesAfspelen'))}</button></div>` : `<p class="note"><b>${esc(tr('strip.geluid.nogGeen'))}</b> ${own ? '' : esc(tr('strip.geluid.zetErIetsIn'))}</p>`;
-  h += `<div class="row" style="margin-top:6px">${own ? `<button class="chip" data-sfxact="auto">${esc(tr('strip.geluid.appKiest'))}</button>` : ''}${cur.length ? `<button class="chip" data-sfxact="none">${esc(tr('strip.geluid.geenInVak'))}</button>` : ''}</div>`;
-  const gt = geluidThema && window.Pakketten ? Pakketten.THEMAS.find(t => t.id === geluidThema) : null, inThema = x => !gt || gt.geluiden.includes(x.id);
-  h += `<h3>${esc(tr('strip.geluid.kiesZelf'))}</h3><p class="note">${esc(tr('strip.geluid.klikOmTeZetten', { nr: vakNr }))}</p>`;
-  if (window.Pakketten) h += `<div class="themas klein"><button class="thema ${!gt ? 'sel' : ''}" data-gthema=""><b>🔊</b>${esc(tr('strip.geluid.alles'))}</button>${Pakketten.zichtbaar().filter(t => t.geluiden.length).map(t => `<button class="thema ${gt === t ? 'sel' : ''}" data-gthema="${t.id}"><b>${t.e}</b>${esc(naam('t', t.id, t.n))}</button>`).join('')}</div>`;
-  h += `<div class="sfxgrid">` + SFX.LIST.filter(x => !x.amb && inThema(x)).map(x => `<button class="sfxbtn ${cur.includes(x.id) ? 'sel' : ''}" data-sfxadd="${x.id}"><b>${x.e}</b>${esc(naam('g', x.id, x.n))}</button>`).join('') + `</div>`;
-  h += `<h3>${esc(tr('strip.geluid.achtergrond'))}</h3><p class="note">${esc(tr('strip.geluid.achtergrondUitleg'))}</p><div class="sfxgrid">` + SFX.LIST.filter(x => x.amb && inThema(x)).map(x => `<button class="sfxbtn ${cur.includes(x.id) ? 'sel' : ''}" data-sfxadd="${x.id}"><b>${x.e}</b>${esc(naam('g', x.id, x.n))}</button>`).join('') + `</div>`;
-  h += `<div class="row" style="margin-top:10px"><button class="chip" data-sfxact="allauto">${esc(tr('strip.geluid.allesAuto'))}</button></div>`;
+  let h = vraag(tr('strip.geluid.inVak', { nr: vakNr }));
+  h += cur.length ? `<div class="musiclist">${cur.map(row).join('')}</div>` : `<p class="note">${esc(tr('strip.geluid.nogGeen'))}</p>`;
+  if (own) h += `<div class="row" style="margin-top:6px"><button class="chip" data-sfxact="auto">${esc(tr('strip.geluid.appKiest'))}</button></div>`;
+  h += `<h3>${esc(tr('strip.geluid.kiesZelf'))}</h3><div class="sfxgrid">` + SFX.LIST.map(x => `<button class="sfxbtn ${x.amb ? 'amb' : ''} ${cur.includes(x.id) ? 'sel' : ''}" data-sfxadd="${x.id}"${x.amb ? ` title="${esc(tr('strip.geluid.achtergrond'))}"` : ''}><b>${x.e}</b>${esc(naam('g', x.id, x.n))}</button>`).join('') + `</div>`;
   return h;
 }
 
@@ -831,8 +836,7 @@ function beweegGroep(it) {
   const T = k => tr('strip.anim.' + k), v = ANIM.voor(it, ['object', 'person', 'animal'].includes(it.type) ? getArt(it).svg : ''), aan = (it.anim || []).filter(id => ANIM.LIJST[id]);
   const tegel = id => keuze(['anim', id], animMini(it, id), T(id), aan.includes(id));
   return { id: 'beweging', ic: '✨', n: T('groep'), html: () =>
-    (beweegt() ? '' : `<button class="bigbtn yellow beweegaan" data-act2="beweegAan" data-zeg="${esc(T('zetAan'))}">✨ ${esc(T('zetAan'))}</button><p class="note">${esc(T('uitleg'))}</p>`)
-    + `<div class="grid groot beweeg">` + keuze(['anim', ''], animMini(it, ''), T('stil'), !aan.length) + v.deel.concat(v.past).map(tegel).join('') + '</div>'
+    `<div class="grid groot beweeg">` + keuze(['anim', ''], animMini(it, ''), T('stil'), !aan.length) + v.deel.concat(v.past).map(tegel).join('') + '</div>'
     + (v.gek.length ? kopje('🤪', T('gek')) + `<div class="grid beweeg">` + v.gek.map(tegel).join('') + '</div>' : '')
     + (aan.length > 1 ? `<p class="note">${esc(T('samen'))}</p>` : '') };
 }
@@ -921,7 +925,7 @@ function zoekGeheim(tekst) {
   try { localStorage.setItem('strip-geheim-' + mijnId, '1'); } catch { }
   toast(tr('strip.geheim.gevonden'), 4500); SFX.play('tada');
 }
-let bib = { favorieten: [], recent: [] }, bibThema = null, bibZoek = '', geluidThema = '', bibTimer = 0;
+let bib = { favorieten: [], recent: [] }, bibThema = null, bibZoek = '', bibTimer = 0;
 async function laadBibliotheek() {
   try { bib = await api('GET', 'api/bibliotheek'); } catch { }
   try { bibThema = localStorage.getItem('strip-thema-' + mijnId); } catch { }
@@ -960,15 +964,18 @@ function bibInhoud() {
   if (bibZoek.trim()) return bibLijst(Pakketten.zoek(bibZoek, alleItems()).slice(0, 40), tr('strip.bib.nietsGevonden', { zoek: bibZoek }));
   if (bibThema === 'favorieten') return bibLijst(bib.favorieten.map(bibItem).filter(Boolean), tr('strip.bib.geenFavorieten'));
   if (bibThema === 'recent') return bibLijst(bib.recent.map(bibItem).filter(Boolean), tr('strip.bib.geenRecent'));
-  const t = Pakketten.THEMAS.find(x => x.id === bibThema) || Pakketten.zichtbaar()[0];
+  const t = Pakketten.THEMAS.find(x => x.id === bibThema) || bibThemas()[0];
   return bibLijst([...new Set(t.inhoud)].map(bibItem).filter(Boolean), tr('strip.bib.themaLeeg'));
 }
+const EIGEN_TAB = ['dieren', 'personen'];
+const bibThemas = () => Pakketten.zichtbaar().filter(t => !EIGEN_TAB.includes(t.id));
 function bibliotheekHtml() {
   if (!window.Pakketten) return '';
-  if (!bibThema || (!['favorieten', 'recent'].includes(bibThema) && !Pakketten.zichtbaar().some(t => t.id === bibThema))) bibThema = bib.recent.length ? 'recent' : Pakketten.zichtbaar()[0].id;
-  const knop = (id, e, n) => `<button class="thema ${!bibZoek && bibThema === id ? 'sel' : ''}" data-thema="${id}"><b>${e}</b>${esc(n)}</button>`;
-  return `<div class="themas">${knop('favorieten', '⭐', tr('strip.bib.favorieten'))}${knop('recent', '🕘', tr('strip.bib.laatst'))}${Pakketten.zichtbaar().map(t => knop(t.id, t.e, naam('t', t.id, t.n))).join('')}</div>`
-    + `<input class="bibzoek" data-bibzoek type="search" placeholder="${esc(tr('strip.bib.zoeken'))}" value="${esc(bibZoek)}" autocomplete="off">`
+  if (!bibThema || (!['favorieten', 'recent', 'fotos'].includes(bibThema) && !bibThemas().some(t => t.id === bibThema))) bibThema = bib.recent.length ? 'recent' : bibThemas()[0].id;
+  const knop = (id, e, n) => `<button class="thema ${(!bibZoek || id === 'fotos') && bibThema === id ? 'sel' : ''}" data-thema="${id}"><b>${e}</b>${esc(n)}</button>`;
+  const rij = `<div class="themas">${knop('favorieten', '⭐', tr('strip.bib.favorieten'))}${knop('recent', '🕘', tr('strip.bib.laatst'))}${knop('fotos', '📷', tr('strip.tab.plaatjes'))}${bibThemas().map(t => knop(t.id, t.e, naam('t', t.id, t.n))).join('')}</div>`;
+  if (bibThema === 'fotos') return rij + fotosHTML();
+  return rij + `<input class="bibzoek" data-bibzoek type="search" placeholder="${esc(tr('strip.bib.zoeken'))}" value="${esc(bibZoek)}" autocomplete="off">`
     + `<p class="note">${esc(tr('strip.bib.uitleg', { nr: activePanel + 1 }))}</p><div id="bibGrid">${bibInhoud()}</div>`;
 }
 
@@ -997,7 +1004,6 @@ function onSideClick(e) {
   if (d.orient) { if (strip.orient === d.orient) return; snapshot(); strip.orient = d.orient; zoomFit = true; render(); renderSide(); markDirty(); return; }
   if (d.ster) { zetFavoriet(d.ster); return; }
   if (d.thema !== undefined) { bibThema = d.thema; bibZoek = ''; try { localStorage.setItem('strip-thema-' + mijnId, bibThema); } catch { } renderSide(); $('#tabBody').scrollTop = 0; return; }
-  if (d.gthema !== undefined) { geluidThema = d.gthema; renderSide(); return; }
   if (d.bg !== undefined) { snapshot(); const p = curPage().panels[activePanel]; p.bg = JSON.parse(d.bg); if (p.bg.type === 'scene') gebruikt('s:' + p.bg.id); render(); markDirty(); toast(tr('strip.achtergrond.gezet', { nr: activePanel + 1 })); return; }
   if (d.leef !== undefined) { // de plek van dit vakje beweegt, of staat weer stil
     snapshot(); const p = curPage().panels[activePanel];
@@ -1014,11 +1020,8 @@ function onSideClick(e) {
   if (d.sfxplay) { SFX.play(d.sfxplay); return; }
   if (d.sfxadd || d.sfxdel || d.sfxact) {
     const p = curPage().panels[activePanel];
-    if (d.sfxact === 'all') { SFX.playList(SFX.soundsFor(p), 0.05); return; }
     snapshot();
     if (d.sfxact === 'auto') delete p.sfx;
-    else if (d.sfxact === 'none') p.sfx = [];
-    else if (d.sfxact === 'allauto') { strip.pages.forEach(pg => pg.panels.forEach(q => delete q.sfx)); toast(tr('strip.geluid.weerAuto')); }
     else {
       let list = SFX.soundsFor(p).slice();
       if (d.sfxdel) list = list.filter(x => x !== d.sfxdel);
@@ -1063,14 +1066,12 @@ function sideAct(a) {
   const r = layoutRects(curPage())[activePanel];
   switch (a) {
     case 'klaar': selectItem(0, null); break;
-    case 'beweegAan': zetBeweeg(true); break;
     case 'text-gewoon': case 'text-vet': { const w = r.w * 0.6, h = r.h * 0.2; focusTextNext = true; addItem({ type: 'text', text: tr('strip.tekst.begin'), style: a === 'text-vet' ? 'vet' : 'gewoon', w, h, fs: clamp(r.w * 0.08, 22, 60), y: h / 2 + 14 }); break; }
     case 'drawtoggle': tool = tool === 'draw' ? 'select' : 'draw'; sel = null; render(); renderSide(); break;
     case 'upload': uploadMode = 'item'; $('#fileInput').click(); break;
     case 'bgimg': uploadMode = 'bg'; $('#fileInput').click(); break;
     case 'websearch': doWebSearch(1); break;
     case 'webmore': doWebSearch(webSearch.page + 1); break;
-    case 'weburl': { const u = ($('#webUrl').value || '').trim(); if (!u) { toast(tr('strip.plaatjes.plakEerst')); break; } addWebImage(u, ''); $('#webUrl').value = ''; break; }
     case 'bgall': { const bg = curPage().panels[activePanel].bg; snapshot(); curPage().panels.forEach(p => p.bg = bg ? clone(bg) : null); render(); markDirty(); toast(tr('strip.achtergrond.allemaalGezet')); break; }
   }
 }
@@ -1201,7 +1202,7 @@ async function onFiles(e) {
       placeImage(addAsset(url), w, h);
     } catch (err) { toast(err.message); }
   }
-  if (tab === 'plaatjes') setTimeout(loadLibrary, 400);
+  if (tab === 'spullen' && bibThema === 'fotos') setTimeout(loadLibrary, 400);
 }
 const libCache = new Map();
 async function urlToData(url) {
@@ -1406,7 +1407,7 @@ function herstelNaUpdate() {
   if (na.id && strip && strip.id === na.id) {
     pageIdx = clamp(na.pageIdx | 0, 0, strip.pages.length - 1); activePanel = na.activePanel | 0;
     zoomFit = na.zoomFit !== false; if (!zoomFit && na.zoom) zoom = na.zoom;
-    tab = OUDE_TABS[na.tab] || na.tab || tab; if (TABS.every(t => t[0] !== tab)) tab = 'personen'; Object.assign(groepKeuze, na.groepen || {});
+    tab = OUDE_TABS[na.tab] || na.tab || tab; if (!bestaatTab(tab)) tab = 'personen'; Object.assign(groepKeuze, na.groepen || {});
     render(); renderSide();
     requestAnimationFrame(() => { const sc = $('.stage-scroll'), tb = $('.tabbody'); if (sc) { sc.scrollLeft = na.sx || 0; sc.scrollTop = na.sy || 0; } if (tb) tb.scrollTop = na.ty || 0; });
   } else if (na.gy != null) {
@@ -1416,7 +1417,7 @@ function herstelNaUpdate() {
 /* ================= telefoon ================= */
 // Op een telefoon (smal, of dwars met een laag scherm) verhuizen een paar knoppen: Ongedaan/Opnieuw naar
 // de balk onder de strip, en wat minder vaak nodig is naar het menu ⋯. Op tablet en laptop blijft alles staan.
-const TEL_STAAND = matchMedia('(max-width: 700px)'), TEL_LIGGEND = matchMedia('(max-height: 500px) and (orientation: landscape) and (max-width: 1000px)');
+const TEL_STAAND = matchMedia('(max-width: 700px), (orientation: portrait) and (max-width: 1100px)'), TEL_LIGGEND = matchMedia('(max-height: 500px) and (orientation: landscape) and (max-width: 1000px)');
 const VERHUIS = [['btnBeweeg', 'meerMenu'], ['saveState', 'meerMenu'], ['btnPng', 'meerMenu'], ['btnPrint', 'meerMenu'], ['btnMail', 'meerMenu'],
   ['pgAdd', 'meerMenu'], ['pgDel', 'meerMenu'], ['btnUndo', 'pagebar'], ['btnRedo', 'pagebar']];
 const plekVan = new Map();
@@ -1491,7 +1492,7 @@ function init() {
   tb.addEventListener('pointerup', onPalUp);
   tb.addEventListener('pointercancel', () => { palDrag = null; $('#ghost').classList.add('hidden'); });
   tb.addEventListener('input', onSideInput);
-  tb.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.target.id === 'webQ') { e.preventDefault(); doWebSearch(1); } if (e.target.id === 'webUrl') { e.preventDefault(); sideAct('weburl'); } });
+  tb.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.target.id === 'webQ') { e.preventDefault(); doWebSearch(1); } });
   tb.addEventListener('focusout', () => { typing = false; });
   $('#fileInput').addEventListener('change', onFiles);
   $('#btnHome').onclick = showGallery;
@@ -1504,6 +1505,7 @@ function init() {
   $('#mailModal').addEventListener('click', onMailClick);
   $('#titleInput').addEventListener('focus', () => snapshot());
   $('#titleInput').addEventListener('input', e => { strip.title = e.target.value; render(); markDirty(); });
+  $('#pgVakjes').onclick = () => { showTab(tab === 'blad' ? 'personen' : 'blad'); paneel(true); render(); };
   $('#pgPrev').onclick = () => gotoPage(pageIdx - 1);
   $('#pgNext').onclick = () => gotoPage(pageIdx + 1);
   $('#pgAdd').onclick = () => { snapshot(); strip.pages.splice(pageIdx + 1, 0, newPage(curPage().layout)); gotoPage(pageIdx + 1); markDirty(); toast(tr('strip.blad.erbij')); };
