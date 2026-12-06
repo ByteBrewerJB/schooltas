@@ -1101,6 +1101,8 @@ async function stripHtml() {
     assets[id] = /^data:/.test(u) || !u ? u : await alsDataUrl(u).catch(() => '');
   }
   d.assets = assets;
+  // de echte opnames (geluiden/*.mp3) die in deze strip klinken, zodat ze ook zonder server werken
+  const opnames = window.SFX && SFX.ingebakken ? await SFX.ingebakken(d.pages.flatMap(p => [...(p.sounds || []), ...(p.panels || []).flatMap(x => x.sounds || [])])).catch(() => '') : '';
   const letters = window.Letters ? await Letters.ingebakken([stripLetter(), Letters.KOP]).catch(() => '') : '';
   // de pakketten gaan mee voor hun geluiden (hun tekeningen staan al in de SVG's)
   const pakNamen = [...document.querySelectorAll('script[src^="pakketten/"]')].map(x => x.getAttribute('src'));
@@ -1121,6 +1123,7 @@ html, body { margin: 0; height: 100%; background: #1b1530; overflow: hidden; fon
 <!-- Gemaakt met de Stripmaker. Open dit bestand in een webbrowser om de strip te bekijken. -->
 <noscript><p style="color:#fff;font:20px sans-serif;padding:20px">Open dit bestand in een webbrowser (bijvoorbeeld Chrome, Safari of Edge) om de strip te bekijken.</p></noscript>
 <script>${js(music)}</script>
+<script>${js(opnames)}</script>
 <script>${js(sfx)}</script>
 <script>${pakken.map(js).join(';')}</script>
 <script>${js(kijker)}</script>
