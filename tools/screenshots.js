@@ -148,6 +148,9 @@ async function main() {
       await fetch('api/nieuws/gezien', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: berichten.map(x => x.id) }) });`);
     await b.ga(BASIS + '/');
     await b.foto('start-apps');
+    await b.js(`document.querySelector('#letterKnop').click(); await new Promise(r => setTimeout(r, 400));`);
+    await b.foto('letters-kiezen');
+    await b.js(`document.querySelector('.ltr-overlay [data-ok]').click();`);
 
     await b.ga(BASIS + '/strip/');
     await b.js(DEMO_STRIP);

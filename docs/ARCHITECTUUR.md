@@ -44,6 +44,12 @@ Bewuste keuzes:
   stem als die er is); in de Stripmaker alleen op "Mijn strips", in de editor komt er een rood stipje op de
   terugknop. Ouders krijgen alleen het stipje en zien de lijst via de knop 📣. Wat gezien is staat per
   gebruiker in `data/nieuws-gezien.json`, dus het werkt op elk apparaat.
+- **Letters**: `start/letters.js` (gedeeld, `<script src="../letters.js">`) zet `@font-face` voor de letters in
+  `start/fonts/` (woff2, eigen server, lang gecachet) en de CSS-variabelen `--lees` (gekozen leesletter) en
+  `--kop` (koppen, Comic Neue). De keuze per gebruiker staat in `data/instellingen.json`
+  (`{ "<id>": { "letters": "andika" } }`, `lib/instellingen.js`); keuzes: `andika` (standaard), `comic`,
+  `schrijf`, `lexend`. De browser onthoudt de laatste keuze in `localStorage` om zonder flits te starten.
+  `Letters.ingebakken(ids)` geeft `@font-face` met data-URL's, voor SVG-plaatjes en losse HTML-bestanden.
 - **Nieuwe versie live**: de server rekent bij het starten een `versie` uit (hash van `start/` en `apps/`) en
   geeft die mee in `/health` en `/api/nieuws`. Ziet een open pagina een andere versie, dan ververst hij
   stilletjes: het startscherm meteen (als er geen venster open is), de Stripmaker op een rustig moment (niet
@@ -61,6 +67,9 @@ Bewuste keuzes:
 | POST | `/api/ouders/kind` | (ouder) kind toevoegen: `{ naam, avatar, kleur }` |
 | DELETE | `/api/ouders/kind/:id` | (ouder) kind uit de lijst halen (werk blijft bewaard) |
 | POST | `/api/ouders/als` | (ouder) meekijken bij `{ id }`, of stoppen met `{}` |
+| GET | `/api/instellingen` | `{ letters, keuzes }` van wie er werkt (bij meekijken: het kind) |
+| POST | `/api/instellingen` | `{ letters }` bewaren voor wie er werkt |
+| POST | `/api/ouders/letters` | (ouder) letters instellen voor iemand: `{ id, letters }` |
 | GET | `/api/nieuws` | `{ berichten, versie, rol, meekijken }`: berichtjes "Wat is er nieuw?" voor wie er ingelogd is (met `gezien` per berichtje) en de versie die live staat |
 | POST | `/api/nieuws/gezien` | `{ ids }` als gezien bewaren (per gebruiker, in `data/nieuws-gezien.json`) |
 
@@ -125,6 +134,8 @@ Gedeeld in `data/strip/`:
 | `person` | `p`: huid, haar, kleren, `pose` (houding), `expr` (gezicht), `acc` (extra's) |
 | `animal` | `kind`, `expr` (gezicht), `color`, `pose` (houding, zie `ART.ANIMAL_POSES`; leeg = staan) |
 | `object` | `kind`, `color`, `opt` (opties zoals `{ deur: 'open' }`; welke er zijn staat bij het spul in `ART.OBJECTS[].opts`) |
+
+Een strip heeft ook `font` (de letters van de strip, zie hierboven; ontbreekt het, dan `comic`).
 
 Ontbreekt `pose` of `opt`, dan wordt het getekend zoals altijd; oude strips veranderen dus niet. Een spul
 krijgt een nieuwe optie door in `OBJECTS` `opts: [[sleutel, naam, [[waarde, naam], ...]]]` toe te voegen

@@ -22,6 +22,8 @@ async function laad() {
   catch { $('#scherm').innerHTML = '<p class="fout">Kan de server niet bereiken 😕</p>'; return; }
   document.title = site.titel;
   $('#titel').textContent = '🏫 ' + site.titel;
+  // Letters van wie er werkt (bij meekijken: die van het kind); niemand ingelogd: de standaard.
+  Letters.zet(site.ik ? (site.ik.als || site.ik).letters : Letters.STANDAARD);
   if (!site.ik) { ouderModus = false; Nieuws.stop(); return kiesScherm(); }
   if (site.ik.rol === 'ouder' && ouderModus) return ouderScherm();
   return appsScherm();
@@ -128,8 +130,9 @@ function nieuweCode(u, url, uitleg, klaar) {
 /* ---------- apps ---------- */
 function appsScherm() {
   const ik = site.ik, ouder = ik.rol === 'ouder';
-  topKnoppen('<button class="topknop" id="nieuwKnop">📣 Wat is er nieuw?</button>' + (ouder ? '<button class="topknop" id="ouderscherm">👪 Ouderscherm</button>' : '') + '<button class="topknop" id="wissel">🔄 Wisselen</button>');
+  topKnoppen('<button class="topknop" id="nieuwKnop">📣 Wat is er nieuw?</button><button class="topknop" id="letterKnop" title="Kies je letters">🔤 Letters</button>' + (ouder ? '<button class="topknop" id="ouderscherm">👪 Ouderscherm</button>' : '') + '<button class="topknop" id="wissel">🔄 Wisselen</button>');
   $('#nieuwKnop').onclick = () => Nieuws.knop();
+  $('#letterKnop').onclick = async () => { await Letters.kiesZelf(); laad(); };
   $('#wissel').onclick = async () => { await api('POST', 'api/logout'); ouderModus = false; laad(); };
   if (ouder) $('#ouderscherm').onclick = () => { ouderModus = true; laad(); };
   const mee = ik.als ? `<div class="balk">👀 Je kijkt mee bij ${esc(ik.als.avatar)} ${esc(ik.als.naam)} <button class="knop klein zacht" id="stopMee">Stoppen</button></div>` : '';
@@ -158,6 +161,7 @@ function ouderScherm() {
     <span class="av" style="background:${esc(u.kleur)}">${esc(u.avatar)}</span>
     <span class="info"><b>${esc(u.naam)}</b><small>${u.rol === 'ouder' ? 'ouder' : 'kind'} · ${u.heeftCode ? 'heeft een code ✅' : 'nog geen code ⚠️'}</small></span>
     <button class="knop klein" data-code="${esc(u.id)}">${u.heeftCode ? 'Nieuwe code' : 'Code instellen'}</button>
+    <button class="knop klein zacht" data-letters="${esc(u.id)}" title="Lettertype voor ${esc(u.naam)}">🔤 ${esc(Letters.vind(u.letters).naam)}</button>
     ${u.rol === 'kind' ? `<button class="knop klein geel" data-mee="${esc(u.id)}">Werk bekijken</button>
     <button class="knop klein zacht" data-weg="${esc(u.id)}">Verwijderen</button>` : ''}</div>`;
   const kids = site.gebruikers.filter(u => u.rol === 'kind'), ouders = site.gebruikers.filter(u => u.rol === 'ouder');
@@ -175,6 +179,11 @@ function ouderScherm() {
   s.querySelectorAll('[data-code]').forEach(b => b.onclick = () => {
     const u = site.gebruikers.find(x => x.id === b.dataset.code);
     nieuweCode(u, 'api/ouders/code', `Nieuwe code voor ${u.naam}`, laad);
+  });
+  s.querySelectorAll('[data-letters]').forEach(b => b.onclick = async () => {
+    const u = site.gebruikers.find(x => x.id === b.dataset.letters);
+    await Letters.kiezer({ huidig: u.letters, titel: `🔤 Letters voor ${esc(u.naam)}`, opKies: id => api('POST', 'api/ouders/letters', { id: u.id, letters: id }) });
+    laad();
   });
   s.querySelectorAll('[data-mee]').forEach(b => b.onclick = async () => { await api('POST', 'api/ouders/als', { id: b.dataset.mee }); ouderModus = false; laad(); });
   s.querySelectorAll('[data-weg]').forEach(b => b.onclick = async () => {

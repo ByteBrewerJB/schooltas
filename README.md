@@ -13,7 +13,7 @@ met een geheime **plaatjescode** en krijgt zijn eigen apps en zijn eigen werk. D
 
 ## Wat zit erin?
 
-- **[Startscherm en inloggen](docs/apps/startscherm-en-inloggen.md)**: een tegel per kind, inloggen met plaatjes, eigen werk per kind
+- **[Startscherm en inloggen](docs/apps/startscherm-en-inloggen.md)**: een tegel per kind, inloggen met plaatjes, eigen werk per kind, zelf je letters kiezen (standaard een leesletter voor beginnende lezers)
 - **[Stripmaker](docs/apps/stripmaker.md)**: de strip-editor, bekijken, printen, mailen
 - **[Ouderscherm](docs/apps/ouderscherm.md)**: codes instellen, meekijken bij een kind, kinderen toevoegen
 - **[Wat is er nieuw?](docs/apps/wat-is-er-nieuw.md)**: berichtjes over nieuwe dingen, met voorlezen

@@ -9,6 +9,7 @@ const os = require('os');
 const { send, redirect, readBody, serveStatic } = require('./lib/http');
 const CONFIG = require('./lib/config').load();
 const auth = require('./lib/auth').create({ dataDir: CONFIG.dataMap, config: CONFIG, log: m => console.log('[login] ' + m) });
+const instellingen = require('./lib/instellingen').create({ dataDir: CONFIG.dataMap });
 const nieuws = require('./lib/nieuws').create({ bestand: path.join(__dirname, 'apps', 'nieuws.json'), dataDir: CONFIG.dataMap, log: m => console.log('[nieuws] ' + m) });
 
 const PORT = CONFIG.poort;
@@ -63,7 +64,7 @@ function cookie(req, res, waarde, maxAge) {
 async function json(req) {
   try { return JSON.parse(await readBody(req, 64 * 1024) || '{}'); } catch { return {}; }
 }
-const wie = s => s && { ...auth.publiek(s.gebruiker), als: s.als ? auth.publiek(s.als) : null };
+const wie = s => s && { ...auth.publiek(s.gebruiker), letters: instellingen.letters(s.gebruiker.id), als: s.als ? { ...auth.publiek(s.als), letters: instellingen.letters(s.als.id) } : null };
 
 // /api/... van School zelf: site-info, inloggen, ouderscherm.
 async function schoolApi(req, res, parts, s) {
@@ -72,7 +73,7 @@ async function schoolApi(req, res, parts, s) {
   if (a === 'site' && req.method === 'GET') {
     return send(res, 200, {
       titel: CONFIG.titel, plaatjes: auth.PLAATJES, setupNodig: auth.setupNodig(),
-      gebruikers: auth.gebruikers().map(u => { const p = auth.publiek(u); return { id: p.id, naam: p.naam, rol: p.rol, avatar: p.avatar, kleur: p.kleur, heeftCode: p.heeftCode, codeLengte: p.codeLengte }; }),
+      gebruikers: auth.gebruikers().map(u => { const p = auth.publiek(u); return { id: p.id, naam: p.naam, rol: p.rol, avatar: p.avatar, kleur: p.kleur, heeftCode: p.heeftCode, codeLengte: p.codeLengte, letters: instellingen.letters(p.id) }; }),
       ik: wie(s), apps: s ? appLijst : [],
     });
   }
@@ -105,8 +106,20 @@ async function schoolApi(req, res, parts, s) {
     if (!b && req.method === 'GET') return send(res, 200, { berichten: nieuws.voor(s.gebruiker), versie: VERSIE, rol: s.gebruiker.rol, meekijken: !!s.als });
     if (b === 'gezien' && req.method === 'POST') { const j = await json(req); nieuws.markeer(s.gebruiker, Array.isArray(j.ids) ? j.ids.map(String) : []); return send(res, 200, { ok: true }); }
   }
+  if (a === 'instellingen') {
+    // Instellingen van wie er nu werkt (bij meekijken: het kind).
+    if (!s) return send(res, 401, { error: 'Eerst inloggen' });
+    const voor = s.als || s.gebruiker;
+    if (req.method === 'GET') return send(res, 200, { letters: instellingen.letters(voor.id), keuzes: instellingen.LETTERS });
+    if (req.method === 'POST') { const j = await json(req); instellingen.zetLetters(voor.id, String(j.letters || '')); return send(res, 200, { ok: true }); }
+  }
   if (a === 'ouders') {
     if (!ouder) return send(res, 403, { error: 'Alleen voor ouders' });
+    if (b === 'letters' && req.method === 'POST') {
+      const j = await json(req); const u = auth.vind(String(j.id || ''));
+      if (!u) return send(res, 400, { error: 'Die persoon bestaat niet' });
+      instellingen.zetLetters(u.id, String(j.letters || '')); return send(res, 200, { ok: true });
+    }
     if (b === 'code' && req.method === 'POST') { const j = await json(req); auth.zetCode(String(j.id || ''), j.code); return send(res, 200, { ok: true }); }
     if (b === 'kind' && !c && req.method === 'POST') return send(res, 200, auth.publiek(auth.voegKindToe(await json(req))));
     if (b === 'kind' && c && req.method === 'DELETE') { auth.verwijderKind(c); return send(res, 200, { ok: true }); }

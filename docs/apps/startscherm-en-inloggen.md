@@ -29,6 +29,27 @@ Na het inloggen staan de apps als grote tegels op het scherm. Een app komt erbij
 
 Bovenaan staat 📣 **Wat is er nieuw?**: zie [Wat is er nieuw?](wat-is-er-nieuw.md).
 
+## Letters kiezen
+
+School gebruikt standaard de **Leesletter** (Andika): een letter die gemaakt is voor kinderen die leren
+lezen, met de a en de g zoals je ze op school leert schrijven, en een duidelijk verschil tussen l, I en 1.
+Met 🔤 **Letters** kiest een kind zelf een andere letter; elke keuze staat in zijn eigen letter, met het
+zinnetje "Sam zag een ufo in de tuin.". Ouders kunnen het per kind instellen op het
+[ouderscherm](ouderscherm.md).
+
+![Letters kiezen](../img/letters-kiezen.png)
+
+| Keuze | Letter | Waarom |
+|-------|--------|--------|
+| Leesletter (standaard) | Andika | Gemaakt voor beginnende lezers |
+| Stripletter | Comic Neue | Lijkt op een stripboek |
+| Schrijfletter | Playpen Sans | Lijkt op handschrift |
+| Rustige letter | Lexend | Veel ruimte tussen de letters |
+
+De keuze wordt per persoon op de server bewaard (`data/instellingen.json`), dus hij werkt op elk apparaat.
+Koppen en tegels gebruiken altijd Comic Neue. Alle letters staan op de eigen server (`start/fonts/`), dus
+er gaat niets naar internet; ze hebben een vrije licentie (SIL Open Font License, zie `start/fonts/README.md`).
+
 ## Achter de schermen
 
 - Codes worden alleen als plaatjesnummers verstuurd en als hash bewaard (`data/gebruikers.json`),
