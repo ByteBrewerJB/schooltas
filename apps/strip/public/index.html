@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stripmaker</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💥</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ MIJN STRIPS ============ -->
+<div id="gallery" class="view">
+  <header class="topbar">
+    <a href="../" class="tb" title="Terug naar het startscherm">🏫<span>School</span></a>
+    <div class="logo">💥 Stripmaker</div>
+  </header>
+  <main class="gallery-main">
+    <h1>Mijn strips</h1>
+    <div id="stripList" class="cards"></div>
+  </main>
+</div>
+
+<!-- ============ EDITOR ============ -->
+<div id="editor" class="view hidden">
+  <header class="topbar">
+    <button id="btnHome" class="tb" title="Terug naar al je strips">🏠<span>Mijn strips</span></button>
+    <input id="titleInput" class="title-input" placeholder="Titel van je strip" maxlength="60">
+    <input id="authorInput" class="author-input" placeholder="Gemaakt door…" maxlength="40">
+    <div class="spacer"></div>
+    <button id="btnUndo" class="tb icon" title="Ongedaan maken (Ctrl+Z)">↶</button>
+    <button id="btnRedo" class="tb icon" title="Opnieuw (Ctrl+Y)">↷</button>
+    <span id="saveState" class="savestate">✓ Opgeslagen</span>
+    <button id="btnSave" class="tb green" title="Opslaan">💾<span>Opslaan</span></button>
+    <button id="btnView" class="tb yellowbtn" title="Bekijk je strip groot op het scherm">▶️<span>Bekijken</span></button>
+    <button id="btnPng" class="tb" title="Bewaar als plaatje">🖼️<span>Plaatje</span></button>
+    <button id="btnPrint" class="tb" title="Printen">🖨️<span>Printen</span></button>
+    <button id="btnMail" class="tb mailbtn" title="Mail je strip naar iemand">📧<span>Mailen</span></button>
+  </header>
+  <div class="workarea">
+    <section class="stagewrap">
+      <div id="selbar" class="selbar"></div>
+      <div id="stageScroll" class="stage-scroll"><div id="stage" class="stage"></div></div>
+      <div class="pagebar">
+        <button id="pgPrev" class="pb">◀</button>
+        <span id="pgLabel" class="pglabel">Blad 1 van 1</span>
+        <button id="pgNext" class="pb">▶</button>
+        <button id="pgAdd" class="pb">➕ Nieuw blad</button>
+        <button id="pgDel" class="pb">🗑️ Blad weg</button>
+        <span class="spacer"></span>
+        <button id="zoomOut" class="pb" title="Kleiner">🔍−</button>
+        <button id="zoomFit" class="pb" title="Passend maken">Passend</button>
+        <button id="zoomIn" class="pb" title="Groter">🔍+</button>
+      </div>
+    </section>
+    <aside class="side">
+      <nav id="tabs" class="tabs"></nav>
+      <div id="tabBody" class="tabbody"></div>
+    </aside>
+  </div>
+</div>
+
+<div id="viewer" class="viewer hidden">
+  <div id="vSlide" class="vslide"></div>
+  <div class="vbar">
+    <button id="vPrev" class="vbtn" data-v="prev">◀</button>
+    <span id="vLabel" class="vlabel"></span>
+    <button id="vNext" class="vbtn" data-v="next">▶</button>
+    <span class="spacer"></span>
+    <button id="vSfx" class="vbtn small" data-v="sfx"></button>
+    <button id="vMute" class="vbtn small" data-v="mute"></button>
+    <button id="vMode" class="vbtn small" data-v="mode"></button>
+    <button class="vbtn small" data-v="close">✖ Sluiten</button>
+  </div>
+</div>
+<div id="printArea"></div>
+<input type="file" id="fileInput" accept="image/*" multiple hidden>
+<div id="toast" class="toast"></div>
+<div id="modal" class="modal hidden"><div class="modal-box"><p id="modalText"></p><div class="modal-btns"><button id="modalNo" class="tb">Nee</button><button id="modalYes" class="tb red">Ja</button></div></div></div>
+<div id="mailModal" class="modal hidden"><div class="modal-box mailbox">
+  <button class="mclose" data-m="close" title="Sluiten">✖</button>
+  <h2>📧 Strip mailen</h2>
+  <div id="mailBody"></div>
+</div></div>
+<div id="ghost" class="ghost hidden"></div>
+
+<script src="art.js"></script>
+<script src="music.js"></script>
+<script src="sfx.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

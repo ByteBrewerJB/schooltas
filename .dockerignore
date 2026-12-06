@@ -1,0 +1,13 @@
+.git
+data
+docs
+deploy
+*.vbs
+*.cmd
+*.ico
+*.ps1
+tools
+backups
+*.md
+node_modules
+config/school.config.json

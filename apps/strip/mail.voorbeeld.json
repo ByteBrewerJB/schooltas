@@ -1,0 +1,14 @@
+{
+  "_uitleg": "Kopieer dit bestand naar data/strip/mail.json en vul het in. Voor Gmail: maak een app-wachtwoord via https://myaccount.google.com/apppasswords (tweestapsverificatie moet aan staan). Het kind kan alleen mailen naar de namen in 'ontvangers'. Na het aanpassen hoeft de server niet opnieuw te starten.",
+  "smtp": {
+    "host": "smtp.gmail.com",
+    "poort": 465,
+    "gebruiker": "VUL_HIER_JE_GMAILADRES_IN@gmail.com",
+    "wachtwoord": "VUL_HIER_HET_APP_WACHTWOORD_IN"
+  },
+  "van": "",
+  "ontvangers": [
+    { "naam": "Papa", "email": "papa@voorbeeld.nl" },
+    { "naam": "Oma", "email": "oma@voorbeeld.nl" }
+  ]
+}

@@ -1,0 +1,10 @@
+[
+  {
+    "id": "strip",
+    "naam": "Stripmaker",
+    "icoon": "💥",
+    "kleur": "#ff8c42",
+    "uitleg": "Teken en vertel je eigen strip",
+    "aan": true
+  }
+]

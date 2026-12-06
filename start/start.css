@@ -1,0 +1,24 @@
+:root {
+  --paars: #7b61ff; --paars-d: #5a3fe0; --ink: #2b2536; --bg: #f6f3ff;
+  --comic: 'Comic Sans MS', 'Comic Neue', 'Chalkboard SE', 'Segoe Print', cursive, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { font-family: 'Segoe UI', Roboto, 'Nunito', system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+.top { display: flex; align-items: center; padding: 8px 16px; background: var(--paars); color: #fff; height: 64px; box-shadow: 0 2px 0 rgba(0,0,0,.12); }
+.logo { font-family: var(--comic); font-size: 28px; font-weight: bold; text-shadow: 2px 2px 0 var(--paars-d); }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 16px 48px; text-align: center; }
+h1 { font-family: var(--comic); font-size: 44px; margin: 12px 0 4px; }
+.sub { font-size: 22px; margin: 0 0 28px; color: #6b6585; }
+.tegels { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 22px; }
+.tegel { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 220px;
+  padding: 20px; border-radius: 26px; color: #fff; text-decoration: none; background: var(--kleur, var(--paars));
+  box-shadow: 0 8px 0 rgba(0,0,0,.18); transition: transform .1s, box-shadow .1s; }
+.tegel:hover { transform: translateY(-4px) rotate(-1deg); }
+.tegel:active { transform: translateY(4px); box-shadow: 0 3px 0 rgba(0,0,0,.18); }
+.tegel .icoon { font-size: 84px; line-height: 1; }
+.tegel .naam { font-family: var(--comic); font-size: 30px; font-weight: bold; text-shadow: 2px 2px 0 rgba(0,0,0,.18); }
+.tegel .uitleg { font-size: 17px; opacity: .95; }
+.tegel.binnenkort { background: #d8d2ee; color: #6b6585; box-shadow: none; cursor: default; }
+.tegel.binnenkort:hover { transform: none; }
+.fout { font-size: 20px; }

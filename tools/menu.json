@@ -1,0 +1,11 @@
+[
+  { "tekst": "Lokaal starten",              "actie": "start" },
+  { "tekst": "Lokaal stoppen",              "actie": "stop" },
+  { "tekst": "Lokaal openen",               "actie": "open", "url": "{lokaleUrl}" },
+  { "tekst": "Server openen",               "actie": "open", "url": "{serverUrl}" },
+  { "tekst": "Deploy proberen (dry-run)",   "actie": "taak", "commando": "python deploy/deploy.py --dry-run" },
+  { "tekst": "Deploy naar server",          "actie": "taak", "commando": "python deploy/deploy.py --ja",
+    "bevestig": "De gecommitte versie live zetten op {serverUrl}?\n\nEerst wordt een back-up gemaakt; als er iets misgaat, gaat alles automatisch terug." },
+  { "tekst": "Publiek-check",               "actie": "taak", "commando": "node tools/check-publiek.js" },
+  { "tekst": "Configuratie openen",         "actie": "open", "url": "{configBestand}" }
+]

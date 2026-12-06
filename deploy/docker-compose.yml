@@ -1,0 +1,46 @@
+# Portainer-stack voor School. Zie docs/DEPLOY.md.
+# Alle waarden komen uit config/school.config.json: deploy/deploy.py zet ze als stackvariabelen in
+# Portainer. Er staan hier bewust geen eigen adressen of namen in.
+name: school
+services:
+  school:
+    image: ${SCHOOL_IMAGE:?SCHOOL_IMAGE ontbreekt}
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 128
+    environment:
+      TZ: Europe/Amsterdam
+      PORT: "8800"
+      SCHOOL_TITEL: "${SCHOOL_TITEL:-School}"
+      SCHOOL_KIND: "${SCHOOL_KIND:-}"
+    ports:
+      # Alleen op het LAN; HTTPS loopt via de gedeelde Traefik
+      - "${HOST_PORT:-8800}:8800"
+    volumes:
+      - type: bind
+        source: ${DATA_ROOT:?DATA_ROOT ontbreekt}
+        target: /app/data
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+    labels:
+      com.centurylinklabs.watchtower.enable: "false"
+      traefik.enable: "${TRAEFIK_ENABLED:-false}"
+      traefik.http.routers.school.rule: "Host(`${WEB_DOMAIN:?WEB_DOMAIN ontbreekt}`)"
+      traefik.http.routers.school.entrypoints: websecure
+      traefik.http.routers.school.tls: "true"
+      traefik.http.routers.school.service: school
+      traefik.http.routers.school.middlewares: school-lan
+      traefik.http.middlewares.school-lan.ipallowlist.sourcerange: "${PROXY_CLIENT_CIDR:?PROXY_CLIENT_CIDR ontbreekt}"
+      # Traefik praat met de gepubliceerde hostpoort via de gateway van zijn Docker-netwerk
+      traefik.http.services.school.loadbalancer.server.url: "http://${PROXY_HOST_GATEWAY:?PROXY_HOST_GATEWAY ontbreekt}:${HOST_PORT:-8800}"

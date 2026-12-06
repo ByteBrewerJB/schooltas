@@ -1,0 +1,61 @@
+{
+  "_uitleg": "Voorbeeldconfiguratie. Kopieer naar config/school.config.json (staat NIET in Git) en vul je eigen waarden in. Alle persoonlijke en server-gegevens horen alleen in dat bestand. Sleutels die met _ beginnen zijn uitleg en worden genegeerd.",
+
+  "site": {
+    "_uitleg": "Wat het kind op het startscherm ziet.",
+    "titel": "School",
+    "_titel": "Titel bovenaan en in het tabblad, bijvoorbeeld 'Sams School'.",
+    "kindNaam": "",
+    "_kindNaam": "Voornaam voor de begroeting ('Hoi Sam!'). Leeg = alleen 'Hoi!'."
+  },
+
+  "lokaal": {
+    "_uitleg": "De ontwikkelversie op je eigen computer (School-menu > Lokaal starten).",
+    "poort": 8800,
+    "dataMap": "data",
+    "_dataMap": "Map met de lokale data, relatief aan de repo. Staat niet in Git."
+  },
+
+  "server": {
+    "_uitleg": "De Docker-server waar School echt draait.",
+    "host": "192.0.2.10",
+    "_host": "IP-adres of naam van de server (voor SSH en de controle op de hostpoort).",
+    "beheerMap": "C:\\pad\\naar\\serverbeheer",
+    "_beheerMap": "Private map met dashboard.py die de SSH-toegang regelt (build_ssh_command, ssh_environment, CONFIG met user/host/password) en een .env met de Portainer-API-sleutel. Wordt alleen ingelezen, nooit gekopieerd of getoond.",
+    "dataRoot": "/opt/school/data",
+    "_dataRoot": "Datamap op de server (bind-mount naar /app/data). Eigenaar uid 1000.",
+    "backupMap": "/opt/school/backups",
+    "backupsBewaren": 14,
+    "_backupsBewaren": "Zoveel back-ups (van vóór elke deploy) blijven bewaard; oudere worden opgeruimd.",
+    "imageNaam": "school",
+    "minVrijGB": 2
+  },
+
+  "portainer": {
+    "_uitleg": "Portainer beheert de stack. De API-sleutel staat NIET hier maar in de .env van beheerMap.",
+    "url": "https://portainer.example.com",
+    "stack": "school",
+    "endpointId": null,
+    "_endpointId": "null = automatisch de lokale Docker-omgeving (unix://) kiezen.",
+    "apiKeyVariabele": "PORTAINER_API_KEY",
+    "_apiKeyVariabele": "Naam van de omgevingsvariabele (uit de .env in beheerMap) met de API-sleutel."
+  },
+
+  "web": {
+    "_uitleg": "Hoe School op het netwerk bereikbaar is. Deze waarden worden de variabelen van de Portainer-stack.",
+    "domein": "school.example.com",
+    "_domein": "Adres via de reverse proxy (Traefik, HTTPS). De DNS moet thuis naar de server wijzen.",
+    "hostPoort": 8800,
+    "_hostPoort": "Poort op de server, ook direct bereikbaar op het LAN.",
+    "traefik": true,
+    "lanCidr": "192.0.2.0/24",
+    "_lanCidr": "Alleen deze adressen mogen via Traefik binnen (je thuisnetwerk).",
+    "proxyGateway": "172.17.0.1",
+    "_proxyGateway": "Adres waarop Traefik (in Docker) de hostpoort bereikt: de gateway van het Docker-netwerk van Traefik."
+  },
+
+  "publiekCheck": {
+    "_uitleg": "Woorden die nooit in Git mogen staan (namen, eigen domein, servernaam). De check (node tools/check-publiek.js) zoekt hier ook alle waarden uit dit bestand op.",
+    "verbodenWoorden": []
+  }
+}
