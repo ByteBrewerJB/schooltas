@@ -24,6 +24,15 @@ tegels, en achter elke tegel een app.
 - [ ] Branch protection: pull requests en geslaagde checks verplicht op `main` zodra er andere bijdragers
       zijn; dan het deployen verplaatsen naar ná de merge (nu pusht alleen de eigenaar)
 
+## Later
+- [ ] **Windows-versie voor wie geen server heeft** (Docker blijft de hoofdroute):
+  - één losse exe via Node SEA (single executable application): server en bestanden zitten erin, hij start
+    een lokale server en opent de browser;
+  - een installer per gebruiker met Inno Setup, zonder adminrechten;
+  - gebouwd door GitHub Actions en als bestand bij de release gezet;
+  - eerst zonder handtekening, later gratis code signing voor open source aanvragen bij de SignPath Foundation;
+  - eventueel een PWA-manifest, zodat de app een eigen icoon krijgt.
+
 ## Seizoenen in de Stripmaker
 Seizoenspakketten (zie "Seizoenen" in [stripmaker.md](apps/stripmaker.md)). Klaar: Kerst & Oud en Nieuw.
 - [ ] Pasen (paaseieren, paashaas, kuikens, lente; `seizoen: { pasen: [-14, 1] }`)
