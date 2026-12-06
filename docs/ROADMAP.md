@@ -13,6 +13,8 @@ tegels, en achter elke tegel een app.
 - [x] Repo geschikt voor openbaar: eigen waarden in `config/school.config.json`, publiek-check
 - [x] Meerdere kinderen, inloggen met een plaatjescode, werk per kind, ouderscherm (codes, meekijken)
 
+- [x] Openbaar op GitHub als Schooltas (AGPL-3.0): CI, releases naar ghcr.io, Dependabot, sjablonen
+
 ## To-do
 - [ ] Dagelijkse back-up van de datamap op de server instellen, met retentie
       (nu alleen een back-up vóór elke deploy)

@@ -1,0 +1,26 @@
+name: Iets werkt niet
+description: Een fout of iets wat anders gaat dan je verwacht
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Dank je! Zet hier **geen** echte namen, adressen, codes of wachtwoorden in.
+        Een beveiligingsprobleem? Meld dat niet hier maar zoals in [SECURITY.md](../blob/main/SECURITY.md).
+  - type: textarea
+    id: wat
+    attributes:
+      label: Wat ging er mis?
+      description: Wat deed je, wat verwachtte je, en wat gebeurde er?
+    validations:
+      required: true
+  - type: input
+    id: waar
+    attributes:
+      label: Welke app en welk apparaat?
+      placeholder: Stripmaker op een iPad, Safari
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshot of foutmelding
+      description: Alleen met verzonnen namen.

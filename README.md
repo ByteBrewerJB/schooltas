@@ -1,8 +1,25 @@
-# School – schoolapps voor kinderen
+# 🎒 Schooltas
 
-Een eigen startpunt voor school- en leerapps voor kinderen. Elk kind tikt op zijn eigen tegel, logt in
-met een geheime **plaatjescode** en krijgt zijn eigen apps en zijn eigen werk. De eerste app is de
-**Stripmaker**: strips tekenen en vertellen, met muziek en geluidjes.
+[![CI](https://github.com/ByteBrewerJB/schooltas/actions/workflows/ci.yml/badge.svg)](https://github.com/ByteBrewerJB/schooltas/actions/workflows/ci.yml)
+[![Licentie: AGPL-3.0](https://img.shields.io/badge/licentie-AGPL--3.0-blue.svg)](LICENSE)
+
+**Schooltas is een groeiende verzameling eigen school- en creatieve apps voor kinderen, die je zelf host.**
+Het doel: kinderen hun creativiteit laten ontdekken, door zelf te maken, te verzinnen en te vertellen.
+
+Elk kind tikt op zijn eigen tegel, logt in met een geheime **plaatjescode** en krijgt zijn eigen apps en
+zijn eigen werk. De eerste app is de **Stripmaker**: strips tekenen en vertellen, met muziek en geluidjes.
+Er komen steeds meer apps bij, en jij kunt helpen (zie [Meedoen](#meedoen)).
+
+- **Zelf hosten, geen online dienst.** Je draait Schooltas thuis of op school, op je eigen computer of
+  server. Geen accounts bij anderen, geen reclame, geen tracking: het werk van de kinderen blijft bij jou.
+- **Eigen apps.** Alles is zelf bedacht en getekend; we maken geen bestaande apps of spellen na.
+- **Gemaakt met hulp van AI.** Schooltas is gebouwd door een ouder samen met AI (Claude). De ideeën komen
+  van de kinderen en de ouder; de AI hielp met het programmeren. We zijn daar open over, en ook bijdragen
+  met hulp van AI zijn welkom.
+
+> **In English:** Schooltas ("school bag") is a growing, self-hosted collection of original school and
+> creativity apps for children, starting with a comic maker. The interface is in Dutch. It was built with
+> AI assistance (Claude). Licensed under AGPL-3.0. Contributions welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ![Het startscherm](docs/img/start-apps.png)
 
@@ -31,6 +48,26 @@ Alle documentatie: [docs/README.md](docs/README.md).
 ```powershell
 Copy-Item config\school.config.example.json config\school.config.json
 ```
+
+## Zelf hosten
+
+Snel proberen met Docker (de image komt bij elke release op ghcr.io):
+
+```bash
+# 1. Maak een eigen configuratie met je kinderen en ouders (uitleg staat in het bestand zelf)
+curl -o school.config.json https://raw.githubusercontent.com/ByteBrewerJB/schooltas/main/config/school.config.example.json
+# 2. Starten
+docker run -d --name schooltas -p 8800:8800 \
+  -v "$PWD/school.config.json:/app/config/school.config.json:ro" \
+  -v schooltas-data:/app/data \
+  ghcr.io/bytebrewerjb/schooltas:latest
+```
+
+Open daarna http://localhost:8800/ en volg [Eerste keer inloggen](#eerste-keer-inloggen). Zonder Docker kan
+het ook: Node.js 18 of nieuwer en `node server.js`.
+
+Zet Schooltas op je eigen netwerk of achter je eigen login, niet zomaar open op internet
+(zie [SECURITY.md](SECURITY.md)).
 
 ## Eerste keer inloggen
 
@@ -63,8 +100,22 @@ De knoppen komen uit `tools/menu.json`; een nieuwe knop is één regel erbij.
 2. Menu: **Lokaal starten** en **Lokaal openen**, en testen.
 3. Committen in Git.
 4. Menu: **Deploy proberen (dry-run)**, daarna **Deploy naar server**.
+5. Pushen naar GitHub (`git push`); daar draaien de publiek-check, de rooktest en de Docker-build nog een keer.
 
-Details over de deploy: [docs/DEPLOY.md](docs/DEPLOY.md).
+Details over de deploy: [docs/DEPLOY.md](docs/DEPLOY.md). Het School-menu en `deploy/deploy.py` zijn voor
+de eigen server van de maker; voor zelf hosten heb je ze niet nodig.
+
+## Meedoen
+
+Ideeën, bugs, tekeningen, teksten en code zijn welkom. Begin bij [CONTRIBUTING.md](CONTRIBUTING.md) en kijk
+naar de issues met **good first issue**. Lees ook de [gedragscode](CODE_OF_CONDUCT.md). Een
+beveiligingsprobleem meld je privé (zie [SECURITY.md](SECURITY.md)).
+
+## Licentie
+
+[AGPL-3.0](LICENSE). Je mag Schooltas gebruiken, aanpassen en delen. Aanpassingen moeten ook weer openbaar
+zijn onder dezelfde licentie, ook als je Schooltas als website voor anderen laat draaien. Lettertypes in
+`start/fonts/` hebben hun eigen vrije licentie (SIL OFL, zie de bestanden daar).
 
 ## Documentatie
 
@@ -87,7 +138,8 @@ apps/strip/             de Stripmaker: public/ (browser), api.js (server), maile
 config/                 school.config.example.json (uitleg); je eigen school.config.json (niet in Git)
 data/                   NIET in Git: data per app, bijvoorbeeld data/strip/ (strips, plaatjes, prullenbak, mail.json)
 deploy/                 deploy.py, docker-compose.yml (Portainer-stack)
-tools/                  School-menu, menu.json, check-publiek.js, screenshots.js, icoon
+tools/                  School-menu, menu.json, check-publiek.js, rooktest.js, screenshots.js, icoon
+.github/                CI (publiek-check, rooktest, Docker-build), release naar ghcr.io, sjablonen, Dependabot
 ```
 
 Zonder menu kan het ook: `node server.js` (andere poort: `$env:PORT=9000`).

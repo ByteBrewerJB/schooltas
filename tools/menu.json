@@ -7,6 +7,7 @@
   { "tekst": "Deploy naar server",          "actie": "taak", "commando": "python deploy/deploy.py --ja",
     "bevestig": "De gecommitte versie live zetten op {serverUrl}?\n\nEerst wordt een back-up gemaakt; als er iets misgaat, gaat alles automatisch terug." },
   { "tekst": "Publiek-check",               "actie": "taak", "commando": "node tools/check-publiek.js" },
+  { "tekst": "Naar GitHub pushen",          "actie": "taak", "commando": "git push" },
   { "tekst": "Screenshots maken (demo)",    "actie": "taak", "commando": "node tools/screenshots.js" },
   { "tekst": "Configuratie openen",         "actie": "open", "url": "{configBestand}" }
 ]

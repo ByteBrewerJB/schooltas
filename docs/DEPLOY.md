@@ -16,6 +16,32 @@ code aanpassen ─► lokaal testen (School-menu) ─► commit ─► Deploy (S
 - Vóór het wisselen wordt altijd een back-up van de datamap gemaakt.
 - Lukt de controle na het wisselen niet, dan gaat alles **automatisch terug**.
 
+## GitHub
+
+De code staat openbaar op GitHub (repo `schooltas`, remote `origin`). Na elke commit op `main`: deployen
+en `git push` (ook via het School-menu: **Naar GitHub pushen**). Op GitHub draait dan:
+
+- **CI** (`.github/workflows/ci.yml`, bij elke push en pull request): de publiek-check inclusief de hele
+  geschiedenis, `tools/rooktest.js` (syntax van alle JS, geldige JSON, server starten met de
+  voorbeeldconfiguratie) en een Docker-build met gezondheidscontrole. Op GitHub is er geen
+  `school.config.json`, dus daar controleert de publiek-check alleen de algemene patronen; de check met je
+  eigen privéwoorden draait lokaal en in `deploy.py`.
+- **Release** (`.github/workflows/release.yml`, bij een tag `v*`): bouwt de image en zet die op
+  `ghcr.io/<eigenaar>/schooltas:<versie>` en `:latest`, plus een GitHub-release met notities. Zo kunnen
+  anderen Schooltas zelf hosten. Een release maken:
+
+```powershell
+git tag v0.2.0
+```
+
+```powershell
+git push origin v0.2.0
+```
+
+- **Dependabot** houdt de GitHub Actions en het Docker-basisimage bij (er zijn geen npm-pakketten).
+
+GitHub kan de eigen server niet bereiken en deployt dus niets; dat blijft `deploy.py` op de laptop doen.
+
 ## Deployen
 
 Via het School-menu: eerst **Deploy proberen (dry-run)**, dan **Deploy naar server**. Of in een terminal:
