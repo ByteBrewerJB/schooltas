@@ -1,7 +1,8 @@
 // Stripmaker – server-kant. Wordt door server.js onder /strip/ gehangen.
 //   /strip/api/...        JSON-API
 //   /strip/plaatjes/<n>   geüploade plaatjes
-// Alle data staat in de datamap van deze app (data/strip/).
+// Data per gebruiker in data/strip/<gebruiker>/ (strips, plaatjes, prullenbak);
+// mail.json en mail.log zijn gedeeld in data/strip/.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -12,18 +13,36 @@ const mailer = require('./mailer');
 const ID_RE = /^[a-z0-9]{6,40}$/;
 const IMG_RE = /^[a-z0-9]{6,40}\.(png|jpg|jpeg|gif|webp)$/;
 
-// Bestanden die vroeger direct in data/ stonden (vóór de app-suite).
-const LEGACY = ['strips', 'plaatjes', 'prullenbak', 'mail.json', 'mail.log', 'mail.voorbeeld.json'];
+// Mappen per gebruiker, en gedeelde bestanden. Vroeger stond alles direct in data/ (vóór de
+// app-suite) en daarna in data/strip/ (vóór de gebruikers); de migratie hieronder ruimt dat op.
+const PER_GEBRUIKER = ['strips', 'plaatjes', 'prullenbak'];
+const GEDEELD = ['mail.json', 'mail.log', 'mail.voorbeeld.json'];
+const USER_RE = /^[a-z][a-z0-9-]{1,30}$/;
 
-function create({ dataDir, rootDataDir, log = console.log }) {
-  const STRIPS = path.join(dataDir, 'strips');
-  const TRASH = path.join(dataDir, 'prullenbak');
-  const IMGS = path.join(dataDir, 'plaatjes');
-  if (rootDataDir) migrate(rootDataDir, dataDir, log);
-  for (const d of [dataDir, STRIPS, TRASH, IMGS]) fs.mkdirSync(d, { recursive: true });
+function create({ dataDir, rootDataDir, legacyEigenaar, log = console.log }) {
+  fs.mkdirSync(dataDir, { recursive: true });
+  if (rootDataDir) migrate(rootDataDir, dataDir, GEDEELD, log, 'data/');
+  if (legacyEigenaar && USER_RE.test(legacyEigenaar)) {
+    const eigen = path.join(dataDir, legacyEigenaar);
+    if (rootDataDir) migrate(rootDataDir, eigen, PER_GEBRUIKER, log, 'data/');
+    migrate(dataDir, eigen, PER_GEBRUIKER, log, path.basename(dataDir) + '/');
+  }
   mailer.setDataDir(dataDir);
 
-  async function api(req, res, parts) {
+  function mappen(id) {
+    if (!USER_RE.test(id || '')) throw new Error('ongeldige gebruiker');
+    const base = path.join(dataDir, id);
+    const m = { STRIPS: path.join(base, 'strips'), TRASH: path.join(base, 'prullenbak'), IMGS: path.join(base, 'plaatjes') };
+    for (const d of Object.values(m)) fs.mkdirSync(d, { recursive: true });
+    return m;
+  }
+
+  async function api(req, res, parts, ctx) {
+    const { STRIPS, TRASH, IMGS } = mappen(ctx.gebruiker.id);
+    if (parts[0] === 'ik' && req.method === 'GET') {
+      return send(res, 200, { id: ctx.gebruiker.id, naam: ctx.gebruiker.naam, avatar: ctx.gebruiker.avatar, rol: ctx.gebruiker.rol,
+        meekijken: ctx.meekijken, ingelogd: ctx.ingelogd.naam });
+    }
     if (parts[0] === 'strips' && parts.length === 1 && req.method === 'GET') {
       const list = [];
       for (const f of fs.readdirSync(STRIPS)) {
@@ -96,7 +115,7 @@ function create({ dataDir, rootDataDir, log = console.log }) {
     if (parts[0] === 'mail' && req.method === 'GET') return send(res, 200, mailer.publicInfo());
     if (parts[0] === 'mail' && req.method === 'POST') {
       let j; try { j = JSON.parse(await readBody(req, 25 * 1024 * 1024)); } catch { return send(res, 400, { error: 'geen JSON' }); }
-      try { await mailer.sendStrip(j); return send(res, 200, { ok: true }); }
+      try { await mailer.sendStrip({ ...j, kind: ctx.gebruiker.naam }); return send(res, 200, { ok: true }); }
       catch (e) { console.error('mail:', e.message); return send(res, 400, { error: e.message }); }
     }
     if (parts[0] === 'images' && parts.length === 2 && req.method === 'DELETE') {
@@ -109,35 +128,37 @@ function create({ dataDir, rootDataDir, log = console.log }) {
     send(res, 404, { error: 'onbekend' });
   }
 
-  // rel = het pad na /strip, bijvoorbeeld "/api/strips". Geeft true als deze app het afhandelt.
-  async function handle(req, res, rel) {
-    if (rel.startsWith('/api/')) { await api(req, res, rel.slice(5).split('/').filter(Boolean)); return true; }
+  // rel = het pad na /strip, bijvoorbeeld "/api/strips"; ctx.gebruiker = voor wie (kind of ouder).
+  // Geeft true als deze app het afhandelt.
+  async function handle(req, res, rel, ctx) {
+    if (rel.startsWith('/api/')) { await api(req, res, rel.slice(5).split('/').filter(Boolean), ctx); return true; }
     if (rel.startsWith('/plaatjes/')) {
       const name = rel.slice('/plaatjes/'.length);
       if (!IMG_RE.test(name)) send(res, 404, 'Niet gevonden', 'text/plain; charset=utf-8');
-      else serveFile(res, path.join(IMGS, name));
+      else serveFile(res, path.join(mappen(ctx.gebruiker.id).IMGS, name));
       return true;
     }
     return false;
   }
 
   // Voor de gezondheidscheck: kan de app zijn datamap lezen?
-  function healthy() { fs.readdirSync(STRIPS); return true; }
+  function healthy() { fs.readdirSync(dataDir); return true; }
 
   return { handle, healthy };
 }
 
-// Eenmalige verhuizing: oude data/strips enz. naar data/strip/. Overschrijft nooit iets;
-// een tweede start doet niets meer. Wat niet kan (doel bestaat al) blijft staan en wordt gemeld.
-function migrate(rootDataDir, dataDir, log) {
-  for (const name of LEGACY) {
-    const from = path.join(rootDataDir, name);
+// Eenmalige verhuizing van namen uit `van` naar `naar`. Overschrijft nooit iets; een tweede
+// start doet niets meer. Wat niet kan (doel bestaat al) blijft staan en wordt gemeld.
+function migrate(van, naar, namen, log, label) {
+  for (const name of namen) {
+    const from = path.join(van, name);
     if (!fs.existsSync(from)) continue;
-    fs.mkdirSync(dataDir, { recursive: true });
-    const to = path.join(dataDir, name);
+    fs.mkdirSync(naar, { recursive: true });
+    const to = path.join(naar, name);
+    const doel = path.relative(path.dirname(van), to).split(path.sep).join('/');
     if (!fs.existsSync(to)) {
       fs.renameSync(from, to);
-      log(`migratie: ${name} -> ${path.basename(dataDir)}/${name}`);
+      log(`migratie: ${label}${name} -> ${doel}`);
       continue;
     }
     if (fs.statSync(from).isDirectory() && fs.statSync(to).isDirectory()) {
@@ -149,9 +170,9 @@ function migrate(rootDataDir, dataDir, log) {
         fs.renameSync(path.join(from, f), t); moved++;
       }
       if (!fs.readdirSync(from).length) fs.rmdirSync(from);
-      log(`migratie: ${name}: ${moved} bestand(en) verplaatst` + (kept ? `, ${kept} bleven staan in data/${name} (bestond al)` : ''));
+      log(`migratie: ${label}${name}: ${moved} bestand(en) verplaatst naar ${doel}` + (kept ? `, ${kept} bleven staan (bestond al)` : ''));
     } else {
-      log(`migratie: ${name} blijft staan in data/, want ${path.basename(dataDir)}/${name} bestaat al`);
+      log(`migratie: ${label}${name} blijft staan, want ${doel} bestaat al`);
     }
   }
 }

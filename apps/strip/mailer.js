@@ -95,12 +95,12 @@ async function sendStrip(j) {
   const png = Buffer.from(m[1], 'base64'); if (png.length > 15 * 1024 * 1024) throw new Error('Plaatje is te groot');
   const day = new Date().toDateString(); if (sentToday.day !== day) sentToday = { day, n: 0 };
   if (sentToday.n >= MAX_PER_DAY) throw new Error('Je hebt vandaag al genoeg gemaild. Morgen weer!');
-  const titel = String(j.titel || 'Mijn strip').slice(0, 80), auteur = String(j.auteur || '').slice(0, 40), bericht = String(j.bericht || '').slice(0, 500);
+  const titel = String(j.titel || 'Mijn strip').slice(0, 80), auteur = String(j.auteur || j.kind || '').slice(0, 40), bericht = String(j.bericht || '').slice(0, 500);
   const text = `Hoi ${to.naam}!\n\n${auteur ? auteur + ' heeft' : 'Er is'} een strip voor je gemaakt: "${titel}". Je vindt hem als plaatje bij deze mail.\n${bericht ? '\n' + bericht + '\n' : ''}\nGemaakt met de Stripmaker`;
-  try { await sendMail({ to, subject: `Een strip voor jou: ${titel}`, text, png, filename: (titel.replace(/[^\w\- ]+/g, '').trim() || 'strip').slice(0, 40) + '.png' }); }
+  try { await sendMail({ to, subject: `Een strip ${j.kind ? 'van ' + String(j.kind).slice(0, 40) + ' ' : ''}voor jou: ${titel}`, text, png, filename: (titel.replace(/[^\w\- ]+/g, '').trim() || 'strip').slice(0, 40) + '.png' }); }
   catch (e) { console.error('mail:', e.message); throw new Error(/ 53[45] /.test(e.message) ? 'Het mailwachtwoord klopt niet. Vraag papa om het te checken.' : /ENOTFOUND|ECONN|reageert/.test(e.message) ? 'Geen verbinding met de mailserver. Probeer het zo nog eens.' : e.message); }
   sentToday.n++;
-  fs.appendFileSync(path.join(DIR, 'mail.log'), `${new Date().toISOString()}\t${to.naam}\t${titel}\n`);
+  fs.appendFileSync(path.join(DIR, 'mail.log'), `${new Date().toISOString()}\t${j.kind || ''}\t${to.naam}\t${titel}\n`);
 }
 
 module.exports = { publicInfo, sendStrip, setDataDir };

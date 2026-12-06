@@ -20,9 +20,11 @@
 2. Zet de browserkant in `apps/<id>/public/` (met `index.html`). Gebruik **relatieve** paden
    (`api/...`, `style.css`), want de app draait onder `/<id>/`.
 3. Server-kant nodig? Maak `apps/<id>/api.js` met `create({ dataDir, log })` die
-   `{ handle(req, res, rel), healthy() }` teruggeeft; `rel` is het pad na `/<id>`. Geef `true` terug
-   als de app het verzoek heeft afgehandeld. Data alleen in `dataDir` (= `data/<id>/`).
-   Gedeelde hulpjes staan in `lib/http.js`. Voorbeeld: `apps/strip/api.js`.
+   `{ handle(req, res, rel, ctx), healthy() }` teruggeeft; `rel` is het pad na `/<id>`. Geef `true` terug
+   als de app het verzoek heeft afgehandeld. Apps zijn alleen bereikbaar na inloggen:
+   `ctx.gebruiker` is voor wie je werkt (`id`, `naam`, `rol`), `ctx.meekijken` is `true` als een ouder
+   bij een kind meekijkt. Bewaar werk **per gebruiker** in `dataDir/<ctx.gebruiker.id>/`; gedeelde
+   instellingen mogen in `dataDir`. Gedeelde hulpjes staan in `lib/http.js`. Voorbeeld: `apps/strip/api.js`.
 4. Voeg één regel toe aan `apps/apps.json` (id, naam, icoon, kleur, uitleg): dan staat de tegel
    op het startscherm.
 5. Lokaal testen via het School-menu, committen, en deployen.

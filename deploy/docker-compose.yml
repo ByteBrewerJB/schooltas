@@ -20,7 +20,7 @@ services:
       TZ: Europe/Amsterdam
       PORT: "8800"
       SCHOOL_TITEL: "${SCHOOL_TITEL:-School}"
-      SCHOOL_KIND: "${SCHOOL_KIND:-}"
+      SCHOOL_SITE_B64: "${SCHOOL_SITE_B64:-}"
     ports:
       # Alleen op het LAN; HTTPS loopt via de gedeelde Traefik
       - "${HOST_PORT:-8800}:8800"

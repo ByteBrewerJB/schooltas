@@ -1,4 +1,5 @@
 """Leest config/school.config.json (niet in Git). Zie config/school.config.example.json voor uitleg."""
+import base64
 import json
 import os
 from pathlib import Path
@@ -55,5 +56,6 @@ def stack_variabelen(c, image):
         'PROXY_CLIENT_CIDR': c['web']['lanCidr'],
         'PROXY_HOST_GATEWAY': c['web']['proxyGateway'],
         'SCHOOL_TITEL': c['site'].get('titel') or 'School',
-        'SCHOOL_KIND': c['site'].get('kindNaam') or '',
+        # Gebruikers, inlog-instellingen en de eigenaar van oude data, als base64-JSON (zie lib/config.js).
+        'SCHOOL_SITE_B64': base64.b64encode(json.dumps(c['site'], ensure_ascii=False).encode()).decode(),
     }

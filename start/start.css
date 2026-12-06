@@ -1,18 +1,24 @@
 :root {
-  --paars: #7b61ff; --paars-d: #5a3fe0; --ink: #2b2536; --bg: #f6f3ff;
+  --paars: #7b61ff; --paars-d: #5a3fe0; --ink: #2b2536; --bg: #f6f3ff; --geel: #ffd23f; --rood: #ff4d5e; --groen: #2ecc71;
   --comic: 'Comic Sans MS', 'Comic Neue', 'Chalkboard SE', 'Segoe Print', cursive, sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
 body { font-family: 'Segoe UI', Roboto, 'Nunito', system-ui, sans-serif; color: var(--ink); background: var(--bg); }
-.top { display: flex; align-items: center; padding: 8px 16px; background: var(--paars); color: #fff; height: 64px; box-shadow: 0 2px 0 rgba(0,0,0,.12); }
+button { font: inherit; cursor: pointer; color: inherit; }
+.hidden { display: none !important; }
+.top { display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: var(--paars); color: #fff; height: 64px; box-shadow: 0 2px 0 rgba(0,0,0,.12); }
 .logo { font-family: var(--comic); font-size: 28px; font-weight: bold; text-shadow: 2px 2px 0 var(--paars-d); }
-main { max-width: 1000px; margin: 0 auto; padding: 24px 16px 48px; text-align: center; }
+.spacer { flex: 1; }
+.topknop { border: 0; border-radius: 12px; padding: 10px 14px; background: rgba(255,255,255,.2); color: #fff; font-weight: 700; font-size: 16px; }
+.topknop:hover { background: rgba(255,255,255,.32); }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 16px 64px; text-align: center; }
 h1 { font-family: var(--comic); font-size: 44px; margin: 12px 0 4px; }
+h2 { font-family: var(--comic); font-size: 28px; margin: 28px 0 12px; }
 .sub { font-size: 22px; margin: 0 0 28px; color: #6b6585; }
-.tegels { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 22px; }
-.tegel { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 220px;
-  padding: 20px; border-radius: 26px; color: #fff; text-decoration: none; background: var(--kleur, var(--paars));
+.tegels { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 240px)); justify-content: center; gap: 22px; }
+.tegel { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 210px;
+  padding: 20px; border: 0; border-radius: 26px; color: #fff; text-decoration: none; background: var(--kleur, var(--paars));
   box-shadow: 0 8px 0 rgba(0,0,0,.18); transition: transform .1s, box-shadow .1s; }
 .tegel:hover { transform: translateY(-4px) rotate(-1deg); }
 .tegel:active { transform: translateY(4px); box-shadow: 0 3px 0 rgba(0,0,0,.18); }
@@ -21,4 +27,47 @@ h1 { font-family: var(--comic); font-size: 44px; margin: 12px 0 4px; }
 .tegel .uitleg { font-size: 17px; opacity: .95; }
 .tegel.binnenkort { background: #d8d2ee; color: #6b6585; box-shadow: none; cursor: default; }
 .tegel.binnenkort:hover { transform: none; }
+.tegel.klein { min-height: 150px; }
+.tegel.klein .icoon { font-size: 56px; }
+.tegel.klein .naam { font-size: 22px; }
+.ouderlink { margin-top: 40px; border: 2px solid #cfc9e3; background: #fff; border-radius: 14px; padding: 10px 18px; font-size: 17px; color: #6b6585; }
 .fout { font-size: 20px; }
+.knop { border: 0; border-radius: 14px; padding: 12px 20px; font-size: 18px; font-weight: 700; background: var(--paars); color: #fff; }
+.knop.zacht { background: #ece8ff; color: var(--ink); }
+.knop.geel { background: var(--geel); color: var(--ink); }
+.knop.rood { background: var(--rood); }
+.knop.klein { padding: 8px 12px; font-size: 15px; }
+.balk { display: inline-flex; gap: 10px; align-items: center; background: var(--geel); border-radius: 14px; padding: 10px 16px; margin: 0 0 20px; font-weight: 700; }
+
+/* ---- plaatjescode ---- */
+.overlay { position: fixed; inset: 0; background: rgba(43,37,54,.55); display: flex; align-items: center; justify-content: center; padding: 12px; z-index: 10; }
+.codekaart { background: #fff; border-radius: 28px; padding: 20px 22px 18px; width: min(560px, 100%); text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.3); }
+.codewie { font-family: var(--comic); font-size: 30px; font-weight: bold; }
+.codewie .av { font-size: 56px; display: block; line-height: 1.1; }
+.codeuitleg { margin: 4px 0 10px; font-size: 19px; color: #6b6585; }
+.stipjes { display: flex; justify-content: center; gap: 12px; margin: 6px 0 14px; min-height: 52px; }
+.stipje { width: 52px; height: 52px; border-radius: 50%; border: 3px dashed #cfc9e3; display: flex; align-items: center; justify-content: center; font-size: 32px; }
+.stipje.vol { border: 3px solid var(--paars); background: #ece8ff; }
+.codegrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.plaatje { font-size: 46px; line-height: 1; padding: 14px 0; border: 0; border-radius: 18px; background: #f6f3ff; box-shadow: 0 5px 0 #ddd6f5; transition: transform .08s; }
+.plaatje:active { transform: translateY(4px); box-shadow: 0 1px 0 #ddd6f5; }
+.plaatje:disabled { opacity: .4; }
+.melding { min-height: 28px; font-size: 20px; font-weight: 700; margin: 12px 0 6px; }
+.melding.fout { color: var(--rood); }
+.melding.goed { color: var(--groen); }
+.codeknoppen { display: flex; justify-content: center; gap: 12px; }
+.schud { animation: schud .4s; }
+@keyframes schud { 20%,60% { transform: translateX(-10px); } 40%,80% { transform: translateX(10px); } }
+
+/* ---- ouderscherm ---- */
+.lijst { display: grid; gap: 10px; text-align: left; }
+.rij { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 16px; padding: 12px 14px; box-shadow: 0 2px 0 #e4def7; flex-wrap: wrap; }
+.rij .av { font-size: 36px; width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.rij .info { flex: 1; min-width: 140px; }
+.rij .info b { font-size: 20px; }
+.rij .info small { display: block; color: #6b6585; }
+.toevoegen { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: center; background: #fff; border-radius: 16px; padding: 14px; }
+.toevoegen input { font: inherit; font-size: 18px; padding: 10px 12px; border: 2px solid #cfc9e3; border-radius: 12px; }
+.avkeuze { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.avkeuze button { font-size: 28px; border: 2px solid transparent; background: #f6f3ff; border-radius: 12px; padding: 4px 8px; }
+.avkeuze button.aan { border-color: var(--paars); }

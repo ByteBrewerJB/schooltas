@@ -1,13 +1,14 @@
-// School – kleine webserver zonder extra pakketten. Startscherm op /, elke app onder /<id>/.
+// School – kleine webserver zonder extra pakketten. Startscherm met inloggen op /, elke app onder /<id>/.
 // Start met:  node server.js. Instellingen uit config/school.config.json (zie de .example.json);
-// PORT, DATA_DIR, SCHOOL_TITEL en SCHOOL_KIND als omgevingsvariabele gaan voor.
+// PORT, DATA_DIR, SCHOOL_TITEL en SCHOOL_SITE_B64 als omgevingsvariabele gaan voor.
 'use strict';
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { send, redirect, serveStatic } = require('./lib/http');
+const { send, redirect, readBody, serveStatic } = require('./lib/http');
 const CONFIG = require('./lib/config').load();
+const auth = require('./lib/auth').create({ dataDir: CONFIG.dataMap, config: CONFIG, log: m => console.log('[login] ' + m) });
 
 const PORT = CONFIG.poort;
 const ROOT = __dirname;
@@ -22,7 +23,7 @@ fs.mkdirSync(DATA, { recursive: true });
 const registry = JSON.parse(fs.readFileSync(path.join(APPS_DIR, 'apps.json'), 'utf8'));
 const apps = new Map();
 for (const a of registry) {
-  if (!ID_RE.test(a.id || '') || a.aan === false) continue;
+  if (!ID_RE.test(a.id || '') || a.aan === false || a.id === 'api') continue;
   const dir = path.join(APPS_DIR, a.id);
   const entry = { info: a, pub: path.join(dir, 'public'), server: null };
   const apiFile = path.join(dir, 'api.js');
@@ -30,14 +31,74 @@ for (const a of registry) {
     entry.server = require(apiFile).create({
       dataDir: path.join(DATA, a.id),
       rootDataDir: a.id === 'strip' ? DATA : null, // alleen de Stripmaker had oude data in data/
+      legacyEigenaar: CONFIG.legacyEigenaar || (auth.gebruikers().find(u => u.rol === 'kind') || {}).id,
       log: m => console.log(`[${a.id}] ${m}`),
     });
   }
   apps.set(a.id, entry);
 }
-const publicList = [...apps.values()].map(({ info }) => ({
+const appLijst = [...apps.values()].map(({ info }) => ({
   id: info.id, naam: info.naam, icoon: info.icoon, kleur: info.kleur, uitleg: info.uitleg, url: info.id + '/',
 }));
+
+function cookie(req, res, waarde, maxAge) {
+  const https = (req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https';
+  res.setHeader('Set-Cookie', `${auth.COOKIE}=${waarde}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}` + (https ? '; Secure' : ''));
+}
+async function json(req) {
+  try { return JSON.parse(await readBody(req, 64 * 1024) || '{}'); } catch { return {}; }
+}
+const wie = s => s && { ...auth.publiek(s.gebruiker), als: s.als ? auth.publiek(s.als) : null };
+
+// /api/... van School zelf: site-info, inloggen, ouderscherm.
+async function schoolApi(req, res, parts, s) {
+  const [a, b, c] = parts;
+  const ouder = s && s.gebruiker.rol === 'ouder';
+  if (a === 'site' && req.method === 'GET') {
+    return send(res, 200, {
+      titel: CONFIG.titel, plaatjes: auth.PLAATJES, setupNodig: auth.setupNodig(),
+      gebruikers: auth.gebruikers().map(u => { const p = auth.publiek(u); return { id: p.id, naam: p.naam, rol: p.rol, avatar: p.avatar, kleur: p.kleur, heeftCode: p.heeftCode, codeLengte: p.codeLengte }; }),
+      ik: wie(s), apps: s ? appLijst : [],
+    });
+  }
+  if (a === 'login' && req.method === 'POST') {
+    const j = await json(req);
+    const u = auth.controleer(String(j.id || ''), j.code);
+    const { token, maxAge } = auth.nieuweSessie(u);
+    cookie(req, res, token, maxAge);
+    return send(res, 200, { ok: true, ik: auth.publiek(u) });
+  }
+  if (a === 'logout' && req.method === 'POST') {
+    if (s) auth.stop(s.token);
+    cookie(req, res, '', 0);
+    return send(res, 200, { ok: true });
+  }
+  if (a === 'setup' && req.method === 'POST') {
+    // Eenmalig: zolang geen enkele ouder een code heeft, mag een ouder zijn eigen code kiezen.
+    if (!auth.setupNodig()) return send(res, 403, { error: 'Er is al een ouder met een code. Log in als ouder.' });
+    const j = await json(req);
+    const u = auth.vind(String(j.id || ''));
+    if (!u || u.rol !== 'ouder') return send(res, 400, { error: 'Kies een ouder' });
+    auth.zetCode(u.id, j.code);
+    const { token, maxAge } = auth.nieuweSessie(u);
+    cookie(req, res, token, maxAge);
+    return send(res, 200, { ok: true });
+  }
+  if (a === 'ouders') {
+    if (!ouder) return send(res, 403, { error: 'Alleen voor ouders' });
+    if (b === 'code' && req.method === 'POST') { const j = await json(req); auth.zetCode(String(j.id || ''), j.code); return send(res, 200, { ok: true }); }
+    if (b === 'kind' && !c && req.method === 'POST') return send(res, 200, auth.publiek(auth.voegKindToe(await json(req))));
+    if (b === 'kind' && c && req.method === 'DELETE') { auth.verwijderKind(c); return send(res, 200, { ok: true }); }
+    if (b === 'als' && req.method === 'POST') {
+      const j = await json(req);
+      const k = j.id ? auth.vind(String(j.id)) : null;
+      if (j.id && (!k || k.rol !== 'kind')) return send(res, 400, { error: 'Dat kind bestaat niet' });
+      auth.zetAls(s.token, k ? k.id : null);
+      return send(res, 200, { ok: true });
+    }
+  }
+  send(res, 404, { error: 'onbekend' });
+}
 
 const server = http.createServer(async (req, res) => {
   try {
@@ -47,18 +108,27 @@ const server = http.createServer(async (req, res) => {
       for (const a of apps.values()) if (a.server && a.server.healthy) a.server.healthy();
       return send(res, 200, { ok: true, apps: [...apps.keys()] });
     }
-    if (p === '/apps.json') return send(res, 200, publicList);
-    if (p === '/site.json') return send(res, 200, { titel: CONFIG.titel, kindNaam: CONFIG.kindNaam });
+    const s = auth.sessie(req);
+    if (p.startsWith('/api/')) return await schoolApi(req, res, p.slice(5).split('/').filter(Boolean), s);
     const seg = p.split('/')[1] || '';
     const app = apps.get(seg);
     if (app) {
       const rel = p.slice(seg.length + 1);
       if (rel === '') return redirect(res, '/' + seg + '/' + url.search);
-      if (app.server && await app.server.handle(req, res, rel)) return;
+      // Apps alleen na inloggen. Een ouder die "meekijkt" werkt in de data van dat kind.
+      if (!s) {
+        if (rel === '/' || rel.endsWith('.html')) return redirect(res, '/');
+        if (rel.startsWith('/api/') || rel.startsWith('/plaatjes/')) return send(res, 401, { error: 'Eerst inloggen' });
+        return serveStatic(res, app.pub, rel); // css/js mogen zonder login
+      }
+      const voor = s.als || s.gebruiker;
+      const ctx = { gebruiker: voor, ingelogd: s.gebruiker, meekijken: !!s.als };
+      if (app.server && await app.server.handle(req, res, rel, ctx)) return;
       return serveStatic(res, app.pub, rel);
     }
     return serveStatic(res, START, p);
   } catch (e) {
+    if (e.status) return send(res, e.status, { error: e.message, ...(e.extra || {}) });
     console.error(e);
     send(res, 500, { error: String(e.message || e) });
   }
@@ -70,5 +140,6 @@ server.listen(PORT, '0.0.0.0', () => {
   for (const list of Object.values(os.networkInterfaces())) {
     for (const a of list || []) if (a.family === 'IPv4' && !a.internal) console.log(`  in het netwerk:  http://${a.address}:${PORT}`);
   }
-  console.log(`  apps: ${[...apps.keys()].join(', ')}   data: ${DATA}`);
+  console.log(`  apps: ${[...apps.keys()].join(', ')}   gebruikers: ${auth.gebruikers().length}   data: ${DATA}`);
+  if (auth.setupNodig()) console.log('  Nog geen oudercode: open het startscherm en kies "Ouders" om er een te maken.');
 });

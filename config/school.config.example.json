@@ -2,11 +2,25 @@
   "_uitleg": "Voorbeeldconfiguratie. Kopieer naar config/school.config.json (staat NIET in Git) en vul je eigen waarden in. Alle persoonlijke en server-gegevens horen alleen in dat bestand. Sleutels die met _ beginnen zijn uitleg en worden genegeerd.",
 
   "site": {
-    "_uitleg": "Wat het kind op het startscherm ziet.",
+    "_uitleg": "Wat de kinderen zien, en wie er mag inloggen. Deze sectie gaat bij de deploy als SCHOOL_SITE_B64 naar de server.",
     "titel": "School",
-    "_titel": "Titel bovenaan en in het tabblad, bijvoorbeeld 'Sams School'.",
-    "kindNaam": "",
-    "_kindNaam": "Voornaam voor de begroeting ('Hoi Sam!'). Leeg = alleen 'Hoi!'."
+    "_titel": "Titel bovenaan en in het tabblad.",
+    "gebruikers": [
+      { "id": "sam",   "naam": "Sam",   "rol": "kind",  "avatar": "🦖", "kleur": "#ff8c42" },
+      { "id": "noor",  "naam": "Noor",  "rol": "kind",  "avatar": "🦄", "kleur": "#ff7eb6" },
+      { "id": "ouder1", "naam": "Papa", "rol": "ouder", "avatar": "🧔", "kleur": "#3498db" },
+      { "id": "ouder2", "naam": "Mama", "rol": "ouder", "avatar": "👩", "kleur": "#9b59b6" }
+    ],
+    "_gebruikers": "Kinderen en ouders. id = kleine letters (wordt ook de datamap, bijvoorbeeld data/strip/sam/); rol = kind of ouder. Codes staan hier NIET: die stelt een ouder in op het ouderscherm (bewaard als hash in data/gebruikers.json). Ouders kunnen daar ook kinderen toevoegen of uit de lijst halen.",
+    "legacyEigenaar": "sam",
+    "_legacyEigenaar": "Aan welk kind bestaande strips (van vóór het inloggen) toebehoren. Leeg = het eerste kind.",
+    "login": {
+      "codeLengte": 3,
+      "ouderCodeLengte": 4,
+      "kindSessieDagen": 30,
+      "ouderSessieUren": 2
+    },
+    "_login": "Aantal plaatjes in de code (kind en ouder) en hoe lang je ingelogd blijft. Na 5 foute pogingen moet je 30 tellen wachten."
   },
 
   "lokaal": {

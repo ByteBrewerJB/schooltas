@@ -1,16 +1,25 @@
-# School – schoolapps voor een kind
+# School – schoolapps voor kinderen
 
-Een eigen startpunt voor school- en leerapps voor een kind: een startscherm met grote tegels,
-en achter elke tegel een app. De eerste app is de **Stripmaker** (strips tekenen en vertellen).
+Een eigen startpunt voor school- en leerapps voor kinderen: elk kind tikt op zijn eigen tegel en logt in
+met een geheime **plaatjescode**, en krijgt dan zijn eigen apps en zijn eigen werk. De eerste app is de
+**Stripmaker** (strips tekenen en vertellen). Ouders hebben een ouderscherm voor codes en meekijken.
 
 - Draait als Docker-container op een eigen server, achter Traefik, alleen bereikbaar op het thuisnetwerk
 - Geen npm-pakketten: alleen Node.js (18 of nieuwer)
-- Alle eigen gegevens (server, domein, naam van het kind) staan in `config/school.config.json`,
+- Alle eigen gegevens (server, domein, namen van kinderen en ouders) staan in `config/school.config.json`,
   dat **niet** in Git staat. Begin met het voorbeeld:
 
 ```powershell
 Copy-Item config\school.config.example.json config\school.config.json
 ```
+
+## Eerste keer inloggen
+
+1. Zet de kinderen en ouders in `config/school.config.json` (`site.gebruikers`).
+2. Open de site en tik op **👪 Ouders**. Zolang er nog geen oudercode is, tik je op jezelf en bedenk je
+   een code van 4 plaatjes (twee keer invullen).
+3. Op het **ouderscherm**: bij elk kind en de andere ouder op **Code instellen** en een code kiezen.
+4. Leg het kind zijn plaatjes uit. Na 5 foute pogingen moet het 30 tellen wachten.
 
 ## Het School-menu
 
