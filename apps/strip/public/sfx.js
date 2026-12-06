@@ -112,8 +112,12 @@ function suggest(panel) {
   if (panel.bg && panel.bg.type === 'scene' && SCENE[panel.bg.id]) amb.push(SCENE[panel.bg.id]);
   for (const it of panel.items || []) {
     if (/bubble|pow|text/.test(it.type)) { const tx = textOf(it); for (const [re, id] of WORDS) if (re.test(tx)) words.push(id); }
-    if (it.type === 'object' && OBJ[it.kind]) { const id = OBJ[it.kind]; (S[id].amb ? amb : things).push(id); }
-    if (it.type === 'animal' && ANI[it.kind]) things.push(ANI[it.kind]);
+    // een spul dat 'uit' staat (kampvuur, raket, lamp...) maakt geen geluid
+    if (it.type === 'object' && OBJ[it.kind] && !Object.values(it.opt || {}).includes('uit')) { const id = OBJ[it.kind]; (S[id].amb ? amb : things).push(id); }
+    if (it.type === 'animal') {
+      if (it.pose === 'slapen') things.push('snurk'); else if (ANI[it.kind]) things.push(ANI[it.kind]);
+      const ps = { springen: 'boing', rennen: 'zoef', lopen: 'stap' }[it.pose]; if (ps) things.push(ps);
+    }
   }
   const shots = [...new Set([...things, ...words])].slice(0, 3);
   return [...new Set(amb)].slice(0, 1).concat(shots);

@@ -101,6 +101,20 @@ Gedeeld in `data/strip/`:
 | `mail.json` | SMTP-gegevens en ontvangers (**geheim**, niet in Git) |
 | `mail.log` | Verzonden mails (met de naam van het kind) |
 
+**Wat er in een strip staat:** `pages[].panels[].items[]`. Elk ding heeft een `type`; de tekening komt uit
+`apps/strip/public/art.js`.
+
+| Type | Velden voor de tekening |
+|------|-------------------------|
+| `person` | `p`: huid, haar, kleren, `pose` (houding), `expr` (gezicht), `acc` (extra's) |
+| `animal` | `kind`, `expr` (gezicht), `color`, `pose` (houding, zie `ART.ANIMAL_POSES`; leeg = staan) |
+| `object` | `kind`, `color`, `opt` (opties zoals `{ deur: 'open' }`; welke er zijn staat bij het spul in `ART.OBJECTS[].opts`) |
+
+Ontbreekt `pose` of `opt`, dan wordt het getekend zoals altijd; oude strips veranderen dus niet. Een spul
+krijgt een nieuwe optie door in `OBJECTS` `opts: [[sleutel, naam, [[waarde, naam], ...]]]` toe te voegen
+(de eerste waarde is de standaard) en in `svg: (kleur, opties) => ...` de tekening aan te passen. Het
+paneel 🎨 Aanpassen in de editor toont de opties dan vanzelf.
+
 **Migratie:** eerst stond alles in `data/`, daarna in `data/strip/`. Bij het starten verhuist de Stripmaker
 strips, plaatjes en prullenbak vanzelf naar `data/strip/<legacyEigenaar>/` en de mailbestanden naar
 `data/strip/`. Er wordt nooit iets overschreven; wat al bestaat blijft staan en komt in de log.
