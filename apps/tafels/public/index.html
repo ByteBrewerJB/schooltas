@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-tr="tafels.app.titel">Tafel×Turbo</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏎️</text></svg>">
+<link rel="preload" href="../fonts/Lexend.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/Andika-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="../taal.js"></script>
+<script src="../i18n.js"></script>
+<script src="../spraak.js"></script>
+<script src="../letters.js"></script>
+</head>
+<body>
+  <div id="decor" class="decor" aria-hidden="true"><div class="sterren" id="sterren"></div><div class="zon"></div><div class="vloer"><i></i></div></div>
+  <header class="top">
+    <a href="../" class="pil link" data-tr-title="tafels.top.naarSchool" title="Terug naar het startscherm">🏫</a>
+    <span class="logo" aria-label="Tafel×Turbo">TAFEL<small>×</small>TURBO</span>
+    <span class="pil wie" id="wie"></span>
+    <span class="sp"></span>
+    <span class="pil vuur hidden" id="pilReeks"></span>
+    <span class="pil geel" id="pilSterren" data-tr-title="tafels.top.sterren" title="Jouw sterren: 1 voor elke som die in één keer goed is">⭐ <b id="aantalSterren">0</b></span>
+    <button class="pil link" id="knopGeluid" data-tr-title="tafels.top.geluid" title="Geluid aan of uit">🔊</button>
+  </header>
+  <div id="meekijken" class="meekijken hidden" data-tr="tafels.meekijken">👀 Je kijkt mee. Je mag oefenen, maar er wordt niets bewaard.</div>
+  <main id="scherm"></main>
+  <div id="melding" class="melding hidden" role="status" aria-live="polite"></div>
+  <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true"></div>
+  <script src="plaatjes.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -7,7 +7,7 @@
     "apps": { "watGaanWeDoen": "What shall we do?", "binnenkort": "Coming soon", "meerApps": "More apps are on the way!" },
     "knop": { "wisselen": "🔄 Switch", "nieuw": "📣 What's new?" }
   },
-  "apps": { "strip": { "naam": "Comic maker", "uitleg": "Draw and tell your own comic" } },
+  "apps": { "strip": { "naam": "Comic maker", "uitleg": "Draw and tell your own comic" }, "tafels": { "naam": "Times Table Turbo", "uitleg": "Practise your times tables and become a champion" } },
   "strip": {
     "galerij": { "titel": "My comics", "nieuw": "New comic", "bladen": { "one": "{aantal} page", "other": "{aantal} pages" } },
     "tab": { "personen": "People", "dieren": "Animals", "spullen": "Things" }

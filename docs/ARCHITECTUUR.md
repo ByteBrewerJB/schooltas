@@ -226,3 +226,30 @@ Per gebruiker `data/raadsels/<gebruiker>/voortgang.json`:
 | `lampjes` | Hoeveel hints het kind nog kan kopen (begin 3, hoogstens 20) |
 | `bezig` | Puzzels waar het kind mee bezig is, per `wereld/level`: `publiek`, `geheim`, `fout`, `hints`, `variant`, en voor de hints `klok`, `geprobeerd`, `geholpen` |
 | `reeks`, `laatste`, `wachtTot` | Voor de wachttijd: fouten op een rij, tijd van het laatste antwoord, wachten tot |
+
+## Tafel×Turbo (`apps/tafels/`)
+
+De sommen worden in de browser gemaakt en nagekeken (het is oefenen; de antwoorden zijn geen geheim). Na een
+rondje van tien sommen stuurt de browser op hoe het ging; de server controleert het rondje, deelt de sterren
+uit en bewaart de voortgang.
+
+| Methode | Pad | Doel |
+|---------|-----|------|
+| GET | `/tafels/api/overzicht` | `{ naam, avatar, meekijken, sterren, basis: [1, 2, 4, 5, 10], extra: [3, 6, 7, 8, 9], tafels: { "4": { volgorde, mix, turbo, kampioen } }, lastig: [[a, n], ...] }` (`turbo` = het record in ms, 0 = nog niet gedaan) |
+| POST | `/tafels/api/ronde` | `{ tafel, stap, sommen: [{ a, n, fout }], ms }` -> `{ erbij, inEenKeer, kampioen, record, vorig, ms }` plus het nieuwe overzicht. `stap` is `volgorde`, `mix`, `turbo` of `alles`; `fout` = hoe vaak de som fout ging; `ms` alleen bij turbo |
+
+Regels van de server: precies tien verschillende sommen (`a` 1 tot en met 10), bij een tafel allemaal van die
+tafel; `mix` kan pas na `volgorde` en `turbo` pas na `mix` (anders `403`); bij `alles` alleen tafels die al op
+volgorde gedaan zijn; een turbo-tijd onder de 5 tellen wordt geweigerd. Een ster voor elke som met `fout: 0`.
+Kampioen = `volgorde` en `mix` gedaan (turbo telt niet mee). Bij meekijken geeft `ronde` een `403`.
+
+### Opslag (`data/tafels/`)
+
+Per gebruiker `data/tafels/<gebruiker>/voortgang.json`:
+
+| Veld | Inhoud |
+|------|--------|
+| `sterren` | Totaal aantal sterren |
+| `tafels` | Per tafel hoe vaak elke stap gedaan is en het turbo-record: `{ "4": { "volgorde": 2, "mix": 1, "turbo": 41200, "turboKeer": 3 } }` |
+| `lastig` | Sommen die fout gingen, met een teller (hoogstens 3): `{ "7x4": 2 }`. Gaat de som goed, dan gaat de teller omlaag |
+| `rondes`, `laatst` | Aantal rondjes en het tijdstip van het laatste |

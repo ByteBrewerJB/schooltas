@@ -14,7 +14,7 @@ const globals = require('globals');
 const espree = require('espree');
 
 const ROOT = __dirname;
-const PAGINAS = ['start/index.html', 'apps/strip/public/index.html', 'apps/raadsels/public/index.html'];
+const PAGINAS = ['start/index.html', 'apps/strip/public/index.html', 'apps/raadsels/public/index.html', 'apps/tafels/public/index.html'];
 const rel = p => path.relative(ROOT, p).split(path.sep).join('/');
 
 // Wat een script zelf maakt: declaraties bovenaan en alles wat aan window.X wordt toegekend.

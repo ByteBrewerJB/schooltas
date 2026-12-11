@@ -1,0 +1,130 @@
+{
+  "_uitleg": "Teksten van Tafel×Turbo in het Nederlands (de basis). In een verhaaltje worden woorden tussen [haakjes] geel gemarkeerd; {aantal} is het aantal groepen. Zie docs/vertalen.md.",
+  "tafels": {
+    "app": {
+      "titel": "Tafel×Turbo"
+    },
+    "top": {
+      "sterren": "Jouw sterren: 1 voor elke som die in één keer goed is",
+      "geluid": "Geluid aan of uit",
+      "naarSchool": "Terug naar het startscherm"
+    },
+    "meekijken": "👀 Je kijkt mee. Je mag oefenen, maar er wordt niets bewaard.",
+    "kaart": {
+      "titel": "Welke tafel ga je trainen?",
+      "sub": "Eerst op volgorde, dan door elkaar. En wie durft: TURBO! 🏎️",
+      "tafelVan": "tafel van",
+      "nu": "NU!",
+      "kampioen": "🏆 KAMPIOEN",
+      "meer": "Klaar voor meer?",
+      "meerSub": "Deze mag je ook al proberen",
+      "alles": "🎲 Alles door elkaar",
+      "allesDicht": "Doe eerst een tafel op volgorde. Daarna kun je alles door elkaar doen!"
+    },
+    "ding": {
+      "1": "1 bol op elk ijsje",
+      "2": "2 ogen per monster",
+      "3": "3 blaadjes per klavertje",
+      "4": "4 wielen per auto",
+      "5": "5 vingers per hand",
+      "6": "6 pootjes per kever",
+      "7": "7 kleuren per regenboog",
+      "8": "8 armen per inktvis",
+      "9": "9 blaadjes per bloem",
+      "10": "10 eieren per doos"
+    },
+    "stap": {
+      "volgorde": "1-2-3",
+      "mix": "Mix",
+      "turbo": "Turbo",
+      "volgordeLang": "Op volgorde",
+      "mixLang": "Door elkaar",
+      "turboLang": "Turbo",
+      "allesLang": "Alles door elkaar",
+      "volgordeUitleg": "Van 1× tot 10×, met het verhaal erbij",
+      "mixUitleg": "Dezelfde sommen, maar door elkaar",
+      "turboUitleg": "Hoe snel kun jij ze alle tien? Race tegen jezelf!",
+      "turboRecord": "Jouw record: {tijd}",
+      "mixDicht": "Doe eerst op volgorde",
+      "turboDicht": "Doe eerst door elkaar",
+      "extra": "extra"
+    },
+    "kies": {
+      "titel": "Tafel van {n}",
+      "sluit": "Sluiten"
+    },
+    "som": {
+      "kop": "Tafel van {n} · {stap}",
+      "kopAlles": "Alles door elkaar",
+      "terug": "⬅ Tafels",
+      "verhaal": "📖 Het verhaal",
+      "voorlezen": "🔊 Lees voor",
+      "klaar": "Klaar!",
+      "typ": "Typ het antwoord en druk op Enter.",
+      "antwoord": "Jouw antwoord",
+      "goed": "GOED!",
+      "bijna": "🤔 Bijna!",
+      "telMee": "Tel maar mee met de getallen. Probeer het nog een keer! 💪",
+      "hetIs": "Het is {uit}. Typ het maar in, dan onthoud je het.",
+      "komtTerug": "Deze som komt straks nog even terug.",
+      "opRij": "🔥 {aantal} op rij",
+      "volgende": "Verder",
+      "wis": "Wissen",
+      "spreek": "{a} keer {n}"
+    },
+    "verhaal": {
+      "1": { "one": "[1 ijsje] met [1 bol]. Hoeveel bollen zijn dat?", "other": "[{aantal} ijsjes] met elk [1 bol]. Hoeveel bollen zijn dat samen?" },
+      "2": { "one": "[1 monster] met [2 ogen]. Hoeveel ogen zijn dat?", "other": "[{aantal} monsters] met elk [2 ogen]. Hoeveel ogen zijn dat samen?" },
+      "3": { "one": "[1 klavertje] met [3 blaadjes]. Hoeveel blaadjes zijn dat?", "other": "[{aantal} klavertjes] met elk [3 blaadjes]. Hoeveel blaadjes zijn dat samen?" },
+      "4": { "one": "[1 auto] met [4 wielen]. Hoeveel wielen zijn dat?", "other": "[{aantal} auto's] met elk [4 wielen]. Hoeveel wielen zijn dat samen?" },
+      "5": { "one": "[1 hand] met [5 vingers]. Hoeveel vingers zijn dat?", "other": "[{aantal} handen] met elk [5 vingers]. Hoeveel vingers zijn dat samen?" },
+      "6": { "one": "[1 kever] met [6 pootjes]. Hoeveel pootjes zijn dat?", "other": "[{aantal} kevers] met elk [6 pootjes]. Hoeveel pootjes zijn dat samen?" },
+      "7": { "one": "[1 regenboog] met [7 kleuren]. Hoeveel kleuren zijn dat?", "other": "[{aantal} regenbogen] met elk [7 kleuren]. Hoeveel kleuren zijn dat samen?" },
+      "8": { "one": "[1 inktvis] met [8 armen]. Hoeveel armen zijn dat?", "other": "[{aantal} inktvissen] met elk [8 armen]. Hoeveel armen zijn dat samen?" },
+      "9": { "one": "[1 bloem] met [9 blaadjes]. Hoeveel blaadjes zijn dat?", "other": "[{aantal} bloemen] met elk [9 blaadjes]. Hoeveel blaadjes zijn dat samen?" },
+      "10": { "one": "[1 eierdoos] met [10 eieren]. Hoeveel eieren zijn dat?", "other": "[{aantal} eierdozen] met elk [10 eieren]. Hoeveel eieren zijn dat samen?" }
+    },
+    "turbo": {
+      "start": "Klaar voor de start?",
+      "uitleg": "Elk goed antwoord is gas geven! Een foutje is niet erg: typ het gewoon opnieuw. Je racet alleen tegen jezelf.",
+      "ga": "🏁 Start!",
+      "som": "🏁 {aantal} / 10",
+      "record": "🏆 Record {tijd}",
+      "geenRecord": "🏆 Nog geen record",
+      "spook": "jouw record"
+    },
+    "uit": {
+      "gelukt": "GELUKT!",
+      "kampioen": "KAMPIOEN!",
+      "record": "NIEUW RECORD!",
+      "finish": "FINISH!",
+      "tafelVan": "TAFEL VAN",
+      "mix": "MIX",
+      "volgordeTekst": "Jij kent de tafel van {n} nu op volgorde. Durf je ze ook door elkaar?",
+      "kampioenTekst": "Jij kent de tafel van {n} op volgorde én door elkaar. Knap gedaan, {naam}!",
+      "mixTekst": "Weer een rondje door elkaar gedaan. Zo blijft de tafel van {n} in je hoofd!",
+      "turboTekst": "Tien sommen in {tijd}!",
+      "turboRecordTekst": "Tien sommen in {tijd}. Sneller dan ooit!",
+      "allesTekst": "Tien sommen door elkaar gedaan. Goed bezig, {naam}!",
+      "inEenKeer": "🎯 In één keer goed",
+      "vanTien": "{aantal} van 10",
+      "sterren": "⭐ Sterren erbij",
+      "tijd": "⏱️ Jouw tijd",
+      "vorig": "🏆 Vorig record",
+      "lastig": "🧠 Nog even oefenen:",
+      "lastigUitleg": "Die komen de volgende keer extra langs.",
+      "foutloos": "🌟 Alles in één keer goed!",
+      "nietBewaard": "Je keek mee: dit rondje is niet bewaard.",
+      "naarMix": "Nu door elkaar 🎲",
+      "naarTurbo": "Turbo proberen 🏎️",
+      "naarTafel": "Volgende: tafel van {n}",
+      "nogEens": "↩️ Nog een keer",
+      "naarKaart": "⬅ Alle tafels"
+    },
+    "fout": {
+      "algemeen": "Dat lukte niet. Probeer het nog eens.",
+      "dicht": "Deze stap is nog dicht. Doe eerst de stap ervoor.",
+      "meekijken": "Je kijkt mee: er wordt niets bewaard."
+    }
+  }
+}

@@ -201,6 +201,27 @@ async function main() {
     await naar('vreemd/1');
     await b.foto('raadsels-telefoon');
     await b.stuur('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
+
+    // Tafel×Turbo: de kaart, een som op volgorde, hulp na een fout, turbo en een telefoon
+    await b.ga(BASIS + '/tafels/');
+    const post = `(t, s, f) => fetch('api/ronde', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tafel: t, stap: s, ms: 52000, sommen: Array.from({ length: 10 }, (_, i) => ({ a: i + 1, n: t, fout: f === i ? 1 : 0 })) }) })`;
+    await b.js(`const p = ${post}; await p(1, 'volgorde'); await p(1, 'mix'); await p(2, 'volgorde', 6); await p(2, 'mix'); await p(2, 'turbo'); await p(4, 'volgorde');`);
+    await b.ga(BASIS + '/tafels/');
+    await b.foto('tafels-kaart');
+    const pauze = `await new Promise(r => setTimeout(r, 700));`;
+    await b.js(`begin(4, 'volgorde'); R.i = 5; R.invoer = '2'; toonSom(); ${pauze}`);
+    await b.foto('tafels-volgorde');
+    await b.js(`begin(10, 'mix'); R.rij[0].som = R.lijst[0] = { a: 8, n: 10, fout: 1 }; R.rij[0].mis = 1; toonSom(); ${pauze}`);
+    await b.foto('tafels-bijna');
+    await b.js(`begin(2, 'turbo'); document.querySelector('#knopStart').click(); for (let i = 0; i < 6; i++) R.rij[i].klaar = true; R.i = 6; R.start = Date.now() - 31000; R.invoer = '1'; toonTurbo(); ${pauze}`);
+    await b.foto('tafels-turbo');
+    await b.stuur('Emulation.setDeviceMetricsOverride', { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
+    await b.stuur('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    await b.js(`begin(5, 'volgorde'); R.i = 6; toonSom(); ${pauze}`);
+    await b.foto('tafels-telefoon');
+    await b.js(`kaart();`);
+    await b.stuur('Emulation.setTouchEmulationEnabled', { enabled: false, maxTouchPoints: 1 });
+    await b.stuur('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
     await b.ga(BASIS + '/');
 
     await b.js(`await fetch('api/logout', { method: 'POST' }); await fetch('api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: 'papa', code: ${JSON.stringify(OUDERCODE)} }) });`);

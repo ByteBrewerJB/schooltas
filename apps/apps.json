@@ -14,5 +14,13 @@
     "kleur": "#6d5dfc",
     "uitleg": "Puzzels om over na te denken",
     "aan": true
+  },
+  {
+    "id": "tafels",
+    "naam": "Tafel×Turbo",
+    "icoon": "🏎️",
+    "kleur": "#b3237c",
+    "uitleg": "Oefen de tafels en word kampioen",
+    "aan": true
   }
 ]

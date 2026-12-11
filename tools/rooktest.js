@@ -27,6 +27,9 @@ console.log(`JSON: in orde (${jsonBestanden.length} bestanden).`);
 // 2b. De puzzels van Raadsels: oplosbaar, en het antwoord gaat niet naar de browser.
 execFileSync(process.execPath, [path.join(REPO, 'tools', 'test-raadsels.js')], { stdio: 'inherit' });
 
+// 2b2. Tafel×Turbo: de tekeningen, de verhaaltjes en de regels voor sterren en stappen.
+execFileSync(process.execPath, [path.join(REPO, 'tools', 'test-tafels.js')], { stdio: 'inherit' });
+
 // 2c. Beweging en afspelen in de Stripmaker: leesvolgorde, wie er praat, en later of elke tekening een regel heeft.
 execFileSync(process.execPath, [path.join(REPO, 'tools', 'test-anim.js')], { stdio: 'inherit' });
 
@@ -37,6 +40,8 @@ const CONTROLES = [
   { pad: '/strip/', status: [200, 302, 401] }, // zonder inloggen: doorsturen of weigeren, nooit een fout
   { pad: '/raadsels/', status: [200, 302, 401] },
   { pad: '/raadsels/api/overzicht', status: [401] }, // de API alleen na inloggen
+  { pad: '/tafels/', status: [200, 302, 401] },
+  { pad: '/tafels/api/overzicht', status: [401] },
   { pad: '/bestaat-niet-' + Date.now(), status: [302, 404] },
 ];
 
