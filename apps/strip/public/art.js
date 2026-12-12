@@ -51,8 +51,9 @@ function gezicht(cx, cy, s, ex, o = {}) {
   const L = cx - 15 * s, R = cx + 15 * s, ey = cy, my = o.my != null ? o.my : cy + 20 * s;
   const w = v => f(v * s), P = (x, y) => `${f(x)},${f(y)}`;
   const st = `stroke="${OL}" stroke-width="${w(3.2)}" stroke-linecap="round" stroke-linejoin="round" fill="none"`;
+  const blik = (x, svg) => o.lid || o.dier ? D('blik', svg, [f(x), f(ey)]) : svg;
   const dot = (x, sc = 1, dx = 0) => (o.whites ? `<ellipse cx="${f(x)}" cy="${f(ey)}" rx="${w(8 * sc)}" ry="${w(9 * sc)}" fill="#fff" stroke="${OL}" stroke-width="${w(2)}"/>` : '')
-    + `<ellipse cx="${f(x + dx * s)}" cy="${f(ey)}" rx="${w(4.6 * sc)}" ry="${w(6 * sc)}" fill="${OL}"/><circle cx="${f(x + dx * s + 1.6 * s)}" cy="${f(ey - 2.4 * s)}" r="${w(1.7 * sc)}" fill="#fff"/>`;
+    + blik(x, `<ellipse cx="${f(x + dx * s)}" cy="${f(ey)}" rx="${w(4.6 * sc)}" ry="${w(6 * sc)}" fill="${OL}"/><circle cx="${f(x + dx * s + 1.6 * s)}" cy="${f(ey - 2.4 * s)}" r="${w(1.7 * sc)}" fill="#fff"/>`);
   const happyEye = x => `<path d="M${P(x - 6 * s, ey + 2 * s)} Q${P(x, ey - 7 * s)} ${P(x + 6 * s, ey + 2 * s)}" ${st}/>`;
   const closedEye = x => `<path d="M${P(x - 6 * s, ey)} Q${P(x, ey + 5 * s)} ${P(x + 6 * s, ey)}" ${st}/>`;
   const cheeks = (c = '#ff8fa3', op = 0.5) => `<ellipse cx="${f(cx - 25 * s)}" cy="${f(cy + 11 * s)}" rx="${w(7)}" ry="${w(4.5)}" fill="${c}" opacity="${op}"/><ellipse cx="${f(cx + 25 * s)}" cy="${f(cy + 11 * s)}" rx="${w(7)}" ry="${w(4.5)}" fill="${c}" opacity="${op}"/>`;
@@ -153,17 +154,21 @@ function person(pp) {
   const sk = P.skin, hc = P.hairColor, rad = Math.PI / 180;
   const pt = (o, a, l) => [o[0] + l * Math.sin(a * rad), o[1] + l * Math.cos(a * rad)];
   const Q = q => f(q[0]) + ',' + f(q[1]);
-  const limb = (o, ang, l1, l2, w, c1, c2) => {
+  const limb = (gewricht, o, ang, l1, l2, w, c1, c2) => {
     const e = pt(o, ang[0], l1), h = pt(e, ang[1], l2);
-    return { h, svg: `<polyline points="${Q(o)} ${Q(e)} ${Q(h)}" fill="none" stroke="${OL}" stroke-width="${w + 7}" stroke-linecap="round" stroke-linejoin="round"/>`
-      + `<line x1="${f(o[0])}" y1="${f(o[1])}" x2="${f(e[0])}" y2="${f(e[1])}" stroke="${c1}" stroke-width="${w}" stroke-linecap="round"/>`
-      + `<line x1="${f(e[0])}" y1="${f(e[1])}" x2="${f(h[0])}" y2="${f(h[1])}" stroke="${c2}" stroke-width="${w}" stroke-linecap="round"/>` };
+    const buig = stuk => D(gewricht, stuk, e.map(f));
+    const lijn = (a, b, kleur, dikte) => `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${kleur}" stroke-width="${dikte}" stroke-linecap="round"/>`;
+    // In rust blijft de oude, doorlopende buitenlijn intact. Bij het buigen draaien
+    // buitenlijn, vulling en hand of schoen om precies hetzelfde punt.
+    const rand = `<polyline class="vaste-rand" points="${Q(o)} ${Q(e)} ${Q(h)}" fill="none" stroke="${OL}" stroke-width="${w + 7}" stroke-linecap="round" stroke-linejoin="round"/>`
+      + `<g class="buig-rand" display="none">${lijn(o, e, OL, w + 7)}${buig(lijn(e, h, OL, w + 7))}</g>`;
+    return { h, buig, svg: rand + lijn(o, e, c1, w) + buig(lijn(e, h, c2, w)) };
   };
   const legC = P.bottom === 'broek' ? [P.pants, P.pants] : P.bottom === 'kort' ? [P.pants, sk] : P.benen ? [P.benen, P.benen] : [sk, sk]; // benen: legging onder een rok
   const armC = P.sleeves === 'lang' ? [P.shirt, P.shirt] : [P.shirt, sk];
   const dir = pose.dir || 0;
-  const LL = limb([89, 200], pose.lL, 46, 46, 21, ...legC), LR = limb([111, 200], pose.lR, 46, 46, 21, ...legC);
-  const AL = limb([78, 128], pose.aL, 36, 34, 16, ...armC), AR = limb([122, 128], pose.aR, 36, 34, 16, ...armC);
+  const LL = limb('knie', [89, 200], pose.lL, 46, 46, 21, ...legC), LR = limb('knie', [111, 200], pose.lR, 46, 46, 21, ...legC);
+  const AL = limb('elleboog', [78, 128], pose.aL, 36, 34, 16, ...armC), AR = limb('elleboog', [122, 128], pose.aR, 36, 34, 16, ...armC);
   const shoe = (h, d) => P.voeten === 'bloot' // blote voeten: een voet in huidkleur met teentjes vooraan
     ? `<ellipse cx="${f(h[0] + d * 6)}" cy="${f(h[1] + 5)}" rx="15" ry="7.5" fill="${sk}" ${S(3)}/>`
       + [[-30, 3.4], [0, 3], [28, 2.7], [55, 2.4]].map(([a, r]) => `<circle cx="${f(h[0] + d * (6 + 14 * Math.cos(a * rad)))}" cy="${f(h[1] + 5 + 7 * Math.sin(a * rad))}" r="${r}" fill="${sk}" ${S(2)}/>`).join('')
@@ -174,13 +179,13 @@ function person(pp) {
   // Bewegende delen (anim.js): benen draaien om de heup, armen om de schouder, het hoofd om de nek.
   const heupL = [89, 200], heupR = [111, 200], nek = [100, 114];
   const arm = (naam, t, o) => pose.vast ? t : D(naam, t, o); // met iets in de handen bewegen de armen niet los
-  if (!acc.has('helm')) s += D('hoofd', hairBack(P.hair, hc), nek); // met een helm op zie je het haar niet
+  if (!acc.has('helm')) s += D('hoofd', D('haar', hairBack(P.hair, hc), [100, 46]), nek); // met een helm op zie je het haar niet
   s += D('beenl', LL.svg, heupL) + D('beenr', LR.svg, heupR);
-  if (P.sokken) s += [LL.h, LR.h].map((h, i) => D(i ? 'beenr' : 'beenl', `<rect x="${f(h[0] - 11)}" y="${f(h[1] - 18)}" width="22" height="20" rx="6" fill="${P.sokken}" ${S(3)}/>` + (P.sokPrint ? `<circle cx="${f(h[0] - 4)}" cy="${f(h[1] - 11)}" r="2.2" fill="${P.sokPrint}"/><circle cx="${f(h[0] + 4)}" cy="${f(h[1] - 5)}" r="2.2" fill="${P.sokPrint}"/>` : ''), i ? heupR : heupL)).join('');
-  s += D('beenl', shoe(LL.h, dir || -1), heupL) + D('beenr', shoe(LR.h, dir || 1), heupR);
+  if (P.sokken) s += [LL.h, LR.h].map((h, i) => D(i ? 'beenr' : 'beenl', (i ? LR : LL).buig(`<rect x="${f(h[0] - 11)}" y="${f(h[1] - 18)}" width="22" height="20" rx="6" fill="${P.sokken}" ${S(3)}/>` + (P.sokPrint ? `<circle cx="${f(h[0] - 4)}" cy="${f(h[1] - 11)}" r="2.2" fill="${P.sokPrint}"/><circle cx="${f(h[0] + 4)}" cy="${f(h[1] - 5)}" r="2.2" fill="${P.sokPrint}"/>` : '')), i ? heupR : heupL)).join('');
+  s += D('beenl', LL.buig(shoe(LL.h, dir || -1)), heupL) + D('beenr', LR.buig(shoe(LR.h, dir || 1)), heupR);
   if (P.bottom !== 'rok') s += `<path d="M73,186 L127,186 L129,214 L71,214Z" fill="${P.pants}" ${S()}/>`;
   const backL = pose.back === 'L';
-  if (backL) s += arm('arml', AL.svg + hand(AL.h), [78, 128]);
+  if (backL) s += arm('arml', AL.svg + AL.buig(hand(AL.h)), [78, 128]);
   s += `<rect x="91" y="100" width="18" height="26" fill="${sk}" ${S(3)}/>`;
   s += `<path d="M76,121 Q100,113 124,121 Q132,150 128,202 L72,202 Q68,150 76,121Z" fill="${P.shirt}" ${S()}/>`;
   if (P.print) s += bloemetjes([[88, 142], [113, 152], [94, 170], [116, 178]], P.print);
@@ -189,8 +194,8 @@ function person(pp) {
   if (P.bottom === 'rok') s += `<path d="M73,186 L127,186 L144,238 Q100,250 56,238Z" fill="${P.pants}" ${S()}/>`;
   if (P.bottom === 'rok' && P.print) s += bloemetjes([[78, 220], [100, 232], [122, 218], [92, 204], [112, 202], [66, 236], [134, 234]], P.print);
   if (P.riem) s += `<path d="M72,182 L128,182 L128,192 L72,192Z" fill="${P.riem}" ${S(2.5)}/><path d="M100,187 L92,200 M100,187 L108,200" stroke="${P.riem}" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="187" r="4.5" fill="${P.riem}" ${S(2)}/>`;
-  if (!backL) s += arm('arml', AL.svg + hand(AL.h), [78, 128]);
-  s += arm('armr', AR.svg + hand(AR.h), [122, 128]);
+  if (!backL) s += arm('arml', AL.svg + AL.buig(hand(AL.h)), [78, 128]);
+  s += arm('armr', AR.svg + AR.buig(hand(AR.h)), [122, 128]);
   // Houdingen uit een pakket kunnen iets in de handen tekenen (gitaar, microfoon…); de handen komen er weer overheen.
   if (pose.vast) s += pose.vast(AL.h, AR.h, P) + hand(AL.h) + hand(AR.h);
   // hoofd
@@ -212,7 +217,12 @@ function person(pp) {
   // helm (racen): een schaal om het hoofd met een opening voor het gezicht en een vizier erboven
   if (acc.has('helm')) { const hk = P.helmKleur || P.accColor; s += `<path d="M100,10 A54,54 0 1,1 99.9,10Z M66,68 Q66,46 100,46 Q134,46 134,68 Q134,96 100,98 Q66,96 66,68Z" fill="${hk}" fill-rule="evenodd" ${S(3.5)}/><path d="M64,50 Q100,38 136,50 L134,58 Q100,48 66,58Z" fill="#2b3a55" opacity=".85" ${S(2.5)}/><path d="M60,26 Q100,4 140,26" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>`; }
   if (acc.has('strik')) s += `<path d="M128,28 L110,14 L112,40Z M128,28 L146,14 L144,40Z" fill="#ff5fa2" ${S(3)}/><circle cx="128" cy="28" r="6" fill="#ff5fa2" ${S(3)}/>`;
-  return { vb: [200, 320], svg: lijf + D('hoofd', s, nek) };
+  // In de houdingen Lopen en Rennen staan de benen al uit elkaar. Reken bij
+  // het lopen de bestaande hoeken terug, zodat beide voeten vooruit kunnen.
+  const teken = lijf + D('hoofd', s, nek);
+  if (P.pose !== 'lopen' && P.pose !== 'rennen') return { vb: [200, 320], svg: teken };
+  const hoeken = (kant, [boven, onder]) => `--heup${kant}:${boven}deg;--knie${kant}:${onder - boven}deg;`;
+  return { vb: [200, 320], svg: `<g style="${hoeken('l', pose.lL)}${hoeken('r', pose.lR)}">${teken}</g>` };
 }
 
 const PEOPLE = [
@@ -270,12 +280,14 @@ function animal(kind, ex = 'blij', c, pose) {
   const d = shade(c, -0.25), l = shade(c, 0.55);
   if (pose === 'slapen') ex = 'slapen';
   const seg = []; // [deel, svg, draaipunt]
+  const gezicht = (x, y, grootte, opties) => face(x, y, grootte, ex, { ...opties, dier: true });
   // Elk deel krijgt ook een naam voor de bewegingen (anim.js): de staart draait om waar hij vastzit (het begin
   // van zijn lijn), een poot om zijn draaipunt, de kop om de nek.
   const M0 = ANIMAL_META[A.id] || ANIMAL_META.hond;
+  const poten = { fl: 0, bl: 0 }; // bij vier poten stapt de tweede van elk paar in tegenfase
   const beweeg = (p, svg, pv) => {
     if (p === 'head') return D('hoofd', svg, M0.neck);
-    if ((p === 'fl' || p === 'bl') && pv) return D(p === 'fl' ? 'pootv' : 'poota', svg, pv);
+    if ((p === 'fl' || p === 'bl') && pv) return D(p === 'fl' ? 'pootv' : 'poota', svg, pv, poten[p]++);
     if (p === 'tail') { const m = /d="M(-?[\d.]+),(-?[\d.]+)/.exec(svg); return m ? D('staart', svg, [+m[1], +m[2]]) : svg; }
     return svg;
   };
@@ -286,9 +298,10 @@ function animal(kind, ex = 'blij', c, pose) {
       add('body', `<ellipse cx="112" cy="146" rx="52" ry="38" fill="${c}" ${S()}/>`);
       for (const x of [78, 104, 132, 154]) add(x < 120 ? 'fl' : 'bl', `<ellipse cx="${x}" cy="180" rx="12" ry="11" fill="${c}" ${S()}/>`, [x, 169]);
       add('head', `<circle cx="82" cy="82" r="44" fill="${c}" ${S()}/>`);
-      add('head', `<ellipse cx="42" cy="90" rx="14" ry="30" transform="rotate(18 42 90)" fill="${d}" ${S()}/><ellipse cx="122" cy="90" rx="14" ry="30" transform="rotate(-18 122 90)" fill="${d}" ${S()}/>`);
+      add('head', D('oor', `<ellipse cx="42" cy="90" rx="14" ry="30" transform="rotate(18 42 90)" fill="${d}" ${S()}/>`, [50, 65])
+        + D('oor', `<ellipse cx="122" cy="90" rx="14" ry="30" transform="rotate(-18 122 90)" fill="${d}" ${S()}/>`, [114, 65], 1));
       add('head', `<ellipse cx="82" cy="106" rx="24" ry="17" fill="${l}" ${S(3)}/><ellipse cx="82" cy="98" rx="8" ry="5.5" fill="${OL}"/>`);
-      add('head', face(82, 72, 0.85, ex, { my: 112 }));
+      add('head', gezicht(82, 72, 0.85, { my: 112 }));
       break;
     case 'kat':
       add('tail', `<path d="M146,166 Q196,150 180,92" fill="none" stroke="${OL}" stroke-width="20" stroke-linecap="round"/><path d="M146,166 Q196,150 180,92" fill="none" stroke="${c}" stroke-width="12" stroke-linecap="round"/>`);
@@ -297,16 +310,16 @@ function animal(kind, ex = 'blij', c, pose) {
       add('head', `<path d="M60,70 L56,22 L92,50Z" fill="${c}" ${S()}/><path d="M132,70 L136,22 L100,50Z" fill="${c}" ${S()}/><path d="M64,58 L62,34 L80,50Z M128,58 L130,34 L112,50Z" fill="#ff9eb5"/>`);
       add('head', `<circle cx="96" cy="88" r="42" fill="${c}" ${S()}/>`);
       add('head', `<path d="M84,52 L88,64 M96,48 L96,62 M108,52 L104,64" stroke="${d}" stroke-width="4" stroke-linecap="round"/>`);
-      add('head', face(96, 84, 0.85, ex, { my: 108 }));
+      add('head', gezicht(96, 84, 0.85, { my: 108 }));
       add('head', `<path d="M90,96 L102,96 L96,103Z" fill="#ff7b9c" ${S(2)}/><path d="M60,100 L80,103 M58,110 L80,107 M132,100 L112,103 M134,110 L112,107" stroke="${OL}" stroke-width="2" stroke-linecap="round"/>`);
       break;
     case 'konijn':
-      add('head', `<ellipse cx="80" cy="34" rx="13" ry="36" fill="${c}" ${S()}/><ellipse cx="118" cy="34" rx="13" ry="36" fill="${c}" ${S()}/><ellipse cx="80" cy="36" rx="6" ry="26" fill="#ffb3c6"/><ellipse cx="118" cy="36" rx="6" ry="26" fill="#ffb3c6"/>`);
+      for (const x of [80, 118]) add('head', D('oor', `<ellipse cx="${x}" cy="34" rx="13" ry="36" fill="${c}" ${S()}/><ellipse cx="${x}" cy="36" rx="6" ry="26" fill="#ffb3c6"/>`, [x, 62], x === 80 ? 0 : 1));
       add('tail', `<circle cx="148" cy="160" r="14" fill="#fff" ${S()}/>`);
       add('body', `<ellipse cx="100" cy="154" rx="44" ry="36" fill="${c}" ${S()}/>`);
       for (const x of [76, 124]) add(x < 100 ? 'fl' : 'bl', `<ellipse cx="${x}" cy="186" rx="18" ry="9" fill="${c}" ${S()}/>`, [x, 177]);
       add('head', `<circle cx="99" cy="96" r="40" fill="${c}" ${S()}/>`);
-      add('head', face(99, 92, 0.85, ex, { my: 114 }));
+      add('head', gezicht(99, 92, 0.85, { my: 114 }));
       add('head', `<ellipse cx="99" cy="104" rx="6" ry="4" fill="#ff7b9c"/>`);
       break;
     case 'beer':
@@ -314,7 +327,7 @@ function animal(kind, ex = 'blij', c, pose) {
       add('body', `<ellipse cx="100" cy="158" rx="52" ry="38" fill="${c}" ${S()}/><ellipse cx="100" cy="164" rx="30" ry="24" fill="${l}"/>`);
       for (const x of [70, 130]) add(x < 100 ? 'fl' : 'bl', `<ellipse cx="${x}" cy="188" rx="18" ry="10" fill="${c}" ${S()}/>`, [x, 178]);
       add('head', `<circle cx="99" cy="90" r="45" fill="${c}" ${S()}/><ellipse cx="99" cy="110" rx="21" ry="15" fill="${l}" ${S(3)}/><ellipse cx="99" cy="102" rx="8" ry="5.5" fill="${OL}"/>`);
-      add('head', face(99, 80, 0.85, ex, { my: 116 }));
+      add('head', gezicht(99, 80, 0.85, { my: 116 }));
       break;
     case 'leeuw': {
       const cs = []; for (let a = 0; a < 360; a += 30) { const r = a * Math.PI / 180; cs.push([96 + 50 * Math.cos(r), 84 + 50 * Math.sin(r), 22]); }
@@ -323,7 +336,7 @@ function animal(kind, ex = 'blij', c, pose) {
       for (const x of [86, 136]) add(x < 110 ? 'fl' : 'bl', `<ellipse cx="${x}" cy="188" rx="15" ry="9" fill="${c}" ${S()}/>`, [x, 179]);
       add('head', blob(cs, '#c86b1f'));
       add('head', `<circle cx="96" cy="84" r="40" fill="${c}" ${S()}/><ellipse cx="96" cy="104" rx="18" ry="13" fill="${l}" ${S(3)}/><path d="M89,95 L103,95 L96,102Z" fill="${OL}"/>`);
-      add('head', face(96, 76, 0.8, ex, { my: 110 }));
+      add('head', gezicht(96, 76, 0.8, { my: 110 }));
       break;
     }
     case 'vogel':
@@ -331,7 +344,7 @@ function animal(kind, ex = 'blij', c, pose) {
       add('head', `<path d="M96,40 Q90,14 104,10 Q100,26 112,22 Q104,34 106,44Z" fill="${d}" ${S(3)}/>`);
       add('body', `<circle cx="100" cy="104" r="62" fill="${c}" ${S()}/><ellipse cx="100" cy="128" rx="38" ry="30" fill="${l}"/>`);
       add('body', `<path d="M42,100 Q20,130 46,146 Q56,126 52,104Z" fill="${d}" ${S()}/><path d="M158,100 Q180,130 154,146 Q144,126 148,104Z" fill="${d}" ${S()}/>`);
-      add('head', face(100, 88, 0.9, ex, { noMouth: true }));
+      add('head', gezicht(100, 88, 0.9, { noMouth: true }));
       add('head', `<path d="M88,104 L112,104 L100,122Z" fill="#ff9f1c" ${S(3)}/>`);
       break;
     case 'uil': {
@@ -340,7 +353,7 @@ function animal(kind, ex = 'blij', c, pose) {
       let v = ''; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) v += `<path d="M${84 + j * 16 - (i % 2) * 8},${124 + i * 18} q6,6 12,0" fill="none" stroke="${shade(c, -0.1)}" stroke-width="3" stroke-linecap="round"/>`;
       add('body', v);
       add('head', `<circle cx="78" cy="78" r="24" fill="#fff6dc" ${S(3)}/><circle cx="122" cy="78" r="24" fill="#fff6dc" ${S(3)}/>`);
-      add('head', face(100, 78, 1.45, ex, { noMouth: true }));
+      add('head', gezicht(100, 78, 1.45, { noMouth: true }));
       add('head', `<path d="M92,96 L108,96 L100,112Z" fill="#ff9f1c" ${S(3)}/>`);
       add('fl', `<path d="M78,188 l-6,8 M86,188 l0,9 M114,188 l0,9 M122,188 l6,8" stroke="#f39c12" stroke-width="5" stroke-linecap="round"/>`, [100, 186]);
       break;
@@ -351,7 +364,7 @@ function animal(kind, ex = 'blij', c, pose) {
       add('body', `<path d="M48,100 Q20,140 40,160 Q52,130 56,110Z M152,100 Q180,140 160,160 Q148,130 144,110Z" fill="${c}" ${S()}/>`);
       add('body', `<ellipse cx="100" cy="112" rx="54" ry="76" fill="${c}" ${S()}/><ellipse cx="100" cy="128" rx="38" ry="56" fill="#fff"/>`);
       add('head', `<path d="M64,70 Q100,40 136,70 Q136,98 100,100 Q64,98 64,70Z" fill="#fff"/>`);
-      add('head', face(100, 72, 0.8, ex, { noMouth: true }));
+      add('head', gezicht(100, 72, 0.8, { noMouth: true }));
       add('head', `<path d="M88,86 L112,86 L100,100Z" fill="#ff9f1c" ${S(3)}/>`);
       break;
     case 'vis': {
@@ -359,7 +372,7 @@ function animal(kind, ex = 'blij', c, pose) {
       add('body', `<ellipse cx="114" cy="100" rx="66" ry="46" fill="${c}" ${S()}/>`);
       let v = ''; for (let i = 0; i < 3; i++) v += `<path d="M${74 + i * 16},84 q8,16 0,32" fill="none" stroke="${d}" stroke-width="3" stroke-linecap="round"/>`;
       add('body', v);
-      add('head', face(136, 92, 0.75, ex, { my: 112 }));
+      add('head', gezicht(136, 92, 0.75, { my: 112 }));
       add('x', `<circle cx="190" cy="60" r="7" fill="#d4f1ff" ${S(2)}/><circle cx="182" cy="40" r="5" fill="#d4f1ff" ${S(2)}/>`);
       break;
     }
@@ -371,18 +384,26 @@ function animal(kind, ex = 'blij', c, pose) {
       for (const x of [74, 124]) add(x > 100 ? 'fl' : 'bl', `<rect x="${x - 13}" y="160" width="26" height="32" rx="10" fill="${c}" ${S()}/>`, [x, 164]);
       add('head', `<path d="M120,120 Q130,90 132,70" fill="none" stroke="${OL}" stroke-width="40" stroke-linecap="round"/><path d="M120,120 Q130,90 132,70" fill="none" stroke="${c}" stroke-width="32" stroke-linecap="round"/>`);
       add('head', `<ellipse cx="146" cy="62" rx="44" ry="36" fill="${c}" ${S()}/>`);
-      add('head', face(150, 56, 0.8, ex, { my: 80 }));
+      add('head', gezicht(150, 56, 0.8, { my: 80 }));
       add('head', `<circle cx="178" cy="54" r="2.5" fill="${OL}"/>`);
       break;
     }
     case 'draak':
-      add('tail', `<path d="M70,110 Q30,40 6,70 Q30,72 30,96 Q46,90 56,118Z" fill="${d}" ${S()}/><path d="M130,110 Q170,40 194,70 Q170,72 170,96 Q154,90 144,118Z" fill="${d}" ${S()}/>`);
+      add('body', D('vleugel', `<path d="M70,110 Q30,40 6,70 Q30,72 30,96 Q46,90 56,118Z" fill="${d}" ${S()}/>`, [70, 110])
+        + D('vleugel', `<path d="M130,110 Q170,40 194,70 Q170,72 170,96 Q154,90 144,118Z" fill="${d}" ${S()}/>`, [130, 110], 1));
       add('tail', `<path d="M140,170 Q190,176 190,140 L198,132 L184,128 Q178,160 140,154Z" fill="${c}" ${S()}/>`);
       add('body', `<ellipse cx="100" cy="150" rx="46" ry="38" fill="${c}" ${S()}/><ellipse cx="100" cy="158" rx="26" ry="24" fill="#f4c542"/>`);
       for (const x of [76, 124]) add(x < 100 ? 'fl' : 'bl', `<ellipse cx="${x}" cy="186" rx="16" ry="10" fill="${c}" ${S()}/>`, [x, 176]);
       add('head', `<path d="M72,48 L64,18 L86,40Z M128,48 L136,18 L114,40Z" fill="#f4c542" ${S(3)}/>`);
       add('head', `<circle cx="100" cy="80" r="42" fill="${c}" ${S()}/><ellipse cx="100" cy="102" rx="26" ry="16" fill="${l}" ${S(3)}/><circle cx="92" cy="98" r="2.5" fill="${OL}"/><circle cx="108" cy="98" r="2.5" fill="${OL}"/>`);
-      add('head', face(100, 72, 0.8, ex, { my: 110 }));
+      add('head', gezicht(100, 72, 0.8, { my: 110 }));
+      // De spuwende mond zit aan de kop, ook bij draaien en spiegelen.
+      add('head', X('vuurspuw',
+        D('vuur', `<ellipse cx="100" cy="110" rx="10" ry="6" fill="${OL}"/>
+          <path d="M101,110 Q127,101 150,87 L145,96 Q163,85 163,70 Q178,73 178,87 Q207,88 221,67 Q226,85 211,94 Q234,94 245,80 Q242,107 216,114 Q224,121 236,118 Q214,138 181,121 Q185,131 195,135 Q166,138 151,119 Q144,121 138,124 Q136,116 101,113Z" fill="#ff5c24" ${S(3)}/>
+          <path d="M102,111 Q143,103 161,94 L157,104 Q180,101 194,88 L190,101 Q213,103 224,97 Q213,111 199,111 L205,117 Q182,114 174,108 L177,118 Q152,111 102,112Z" fill="#ffd23f"/>
+          <path d="M102,111 Q143,107 163,104 L159,109 L191,105 Q179,113 155,112Z" fill="#fff9cd"/>`, [100, 110])
+        + D('vonken', `<path d="${starD(174, 53, 10, 4, 4)}${starD(235, 57, 7, 3, 4)}${starD(238, 134, 9, 3, 4)}" fill="#ffce39" ${S(2)}/><circle cx="211" cy="46" r="4" fill="#ff6622"/>`)));
       break;
     case 'robot':
       add('head', `<path d="M100,30 L100,10" ${S(4)}/><circle cx="100" cy="10" r="8" fill="#e74c3c" ${S(3)}/>`);
@@ -393,25 +414,25 @@ function animal(kind, ex = 'blij', c, pose) {
       add('body', `<circle cx="84" cy="142" r="8" fill="#f4c542" ${S(3)}/><circle cx="116" cy="142" r="8" fill="#5ec4e8" ${S(3)}/>`);
       add('head', `<rect x="48" y="28" width="104" height="80" rx="16" fill="${c}" ${S()}/><rect x="60" y="40" width="80" height="56" rx="10" fill="#d7f5ff" ${S(3)}/>`);
       add('head', `<rect x="38" y="56" width="10" height="24" rx="3" fill="${d}" ${S(3)}/><rect x="152" y="56" width="10" height="24" rx="3" fill="${d}" ${S(3)}/>`);
-      add('head', face(100, 62, 0.85, ex, { my: 82 }));
+      add('head', gezicht(100, 62, 0.85, { my: 82 }));
       break;
     case 'monster':
       add('head', `<path d="M60,46 Q46,14 62,6 Q66,26 78,38Z M140,46 Q154,14 138,6 Q134,26 122,38Z" fill="#f4c542" ${S(3)}/>`);
       add('body', `<path d="M40,184 Q22,60 100,36 Q178,60 160,184 Q146,172 132,186 Q116,172 100,186 Q84,172 68,186 Q54,172 40,184Z" fill="${c}" ${S()}/>`);
       add('body', `<path d="M38,120 Q14,124 18,146 M162,120 Q186,124 182,146" fill="none" stroke="${OL}" stroke-width="15" stroke-linecap="round"/><path d="M38,120 Q14,124 18,146 M162,120 Q186,124 182,146" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round"/>`);
       add('body', `<circle cx="70" cy="150" r="7" fill="${l}"/><circle cx="130" cy="160" r="9" fill="${l}"/><circle cx="110" cy="146" r="5" fill="${l}"/>`);
-      add('head', face(100, 92, 1.15, ex, { my: 124 }));
+      add('head', gezicht(100, 92, 1.15, { my: 124 }));
       break;
     case 'spook':
       add('body', `<path d="M44,184 Q36,40 100,30 Q164,40 156,184 Q142,168 128,186 Q114,168 100,186 Q86,168 72,186 Q58,168 44,184Z" fill="${c}" ${S()}/>`);
       add('body', `<path d="M44,110 Q22,112 20,94 M156,110 Q178,112 180,94" fill="none" stroke="${OL}" stroke-width="15" stroke-linecap="round"/><path d="M44,110 Q22,112 20,94 M156,110 Q178,112 180,94" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round"/>`);
-      add('head', face(100, 88, 1.05, ex, { my: 116 }));
+      add('head', gezicht(100, 88, 1.05, { my: 116 }));
       break;
     case 'alien':
       add('head', `<path d="M74,40 L56,6 M126,40 L144,6" ${S(4)}/><circle cx="56" cy="6" r="7" fill="#ff5fa2" ${S(3)}/><circle cx="144" cy="6" r="7" fill="#ff5fa2" ${S(3)}/>`);
       add('body', `<path d="M70,128 Q60,190 76,192 L124,192 Q140,190 130,128Z" fill="#9b59b6" ${S()}/>`);
       add('head', `<ellipse cx="100" cy="80" rx="58" ry="50" fill="${c}" ${S()}/>`);
-      add('head', face(100, 74, 1.15, ex, { my: 104, whites: true }));
+      add('head', gezicht(100, 74, 1.15, { my: 104, whites: true }));
       break;
   }
   if (!pose || pose === 'staan' || !ANIMAL_POSES.some(p => p[0] === pose)) return { vb: [200, 200], svg: seg.map(x => x[1]).join('') };
@@ -905,10 +926,22 @@ function objectOpts(o, opt) {
   if (o.tekst) { v[o.tekst.k] = String((opt && opt[o.tekst.k]) || '').slice(0, o.tekst.max || 20); v.gespiegeld = !!(opt && opt.gespiegeld); } // zelf getypte tekst, zoals een naam op de taart
   return v;
 }
+// Alleen tijdens de botsing zichtbaar. De knal zit op de voorkant, ook na spiegelen.
+function botsing([w, h]) {
+  return `<g class="botsing" display="none" pointer-events="none" transform="translate(${f(w * .94)} ${f(h * .59)}) scale(${h / 134})">
+    <g><path d="${starD(0, 0, 49, 24, 10)}" fill="#ff5844" ${S(4)}/>
+      <path d="${starD(0, 0, 34, 18, 8, -70)}" fill="#ffda3b" ${S(2.5)}/>
+      <path d="${starD(0, 0, 23, 8, 5)}" fill="#fff9d6"/>
+      <path d="M-39,-38 l-10,-11 M24,-42 l6,-15 M49,-9 l14,-5 M35,38 l7,8" fill="none" ${S(4)}/>
+    </g></g>`;
+}
 function object(id, c, opt) {
   const o = OBJ_MAP[id] || OBJECTS[0]; c = c || o.c; const v = objectOpts(o, opt);
   const key = o.id + '|' + c + '|' + JSON.stringify(v);
-  if (!objCache.has(key)) objCache.set(key, { vb: o.vb, svg: o.svg(c, v) });
+  if (!objCache.has(key)) {
+    const bots = ['auto', 'bus', 'fiets', 'skateboard', 'rallyauto', 'raceauto'].includes(id);
+    objCache.set(key, { vb: o.vb, svg: o.svg(c, v) + (bots ? botsing(o.vb) : '') });
+  }
   return objCache.get(key);
 }
 
@@ -954,5 +987,5 @@ function voegToe({ spullen = [], achtergronden = [], houdingen = {} } = {}) {
 const hulp = { S, S2, sky, cloudAt, stars, objAt, lijn, golfjes, glimmers, ja, D, X, delen, spaken };
 
 window.ART = { OL, f, shade, rng, hashStr, starD, heartD, blob, face, person, PEOPLE, POSES, EXPRS, HAIRS, ACCS, SKINS, COLORS, HAIRCOLORS,
-  animal, ANIMALS, ANIMAL_POSES, object, OBJECTS, OBJ_MAP, scene, SCENES, BGCOLORS, voegToe, hulp };
+  animal, ANIMALS, ANIMAL_POSES, ANIMAL_META, object, OBJECTS, OBJ_MAP, scene, SCENES, BGCOLORS, voegToe, hulp };
 })();

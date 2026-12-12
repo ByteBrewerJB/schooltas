@@ -1,14 +1,15 @@
 // Stripmaker – de kijker: een strip groot op het scherm, vakje voor vakje of blad voor blad, met muziek
 // en geluidjes. Dezelfde code draait in de app (knop ▶️ Bekijken) en in de losse HTML die met de mail
-// meegaat (export.js). Daarom gebruikt dit bestand niets van app.js: alleen MUSIC, SFX en Spraak (als ze er zijn).
+// meegaat. Daarom gebruikt dit bestand niets van app.js: alleen MUSIC, SFX en Spraak (als ze er zijn).
 //
 // Kijker.open(data, opties)
-//   data   = { title, author, music, assets: { id: url }, pages: [{ W, H, svg, sounds: [..], panels: [{ r: {x,y,w,h}, sounds: [..], n, beurten }] }] }
+//   data   = { title, author, music, assets: { id: url }, pages: [{ W, H, svg, sounds: [..], panels: [{ r: {x,y,w,h}, sounds: [..], n, beurten, acties }] }] }
 //            In svg staat "asset:<id>" waar een plaatje hoort; dat wordt hier vervangen door assets[id].
 //            n = het nummer van het vakje in de svg (data-panel); beurten = de wolkjes en knalwoorden in
-//            leesvolgorde (ANIM.beurten in anim.js). Een ouder filmpje zonder n en beurten werkt ook.
+//            leesvolgorde (ANIM.beurten in anim.js). acties = [{ id, wanneer: 'nu' | 'na' | wolkje-id, duur }]
+//            met duur in seconden (0 = doorlopend). Een ouder filmpje zonder deze velden werkt ook.
 //   opties = { mode: 'vakjes' | 'blad', onClose: functie of null (null = geen sluitknop), fullscreen: true/false,
-//              muted, sfxOff, speel, lees, rustig, meteen }
+//              muted, sfxOff, speel, lees, rustig, meteen, startVak: { pi, n }, alleenVak }
 //
 // Afspelen (de gele knop): de strip loopt vanzelf. In een vakje komen de wolkjes één voor één, in
 // leesvolgorde, en de computer leest ze voor: iedereen met een eigen stem. Zonder afspelen blijft het zoals
@@ -27,7 +28,8 @@
 @keyframes kvin-r { from { opacity: 0; transform: translateX(60px) scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes kvin-l { from { opacity: 0; transform: translateX(-60px) scale(.97); } to { opacity: 1; transform: none; } }
 .kijker .vimg { width: 100%; height: 100%; flex: none; }
-.kijker .vimg svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 10px 30px rgba(0,0,0,.5)); }
+.kijker .vimg > svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 10px 30px rgba(0,0,0,.5)); }
+.kijker .vslide.pauze [data-actie], .kijker .vslide.pauze [data-actie] * { animation-play-state: paused !important; }
 .kijker .vtitle { text-align: center; color: #fff; font-family: var(--kop, 'Comic Neue', 'Andika', system-ui, sans-serif); padding: 0 12px; }
 .kijker .vt1 { font-size: clamp(40px, 8vw, 110px); font-weight: bold; text-shadow: 5px 5px 0 #7b61ff; overflow-wrap: anywhere; }
 .kijker .vt2 { font-size: clamp(22px, 3.5vw, 44px); margin-top: 10px; color: #ffd23f; }
@@ -65,6 +67,13 @@
   .kijker .vbtn.geel { min-width: 120px; }
   .kijker .vt3 { font-size: 16px; margin-top: 24px; }
   .kijker .vinst { right: 12px; bottom: 120px; }
+  .kijker.proef .vlabel { min-width: 0; font-size: 16px; }
+  .kijker.proef .vbtn.geel { font-size: 17px; }
+  .kijker.proef .vbtn.small { min-height: 44px; }
+}
+@media (min-width: 470px) and (max-width: 700px) {
+  .kijker.proef .vspacer { display: none; }
+  .kijker.proef .vinst { bottom: 64px; }
 }`;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const f = n => Math.round(n * 10) / 10;
@@ -100,8 +109,17 @@
       if (a === 'inst') { instellingen(paneel.classList.contains('dicht')); return; }
       if (a === 'prev') go(-1); else if (a === 'next') go(1);
       else if (a === 'close') close();
-      else if (a === 'speel') { v.speel = !v.speel; v.meteen = true; v.dir = 0; if (v.speel && v.i === v.slides.length - 1) { v.i = 0; music(); } render(); start(); }
-      else if (a === 'lees') { v.lees = !v.lees; v.dir = 0; render(); if (v.speel) start(); }
+      else if (a === 'speel') {
+        v.speel = !v.speel; v.meteen = true; v.dir = 0;
+        if (v.speel && v.i === v.slides.length - 1) { v.i = 0; v.lastSnd = -1; music(); }
+        if (!v.speel) {
+          // Handmatig bladeren: toon meteen alle tekst, maar laat de hond
+          // staan waar hij nu is. Opnieuw afspelen begint weer bij de start.
+          stopReeks(); pas(); $('slide').classList.add('pauze');
+        }
+        render(v.speel);
+      }
+      else if (a === 'lees') { v.lees = !v.lees; v.dir = 0; render(v.speel); }
       else if (a === 'tempo') { v.rustig = !v.rustig; v.dir = 0; render(); }
       else if (a === 'sfx') { v.sfxOff = !v.sfxOff; v.dir = 0; v.lastSnd = -1; render(); }
       else if (a === 'mute') { v.muted = !v.muted; music(); v.dir = 0; render(); }
@@ -114,6 +132,7 @@
     root.addEventListener('touchend', e => { if (sx == null || !v) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50) { e.preventDefault(); go(dx < 0 ? 1 : -1); } });
     window.addEventListener('keydown', e => {
       if (!v) return;
+      if ([' ', 'Enter'].includes(e.key) && root.contains(e.target) && e.target.closest('button')) return;
       if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); go(1); }
       else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); go(-1); }
       else if (e.key === 'Escape' && v.onClose) { e.stopImmediatePropagation(); close(); }
@@ -165,37 +184,49 @@
     return p._svg;
   };
 
-  function render() {
+  function render(opnieuw = false) {
     const d = v.data, s = v.slides[v.i], box = $('slide');
+    const nieuw = opnieuw || v.reeksDia !== s;
+    // De knoppen bepalen hoeveel hoogte er overblijft voor de tekening.
+    knoppen(d, s);
     let h;
     if (s.kind === 'title') h = `<div class="vtitle"><div class="vt1">${esc(d.title || T('mijnStrip'))}</div>${d.author ? `<div class="vt2">${esc(T('door', { auteur: d.author }))}</div>` : ''}<div class="vt3">${esc(T('begin'))}</div></div>`;
     else if (s.kind === 'end') h = `<div class="vtitle"><div class="vt1">${esc(T('einde'))}</div><div class="vt2">🎉 👏 🎉</div><div class="vt3"><button class="vbtn" data-v="again">${esc(T('nogEenKeer'))}</button>${v.onClose ? ` <button class="vbtn" data-v="close">${esc(T('terugNaarMaken'))}</button>` : ''}</div></div>`;
     else {
       const page = d.pages[s.pi], W = page.W, H = page.H;
       const vb = s.kind === 'panel' ? `${f(s.r.x - 6)} ${f(s.r.y - 6)} ${f(s.r.w + 12)} ${f(s.r.h + 12)}` : `0 0 ${W} ${H}`;
-      const svg = pageSvg(s.pi).replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="${vb}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet"`);
       const vw = s.kind === 'panel' ? s.r.w + 12 : W, vh = s.kind === 'panel' ? s.r.h + 12 : H;
       const cs = getComputedStyle(box), px = n => parseFloat(cs[n]) || 0;
       const aw = (box.clientWidth - px('paddingLeft') - px('paddingRight')) * 0.98, ah = (box.clientHeight - px('paddingTop') - px('paddingBottom')) * 0.98, k = Math.min(aw / vw, ah / vh);
-      h = `<div class="vimg" style="width:${Math.floor(vw * k)}px;height:${Math.floor(vh * k)}px">${svg}</div>`;
+      const maat = `width:${Math.floor(vw * k)}px;height:${Math.floor(vh * k)}px`;
+      if (nieuw) {
+        const svg = pageSvg(s.pi).replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="${vb}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet"`);
+        h = `<div class="vimg" style="${maat}">${svg}</div>`;
+      } else box.querySelector('.vimg').style.cssText = maat;
     }
-    box.innerHTML = h;
-    if (v.dir !== 0 || v.reeksDia !== v.i) start(); else pas();
+    // Bij draaien van de tablet of aanpassen van de instellingen blijft de tekening
+    // staan. Nieuwe SVG-elementen zouden een lopende beweging opnieuw starten.
+    if (nieuw) { box.innerHTML = h; start(); }
     box.classList.remove('in-l', 'in-r'); if (v.dir) { void box.offsetWidth; box.classList.add(v.dir < 0 ? 'in-l' : 'in-r'); }
-    const total = v.slides.length - 2, cur = Math.min(Math.max(v.i, 0), total);
-    $('label').textContent = s.kind === 'panel' ? T('vakje', { nr: cur, totaal: total }) : s.kind === 'page' ? T('blad', { nr: s.pi + 1, totaal: d.pages.length }) : T(s.kind === 'title' ? 'labelBegin' : 'labelEinde');
+    sounds(s);
+  }
+  function knoppen(d, s) {
+    if (v.alleenVak) $('label').textContent = window.tr ? tr('strip.editor.vak', { nr: v.alleenVak.n + 1 }) : '';
+    else if (s.kind === 'panel') $('label').textContent = T('vakje', { nr: v.i, totaal: v.slides.length - 2 });
+    else if (s.kind === 'page') $('label').textContent = T('blad', { nr: s.pi + 1, totaal: d.pages.length });
+    else $('label').textContent = T(s.kind === 'title' ? 'labelBegin' : 'labelEinde');
     $('prev').disabled = v.i === 0; $('next').disabled = v.i === v.slides.length - 1;
-    $('speel').textContent = T(v.speel ? 'pauze' : 'speelAf');
+    $('prev').style.display = $('next').style.display = v.alleenVak ? 'none' : '';
+    $('speel').textContent = T(v.speel ? 'pauze' : v.alleenVak ? 'nogEenKeer' : 'speelAf');
     // Instellingen: elke regel zegt wat het is, met een pilletje aan of uit (hoe het nú staat)
     const rij = (k, label, aan, zicht) => { const b = $(k); b.style.display = zicht ? '' : 'none'; b.querySelector('span').textContent = T(label); const p = b.querySelector('b'); p.textContent = T(aan ? 'aan' : 'uit'); p.classList.toggle('aan', !!aan); b.setAttribute('aria-pressed', String(!!aan)); };
     rij('lees', 'voorlezen', v.lees, spraak());
     rij('sfx', 'geluidjes', !v.sfxOff, geluid());
     rij('mute', 'muziek', !v.muted, d.music && geluid());
     rij('tempo', 'rustig', v.rustig, true);
-    rij('mode', 'heleBlad', v.mode === 'blad', true);
+    rij('mode', 'heleBlad', v.mode === 'blad', !v.alleenVak);
     rij('fs', 'grootScherm', !!document.fullscreenElement, !v.onClose && document.fullscreenEnabled);
     $('close').style.display = v.onClose ? '' : 'none';
-    sounds(s);
   }
 
   /* ---------- afspelen: wolkjes op hun beurt, met voorlezen ---------- */
@@ -206,9 +237,9 @@
   const schoon = t => String(t == null ? '' : t).replace(/\p{Extended_Pictographic}|\u{FE0F}|\u{200D}|…/gu, ' ').replace(/\s+/g, ' ').trim();
   const leesduur = t => 900 + schoon(t).length * 75;
   // Wachten, maar niet langer dan de dia er is. Geeft false als er intussen iets anders aan de beurt is.
-  function wacht(ms, mijn) {
+  function wacht(ms, mijn, vasteTijd = false) {
     return new Promise(klaar => {
-      const tot = performance.now() + ms * (v && v.rustig ? 1.4 : 1);
+      const tot = performance.now() + ms * (!vasteTijd && v && v.rustig ? 1.4 : 1);
       const iv = setInterval(() => {
         if (mijn !== beurt || !v) { clearInterval(iv); klaar(false); } else if (performance.now() >= tot) { clearInterval(iv); klaar(true); }
       }, 40);
@@ -229,13 +260,55 @@
       if (!bezig) klaarMetLezen();
     });
   }
-  // De beurten van de dia die nu te zien is: [{ n: vakje in de svg, b: beurt }]
-  function beurtenNu() {
+  function vakkenNu() {
     const s = v.slides[v.i]; if (!s || (s.kind !== 'panel' && s.kind !== 'page')) return [];
-    const ps = v.data.pages[s.pi].panels, kies = s.kind === 'panel' ? [ps[s.j]] : ps;
-    return kies.flatMap(p => (p.beurten || []).map(b => ({ n: p.n, b })));
+    const ps = v.data.pages[s.pi].panels;
+    return s.kind === 'panel' ? [ps[s.j]] : ps;
   }
+  // De beurten van de dia die nu te zien is: [{ n: vakje in de svg, b: beurt }]
+  const beurtenNu = () => vakkenNu().flatMap(p => (p.beurten || []).map(b => ({ n: p.n, b })));
   const sleutel = (n, id) => n + '|' + id;
+
+  // De bewegingen lopen naast het voorlezen. Elk vak heeft zijn eigen volgorde,
+  // ook als je naar een heel blad kijkt. Een verdwenen wolkje betekent 'meteen'.
+  function actiesNu(mijn) {
+    const bijWolk = new Map(), lopend = [];
+    for (const p of vakkenNu()) {
+      if (!p.acties?.length) continue;
+      const vak = $('slide').querySelector(`[data-panel="${p.n}"]`); if (!vak) continue;
+      const elementen = new Map(Array.from(vak.querySelectorAll('[data-actie]'), el => [el.dataset.actie, el]));
+      const wolken = new Set((p.beurten || []).map(b => b.id));
+      const nu = [], na = [];
+      for (const a of p.acties) {
+        const el = elementen.get(a.id); if (!el) continue;
+        const startActie = async () => {
+          if (!v || beurt !== mijn) return;
+          el.classList.remove('wacht');
+          el.classList.add('speelt');
+          // Een doorlopende beweging krijgt even de tijd voor de volgende
+          // begint, maar blijft daarna bewegen. Een route stopt op het doel.
+          if (!(a.duur > 0)) { await wacht(1500, mijn); return; }
+          if (await wacht(a.duur * 1000, mijn, true)) el.classList.add('aangekomen');
+        };
+        if (a.wanneer === 'na') na.push(startActie);
+        else if (wolken.has(a.wanneer)) {
+          const k = sleutel(p.n, a.wanneer);
+          if (!bijWolk.has(k)) bijWolk.set(k, []);
+          bijWolk.get(k).push(startActie);
+        } else nu.push(startActie);
+      }
+      async function volgorde() {
+        if (nu.length) await Promise.all(nu.map(doe => doe()));
+        else if (na.length) await wacht(1500, mijn);
+        for (const doe of na) {
+          if (!v || beurt !== mijn) return;
+          await doe();
+        }
+      }
+      lopend.push(volgorde());
+    }
+    return { bijWolk, lopend };
+  }
   // Zet in de tekening wat de reeks nu wil: wat nog wacht, wat net kwam, wat wordt voorgelezen en wie er praat.
   function pas() {
     if (!v) return; const box = $('slide'), r = v.reeks;
@@ -249,27 +322,41 @@
     box.querySelectorAll('.item.kp').forEach(el => el.classList.remove('kp'));
     if (r && r.praat) { const [n, id] = r.praat.split('|'), el = box.querySelector(`[data-panel="${n}"] .item[data-id="${id}"]`); if (el) el.classList.add('kp'); }
   }
-  // Begint de dia die nu te zien is opnieuw. Zonder afspelen staat alles er meteen.
-  function start() {
-    if (!v) return; const mijn = ++beurt, s = v.slides[v.i];
+  function stopReeks() {
+    beurt++;
     if (spraak()) Spraak.stop();
-    v.reeks = null; v.reeksDia = v.i;
-    if (!v.speel) { pas(); return; }
-    speel(mijn, s).catch(() => { });
+    v.reeks = null;
+  }
+  // Zonder automatisch afspelen blijft alle tekst zichtbaar. Bewegingen bij een
+  // wolkje volgen wel de leesvolgorde, zonder de stem of automatisch doorbladeren.
+  function start() {
+    stopReeks();
+    $('slide').classList.remove('pauze');
+    v.reeksDia = v.slides[v.i];
+    speel(beurt, v.reeksDia).catch(() => { });
   }
   async function speel(mijn, s) {
     if (s.kind === 'end') return;
     if (s.kind === 'title') {
-      if (!v.meteen) return; // het losse filmpje wacht op de eerste tik
+      if (!v.speel || !v.meteen) return; // het losse filmpje wacht op de eerste tik
       if (!await wacht(500, mijn)) return;
       if (!await zeg([v.data.title || T('mijnStrip'), v.data.author ? T('door', { auteur: v.data.author }) : ''].filter(Boolean).join('. '), null, mijn)) return;
       if (!await wacht(700, mijn)) return;
     } else {
+      const { bijWolk, lopend } = actiesNu(mijn);
+      if (!v.speel && !bijWolk.size) return;
       const lijst = beurtenNu();
-      v.reeks = { verberg: s.kind === 'panel', getoond: new Set(), nieuw: null, leest: null, praat: null }; pas();
+      v.reeks = { verberg: v.speel && s.kind === 'panel', getoond: new Set(), nieuw: null, leest: null, praat: null }; pas();
       if (!await wacht(lijst.length ? 900 : 600, mijn)) return;
       for (const x of lijst) {
         const k = sleutel(x.n, x.b.id), r = v.reeks;
+        for (const doe of bijWolk.get(k) || []) lopend.push(doe());
+        if (!v.speel) {
+          if (bijWolk.has(k)) { r.leest = k; pas(); }
+          if (!await wacht(leesduur(x.b.tekst), mijn)) return;
+          if (r.leest) { r.leest = null; pas(); }
+          continue;
+        }
         r.getoond.add(k); r.nieuw = k; pas();
         if (x.b.soort === 'tekst') { if (!await wacht(1100, mijn)) return; continue; }
         if (!await wacht(250, mijn)) return;
@@ -279,16 +366,34 @@
         r.leest = r.praat = r.nieuw = null; pas();
         if (!ok || !await wacht(400, mijn)) return;
       }
-      if (!await wacht(lijst.length ? 1600 : 3200, mijn)) return;
+      if (!v.speel) return;
+      // Respecteer de normale leestijd én geef de laatste beweging tijd om te landen.
+      const uitbewegen = Promise.all(lopend).then(() => wacht(250, mijn));
+      await Promise.all([wacht(lijst.length ? 1600 : 3200, mijn), uitbewegen]);
     }
-    if (mijn === beurt && v && v.speel && v.i < v.slides.length - 1) go(1);
+    if (mijn !== beurt || !v || !v.speel) return;
+    if (v.alleenVak) {
+      v.speel = false; v.dir = 0;
+      if (geluid()) { MUSIC.stop(); SFX.stop(); }
+      render();
+    } else if (v.i < v.slides.length - 1) go(1);
   }
 
   function open(data, o = {}) {
     maak();
     v = { data, mode: o.mode || 'vakjes', i: 0, dir: 1, onClose: o.onClose || null, muted: !!o.muted, sfxOff: !!o.sfxOff, lastSnd: -1,
       speel: !!o.speel, lees: o.lees !== false, rustig: !!o.rustig, meteen: !!o.meteen, reeks: null, reeksDia: -1 };
+    if (o.startVak && o.alleenVak) v.mode = 'vakjes';
     v.slides = slides(v.mode);
+    if (o.startVak) {
+      const { pi, n } = o.startVak;
+      const i = v.slides.findIndex(s => s.pi === pi && (s.kind === 'page' || (s.kind === 'panel' && data.pages[pi].panels[s.j].n === n)));
+      if (i >= 0) {
+        if (o.alleenVak) { v.alleenVak = { n }; v.slides = [v.slides[i]]; }
+        else v.i = i;
+      }
+    }
+    root.classList.toggle('proef', !!v.alleenVak);
     root.classList.remove('dicht');
     if (o.fullscreen && root.requestFullscreen) root.requestFullscreen().catch(() => { });
     music();

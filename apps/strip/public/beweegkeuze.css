@@ -1,0 +1,101 @@
+/* De bewegingskiezer past in de zijbalk en in de lade onder de strip. */
+.tel .bewerkkop .groep:first-child { order: -2; }
+.tel .bewerkkop .groep[data-groep$="|beweging"] { order: -1; }
+.beweegkeuze {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  container-type: inline-size;
+}
+.beweegkeuze [data-doe], .bk-losse summary {
+  display: flex;
+  min-width: 0;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px;
+  font: 680 15px/1.2 var(--navigatie);
+  color: var(--ink);
+  background: var(--bg);
+  border: 2px solid transparent;
+  border-radius: 14px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.beweegkeuze [data-doe]:focus-visible, .bk-losse summary:focus-visible {
+  outline: 3px solid var(--paars-d);
+  outline-offset: 2px;
+}
+.bk-rij, .bk-sets { display: flex; gap: 7px; }
+.bk-rij > button, .bk-sets > button { flex: 1 1 0; }
+.beweegkeuze .bk-route, .beweegkeuze .bk-test {
+  background: #99edd3;
+  border-color: var(--ink);
+  box-shadow: 0 3px var(--ink);
+  margin-bottom: 3px;
+  font-weight: 780;
+}
+.beweegkeuze .bk-route { flex-grow: 1.1; }
+.bk-vlag { width: 52px; height: 32px; flex: none; }
+.beweegkeuze .bk-test { background: var(--geel); }
+.bk-test .school-icoon { fill: currentColor; }
+.bk-stop { flex: none; width: 14px; height: 14px; border-radius: 3px; background: currentColor; }
+.beweegkeuze [aria-pressed=true] { border-color: var(--paars-d); background: var(--paars-d); color: white; }
+.beweegkeuze .bk-set {
+  position: relative;
+  flex-direction: column;
+  gap: 3px;
+  background: #eeebff;
+  padding: 0 2px 8px;
+  font-size: 14px;
+  overflow: hidden;
+}
+.bk-set:nth-child(2) { background: #ffeddc; }
+.bk-set:nth-child(3) { background: #ddf2ff; }
+.beweegkeuze .bk-set[aria-pressed=true] { color: var(--paars-d); background: white; }
+.bk-vink {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  display: grid;
+  place-items: center;
+  background: var(--paars-d);
+  color: white;
+  border-radius: 50%;
+  width: 21px;
+  height: 21px;
+}
+.bk-vink .school-icoon { width: 16px; height: 16px; stroke-width: 3px; }
+.bk-set .animmini { height: 72px; }
+.bk-set .animmini svg { overflow: visible; }
+.bk-set :is(.a-vuurspuw, .a-bots) .bw { transform: scale(.75); }
+.bk-set .a-vuurspuw .bw { translate: -5px; }
+/* Een voorbeeld dat voorbijrijdt of opstijgt moet ook op een smalle tegel in beeld blijven. */
+.bk-set .animmini { --r0: -14px !important; --r1: 14px !important; --u0: 8px !important; --u1: -10px !important; }
+.bk-start { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.bk-start p, .tabbody .bk-start h3 { margin: 4px 0 0; font: 700 15px/1.3 var(--navigatie); }
+.beweegkeuze .bk-zin { justify-content: flex-start; text-align: left; padding-inline: 12px; }
+.bk-zin span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.bk-losse summary { color: var(--paars-d); list-style: none; padding-inline: 12px; }
+.bk-losse summary::-webkit-details-marker { display: none; }
+.bk-losse summary .school-icoon:last-child { margin-left: auto; }
+.bk-losse[open] summary { margin-bottom: 10px; }
+.bk-losse[open] summary .school-icoon:last-child { transform: rotate(90deg); }
+@media (hover: hover) {
+  .beweegkeuze [data-doe]:hover, .bk-losse summary:hover { border-color: var(--paars); }
+}
+@container (max-width: 325px) {
+  .beweegkeuze [data-doe], .bk-losse summary { font-size: 13px; padding-inline: 3px; gap: 4px; }
+  .beweegkeuze .bk-set { font-size: 12px; padding-inline: 1px; }
+  .bk-vlag { width: 37px; }
+  .bk-rij, .bk-sets { gap: 5px; }
+  .bk-sets .bw { scale: .86; }
+}
+@media (max-height: 720px), (max-width: 700px) {
+  .beweegkeuze { gap: 7px; }
+  .bk-set .animmini { height: 59px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .beweegkeuze .animmini * { animation-play-state: paused !important; }
+}

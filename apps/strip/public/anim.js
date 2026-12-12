@@ -97,7 +97,7 @@ const LIJST = {
   zweef: { laag: 'hop' }, stuiter: { laag: 'hop' }, hup: { laag: 'hop' }, tril: { laag: 'hop' }, dobber: { laag: 'hop', ook: 'kantel' },
   wiebel: { laag: 'kantel' }, schommel: { laag: 'kantel' }, draai: { laag: 'kantel' },
   klop: { laag: 'maat' }, fonkel: { laag: 'maat' }, adem: { laag: 'maat' }, knal: { laag: 'maat' },
-  flits: { laag: 'licht' },
+  flits: { laag: 'licht' }, bots: { laag: 'hop', ook: 'kantel' },
   rijd: { laag: 'pad' }, rol: { laag: 'pad', ook: 'kantel' }, vlieg: { laag: 'pad' }, drijf: { laag: 'pad' }, stijg: { laag: 'pad' }, val: { laag: 'pad' },
 };
 // Bewegende delen: een stukje van een tekening dat zelf beweegt (wielen draaien, een vlam flakkert). De tekening
@@ -113,8 +113,11 @@ const DEEL = {
 for (const [id, deel] of Object.entries(DEEL)) LIJST[id] = { laag: 'd:' + id, deel };
 // Het lijf van personen en dieren: armen, benen en poten, het hoofd, de ogen en de staart (de namen komen uit
 // person en animal in art.js; bij juichen doet de rechterarm ook mee). Zwaaien en juichen gebruiken allebei de armen, dus daarvan kan er één tegelijk.
-const LIJF = { zwaai: ['armr'], juich: ['arml'], loop: ['beenl', 'beenr', 'pootv', 'poota'], knik: ['hoofd'], knipper: ['lid'], kwispel: ['staart'] };
-const LIJFLAAG = { zwaai: 'arm', juich: 'arm', loop: 'been', knik: 'hoofd', knipper: 'oog', kwispel: 'staart' };
+const LIJF = {
+  zwaai: ['armr'], juich: ['arml'], loop: ['beenl', 'beenr', 'pootv', 'poota', 'knie', 'elleboog'],
+  knik: ['hoofd', 'blik', 'haar', 'oor'], knipper: ['lid'], kwispel: ['staart'], vuurspuw: ['vuur', 'vonken', 'vleugel'],
+};
+const LIJFLAAG = { zwaai: 'arm', juich: 'arm', loop: 'been', knik: 'hoofd', knipper: 'oog', kwispel: 'staart', vuurspuw: 'hoofd' };
 for (const [id, deel] of Object.entries(LIJF)) LIJST[id] = { laag: LIJFLAAG[id], deel };
 // Welke delen elke tekening heeft (in minstens één van zijn opties). Staat een tekening er niet in, dan heeft hij geen
 // bewegende delen. De test (tools/test-anim.js) tekent alles en controleert dat deze lijst klopt, in beide richtingen.
@@ -143,7 +146,7 @@ const ONDERDELEN = {
   'a:hond': ['kwispel', 'loop', 'knik', 'zwaai'], 'a:kat': ['kwispel', 'loop', 'knik', 'zwaai'], 'a:konijn': ['loop', 'knik', 'zwaai'],
   'a:beer': ['loop', 'knik', 'zwaai'], 'a:leeuw': ['kwispel', 'loop', 'knik', 'zwaai'], 'a:vogel': ['loop', 'knik', 'zwaai'], 'a:uil': ['loop', 'knik', 'zwaai'],
   'a:pinguin': ['loop', 'knik', 'zwaai'], 'a:vis': ['kwispel', 'knik', 'zwaai'], 'a:dino': ['kwispel', 'loop', 'knik', 'zwaai'],
-  'a:draak': ['kwispel', 'loop', 'knik', 'zwaai'], 'a:robot': ['loop', 'knik', 'zwaai'], 'a:monster': ['knik', 'zwaai'], 'a:spook': ['knik', 'zwaai'],
+  'a:draak': ['vuurspuw', 'kwispel', 'loop', 'knik', 'zwaai'], 'a:robot': ['loop', 'knik', 'zwaai'], 'a:monster': ['knik', 'zwaai'], 'a:spook': ['knik', 'zwaai'],
   'a:alien': ['knik', 'zwaai'],
 };
 // Welke delen zitten er in deze tekening (svg)? Zo krijgt een politieauto wel een zwaailicht-knop en een gewone auto niet.
@@ -162,8 +165,8 @@ const PAST = {
   // gebouwen en meubels
   'o:huis': [], 'o:kasteel': [], 'o:tent': ['wiebel', 'tril'], 'o:bank': [], 'o:tafel': [], 'o:hek': [], 'o:lantaarn': ['flits'],
   // voertuigen
-  'o:auto': ['rijd', 'tril'], 'o:bus': ['rijd', 'tril'], 'o:fiets': ['rijd'], 'o:raket': ['stijg', 'tril', 'zweef'], 'o:boot': ['dobber', 'drijf'],
-  'o:vliegtuig': ['vlieg', 'zweef'], 'o:ufo': ['zweef', 'vlieg', 'wiebel'], 'o:skateboard': ['rijd'], 'o:rallyauto': ['rijd', 'tril'], 'o:raceauto': ['rijd', 'tril'],
+  'o:auto': ['rijd', 'bots', 'tril'], 'o:bus': ['rijd', 'bots', 'tril'], 'o:fiets': ['rijd', 'bots'], 'o:raket': ['stijg', 'tril', 'zweef'], 'o:boot': ['dobber', 'drijf'],
+  'o:vliegtuig': ['vlieg', 'zweef'], 'o:ufo': ['zweef', 'vlieg', 'wiebel'], 'o:skateboard': ['rijd', 'bots'], 'o:rallyauto': ['rijd', 'bots', 'tril'], 'o:raceauto': ['rijd', 'bots', 'tril'],
   // spelen en eten
   'o:voetbal': ['stuiter', 'rol', 'draai'], 'o:strandbal': ['stuiter', 'rol', 'zweef'], 'o:ballon': ['zweef', 'schommel', 'stijg'], 'o:cadeau': ['stuiter', 'tril', 'wiebel'],
   'o:taart': [], 'o:ijsje': ['wiebel'], 'o:appel': ['val', 'stuiter', 'rol'], 'o:pizza': ['draai'], 'o:schatkist': ['fonkel', 'tril'], 'o:zwaard': ['fonkel', 'wiebel'],
@@ -230,6 +233,7 @@ function maten(it, vak, nu) {
   const links = -(x + w / 2 + 20), rechts = vw - x + w / 2 + 20, fase = (hash(it.id || '') % 400) / 100;
   // rijden gaat in de kijkrichting: een gespiegeld ding rijdt naar links
   return `--s:${r1(h)}px;--pw:${r1(vw)}px;--r0:${r1(it.flip ? rechts : links)}px;--r1:${r1(it.flip ? links : rechts)}px;--rt:${r1(Math.max(2.5, (vw + w) / (vw * 0.28)))}s;`
+    + `--richting:${it.flip ? -1 : 1};--blikrichting:${['hond', 'kat', 'leeuw'].includes(it.kind) ? -1 : 1};`
     + `--u0:${r1(vh - y + h / 2 + 20)}px;--u1:${r1(-(y + h / 2 + 20))}px;--ad:-${r1(((nu || 0) + fase) % 3600)}s`;
 }
 
@@ -274,15 +278,80 @@ const T0 = 'calc(var(--ad, 0s) + var(--i, 0) * ', MID = 'transform-box: fill-box
 const zwenk = (kies, h, duur) => `${kies} { --h: ${h}deg; animation: a-d-zwenk ${duur}s ease-in-out var(--ad, 0s) infinite alternate; }`; // i18n-ok
 // Bij lopen zwaaien de armen mee, behalve een arm die al zwaait of juicht.
 const LIJFCSS = [
-  zwenk('.a-zwaai .d-armr', 13, 0.32), zwenk('.a-juich .d-armr', 11, 0.28), zwenk('.a-juich .d-arml', -11, 0.28),
-  zwenk('.a-loop .d-beenl', 15, 0.42), zwenk('.a-loop .d-beenr', -15, 0.42), zwenk('.a-loop .d-pootv', 16, 0.3), zwenk('.a-loop .d-poota', -16, 0.3),
-  zwenk('.a-loop:not(.a-juich) .d-arml', -10, 0.42), zwenk('.a-loop:not(.a-zwaai):not(.a-juich) .d-armr', 10, 0.42),
-  zwenk('.a-knik .d-hoofd', 4.5, 0.9), zwenk('.a-kwispel .d-staart', 11, 0.22),
+  zwenk('.a-zwaai .d-armr', 5, 0.32), zwenk('.a-juich .d-armr', 11, 0.28), zwenk('.a-juich .d-arml', -11, 0.28),
+  zwenk('.a-loop:not(.a-juich) .d-arml', -13, 0.42), zwenk('.a-loop:not(.a-zwaai):not(.a-juich) .d-armr', 13, 0.42),
+  zwenk('.a-knik .d-hoofd', 4.5, 0.9), zwenk('.a-kwispel .d-staart', 16, 0.22),
   '.a-knipper .d-x-knipper { display: inline; }',
   '.a-knipper .d-lid { animation: a-d-knipoog 3.4s steps(1) var(--ad, 0s) infinite; }',
   '@keyframes a-d-zwenk { from { transform: rotate(calc(var(--h) * -1)); } to { transform: rotate(var(--h)); } }',
   '@keyframes a-d-knipoog { 0%, 100% { opacity: 0; } 46% { opacity: 1; } 50% { opacity: 0; } 90% { opacity: 1; } 94% { opacity: 0; } }',
 ].join('\n');
+// Een stap begint met een gestrekt been. De knie buigt bij het terughalen.
+// De andere voet volgt een halve pas later. De armen bewegen in tegenfase.
+const STAPCSS = `
+@media screen {
+  :is(.a-loop, .a-zwaai, .a-hup) .vaste-rand { display: none; }
+  :is(.a-loop, .a-zwaai, .a-hup) .buig-rand { display: inline; }
+}
+:where(.a-loop) .b1 { animation: a-stap .42s ease-in-out var(--ad, 0s) infinite; }
+.a-loop .d-beenl { --heup: var(--heupl, 0deg); --knie: var(--kniel, 0deg); --pas: var(--ad, 0s); }
+.a-loop .d-beenr { --heup: var(--heupr, 0deg); --knie: var(--knier, 0deg); --pas: calc(var(--ad, 0s) - .42s); }
+.a-loop .d-beenl, .a-loop .d-beenr { animation: a-pas .84s ease-in-out var(--pas) infinite; }
+.a-loop .d-knie { animation: a-knie .84s ease-in-out var(--pas) infinite; }
+.a-loop:not(.a-juich) .d-arml .d-elleboog, .a-loop:not(.a-juich):not(.a-zwaai) .d-armr .d-elleboog { animation: a-arm .84s ease-in-out var(--ad, 0s) infinite; }
+.a-loop:not(.a-juich) .d-arml .d-elleboog { animation-delay: calc(var(--ad, 0s) - .42s); }
+.a-zwaai .d-armr .d-elleboog { animation: a-wuif .32s ease-in-out calc(var(--ad, 0s) - .57s) infinite alternate; }
+.a-loop .d-pootv { animation: a-poot .6s ease-in-out calc(var(--ad, 0s) - var(--i, 0) * .3s) infinite; }
+.a-loop .d-poota { animation: a-poot .6s ease-in-out calc(var(--ad, 0s) - .3s - var(--i, 0) * .3s) infinite; }
+.a-hup:not(.a-loop) .d-knie { animation: a-intrekken 1.1s ease-in-out var(--ad, 0s) infinite; }
+@keyframes a-stap {
+  0%, 100% { transform: translateY(0); }
+  52% { transform: translateY(calc(var(--s, 100px) * -.014)); }
+}
+@keyframes a-pas {
+  0%, 100% { transform: rotate(calc(var(--heup) - 18deg)); }
+  48% { transform: rotate(calc(var(--heup) + 17deg)); }
+  82% { transform: rotate(calc(var(--heup) - 23deg)); }
+}
+@keyframes a-knie {
+  0%, 40%, 100% { transform: rotate(var(--knie)); }
+  65% { transform: rotate(calc(var(--knie) + 36deg)); }
+  82% { transform: rotate(calc(var(--knie) + 13deg)); }
+}
+@keyframes a-arm {
+  0%, 100% { transform: rotate(-15deg); }
+  45% { transform: rotate(-3deg); }
+}
+@keyframes a-wuif { from { transform: rotate(5deg); } to { transform: rotate(36deg); } }
+@keyframes a-poot {
+  0%, 100% { transform: translateX(3px) rotate(-17deg); }
+  48% { transform: translateX(-3px) rotate(17deg); }
+  72% { transform: translateY(-5px) rotate(5deg); }
+}
+@keyframes a-intrekken {
+  0%, 17%, 58%, 100% { transform: rotate(0deg); }
+  37% { transform: rotate(24deg); }
+}
+.a-zwaai .d-haar, .a-knik .d-haar, .a-knik .d-oor { --h: 4deg; animation: a-d-zwenk .9s ease-in-out calc(var(--ad, 0s) - .72s) infinite alternate; }
+.a-knik .d-haar { --h: 2.5deg; }
+.a-loop .d-haar, .a-loop .d-oor, .a-loop:not(.a-kwispel) .d-staart { --h: 5deg; animation: a-d-zwenk .42s ease-in-out calc(var(--ad, 0s) - .71s) infinite alternate; }
+.a-hup .d-haar, .a-hup .d-oor, .a-hup:not(.a-kwispel) .d-staart { animation: a-volg 1.1s ease-in-out var(--ad, 0s) infinite; }
+@keyframes a-volg {
+  0%, 79%, 100% { transform: rotate(0deg); }
+  19% { transform: rotate(calc(8deg - var(--i, 0) * 16deg)); }
+  45% { transform: rotate(-7deg); }
+  64% { transform: rotate(calc(10deg - var(--i, 0) * 20deg)); }
+}
+.a-knik .d-blik, :is(.a-hup, .a-juich, .a-zwaai, .a-kwispel, .a-loop, .a-vuurspuw, .a-vlieg) .d-blik {
+  animation: a-blik 3.2s ease-in-out var(--ad, 0s) infinite;
+}
+:is(.a-loop, .a-vlieg, .a-vuurspuw, .a-kwispel) .d-blik { --oog: calc(var(--kijk, var(--blikrichting, 1)) * 2px); }
+.a-knipper .d-blik { animation: none; transform: translateX(var(--oog, 0px)); }
+@keyframes a-blik {
+  0%, 55%, 61%, 100% { transform: translateX(var(--oog, 0px)) scaleY(1); }
+  58% { transform: translateX(var(--oog, 0px)) scaleY(.1); }
+}
+`;
 const DEELCSS = [
   '.a-wielen .d-x-wielen, .a-rook .d-x-rook, .a-licht .d-x-licht, .a-plek .d-x-rook, .a-plek .d-x-licht { display: inline; }',
   '.a-plek { --dd: 2.5px; }', // (i18n-ok op de regels hieronder: dit is opmaak, geen tekst voor het kind)
@@ -331,13 +400,65 @@ const DEELCSS = [
   '@keyframes a-d-sneeuw { from { transform: translate(-4px, -30px); opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } to { transform: translate(6px, 30px); opacity: 0; } }',
   '@keyframes a-d-regen { from { transform: translate(6px, -16px); opacity: 0; } 30% { opacity: 1; } 70% { opacity: 1; } to { transform: translate(-6px, 16px); opacity: 0; } }',
 ].join('\n');
+const EFFECTCSS = `
+@media screen {
+  .a-vuurspuw .d-x-vuurspuw, .a-bots .botsing { display: inline; pointer-events: none; }
+}
+.a-vuurspuw .d-hoofd { animation: a-inademen 2.4s ease-in-out var(--ad, 0s) infinite; }
+.a-vuurspuw .d-vuur { animation: a-blazen 2.4s ease-in-out var(--ad, 0s) infinite; }
+.a-vuurspuw .d-vonken { animation: a-vonkjes 2.4s ease-out var(--ad, 0s) infinite; }
+.a-vuurspuw .d-vleugel, .a-vlieg .d-vleugel {
+  --h: calc(12deg - var(--i, 0) * 24deg);
+  animation: a-d-zwenk .4s ease-in-out var(--ad, 0s) infinite alternate;
+}
+@keyframes a-inademen {
+  0%, 90%, 100% { transform: rotate(0deg); }
+  18% { transform: rotate(-9deg) scale(1.05); }
+  30% { transform: rotate(6deg); }
+  67% { transform: rotate(-4deg); }
+}
+@keyframes a-blazen {
+  0%, 20%, 81%, 100% { transform: scale(0); opacity: 0; }
+  24% { transform: scale(.2, .4); opacity: 1; }
+  32%, 52%, 70% { transform: scale(1); opacity: 1; }
+  41%, 61% { transform: scale(.89, .78) rotate(-4deg); }
+  75% { transform: scale(.83, .51); opacity: 1; }
+}
+@keyframes a-vonkjes {
+  0%, 30%, 57%, 100% { opacity: 0; transform: translate(-40px, 15px); }
+  37%, 64% { opacity: 1; }
+  56%, 83% { opacity: 0; transform: translate(17px, -21px); }
+}
+.a-bots .b1 { --duw: calc(var(--s, 100px) * var(--richting, 1)); animation: a-bots 1.65s ease-out var(--ad, 0s) infinite; }
+.a-bots .b2 { transform-origin: var(--onder) !important; animation: a-schok 1.65s ease-out var(--ad, 0s) infinite; }
+.a-bots .botsing > g { transform-origin: 0px 0px; animation: a-botspats 1.65s ease-out var(--ad, 0s) infinite; }
+@keyframes a-bots {
+  0%, 79%, 100% { transform: translateX(0px); animation-timing-function: ease-in; }
+  15% { transform: translateX(calc(var(--duw) * -.05)); animation-timing-function: ease-in; }
+  31% { transform: translateX(calc(var(--duw) * .19)); }
+  39% { transform: translate(calc(var(--duw) * -.06), calc(var(--s, 100px) * -.09)); }
+  51% { transform: translateX(calc(var(--duw) * -.12)); }
+}
+@keyframes a-schok {
+  0%, 29%, 65%, 100% { transform: rotate(0deg); }
+  33% { transform: rotate(calc(var(--richting, 1) * 8deg)) scale(.91, 1.06); }
+  42% { transform: rotate(calc(var(--richting, 1) * -5deg)); }
+  52% { transform: rotate(calc(var(--richting, 1) * 2deg)) scale(1.03, .94); }
+}
+@keyframes a-botspats {
+  0%, 29%, 62%, 100% { transform: scale(0); opacity: 0; }
+  33% { transform: scale(1.12); opacity: 1; }
+  47% { transform: scale(.85) rotate(12deg); opacity: 1; }
+  61% { transform: scale(1.3) rotate(25deg); opacity: 0; }
+}
+`;
 const CSS = `
 svg .item { --onder: 0px calc(var(--s, 100px) * .5); --boven: 0px calc(var(--s, 100px) * -.5); }
 svg .item .b0, svg .item .b1, svg .item .b2, svg .item .b3, svg .item .b4 { transform-origin: 0px 0px; }
 .animmini { --onder: 50% 100%; --boven: 50% 0%; }
 .a-zweef .b1 { animation: a-zweef 2.8s ease-in-out var(--ad, 0s) infinite; }
 .a-stuiter .b1 { transform-origin: var(--onder) !important; animation: a-stuiter .56s cubic-bezier(.3,0,.7,1) var(--ad, 0s) infinite alternate; }
-.a-hup .b1 { animation: a-hup 1.1s ease-in-out var(--ad, 0s) infinite; }
+.a-hup .b1 { transform-origin: var(--onder) !important; animation: a-hup 1.1s ease-in-out var(--ad, 0s) infinite; }
 .a-tril .b1 { animation: a-tril .15s linear var(--ad, 0s) infinite; }
 .a-dobber .b1 { animation: a-zweef 3.2s ease-in-out var(--ad, 0s) infinite; }
 .a-dobber .b2 { transform-origin: var(--onder) !important; animation: a-dobber 3.2s ease-in-out var(--ad, 0s) infinite; }
@@ -350,14 +471,26 @@ svg .item .b0, svg .item .b1, svg .item .b2, svg .item .b3, svg .item .b4 { tran
 .a-adem .b3 { transform-origin: var(--onder) !important; animation: a-adem 2.6s ease-in-out var(--ad, 0s) infinite; }
 .a-knal .b3 { animation: a-knal .5s ease-in-out var(--ad, 0s) infinite alternate; }
 .a-flits .b4 { animation: a-flits 1.4s steps(1) var(--ad, 0s) infinite; }
-.a-rijd .b0, .a-rol .b0 { animation: a-rijd var(--rt, 4s) linear var(--ad, 0s) infinite; }
+.a-rol .b0 { animation: a-rijd var(--rt, 4s) linear var(--ad, 0s) infinite; }
+.a-rijd .b0 { animation: a-rijd var(--rt, 4s) cubic-bezier(.36,.03,.64,.97) var(--ad, 0s) infinite; }
+.a-rijd.a-wielen .d-wiel { animation: a-band var(--rt, 4s) cubic-bezier(.36,.03,.64,.97) var(--ad, 0s) infinite; }
 .a-vlieg .b0 { animation: a-vlieg 6s ease-in-out var(--ad, 0s) infinite; }
 .a-drijf .b0 { animation: a-drijf 16s ease-in-out var(--ad, 0s) infinite; }
 .a-stijg .b0 { animation: a-stijg 3.4s cubic-bezier(.5,0,.9,.6) var(--ad, 0s) infinite; }
+.a-stijg.a-vlammen .b0 { animation-name: a-lanceer; }
+.a-stijg.a-vlammen .d-vlamo { animation: a-uitlaat 3.4s ease-in-out var(--ad, 0s) infinite; }
 .a-val .b0 { animation: a-val 2.8s cubic-bezier(.5,0,.9,.6) var(--ad, 0s) infinite; }
 @keyframes a-zweef { 0%, 100% { transform: translateY(calc(var(--s, 100px) * -.045)); } 50% { transform: translateY(calc(var(--s, 100px) * .045)); } }
 @keyframes a-stuiter { from { transform: translateY(0) scale(1.06, .94); } 25% { transform: translateY(calc(var(--s, 100px) * -.05)) scale(1, 1); } to { transform: translateY(calc(var(--s, 100px) * -.3)) scale(.98, 1.03); } }
-@keyframes a-hup { 0%, 50%, 100% { transform: translateY(0); } 18% { transform: translateY(calc(var(--s, 100px) * -.14)); } 36% { transform: translateY(0); } 43% { transform: translateY(calc(var(--s, 100px) * -.05)); } }
+@keyframes a-hup {
+  0%, 85%, 100% { transform: translateY(0) scale(1); }
+  12% { transform: translateY(0) scale(1.06, .9); animation-timing-function: ease-in; }
+  18% { transform: translateY(0) scale(.96, 1.06); animation-timing-function: ease-out; }
+  37% { transform: translateY(calc(var(--s, 100px) * -.21)) scale(1); animation-timing-function: ease-in; }
+  56% { transform: translateY(0) scale(.97, 1.04); }
+  61% { transform: translateY(0) scale(1.07, .89); }
+  71% { transform: translateY(calc(var(--s, 100px) * -.03)) scale(.99, 1.01); }
+}
 @keyframes a-tril { 0%, 100% { transform: translate(calc(var(--s, 100px) * -.008), 0); } 50% { transform: translate(calc(var(--s, 100px) * .008), calc(var(--s, 100px) * .008)); } }
 @keyframes a-dobber { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
 @keyframes a-wiebel { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
@@ -369,9 +502,21 @@ svg .item .b0, svg .item .b1, svg .item .b2, svg .item .b3, svg .item .b4 { tran
 @keyframes a-knal { from { transform: scale(.9) rotate(-2deg); } to { transform: scale(1.1) rotate(2deg); } }
 @keyframes a-flits { 0%, 100% { opacity: 1; } 42% { opacity: .15; } 50% { opacity: 1; } 58% { opacity: .15; } 66% { opacity: 1; } }
 @keyframes a-rijd { from { transform: translateX(var(--r0, -200px)); } to { transform: translateX(var(--r1, 200px)); } }
+@keyframes a-band { to { transform: rotate(4turn); } }
 @keyframes a-vlieg { 0%, 100% { transform: translate(calc(var(--pw, 300px) * -.16), calc(var(--s, 100px) * .06)); } 50% { transform: translate(calc(var(--pw, 300px) * .16), calc(var(--s, 100px) * -.06)); } }
 @keyframes a-drijf { 0%, 100% { transform: translateX(calc(var(--pw, 300px) * -.1)); } 50% { transform: translateX(calc(var(--pw, 300px) * .1)); } }
 @keyframes a-stijg { from { transform: translateY(var(--u0, 150px)); } to { transform: translateY(var(--u1, -150px)); } }
+@keyframes a-lanceer {
+  0%, 20%, 100% { transform: translateY(0); }
+  78% { transform: translateY(var(--u1, -150px)); animation-timing-function: steps(1); }
+  79% { transform: translateY(var(--u0, 150px)); animation-timing-function: ease-out; }
+}
+@keyframes a-uitlaat {
+  0%, 10%, 100% { transform: scale(.8, .48); }
+  6%, 15% { transform: scale(1, .9); }
+  23%, 35%, 47%, 59%, 71% { transform: scale(.91, 1.38) skewX(4deg); }
+  29%, 41%, 53%, 65%, 77% { transform: scale(1.05, 1.13) skewX(-5deg); }
+}
 @keyframes a-val { from { transform: translateY(var(--u1, -150px)); } to { transform: translateY(var(--u0, 150px)); } }
 .a-w-sneeuw, .a-w-blaadjes, .a-w-confetti, .a-w-bubbels, .a-w-regen { animation: a-w-val var(--wt) linear var(--wd) infinite; }
 .a-w-sneeuw > *, .a-w-bubbels > * { animation: a-w-zwier calc(var(--wt) * .5) ease-in-out var(--wd) infinite alternate; }
@@ -383,7 +528,13 @@ svg .item .b0, svg .item .b1, svg .item .b2, svg .item .b3, svg .item .b4 { tran
 @keyframes a-w-twinkel { 0%, 100% { transform: scale(.25); opacity: .25; } 50% { transform: scale(1); opacity: 1; } }
 ${DEELCSS}
 ${LIJFCSS}
-@media print { .item ${B}, .a-w, .a-w > *, [class^="d-"] { animation: none !important; } }
+${STAPCSS}
+${EFFECTCSS}
+@media print {
+  .item ${B}, .a-w, .a-w > *, [class^="d-"] { animation: none !important; }
+  .d-x, .botsing { display: none !important; }
+  .d-blik { transform: none !important; }
+}
 `;
 function stijl() {
   if (typeof document === 'undefined' || document.getElementById('anim-stijl')) return;

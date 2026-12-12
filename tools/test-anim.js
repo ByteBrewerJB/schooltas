@@ -1,4 +1,4 @@
-// Test voor beweging en afspelen in de Stripmaker (apps/strip/public/anim.js). Geen npm-pakketten nodig.
+// Test voor beweging en afspelen in de Stripmaker. Geen npm-pakketten nodig.
 //   node tools/test-anim.js
 // De rooktest draait deze test ook.
 'use strict';
@@ -10,8 +10,9 @@ global.fetch = () => Promise.reject(new Error('geen netwerk in de test'));
 const fs = require('fs');
 for (const f of ['art.js', 'music.js', 'sfx.js', 'pakketten/pakket.js']) require(path.join(PUB, f));
 for (const f of fs.readdirSync(path.join(PUB, 'pakketten')).sort()) if (f !== 'pakket.js' && f.endsWith('.js')) require(path.join(PUB, 'pakketten', f));
-require(path.join(PUB, 'anim.js'));
-const { ANIM, ART } = global;
+for (const f of ['anim.js', 'beweegpad.js', 'beweegkeuze.js']) require(path.join(PUB, f));
+const { ANIM, ART, Beweegpad, Beweegkeuze } = global;
+const nl = JSON.parse(fs.readFileSync(path.join(PUB, '..', 'locales', 'nl.json'), 'utf8')).strip;
 
 let fouten = 0;
 const check = (naam, goed, extra = '') => { if (!goed) { fouten++; console.log(`  FOUT ${naam} ${extra}`); } };
@@ -41,9 +42,76 @@ const check = (naam, goed, extra = '') => { if (!goed) { fouten++; console.log(`
   check('een leeg vakje geeft geen beurten', ANIM.beurten({ items: [] }).length === 0 && ANIM.beurten(null).length === 0);
 }
 
+// ---------- zelf een eindpunt kiezen, onderweg bewegen en starten bij een wolkje ----------
+{
+  const maat = { w: 400, h: 200 }, route = { x: .75, y: .25, tempo: 1 };
+  const auto = { id: 'auto', type: 'object', kind: 'auto', x: 80, y: 120, w: 100, h: 50, route };
+  const links = { dx: -90, dy: 2 }, rechts = { dx: 90, dy: -2 };
+  const dier = { type: 'animal', kind: 'hond' };
+  check('een auto en een hond kijken onderweg in de juiste richting zonder het origineel te veranderen',
+    Beweegpad.onderweg(auto, links).flip && !Beweegpad.onderweg(auto, rechts).flip &&
+    !Beweegpad.onderweg(dier, links).flip && Beweegpad.onderweg(dier, rechts).flip && !auto.flip && !dier.flip);
+  const rand = Beweegpad.bestemming(auto, maat, -1, 2, 99);
+  check('route blijft in het vak en een onbekend tempo wordt gewoon', rand.x === .125 && rand.y === .875 && rand.tempo === 1);
+  const draai = Beweegpad.bestemming({ ...auto, rot: 90 }, maat, 1, 0);
+  check('de randen houden rekening met draaien', draai.x === .9375 && draai.y === .25);
+  const groot = Beweegpad.bestemming({ ...auto, w: 500, h: 250 }, maat, 0, 0);
+  check('een te groot plaatje komt in het midden', groot.x === .5 && groot.y === .5);
+  const ritten = [0, 1, 2].map(tempo => Beweegpad.reis({ ...auto, route: { ...route, tempo } }, maat));
+  check('elk tempo eindigt op hetzelfde punt', ritten.every(r => r.dx === 220 && r.dy === -70));
+  check('langzaam duurt langer dan gewoon en snel', ritten[0].duur > ritten[1].duur && ritten[1].duur > ritten[2].duur && ritten[2].duur > 0);
+  check('een oude strip of een onvolledige route krijgt geen reis', !Beweegpad.reis({}, maat) && !Beweegpad.reis({ ...auto, route: { x: .5 } }, maat));
+
+  const oud = { ...auto, anim: ['rijd', 'tril', 'wielen'] }, origineel = JSON.stringify(oud);
+  check('een route vervangt rijden, behoudt trillen en verdubbelt de wielen niet', Beweegpad.onderweg(oud).anim.join() === 'tril,wielen');
+  check('de route voegt automatisch wielen, benen of een staart toe', Beweegpad.onderweg(auto).anim.includes('wielen')
+    && Beweegpad.onderweg({ type: 'person' }).anim.includes('loop') && Beweegpad.onderweg({ type: 'animal', kind: 'vis' }).anim.includes('kwispel'));
+  const wolk = { id: 'hoi', type: 'bubble', text: 'Hoi!' };
+  const hond = { id: 'hond', type: 'animal', kind: 'hond', anim: ['kwispel'], wanneer: wolk.id };
+  const bal = { id: 'bal', type: 'object', kind: 'voetbal', anim: ['stuiter'], wanneer: 'na' };
+  const vak = { items: [auto, wolk, hond, bal] }, voor = JSON.stringify(vak);
+  const acties = Beweegpad.acties(vak, maat);
+  check('de acties houden hun volgorde en hun startmoment', acties.map(a => a.id + '/' + a.wanneer).join() === 'auto/nu,hond/hoi,bal/na');
+  check('de route duurt tot aankomst', acties[0]?.duur === ritten[1].duur);
+  check('een verdwenen of leeg wolkje blokkeert geen beweging', [[], [{ ...wolk, text: ' ' }]].every(rest =>
+    Beweegpad.acties({ items: [hond, ...rest] }, maat)[0]?.wanneer === 'nu'));
+  check('een wolkje kan niet op zichzelf wachten', Beweegpad.acties({ items: [{ ...wolk, anim: ['tril'], wanneer: wolk.id }] }, maat)[0]?.wanneer === 'nu');
+  check('afspelen laat de opgeslagen bewegingen en bestemming intact', JSON.stringify(oud) === origineel && JSON.stringify(vak) === voor && !auto.anim);
+}
+
+// ---------- de eerste tegels passen bij het ding en werken ook met een eigen route ----------
+{
+  // De kiezer gebruikt voor spullen dezelfde tekening als de editor, hier zonder diens cache.
+  global.getArt = it => ART.object(it.kind, it.color, it.opt);
+  const auto = { type: 'object', kind: 'auto' }, raket = { type: 'object', kind: 'raket', opt: { vuur: 'uit' } };
+  const keuze = (it, id) => Beweegkeuze.sets(it).find(s => s.id === id);
+  check('rijden draait de wielen en botsen is apart te kiezen', keuze(auto, 'rijden')?.anim.join() === 'rijd,wielen' && keuze(auto, 'bots')?.anim.includes('bots'));
+  const start = keuze(raket, 'lanceer');
+  check('opstijgen zet de vlam aan zonder het voorbeeld op te slaan', start?.anim.join() === 'stijg,tril,vlammen' && start.opt?.vuur === 'aan' && raket.opt.vuur === 'uit');
+  const groet = keuze({ type: 'person', p: {} }, 'begroet');
+  check('begroeten heft de arm en knippert', groet?.pose === 'zwaaien' && groet.anim.join() === 'zwaai,knipper');
+  const hond = { type: 'animal', kind: 'hond' }, draak = { type: 'animal', kind: 'draak' };
+  check('de blije hond springt en kwispelt', keuze(hond, 'blij')?.anim.join() === 'hup,kwispel');
+  check('de draak spuwt vuur en de hond niet', keuze(draak, 'vuurspuw')?.anim.includes('vuurspuw') && !keuze(hond, 'vuurspuw'));
+  const dingen = [...ART.OBJECTS.map(o => ({ type: 'object', kind: o.id })), ...ART.ANIMALS.map(a => ({ type: 'animal', kind: a.id })),
+    ...Object.keys(ART.POSES).map(pose => ({ type: 'person', p: { pose } })), { type: 'image' }, { type: 'draw' }, { type: 'text' }, { type: 'bubble' }];
+  for (const it of dingen) {
+    const naam = it.kind || it.p?.pose || it.type;
+    const sets = Beweegkeuze.sets(it);
+    check(`${naam}: voorbeelden zijn beschikbaar en uniek`, sets.length > 0 && sets.length === new Set(sets.map(s => s.id)).size);
+    for (const s of sets) {
+      check(`${naam}: voorbeeld '${s.id}' mist een naam`, !!(s.los ? nl.anim : nl.beweegkeuze)[s.id]);
+      check(`${naam}: bewegingen van '${s.id}' verdringen elkaar`, s.anim.reduce(ANIM.zet, []).join() === s.anim.join());
+    }
+    const metPad = Beweegkeuze.sets({ ...it, route: { x: .5, y: .5 } });
+    check(`${naam}: een eigen route houdt passende keuzes over`, metPad.length > 0 && metPad.every(s => !s.anim.some(Beweegpad.pad)));
+    check(`${naam}: wat onderweg vanzelf beweegt is geen extra voorbeeld`, !metPad.some(s => s.los && Beweegpad.onderweg(it).anim.includes(s.id)));
+  }
+  console.log(`  Routes, startmomenten en voorbeelden voor ${dingen.length} dingen en houdingen nagekeken.`);
+}
+
 // ---------- bewegen: elke tekening heeft een regel, en alles wat genoemd wordt bestaat ----------
 {
-  const nl = JSON.parse(fs.readFileSync(path.join(PUB, '..', 'locales', 'nl.json'), 'utf8')).strip;
   const ids = Object.keys(ANIM.LIJST);
   // 1. Elk spul en elk dier (ook uit de pakketten) staat in de tabel, desnoods met een lege lijst.
   const nodig = [...ART.OBJECTS.map(o => 'o:' + o.id), ...ART.ANIMALS.map(a => 'a:' + a.id), 'p', 'i', 'd',

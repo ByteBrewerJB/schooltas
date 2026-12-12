@@ -162,7 +162,12 @@ Gedeeld in `data/strip/`:
 Een strip heeft ook `font` (de letters van de strip, zie hierboven; ontbreekt het, dan `comic`).
 
 Bewegen: een strip heeft `beweeg` (aan of uit, standaard uit), elk ding mag `anim` hebben (lijst met
-bewegingen uit `ANIM.LIJST`) en elk vakje `weer` (lijst uit `ANIM.WEER`) en `leef` (de achtergrond beweegt). Ontbreken ze, dan staat alles stil.
+bewegingen uit `ANIM.LIJST`) en elk vakje `weer` (lijst uit `ANIM.WEER`) en `leef` (de achtergrond beweegt).
+Een ding kan ook een `route` hebben. De velden `x` en `y` geven het eindpunt als fractie van de
+vakbreedte en -hoogte. `tempo` is 0, 1 of 2 voor langzaam, gewoon of snel. Het beginpunt blijft de
+gewone positie van het ding. `wanneer` is optioneel en bevat `na` of het id van een tekst in hetzelfde
+vak. Zonder waarde of bij een verdwenen tekst start de beweging meteen. De extra bewegingen
+onderweg en het tijdschema in `kijkData()` worden berekend bij het tonen. Oude strips werken zonder omzetting.
 Bewegende delen (wielen, vlammen, wolken) zijn groepen met `class="d-..."` in de tekening, zie `D` in `art.js`.
 De tabel met wat bij welke tekening past staat in `apps/strip/public/anim.js` (`ANIM.PAST`).
 

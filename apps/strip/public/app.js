@@ -157,9 +157,9 @@ function findItem(pi, id) { const p = curPage().panels[pi]; return p ? p.items.f
 const selItem = () => sel ? findItem(sel.pi, sel.id) : null;
 
 /* ================= ongedaan maken ================= */
-const snapState = () => JSON.stringify({ title: strip.title, author: strip.author, orient: strip.orient, font: strip.font, pages: strip.pages, pageIdx });
+const snapState = () => JSON.stringify({ title: strip.title, author: strip.author, orient: strip.orient, font: strip.font, beweeg: !!strip.beweeg, pages: strip.pages, pageIdx });
 function snapshot() { past.push(snapState()); if (past.length > 100) past.shift(); future = []; updateUndo(); }
-function restore(s) { const o = JSON.parse(s); strip.title = o.title; strip.author = o.author; strip.orient = o.orient; strip.font = o.font; strip.pages = o.pages; pageIdx = clamp(o.pageIdx || 0, 0, strip.pages.length - 1); sel = null; syncInputs(); render(); renderSide(); markDirty(); updateUndo(); }
+function restore(s) { const o = JSON.parse(s); strip.title = o.title; strip.author = o.author; strip.orient = o.orient; strip.font = o.font; strip.beweeg = o.beweeg; strip.pages = o.pages; pageIdx = clamp(o.pageIdx || 0, 0, strip.pages.length - 1); sel = null; syncInputs(); render(); renderSide(); markDirty(); updateUndo(); }
 function undo() { if (!past.length) return; future.push(snapState()); restore(past.pop()); }
 function redo() { if (!future.length) return; past.push(snapState()); restore(future.pop()); }
 function updateUndo() { $('#btnUndo').disabled = !past.length; $('#btnRedo').disabled = !future.length; }
@@ -255,9 +255,14 @@ function renderItemInner(it) {
 // Daarbinnen vijf groepen (b0 t/m b4) voor de bewegingen die het kind koos (anim.js): elke beweging heeft een eigen laag.
 // bw = { r: het vakje, nu: seconden, stil: id van het ding dat nu stil moet staan } of niets (plaatje, print: alles staat stil).
 function renderItem(it, bw) {
+  // Tijdens het maken blijft het beginpunt grijpbaar, ook na een lange reis.
+  if (bw?.editor && it.route) return renderItem(it);
+  const rit = bw && it.id !== bw.stil && Beweegpad.reis(it, bw.r);
+  if (rit) it = Beweegpad.onderweg(it, rit);
   const kl = bw && it.id !== bw.stil ? ANIM.klassen(it) : '';
-  return `<g class="item${kl ? ' ' + kl : ''}" data-id="${it.id}"${kl ? ` style="${ANIM.maten(it, bw.r, bw.nu)}"` : ''} transform="translate(${f(it.x)} ${f(it.y)}) rotate(${f(it.rot || 0)})"${it.op != null && it.op < 1 ? ` opacity="${it.op}"` : ''}>` // i18n-ok: SVG
+  const svg = `<g class="item${kl ? ' ' + kl : ''}" data-id="${it.id}"${kl ? ` style="${ANIM.maten(it, bw.r, bw.nu)}"` : ''} transform="translate(${f(it.x)} ${f(it.y)}) rotate(${f(it.rot || 0)})"${it.op != null && it.op < 1 ? ` opacity="${it.op}"` : ''}>` // i18n-ok: SVG
     + `<g class="bw"><g class="b0"><g class="b1"><g class="b2"><g class="b3"><g class="b4">${renderItemInner(it)}</g></g></g></g></g></g></g>`; // i18n-ok: SVG
+  return rit || (kl && bw.kijker) ? Beweegpad.groep(it, rit, svg, bw.kijker) : svg;
 }
 // Het weer van een vakje (sneeuw, regen...) komt boven de figuren, maar onder de wolkjes en tekst die bovenop liggen.
 function itemsMetWeer(p, r, j, bw) {
@@ -301,7 +306,12 @@ function pageSVG(i, o = {}) {
   if (right) s += `<text x="${W - MARGIN}" y="80" text-anchor="end" font-family="${fontStack()}" font-size="26" fill="${strip.author || !ed ? '#6b6585' : '#b9b2d3'}"${ed ? ' data-auteur="1" style="cursor:pointer"' : ''}>${esc(right)}</text>`;
   rects.forEach((r, j) => {
     const p = page.panels[j];
-    s += `<g data-panel="${j}" transform="translate(${f(r.x)} ${f(r.y)})"><g clip-path="url(#${o.idp || 'cp'}${j})">${bgSVG(p.bg, r, o.beweeg && p.leef ? (o.nu || 0) + 1 : 0)}${itemsMetWeer(p, r, j, o.beweeg ? { r, nu: o.nu || 0, stil: o.stil } : null)}`;
+    s += `<g data-panel="${j}" transform="translate(${f(r.x)} ${f(r.y)})"><g clip-path="url(#${o.idp || 'cp'}${j})">${bgSVG(p.bg, r, o.beweeg && p.leef ? (o.nu || 0) + 1 : 0)}`;
+    if (ed && sel?.pi === j && selItem()?.route && groepKeuze[groepSoort(selItem())] === 'beweging') {
+      const it = selItem(), rit = Beweegpad.reis(it, r);
+      if (rit) s += Beweegpad.spoor(it, rit, Math.min(1 / sc, r.w / 75, r.h / 75));
+    }
+    s += itemsMetWeer(p, r, j, o.beweeg ? { r, nu: o.nu || 0, stil: o.stil, kijker: !ed, editor: ed } : null);
     if (ed && drawing && drawing.pi === j && drawing.pts.length) s += `<path d="${pathD(drawing.pts)}" fill="none" stroke="${drawOpts.color}" stroke-width="${drawOpts.width}" stroke-linecap="round" stroke-linejoin="round"/>`;
     s += `</g><rect width="${f(r.w)}" height="${f(r.h)}" rx="6" fill="none" stroke="${OL}" stroke-width="5"/>`;
     if (ed) {
@@ -343,7 +353,7 @@ function renderNow() {
   if (!strip) return;
   if (zoomFit) fitZoom();
   // Wat je gekozen hebt staat stil (dan kun je het rustig slepen), behalve als je net de bewegingen bekijkt.
-  const kijkt = sel && groepKeuze[groepSoort(selItem())] === 'beweging';
+  const kijkt = sel && !selItem()?.route && groepKeuze[groepSoort(selItem())] === 'beweging' && !drag;
   $('#stage').innerHTML = pageSVG(pageIdx, { editor: true, scale: zoom, beweeg: beweegt(), nu: performance.now() / 1000, stil: sel && !kijkt ? sel.id : null });
   $('#btnBeweeg').classList.toggle('aan', beweegt()); $('#btnBeweeg').setAttribute('aria-pressed', beweegt() ? 'true' : 'false'); $('#beweegStand').textContent = tr(beweegt() ? 'strip.anim.aan' : 'strip.anim.uit');
   $('#stage').classList.toggle('draw', tool === 'draw');
@@ -837,26 +847,74 @@ function bewerkHTML() {
 /* ---- beweging: elk ding kan bewegen, het kind kiest het zelf (anim.js) ----
    Een tegel laat het ding zelf zien terwijl het die beweging maakt: dan hoef je de woorden niet te kunnen lezen. */
 function animMini(it, id) {
-  const kl = id ? 'a-' + id : '';
+  const kl = ANIM.klassen({ anim: Array.isArray(id) ? id : [id] });
   return `<div class="animmini ${kl}" style="--s:64px;--pw:120px;--r0:-90px;--r1:90px;--rt:2.4s;--u0:70px;--u1:-70px"><div class="bw"><div class="b0"><div class="b1"><div class="b2"><div class="b3"><div class="b4">${dingPlaatje(it)}</div></div></div></div></div></div></div>`;
 }
 function beweegGroep(it) {
   const T = k => tr('strip.anim.' + k), v = ANIM.voor(it, ['object', 'person', 'animal'].includes(it.type) ? getArt(it).svg : ''), aan = (it.anim || []).filter(id => ANIM.LIJST[id]);
   const tegel = id => keuze(['anim', id], animMini(it, id), T(id), aan.includes(id));
-  return { id: 'beweging', ic: '✨', n: T('groep'), html: () =>
-    `<div class="grid groot beweeg">` + keuze(['anim', ''], animMini(it, ''), T('stil'), !aan.length) + v.deel.concat(v.past).map(tegel).join('') + '</div>'
+  const losse = () => `<div class="grid groot beweeg">` + v.deel.concat(v.past).map(tegel).join('') + '</div>'
     + (v.gek.length ? kopje('🤪', T('gek')) + `<div class="grid beweeg">` + v.gek.map(tegel).join('') + '</div>' : '')
-    + (aan.length > 1 ? `<p class="note">${esc(T('samen'))}</p>` : '') };
+    + (aan.length > 1 ? `<p class="note">${esc(T('samen'))}</p>` : '');
+  return { id: 'beweging', ic: '✨', n: T('groep'), html: () =>
+    Beweegkeuze.html(it, curPage().panels[sel.pi], animMini).replace('<!--losse-->', losse) };
 }
 // Bewegen aan of uit voor deze strip (de knop bovenaan). Bij aanzetten een tip als er nog niets beweegt.
 function zetBeweeg(aan) {
   if (!strip || beweegt() === !!aan) return;
   if (aan) strip.beweeg = true; else delete strip.beweeg;
-  const iets = strip.pages.some(pg => pg.panels.some(p => (p.weer || []).length || p.leef || p.items.some(i => (i.anim || []).length)));
+  const iets = strip.pages.some(pg => pg.panels.some(p => (p.weer || []).length || p.leef || p.items.some(i => i.route || i.anim?.length)));
   toast(tr(!aan ? 'strip.anim.uitToast' : iets ? 'strip.anim.aanToast' : 'strip.anim.aanTip'), aan && !iets ? 4500 : 2200);
   render(); renderSide(); markDirty();
 }
 const HOUDING_BIJ = { person: { zwaai: 'zwaaien', juich: 'juichen', loop: 'lopen' }, animal: { loop: 'lopen' } };
+
+function doeBeweging(it, opdracht) {
+  const [soort, waarde] = opdracht.split(':');
+  const vak = curPage().panels[sel.pi];
+  const pasAan = fn => {
+    if (it !== selItem()) return;
+    const body = $('#tabBody'), boven = body.scrollTop;
+    snapshot();
+    fn();
+    if (it.anim?.length || it.route) strip.beweeg = true;
+    else { delete it.anim; delete it.wanneer; }
+    render(); renderSide(); markDirty();
+    if (soort === 'los') {
+      body.querySelector('.bk-losse').open = true;
+      body.scrollTop = boven;
+    }
+  };
+  if (soort === 'test') {
+    const data = kijkData(true);
+    Kijker.open(data, { mode: 'vakjes', startVak: { pi: pageIdx, n: sel.pi }, alleenVak: true,
+      meteen: true, speel: true, lees: openViewer.lees !== false, muted: !!openViewer.muted,
+      sfxOff: !!openViewer.sfxOff, rustig: !!openViewer.rustig,
+      onClose: ({ muted, sfxOff, lees, rustig }) => { Object.assign(openViewer, { muted, sfxOff, lees, rustig }); render(); } });
+    return;
+  }
+  if (soort === 'route') {
+    Beweegpad.kies(it, vak, layoutRects(curPage())[sel.pi], doel => pasAan(() => {
+      it.route = doel;
+      if (it.anim) it.anim = it.anim.filter(id => !Beweegpad.pad(id));
+    }));
+    return;
+  }
+  if (soort === 'wisroute') return pasAan(() => { delete it.route; });
+  if (soort === 'tempo' && it.route) return pasAan(() => { it.route.tempo = Number(waarde); });
+  if (soort === 'tijd') return pasAan(() => { if (waarde === 'nu') delete it.wanneer; else it.wanneer = waarde; });
+  if (soort === 'stil') return pasAan(() => { delete it.route; delete it.anim; });
+  if (soort !== 'los' && soort !== 'set') return;
+  const set = soort === 'set' ? Beweegkeuze.sets(it).find(s => s.id === waarde) : null;
+  if (!set && soort === 'set') return;
+  pasAan(() => {
+    it.anim = set ? set.anim.slice() : ANIM.zet(it.anim, waarde);
+    if (it.anim.some(Beweegpad.pad)) delete it.route;
+    if (set?.opt) it.opt = { ...it.opt, ...set.opt };
+    const houding = set?.pose || (it.anim.includes(waarde) && HOUDING_BIJ[it.type]?.[waarde]);
+    if (houding) { if (it.type === 'person') it.p.pose = houding; else it.pose = houding; }
+  });
+}
 const PV = '0 0 200 320', HOOFD = '40 -6 120 124', BOVEN = '22 -14 156 196', ONDER = '30 150 140 170';
 function groepenVoor(it) {
   const T = k => tr('strip.aanpassen.' + k);
@@ -1001,7 +1059,7 @@ function onSideClick(e) {
   if (d.zeg !== undefined && t.classList.contains('zeg')) { zeg(d.zeg); return; }
   if (d.tab) { showTab(d.tab); return; }
   if (d.idee) { Idee.open(); return; }
-  if (d.groep) { const [soort, id] = d.groep.split('|'); groepKeuze[soort] = id; if (soort === 'geluid' && window.MUSIC) MUSIC.stop(); renderSide(); $('#tabBody').scrollTop = 0; return; }
+  if (d.groep) { const [soort, id] = d.groep.split('|'); groepKeuze[soort] = id; if (soort === 'geluid' && window.MUSIC) MUSIC.stop(); renderSide(); render(); $('#tabBody').scrollTop = 0; return; }
   if (d.layout) { snapshot(); curPage().layout = d.layout; delete curPage().rows; delete curPage().hs; const n = layoutRects(curPage()).length; if (activePanel >= n) activePanel = 0; if (sel && sel.pi >= n) sel = null; render(); renderSide(); markDirty(); return; }
   if (d.vak) {
     if (d.vak === 'breder') vakBreder(activePanel);
@@ -1045,12 +1103,8 @@ function onSideClick(e) {
   if (d.dwidth) { drawOpts.width = +d.dwidth; if (tool !== 'draw') { tool = 'draw'; render(); } renderSide(); return; }
   const it = selItem(); if (!it) return;
   const change = fn => { snapshot(); fn(); render(); renderSide(); markDirty(); };
-  if (d.anim !== undefined) return change(() => { // een beweging aan of uit; de eerste keer gaat bewegen voor de strip vanzelf aan
-    if (!d.anim) delete it.anim; else { it.anim = ANIM.zet(it.anim, d.anim); if (!it.anim.length) delete it.anim; else if (!beweegt()) { strip.beweeg = true; toast(tr('strip.anim.aanToast')); } }
-    // Zwaaien, juichen of lopen aangezet: dan staat het poppetje (of dier) ook zo
-    const houding = (HOUDING_BIJ[it.type] || {})[d.anim];
-    if (houding && (it.anim || []).includes(d.anim)) { if (it.type === 'person') it.p.pose = houding; else it.pose = houding; }
-  });
+  if (d.doe) return doeBeweging(it, d.doe);
+  if (d.anim) return doeBeweging(it, 'los:' + d.anim);
   if (d.pp) return change(() => Object.assign(it.p, JSON.parse(d.pp)));
   if (d.pskin) return change(() => it.p.skin = d.pskin);
   if (d.phair) return change(() => it.p.hairColor = d.phair);
@@ -1333,7 +1387,7 @@ function gotoPage(i) { pageIdx = clamp(i, 0, strip.pages.length - 1); sel = null
 
 /* ================= toetsenbord ================= */
 function onKey(e) {
-  if (!strip || $('#editor').classList.contains('hidden')) return;
+  if (!strip || $('#editor').classList.contains('hidden') || $('#routeVenster').open || Kijker.isOpen()) return;
   const inField = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
   const ctrl = e.ctrlKey || e.metaKey;
   if (ctrl && e.key.toLowerCase() === 'z' && !inField) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
@@ -1512,6 +1566,9 @@ function init() {
   $('#btnView').onclick = () => openViewer();
   $('#btnBeweeg').onclick = () => zetBeweeg(!beweegt());
   ANIM.stijl();
+  const routeStijl = document.createElement('style');
+  routeStijl.textContent = Beweegpad.css;
+  document.head.appendChild(routeStijl);
   $('#btnPng').onclick = exportPng; $('#btnPrint').onclick = printStrip;
   $('#btnMail').onclick = openMail;
   $('#mailModal').addEventListener('click', onMailClick);
@@ -1541,18 +1598,21 @@ init();
 // De kijker zelf staat in kijker.js, zodat hij ook in de losse HTML bij de mail kan.
 // kijkData maakt de strip klaar voor de kijker: per blad de svg (met "asset:<id>" waar een plaatje hoort),
 // de vakjes met inhoud en de geluidjes.
-function kijkData() {
+function kijkData(metBeweging = beweegt()) {
   const echte = strip.assets || {};
   strip.assets = Object.fromEntries(Object.keys(echte).map(id => [id, 'asset:' + id]));
   try {
     const [W, H] = pageSize();
     const pages = strip.pages.map((page, pi) => {
-      const svg = pageSVG(pi, { idp: 'vw', beweeg: beweegt() });
+      const svg = pageSVG(pi, { idp: 'vw', beweeg: metBeweging });
       const ps = layoutRects(page).map((r, j) => ({ r, p: page.panels[j] }));
       const snd = p => (window.SFX ? SFX.soundsFor(p) : []);
       return {
         W, H, svg, sounds: ps.map(x => snd(x.p)).flat(),
-        panels: ps.map((x, n) => ({ ...x, n })).filter(x => x.p.items.length || x.p.bg).map(x => ({ r: x.r, sounds: snd(x.p), n: x.n, beurten: ANIM.beurten(x.p) })),
+        panels: ps.map((x, n) => ({ ...x, n })).filter(x => x.p.items.length || x.p.bg).map(x => ({
+          r: x.r, sounds: snd(x.p), n: x.n, beurten: ANIM.beurten(x.p),
+          acties: metBeweging ? Beweegpad.acties(x.p, x.r) : [],
+        })),
       };
     });
     return { title: strip.title || '', author: strip.author || '', music: strip.music || null, assets: { ...echte }, pages };
@@ -1560,7 +1620,7 @@ function kijkData() {
 }
 function openViewer(mode = 'vakjes') {
   if (!strip) return;
-  sel = null; tool = 'select'; render();
+  sel = null; tool = 'select'; render(); renderSide();
   Kijker.open(kijkData(), {
     mode, fullscreen: true, muted: !!openViewer.muted, sfxOff: !!openViewer.sfxOff, meteen: true,
     speel: !!openViewer.speel, lees: openViewer.lees !== false, rustig: !!openViewer.rustig,
@@ -1601,6 +1661,7 @@ async function stripHtml({ opnames: metOpnames = true } = {}) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(strip.title || tr('strip.mijnStrip'))}</title>
 <style>${letters}
+${Beweegpad.css}
 :root { --kop: 'Comic Neue', ${fontStack()}; --lees: ${fontStack()}; }
 html, body { margin: 0; height: 100%; background: #1b1530; overflow: hidden; font-family: var(--lees); }</style>
 </head>

@@ -319,10 +319,19 @@ Bewegen staat **standaard uit**; het kind kiest het zelf, op twee plekken:
 
 - **Per strip**: de knop **Bewegen** onder **⋯** zet het voor deze strip aan of uit (`strip.beweeg`). Erop staat
   of het aan of uit is. Uit betekent stil; de keuzes per plaatje blijven bewaard.
-- **Per plaatje**: tik op een ding en kies de groep **✨ Bewegen** (altijd de laatste). Elke tegel laat het ding zelf zien terwijl
-  het zo beweegt. Bovenaan staat wat bij dit ding past (een auto: rijden, trillen), daaronder **Gek doen**
-  (wiebelen, stuiteren, zweven, draaien, kloppen: dat kan bij alles). **Stil staan** haalt alles weg.
-  Wie een beweging kiest terwijl bewegen nog uit staat, zet het daarmee vanzelf aan.
+- **Per plaatje** kies je **✨ Bewegen**. De grote knoppen laten de beweging alvast zien met je eigen
+  figuur. Kies bijvoorbeeld **Blij!** voor een hond die springt en kwispelt, **Spuw vuur** voor een
+  draak of **Stijg op** voor een raket met vuur. De eerste keuze zet bewegen aan voor de hele strip.
+- **Ga hierheen** opent een groot vak. Tik op de bestemming of versleep het vlaggetje. Met de
+  pijltjestoetsen kan het ook. Probeer het nog eens of kies **Klaar** en kies hoe snel het gaat.
+  Een hond loopt en wielen draaien vanzelf onderweg. Bij het maken staat het plaatje op zijn
+  beginplek zodat je het kunt pakken. **Andere plek** verzet het vlaggetje. **Pad weg** wist de route.
+- **Speel vak af** laat alleen dit vak zien. Je kunt terug naar het maken of het vak opnieuw bekijken.
+  Kies **Meteen**, **Daarna** of de woorden in een wolkje. De beweging bij het wolkje begint
+  zodra die woorden aan de beurt zijn, ook als het voorlezen uit staat. **Daarna** volgt op
+  de bewegingen die meteen beginnen. Meerdere keuzes voor **Daarna** komen na elkaar.
+- Onder **Zelf kiezen** kun je losse bewegingen en **Gek doen** combineren. **Stil staan** wist de
+  bewegingen en het pad van dit plaatje.
 - Bewegingen zijn te **combineren** (rijden en trillen). Elke beweging hoort bij een laag (pad, hop, kantel,
   maat, licht); twee uit dezelfde laag kan niet, de nieuwe vervangt dan de oude.
 - **Bewegende delen**: heeft een tekening iets dat zelf kan bewegen, dan staat dat vooraan: bij een auto
@@ -346,10 +355,12 @@ mee als bewegen aan staat.
 Wie op het apparaat "minder beweging" heeft ingesteld, krijgt geen bewegingen vanzelf (wolkjes die opspringen
 bij Speel af). Wat het kind zelf aanzet met ✨ Bewegen beweegt wel: dat is een eigen keuze.
 
-**Achter de schermen** (`anim.js`): `ANIM.LIJST` zijn de bewegingen, `ANIM.PAST` zegt per tekening wat erbij
-past, `ANIM.GEK` is het setje voor alles, `ANIM.WEER` het weer. Een ding bewaart `anim: ['rijd', 'tril']`, een
-vakje `weer: ['sneeuw']`. De bewegingen zijn alleen CSS; `pageSVG(..., { beweeg: true })` zet de klassen
-erop, zonder die optie komt er niets bij en is de tekening precies als vroeger.
+**Achter de schermen** bevat `anim.js` de bewegingen (`ANIM.LIJST`), de keuzes per tekening
+(`ANIM.PAST`), de algemene bewegingen (`ANIM.GEK`) en het weer (`ANIM.WEER`). De combinaties in
+`beweegkeuze.js` gebruiken dezelfde lijst `anim` als de losse knoppen. Een vast pad zoals **Rijd weg**
+en een zelfgekozen bestemming vervangen elkaar. `beweegpad.js` rekent de reis uit en maakt de acties
+per vak. In de kijker en het losse HTML-bestand start `kijker.js` de CSS-bewegingen op het juiste
+moment. Zonder de optie `beweeg` tekent `pageSVG` het stilstaande origineel.
 
 **Bewegende delen maken**: de tekening geeft een stukje een naam met `D('wiel', svg)` (in `art.js`, in een
 pakket `H.D`). Dat zet er alleen een groep omheen (`<g class="d-wiel">`); de tekening ziet er precies zo uit
