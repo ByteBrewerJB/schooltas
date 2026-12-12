@@ -58,6 +58,10 @@ Bewuste keuzes:
   (`{ "<id>": { "letters": "andika" } }`, `lib/instellingen.js`); keuzes: `andika` (standaard), `comic`,
   `schrijf`, `lexend`. De browser onthoudt de laatste keuze in `localStorage` om zonder flits te starten.
   `Letters.ingebakken(ids)` geeft `@font-face` met data-URL's, voor SVG-plaatjes en losse HTML-bestanden.
+  Het startscherm gebruikt `data-via-site` omdat `/api/site` de leesletter al meegeeft.
+- **Navigatie** gebruikt eigen lijniconen uit `start/schooltas.js` en Lexend uit
+  `start/schooltas.css` (SchooltasKop). De prenten in `start/schooltas/` zijn lokale SVG's.
+  De startpagina toont bij een app zonder prent het icoon en de kleur uit het appregister.
 - **Talen**: alle tekst voor gebruikers staat in `locales/<taal>.json` en `apps/<id>/locales/<taal>.json`
   (`lib/i18n.js` voegt ze samen; Nederlands is de basis en vult ontbrekende sleutels aan). De taal van
   iemand staat in `data/instellingen.json` (`{ "<id>": { "taal": "en" } }`), anders `site.taal`, anders `nl`.
@@ -109,6 +113,7 @@ Zonder sessie geven de API's van apps `401` en gaat de app-pagina terug naar het
 |---------|-----|------|
 | GET | `/strip/api/ik` | Voor wie de app nu werkt (en of een ouder meekijkt) |
 | GET | `/strip/api/strips` | Lijst van strips (uit de `.meta.json`-bestanden), nieuwste eerst |
+| GET | `/strip/api/laatste-strip` | Voor de startpagina. Geeft `{ gebruiker, strip }` met de id van het actieve profiel en `{ id, title, thumb }` van de laatst bewerkte strip, of `strip: null` bij een lege lijst. Bij meekijken geldt het profiel van het kind. |
 | GET | `/strip/api/strips/:id` | Eén strip ophalen |
 | PUT | `/strip/api/strips/:id` | Strip opslaan (body: strip-JSON, max 80 MB) |
 | DELETE | `/strip/api/strips/:id` | Strip naar de prullenbak |

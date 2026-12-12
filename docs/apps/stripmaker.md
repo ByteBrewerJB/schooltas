@@ -19,16 +19,17 @@ Het eerste scherm toont de strips van het kind dat ingelogd is, nieuwste eerst. 
 
 De editor heeft twee standen, zodat een kind altijd weet waar het is:
 
-- **Toevoegen** (niets gekozen): links een rij grote knoppen met een plaatje, rechts wat je in het gekozen vak
-  kunt zetten, met een vraag erboven ("Welk dier zet je in vak 1?"). Sleep iets naar een vakje, of tik op een
+- **Toevoegen** (niets gekozen): kies een van de acht knoppen boven het paneel. Daaronder zie je
+  het nummer van het gekozen vak en een vraag, zoals "Welk dier kies je?". De paarse rand wijst het vak
+  aan in je strip. Sleep iets naar een vakje, of tik op een
   vakje en daarna op wat je wilt.
 - **Aanpassen** (iets gekozen in de strip): het paneel toont bovenaan het ding zelf, 🗣️ (voorlezen) en een groene
   **Klaar**-knop, en daaronder **groepen** als plaatjesknoppen. Je ziet één groep tegelijk, dus geen lange lijst.
   Bij het ding in de strip staat een **zwevend balkje** met vier knoppen.
 
-**De bovenbalk** heeft zeven knoppen: 🏠 Mijn strips, de titel, ↶ ↷, een wolkje ☁️✓ (opgeslagen: dat gaat
-vanzelf, een paar tellen na elke verandering), **✨ Bewegen** met aan of uit, **▶️ Bekijken** en **📤 Delen**
-(Plaatje, Printen, Mailen). "Gemaakt door" is wie er ingelogd is; tik erop in de strip om het te veranderen.
+**De bovenbalk** heeft een terugknop naar Mijn strips, de titel, de opslagstatus, Ongedaan maken,
+Opnieuw en de gele knop **Bekijken**. Onder **⋯** vind je **Bewegen** en de opties om je strip te
+delen (Plaatje, Printen, Mailen). Tik in de strip op "Gemaakt door" om de naam te veranderen.
 De uitlegregel onder de bovenbalk staat er alleen in een lege strip en de eerste vijf keer.
 
 **Eén betekenis per icoon**: 🗣️ is voorlezen, 🔊 is geluid, ✏️ is tekenen, 🔤 is typen, 📄 is een kopie.
@@ -91,10 +92,11 @@ die (nog) niet getekend is wordt overgeslagen. Per seizoen krijgen een paar ding
 
 Op een smal scherm (tot 700 pixels breed), en op een **tablet die rechtop staat**, staat alles in een
 **paneel onderaan** en krijgt de strip de hele breedte. Bovenaan het paneel staan de acht knoppen (Plek,
-Mensen… Idee) in één rij; bij Aanpassen staat daar het kopje met Klaar en de groepen. Tik op het streepje
+Mensen… Idee) in twee rijen. Bij Aanpassen staat daar het kopje met Klaar en de groepen. Tik op het streepje
 bovenaan om het paneel weg te schuiven, en op een knop om het terug te halen. Bewegen, Plaatje, Printen,
-Mailen en Nieuw blad/Blad weg zitten onder **⋯**; Ongedaan maken, Opnieuw en ▦ Vakjes staan in de balk onder
-de strip. Een telefoon dwars (een laag scherm) houdt de zijbalk rechts, maar smaller.
+Mailen, Opnieuw, de opslagstatus en Nieuw blad/Blad weg zitten onder **⋯**.
+Ongedaan maken staat bovenaan en **Vakjes** onder de strip. Een telefoon dwars (een laag scherm)
+houdt de zijbalk rechts, maar smaller.
 
 - **Tik** op iets in het paneel en het staat in het gekozen vakje; daarna kun je het met een vinger schuiven.
 - **Knijpen** met twee vingers zoomt in en uit; met één vinger op een leeg stuk schuif je de strip heen en weer.
@@ -315,7 +317,7 @@ kind kan ze zelf omzetten. Tekst in wolkjes past zich vanzelf aan de letter aan.
 Alles in een strip kan bewegen: een auto rijdt, een ballon zweeft, een hond huppelt, het sneeuwt in een vakje.
 Bewegen staat **standaard uit**; het kind kiest het zelf, op twee plekken:
 
-- **Per strip**: de knop **✨ Bewegen** bovenin zet het voor deze strip aan of uit (`strip.beweeg`); erop staat
+- **Per strip**: de knop **Bewegen** onder **⋯** zet het voor deze strip aan of uit (`strip.beweeg`). Erop staat
   of het aan of uit is. Uit betekent stil; de keuzes per plaatje blijven bewaard.
 - **Per plaatje**: tik op een ding en kies de groep **✨ Bewegen** (altijd de laatste). Elke tegel laat het ding zelf zien terwijl
   het zo beweegt. Bovenaan staat wat bij dit ding past (een auto: rijden, trillen), daaronder **Gek doen**
@@ -398,7 +400,7 @@ De volgorde, wie er praat en de stemmen komen uit `anim.js` (`ANIM.beurten`), ge
 
 - **Opslaan** gaat vanzelf, een paar tellen na elke verandering; het wolkje ☁️✓ bovenin laat zien dat het
   bewaard is (Ctrl+S kan ook).
-- Onder **📤 Delen**: 🖼️ **Plaatje** bewaart de strip als PNG, 🖨️ **Printen** print alle bladen.
+- Open **⋯** en kijk onder **Delen**. **Plaatje** bewaart de strip als PNG en **Printen** print alle bladen.
 - 📧 **Mailen**: het kind kiest een **plaatje** of een **filmpje** (een los bekijk-bestand met muziek en
   geluidjes dat zonder internet in elke browser werkt) en een ontvanger uit een vast lijstje. De laatste
   keuze wordt onthouden. Hoe je mailen instelt: [README](../../README.md#mailen-vanuit-de-stripmaker).

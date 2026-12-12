@@ -21,7 +21,10 @@ async function laad() {
   try { site = await api('GET', 'api/site'); }
   catch { $('#scherm').innerHTML = `<p class="fout">${esc(tr('school.fout.server'))}</p>`; return; }
   document.title = site.titel;
-  $('#titel').textContent = '🏫 ' + site.titel;
+  document.body.classList.toggle('appkeuze', !!site.ik && !ouderModus);
+  $('#titel').innerHTML = site.ik && !ouderModus
+    ? `<span class="taslogo">${Schooltas.icoon('tas')}</span><span>${esc(site.titel)}</span>`
+    : '🏫 ' + esc(site.titel);
   // Letters van wie er werkt (bij meekijken: die van het kind); niemand ingelogd: de standaard.
   Letters.zet(site.ik ? (site.ik.als || site.ik).letters : Letters.STANDAARD);
   if (!site.ik) { ouderModus = false; Nieuws.stop(); return kiesScherm(); }
@@ -60,8 +63,9 @@ function oudersKiezen() {
 }
 
 /* ---------- plaatjescode ---------- */
-// mode: { wie, lengte, uitleg, klaar(code) -> Promise } ; klaar gooit een fout als het niet klopt.
-function codePad({ wie, lengte, uitleg, klaar }) {
+// klaar gooit een fout als de code niet klopt. Open het volgende scherm pas als de
+// codekaart dicht is, anders kan die de nieuwskaart bij het inloggen tegenhouden.
+function codePad({ wie, lengte, uitleg, klaar, daarna }) {
   const ov = $('#code'), grid = $('#codeGrid'), mel = $('#codeMelding');
   let code = [], bezig = false;
   $('#codeWie').innerHTML = `<span class="av">${esc(wie.avatar)}</span>${esc(wie.naam)}`;
@@ -81,7 +85,7 @@ function codePad({ wie, lengte, uitleg, klaar }) {
       const vervolg = await klaar(code.slice());
       if (vervolg) { code = []; teken(); mel.className = 'melding goed'; mel.textContent = vervolg; bezig = false; return; }
       mel.className = 'melding goed'; mel.textContent = tr('school.code.goedZo');
-      setTimeout(sluit, 500);
+      setTimeout(() => { sluit(); daarna?.(); }, 500);
     } catch (err) {
       mel.className = 'melding fout'; mel.textContent = err.message;
       $('.codekaart').classList.remove('schud'); void $('.codekaart').offsetWidth; $('.codekaart').classList.add('schud');
@@ -104,7 +108,8 @@ function login(u, daarna) {
   }
   codePad({
     wie: u, lengte: u.codeLengte, uitleg: tr(u.rol === 'kind' ? 'school.code.tikKind' : 'school.code.ouder', { aantal: u.codeLengte }),
-    klaar: async code => { await api('POST', 'api/login', { id: u.id, code }); if (daarna) daarna(); setTimeout(laad, 450); },
+    klaar: async code => { await api('POST', 'api/login', { id: u.id, code }); },
+    daarna: () => { daarna?.(); laad(); },
   });
 }
 function codeMeldingZonderCode(u) {
@@ -122,25 +127,53 @@ function nieuweCode(u, url, uitleg, klaar) {
       if (!eerste) { eerste = code; return tr('school.code.nogEens'); }
       if (eerste.join() !== code.join()) { eerste = null; throw new Error(tr('school.code.nietHetzelfde')); }
       await api('POST', url, { id: u.id, code });
-      if (klaar) setTimeout(klaar, 450);
     },
+    daarna: klaar,
   });
 }
 
 /* ---------- apps ---------- */
+function appTegel(a) {
+  const tekening = { strip: 'dino', raadsels: 'nacht', tafels: 'auto' }[a.id];
+  const plaat = tekening
+    ? `<img src="schooltas/${tekening}.svg" alt="">`
+    : `<span class="icoon">${esc(a.icoon)}</span>`;
+  return `<a class="appkaart" href="${esc(a.url)}" style="--kleur:${esc(a.kleur)}">
+    <span class="prent" aria-hidden="true">${plaat}${a.id === 'strip' ? `<span class="hoi">${esc(tr('school.apps.hoi'))}</span>` : ''}</span>
+    <span class="kaartvoet"><span><strong>${esc(a.naam)}</strong><span class="uitleg">${esc(a.uitleg)}</span></span>
+    <span class="pijl">${Schooltas.icoon('right')}</span></span></a>`;
+}
+
+async function toonLaatsteStrip(vak, profiel) {
+  try {
+    const { gebruiker, strip } = await api('GET', 'strip/api/laatste-strip');
+    if (!vak.isConnected || profiel !== gebruiker || !strip) return;
+    const plaat = /^data:image\/(jpeg|png|webp);base64,/.test(strip.thumb) ? strip.thumb : 'schooltas/dino.svg';
+    vak.innerHTML = `<a class="verder" href="strip/#strip=${encodeURIComponent(strip.id)}">
+      <img alt="" src="${esc(plaat)}"><span><small>${esc(tr('school.apps.verder'))}</small>
+      ${esc(strip.title || tr('strip.galerij.zonderTitel'))}</span>${Schooltas.icoon('next')}</a>`;
+  } catch { /* De apps blijven beschikbaar als de miniatuur niet kan worden geladen. */ }
+}
+
 function appsScherm() {
   const ik = site.ik, ouder = ik.rol === 'ouder';
-  topKnoppen(`<button class="topknop" id="nieuwKnop">${esc(tr('school.knop.nieuw'))}</button><button class="topknop" id="letterKnop" title="${esc(tr('school.knop.lettersTitel'))}">${esc(tr('school.knop.letters'))}</button>`
-    + (ouder ? `<button class="topknop" id="ouderscherm">${esc(tr('school.knop.ouderscherm'))}</button>` : '') + `<button class="topknop" id="wissel">${esc(tr('school.knop.wisselen'))}</button>`);
+  const knop = (id, icoon, tekst, titel = tekst) => `<button class="topknop" id="${id}" title="${esc(titel)}" aria-label="${esc(tekst)}">${Schooltas.icoon(icoon)}<span>${esc(tekst)}</span></button>`;
+  topKnoppen(knop('nieuwKnop', 'news', tr('school.knop.nieuw'))
+    + knop('letterKnop', 'type', tr('school.knop.letters'), tr('school.knop.lettersTitel'))
+    + (ouder ? knop('ouderscherm', 'users', tr('school.knop.ouderscherm')) : '')
+    + knop('wissel', 'switch', tr('school.knop.wisselen'))
+    + `<span class="profiel" aria-hidden="true">${esc(ik.avatar)}</span>`);
   $('#nieuwKnop').onclick = () => Nieuws.knop();
   $('#letterKnop').onclick = async () => { await Letters.kiesZelf(); laad(); };
   $('#wissel').onclick = async () => { await api('POST', 'api/logout'); ouderModus = false; laad(); };
   if (ouder) $('#ouderscherm').onclick = () => { ouderModus = true; laad(); };
   const mee = ik.als ? `<div class="balk">${esc(tr('school.apps.meekijken', { avatar: ik.als.avatar, naam: ik.als.naam }))} <button class="knop klein zacht" id="stopMee">${esc(tr('school.apps.stoppen'))}</button></div>` : '';
-  $('#scherm').innerHTML = `${mee}<h1>${esc(tr('school.apps.groet', { groet: groet(), naam: ik.naam, avatar: ik.avatar }))}</h1><p class="sub">${esc(tr('school.apps.watGaanWeDoen'))}</p>
-    <div class="tegels">${site.apps.map(a => `<a class="tegel" href="${esc(a.url)}" style="--kleur:${esc(a.kleur)}">
-      <span class="icoon">${esc(a.icoon)}</span><span class="naam">${esc(a.naam)}</span><span class="uitleg">${esc(a.uitleg)}</span></a>`).join('')}
-      <div class="tegel binnenkort"><span class="icoon">✨</span><span class="naam">${esc(tr('school.apps.binnenkort'))}</span><span class="uitleg">${esc(tr('school.apps.meerApps'))}</span></div></div>`;
+  $('#scherm').innerHTML = `${mee}
+    <div class="welkom"><h1>${esc(tr('school.apps.groet', { naam: ik.naam }))}</h1><p class="sub">${esc(tr('school.apps.watGaanWeDoen'))}</p></div>
+    <div class="appkaarten">${site.apps.map(appTegel).join('')}</div>
+    <div id="laatsteStrip"></div>`;
+  if (site.apps.some(a => a.id === 'strip')) toonLaatsteStrip($('#laatsteStrip'), (ik.als || ik).id);
+  $('.welkom').classList.toggle('lang', ik.naam.length > 6);
   if (ik.als) $('#stopMee').onclick = async () => { await api('POST', 'api/ouders/als', {}); laad(); };
   // Wat is er nieuw? Bij elke keer laden (ook F5) en daarna af en toe: een kind krijgt nieuwe
   // berichtjes vanzelf te zien, een ouder alleen het rode stipje (zie nieuws.js).

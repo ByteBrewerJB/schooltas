@@ -4,7 +4,7 @@
     "naam": "Stripmaker",
     "icoon": "💥",
     "kleur": "#ff8c42",
-    "uitleg": "Teken en vertel je eigen strip",
+    "uitleg": "Maak je eigen strip",
     "aan": true
   },
   {
@@ -12,7 +12,7 @@
     "naam": "Raadsels",
     "icoon": "🧩",
     "kleur": "#6d5dfc",
-    "uitleg": "Puzzels om over na te denken",
+    "uitleg": "Los puzzels op",
     "aan": true
   },
   {
@@ -20,7 +20,7 @@
     "naam": "Tafel×Turbo",
     "icoon": "🏎️",
     "kleur": "#b3237c",
-    "uitleg": "Oefen de tafels en word kampioen",
+    "uitleg": "Oefen de tafels",
     "aan": true
   }
 ]

@@ -12,8 +12,11 @@ Alles is zelf bedacht en getekend en werkt zonder internet.
 
 De app volgt de volgorde die veel scholen gebruiken:
 
-- **Eerst de tafels van 1, 2, 4, 5 en 10.** Die staan als route bovenaan; de tafel die aan de beurt is heeft
-  het bordje "NU!". De andere tafels (3, 6, 7, 8 en 9) staan eronder bij "Klaar voor meer?" en mogen altijd al.
+- **Eerst de tafels van 1, 2, 4, 5 en 10.** Die staan als route bovenaan. De kaart opent met de
+  eerstvolgende tafel. Tik op een getal om een andere tafel te kiezen. De gekozen tafel is geel.
+  Ook de tafels onder "Ook proberen?" (3, 6, 7, 8 en 9) mag je meteen kiezen.
+- **Starten** kan direct naast of onder de tekening. Je ziet de stappen die je al mag doen.
+  Een vinkje betekent dat je die stap al hebt gehaald. Je mag hem opnieuw spelen.
 - **Eerst op volgorde, later door elkaar.** Elke tafel heeft drie stappen:
 
 | Stap | Wat je doet |

@@ -7,7 +7,9 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💥</text></svg>">
 <link rel="preload" href="../fonts/Andika-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/ComicNeue-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../schooltas.css">
 <link rel="stylesheet" href="style.css">
+<script src="../schooltas.js"></script>
 <script src="../taal.js"></script>
 <script src="../i18n.js"></script>
 <script src="../spraak.js"></script>
@@ -18,11 +20,11 @@
 <!-- ============ MIJN STRIPS ============ -->
 <div id="gallery" class="view">
   <header class="topbar">
-    <a href="../" id="naarSchool" class="tb" data-tr-title="strip.knop.naarSchoolTitel" title="Terug naar het startscherm">🏫<span id="schoolNaam">School</span></a> <!-- i18n-ok: de naam komt uit I18N_DATA.titel -->
-    <div class="logo" data-tr="strip.app.logo">💥 Stripmaker</div>
+    <a href="../" id="naarSchool" class="tb" data-icoon="home" data-tr-title="strip.knop.naarSchoolTitel" title="Terug naar het startscherm"><span id="schoolNaam">School</span></a> <!-- i18n-ok: de naam komt uit I18N_DATA.titel -->
+    <div class="logo" data-tr="strip.app.logo">Stripmaker</div>
     <div class="spacer"></div>
     <span id="wie" class="wie"></span>
-    <button id="btnWissel" class="tb" data-tr-title="strip.knop.wisselTitel" title="Iemand anders laten inloggen">🔄<span data-tr="strip.knop.wissel">Wisselen</span></button>
+    <button id="btnWissel" class="tb" data-icoon="switch" data-tr-title="strip.knop.wisselTitel" title="Iemand anders laten inloggen"><span data-tr="strip.knop.wissel">Wisselen</span></button>
   </header>
   <main class="gallery-main">
     <h1 data-tr="strip.galerij.titel">Mijn strips</h1>
@@ -33,21 +35,18 @@
 <!-- ============ EDITOR ============ -->
 <div id="editor" class="view hidden">
   <header class="topbar">
-    <button id="btnHome" class="tb" data-tr-title="strip.knop.homeTitel" title="Terug naar al je strips">🏠<span data-tr="strip.galerij.titel">Mijn strips</span></button>
-    <input id="titleInput" class="title-input" data-tr-placeholder="strip.editor.titel" placeholder="Titel van je strip" maxlength="60">
-    <div class="spacer"></div>
-    <button id="btnUndo" class="tb icon" data-tr-title="strip.knop.terugTitel" title="Ongedaan maken (Ctrl+Z)">↶</button>
-    <button id="btnRedo" class="tb icon" data-tr-title="strip.knop.opnieuwTitel" title="Opnieuw (Ctrl+Y)">↷</button>
+    <button id="btnHome" class="tb" data-icoon="back" data-tr-title="strip.knop.homeTitel" title="Terug naar al je strips"><span data-tr="strip.galerij.titel">Mijn strips</span></button>
+    <input id="titleInput" class="title-input" data-tr-aria-label="strip.editor.titel" data-tr-placeholder="strip.editor.titel" placeholder="Titel van je strip" maxlength="60">
     <span id="saveState" class="savestate" role="status"></span>
-    <button id="btnBeweeg" class="tb beweegknop" aria-pressed="false" data-tr-title="strip.anim.knopTitel" title="Laat je strip bewegen, of zet het weer uit">✨<span data-tr="strip.anim.knop">Bewegen</span><i id="beweegStand" class="aanuit" data-tr="strip.anim.uit">uit</i></button>
-    <button id="btnView" class="tb yellowbtn" data-tr-title="strip.knop.bekijkenTitel" title="Bekijk je strip groot op het scherm">▶️<span data-tr="strip.knop.bekijken">Bekijken</span></button>
-    <button id="btnDelen" class="tb delenknop" aria-expanded="false" data-tr-title="strip.knop.delenTitel" title="Bewaar, print of mail je strip">📤<span data-tr="strip.knop.delen">Delen</span></button>
-    <button id="btnMeer" class="tb icon meer" data-tr-title="strip.knop.meerTitel" title="Meer knoppen" aria-expanded="false">⋯</button>
+    <div class="spacer"></div>
+    <button id="btnUndo" class="tb icon" data-icoon="undo" data-tr-title="strip.knop.terugTitel" title="Ongedaan maken (Ctrl+Z)"></button>
+    <button id="btnRedo" class="tb icon" data-icoon="redo" data-tr-title="strip.knop.opnieuwTitel" title="Opnieuw (Ctrl+Y)"><span data-tr="strip.knop.opnieuw"></span></button>
+    <button id="btnView" class="tb yellowbtn" data-icoon="play" data-tr-title="strip.knop.bekijkenTitel" title="Bekijk je strip groot op het scherm"><span data-tr="strip.knop.bekijken">Bekijken</span></button>
+    <button id="btnMeer" class="tb icon" data-icoon="more" data-tr-aria-label="strip.knop.meer" data-tr-title="strip.knop.meerTitel" title="Meer knoppen" aria-controls="meerMenu" aria-expanded="false"></button>
   </header>
-  <!-- Op een telefoon gaan de minder gebruikte knoppen hierin (zie telefoon() in app.js) -->
-  <div id="meerMenu" class="meermenu hidden"></div>
-  <!-- 📤 Delen: een plaatje bewaren, printen of mailen (op een telefoon staan ze in ⋯) -->
-  <div id="delenMenu" class="meermenu delenmenu hidden">
+  <div id="meerMenu" class="meermenu hidden">
+    <button id="btnBeweeg" class="tb beweegknop" data-icoon="sparkles" aria-pressed="false" data-tr-title="strip.anim.knopTitel" title="Laat je strip bewegen, of zet het weer uit"><span data-tr="strip.anim.knop">Bewegen</span><i id="beweegStand" class="aanuit" data-tr="strip.anim.uit">uit</i></button>
+    <h3 data-icoon="share" data-tr-title="strip.knop.delenTitel"><span data-tr="strip.knop.delen"></span></h3>
     <button id="btnPng" class="tb" data-tr-title="strip.knop.plaatjeTitel" title="Bewaar als plaatje">🖼️<span data-tr="strip.knop.plaatje">Plaatje</span></button>
     <button id="btnPrint" class="tb" data-tr-title="strip.knop.printen" title="Printen">🖨️<span data-tr="strip.knop.printen">Printen</span></button>
     <button id="btnMail" class="tb mailbtn" data-tr-title="strip.knop.mailenTitel" title="Mail je strip naar iemand">📧<span data-tr="strip.knop.mailen">Mailen</span></button>
@@ -58,11 +57,11 @@
       <div id="zweef" class="zweef hidden"></div>
       <div id="stageScroll" class="stage-scroll"><div id="stage" class="stage"></div></div>
       <div class="pagebar">
-        <button id="pgPrev" class="pb">◀</button>
+        <button id="pgPrev" class="pb" data-icoon="back" data-tr-title="strip.blad.vorige"></button>
         <span id="pgLabel" class="pglabel"></span>
-        <button id="pgNext" class="pb">▶</button>
-        <button id="pgVakjes" class="pb" data-tr-title="strip.vakken.knopTitel" title="Hoeveel vakjes, staand of liggend, en de letters">▦<span> <span data-tr="strip.tab.blad">Vakjes</span></span></button>
-        <button id="pgAdd" class="pb" data-tr-title="strip.blad.nieuw" title="Nieuw blad">➕<span> <span data-tr="strip.blad.nieuw">Nieuw blad</span></span></button>
+        <button id="pgNext" class="pb" data-icoon="right" data-tr-title="strip.blad.volgende"></button>
+        <button id="pgVakjes" class="pb" data-icoon="grid" data-tr-title="strip.vakken.knopTitel" title="Hoeveel vakjes, staand of liggend, en de letters"><span data-tr="strip.tab.blad">Vakjes</span></button>
+        <button id="pgAdd" class="pb" data-icoon="plus" data-tr-title="strip.blad.nieuw" title="Nieuw blad"><span data-tr="strip.blad.nieuw">Nieuw blad</span></button>
         <button id="pgDel" class="pb" data-tr-title="strip.blad.weg" title="Blad weg">🗑️<span> <span data-tr="strip.blad.weg">Blad weg</span></span></button>
         <span class="spacer"></span>
         <button id="zoomOut" class="pb" data-tr-title="strip.zoom.kleiner" title="Kleiner">🔍−</button>

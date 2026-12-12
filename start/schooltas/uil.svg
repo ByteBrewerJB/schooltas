@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-74 -73 148 146" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd">
+<path d="M-54 32 Q-79 -12 -42 -39 L-49 -65 Q-32 -65 -18 -54 Q2 -60 22 -53 Q40 -66 52 -64 L47 -36 Q68 -13 56 26 Q51 62 2 63 Q-41 64 -54 32Z" fill="#bb6546" stroke="#262143" stroke-width="3.3"/>
+<ellipse cx="0" cy="29" rx="39" ry="33" fill="#ffd392"/>
+<g transform="translate(-13 35) rotate(0) scale(1)">
+<path d="M-5 -3 Q-1 6 5 -3" fill="none" stroke="#e99e54" stroke-width="3"/>
+</g>
+<g transform="translate(6 35) rotate(0) scale(1)">
+<path d="M-5 -3 Q-1 6 5 -3" fill="none" stroke="#e99e54" stroke-width="3"/>
+</g>
+<g transform="translate(-4 46) rotate(0) scale(1)">
+<path d="M-5 -3 Q-1 6 5 -3" fill="none" stroke="#e99e54" stroke-width="3"/>
+</g>
+<g transform="translate(15 46) rotate(0) scale(1)">
+<path d="M-5 -3 Q-1 6 5 -3" fill="none" stroke="#e99e54" stroke-width="3"/>
+</g>
+<path d="M-51 8 Q-71 15 -65 45 Q-45 47 -35 24" fill="#985040" stroke="#262143" stroke-width="3.3"/>
+<path d="M53 7 Q80 13 65 47 Q48 44 38 24" fill="#985040" stroke="#262143" stroke-width="3.3"/>
+<path d="M-2 -31 Q-24 -56 -47 -32 Q-72 -7 -42 17 Q0 44 43 14 Q67 -7 48 -29 Q27 -58 -2 -31Z" fill="#fff2c8"/>
+<ellipse cx="-27" cy="-7" rx="26" ry="26" fill="#fffdf3" stroke="#262143" stroke-width="4"/>
+<ellipse cx="-25" cy="-7" rx="11" ry="13.42" fill="#262143"/>
+<ellipse cx="-23.4" cy="-10" rx="3.52" ry="3.52" fill="white"/>
+<ellipse cx="-29" cy="10" rx="7" ry="3" fill="#ffb297"/>
+<ellipse cx="-19.439999999999998" cy="62" rx="11" ry="6" fill="#ffb736" stroke="#262143" stroke-width="3.3"/>
+<ellipse cx="27" cy="-7" rx="26" ry="26" fill="#fffdf3" stroke="#262143" stroke-width="4"/>
+<ellipse cx="29" cy="-7" rx="11" ry="13.42" fill="#262143"/>
+<ellipse cx="30.6" cy="-10" rx="3.52" ry="3.52" fill="white"/>
+<ellipse cx="25" cy="10" rx="7" ry="3" fill="#ffb297"/>
+<ellipse cx="19.439999999999998" cy="62" rx="11" ry="6" fill="#ffb736" stroke="#262143" stroke-width="3.3"/>
+<path d="M-9 12 Q0 5 9 12 L1 23Z" fill="#ffb332" stroke="#262143" stroke-width="2.6"/>
+<path d="M-18 -45 Q-11 -34 -6 -37 M5 -40 Q10 -35 15 -43" fill="none" stroke="#ed9963" stroke-width="3"/>
+</svg>

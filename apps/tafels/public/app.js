@@ -46,7 +46,11 @@ const geluid = {
   feest: () => toon([[523, 0, .16], [659, .12, .16], [784, .24, .16], [1047, .36, .2], [784, .5, .12], [1047, .62, .5]], 'triangle'),
   start: () => toon([[440, 0, .15], [440, .4, .15], [880, .8, .4]], 'square'),
 };
-function zetGeluidKnop() { const k = $('#knopGeluid'); k.textContent = geluidAan ? '🔊' : '🔇'; k.classList.toggle('uit', !geluidAan); }
+function zetGeluidKnop() {
+  const k = $('#knopGeluid');
+  k.innerHTML = Schooltas.icoon(geluidAan ? 'volume' : 'mute');
+  k.setAttribute('aria-pressed', geluidAan);
+}
 $('#knopGeluid').onclick = () => {
   geluidAan = !geluidAan;
   try { localStorage.setItem('tafels-geluid', geluidAan ? 'aan' : 'uit'); } catch { }
@@ -61,6 +65,8 @@ function meld(tekst) {
 }
 
 /* ---------- achtergrond en bovenbalk ---------- */
+$('#naarSchool').insertAdjacentHTML('afterbegin', Schooltas.icoon('home'));
+$('#pilSterren').insertAdjacentHTML('afterbegin', Schooltas.icoon('star'));
 (function sterren() {
   let html = '';
   for (let i = 0; i < 60; i++) {
@@ -91,63 +97,69 @@ const metMarkering = t => esc(t).replace(/\[([^\]]+)\]/g, '<b>$1</b>');
 const zonderMarkering = t => t.replace(/[[\]]/g, '');
 
 /* ---------- kaart: welke tafel? ---------- */
-const trap = t => `<span class="trap">${['volgorde', 'mix', 'turbo'].map(s => { const ok = s === 'turbo' ? t.turbo > 0 : t[s]; return `<span class="${ok ? 'ok' : ''}">${ok ? '✓ ' : ''}${esc(tr('tafels.stap.' + s))}</span>`; }).join('')}</span>`;
 const volgendeTafel = () => [...O.basis, ...O.extra].find(n => !O.tafels[n].kampioen);
 
-function kaart() {
+function tafelKnop(n) {
+  const kampioen = O.tafels[n].kampioen;
+  const titel = tr('tafels.kies.titel', { n });
+  const label = kampioen ? titel + ' · ' + tr('tafels.kaart.kampioen') : titel;
+  return `<button class="tafel${kampioen ? ' kamp' : ''}" data-tafel="${n}" aria-pressed="false" aria-controls="keuze" aria-label="${esc(label)}">
+    ${kampioen ? `<span class="beker">${Schooltas.icoon('trophy')}</span>` : ''}
+    <strong>${n}</strong>
+    <small class="nu">${esc(tr('tafels.kaart.nu'))}</small>
+    <small class="status">${kampioen ? `<span class="lang">${esc(tr('tafels.kaart.kampioen'))}</span><span class="kort">${esc(tr('tafels.kaart.klaar'))}</span>` : esc(tr('tafels.kaart.kies'))}</small>
+  </button>`;
+}
+
+function kaart(tafel = volgendeTafel() || O.basis[0]) {
   stopRonde();
-  const nu = O.basis.find(n => !O.tafels[n].kampioen);
-  const begonnen = n => O.tafels[n].volgorde || O.tafels[n].mix;
-  const route = O.basis.map((n, i) => {
-    const t = O.tafels[n];
-    const klas = t.kampioen ? 'kamp' : n === nu ? 'nu' : begonnen(n) ? '' : 'straks';
-    const badge = t.kampioen ? tr('tafels.kaart.kampioen') : n === nu ? tr('tafels.kaart.nu') : '';
-    return `${i ? '<span class="pijl" aria-hidden="true">›</span>' : ''}
-      <button class="tt ${klas}" style="--k:${Plaatjes.tegel(n)}" data-tafel="${n}">
-        ${badge ? `<span class="badge">${esc(badge)}</span>` : ''}
-        <span class="wat">${esc(tr('tafels.kaart.tafelVan'))}</span><span class="nr dik">${n}</span>
-        <span class="verh">${Plaatjes.svg(n)}</span>
-        <span class="vh">${esc(tr('tafels.ding.' + n))}</span>${trap(t)}
-      </button>`;
-  }).join('');
-  const extra = O.extra.map(n => `<button class="et ${O.tafels[n].kampioen ? 'kamp' : ''}" data-tafel="${n}" title="${esc(tr('tafels.kies.titel', { n }))}">
-      ${O.tafels[n].kampioen ? '<span class="badge">🏆</span>' : ''}<span class="nr dik">${n}</span>${Plaatjes.svg(n)}</button>`).join('');
-  scherm('kaart', `
-    <h1>${esc(tr('tafels.kaart.titel'))}</h1><p class="sub">${esc(tr('tafels.kaart.sub'))}</p>
-    <div class="route">${route}</div>
-    <div class="extra"><div class="lbl">${esc(tr('tafels.kaart.meer'))}<span>${esc(tr('tafels.kaart.meerSub'))}</span></div>
-      ${extra}<span class="gat"></span><button class="knop roze" id="knopAlles">${esc(tr('tafels.kaart.alles'))}</button></div>`);
-  document.querySelectorAll('[data-tafel]').forEach(b => { b.onclick = () => { geluid.klik(); kies(Number(b.dataset.tafel)); }; });
+  scherm('kaart', `<div class="kaart">
+    <h1>${esc(tr('tafels.kaart.titel'))}</h1>
+    <div class="route">${O.basis.map(tafelKnop).join('')}</div>
+    <section id="keuze" aria-live="polite"></section>
+    <div class="extra"><strong>${esc(tr('tafels.kaart.meer'))}</strong>
+      <div class="extraRij">${O.extra.map(tafelKnop).join('')}</div>
+      <button id="knopAlles">${Schooltas.icoon('shuffle')}${esc(tr('tafels.kaart.alles'))}</button>
+    </div>
+  </div>`);
+  document.querySelectorAll('[data-tafel]').forEach(b => {
+    b.onclick = () => {
+      geluid.klik();
+      kies(Number(b.dataset.tafel));
+      $('#keuze').scrollIntoView({ block: 'nearest' });
+      if (b.matches(':focus-visible')) $('#keuze [data-stap]').focus();
+    };
+  });
   $('#knopAlles').onclick = () => {
     if (!Object.values(O.tafels).some(t => t.volgorde)) return meld(tr('tafels.kaart.allesDicht'));
     begin(0, 'alles');
   };
+  kies(tafel);
 }
 
-/* ---------- venster: welke stap? ---------- */
-function sluit() { $('#overlay').classList.add('hidden'); $('#overlay').innerHTML = ''; }
+// De volgende stap staat vooraan. Alle al gehaalde stappen blijven speelbaar.
 function kies(n) {
   const t = O.tafels[n];
-  const aan = !t.volgorde ? 'volgorde' : !t.mix ? 'mix' : '';
-  const lang = s => tr('tafels.stap.' + s + 'Lang'); // i18n-ok: stuk van een sleutel
-  const uitleg = s => tr('tafels.stap.' + s + 'Uitleg'); // i18n-ok: stuk van een sleutel
-  const stap = (s, icoon, open, dichtTekst) => `<button class="stapknop ${s} ${aan === s ? 'aan' : ''}" data-stap="${s}" ${open ? '' : 'disabled'}>
-      <span class="ic">${open ? icoon : '🔒'}</span><b>${esc(lang(s))}${s === 'turbo' ? `<span class="tag">${esc(tr('tafels.stap.extra'))}</span>` : ''}</b>
-      <small>${esc(open ? (s === 'turbo' && t.turbo ? tr('tafels.stap.turboRecord', { tijd: tijd(t.turbo) }) : uitleg(s)) : dichtTekst)}</small>
-      <span class="st">${(s === 'turbo' ? t.turbo > 0 : t[s]) ? '✅' : ''}</span></button>`;
-  const o = $('#overlay');
-  o.innerHTML = `<div class="venster">
-    <button class="sluit" id="knopSluit" title="${esc(tr('tafels.kies.sluit'))}">✕</button>
-    <h2>${Plaatjes.svg(n)}${esc(tr('tafels.kies.titel', { n }))}</h2><p class="vh">${esc(tr('tafels.ding.' + n))}</p>
-    ${stap('volgorde', '🔢', true, '')}
-    ${stap('mix', '🎲', t.volgorde, tr('tafels.stap.mixDicht'))}
-    ${stap('turbo', '🏎️', t.mix, tr('tafels.stap.turboDicht'))}
-  </div>`;
-  o.classList.remove('hidden');
-  o.onclick = e => { if (e.target === o) sluit(); };
-  $('#knopSluit').onclick = sluit;
-  o.querySelectorAll('[data-stap]').forEach(b => { b.onclick = () => { sluit(); begin(n, b.dataset.stap); }; });
-  const eerst = o.querySelector('.stapknop.aan') || o.querySelector('.stapknop'); if (eerst) eerst.focus();
+  document.querySelectorAll('[data-tafel]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.tafel) === n));
+  const stappen = t.mix ? ['mix', 'volgorde', 'turbo'] : t.volgorde ? ['mix', 'volgorde'] : ['volgorde'];
+  const stapKnop = s => {
+    const klaar = s === 'turbo' ? t.turbo > 0 : t[s];
+    const icoon = klaar ? 'check' : { volgorde: 'play', mix: 'shuffle', turbo: 'zap' }[s];
+    const uitleg = tr('tafels.stap.' + s + 'Uitleg'); // i18n-ok: stuk van een sleutel
+    const tekst = tr('tafels.stap.' + s + 'Lang'); // i18n-ok: stuk van een sleutel
+    return `<button data-stap="${s}" title="${esc(uitleg)}">${Schooltas.icoon(icoon)}${esc(tekst)}</button>`;
+  };
+  const tip = !t.volgorde ? tr('tafels.stap.mixDicht') : !t.mix ? tr('tafels.stap.turboDicht')
+    : t.turbo ? tr('tafels.stap.turboRecord', { tijd: tijd(t.turbo) }) : tr('tafels.stap.extra');
+  const illustratie = n === 4 ? '<img src="../schooltas/auto.svg" alt="" width="300" height="216">' : Plaatjes.svg(n);
+  $('#keuze').innerHTML = `
+    <div class="voorbeeld" style="--kleur:${Plaatjes.tegel(n)}">${illustratie}</div>
+    <div class="details"><h2>${esc(tr('tafels.kies.titel', { n }))}</h2>
+      <p>${esc(tr('tafels.ding.' + n))}</p>
+      <div class="stappen">${stappen.map(stapKnop).join('')}</div>
+      <small>${esc(tip)}</small>
+    </div>`;
+  document.querySelectorAll('[data-stap]').forEach(b => { b.onclick = () => begin(n, b.dataset.stap); });
 }
 
 /* ---------- een rondje ---------- */
@@ -189,7 +201,7 @@ function kaartjes() {
   }).join('')}</div>`;
 }
 function koppelRonde() {
-  $('#knopTerug').onclick = () => kaart();
+  $('#knopTerug').onclick = () => kaart(R.tafel || undefined);
   const pad = $('#pad');
   if (pad) pad.onclick = e => { const b = e.target.closest('[data-c]'); if (b) toets(b.dataset.c); };
   const k = $('#knopKlaar'); if (k) k.onclick = () => toets('ok');
@@ -262,7 +274,7 @@ function toonInvoer() {
 }
 
 function toets(c) {
-  if (!R || !$('#overlay').classList.contains('hidden')) return;
+  if (!R) return;
   if (R.fase === 'goed') { if (c === 'ok') volgende(); return; }
   if (R.fase !== 'typ') return;
   if (c === 'ok') return antwoord();
@@ -271,7 +283,6 @@ function toets(c) {
   geluid.klik(); toonInvoer();
 }
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && !$('#overlay').classList.contains('hidden')) return sluit();
   if (!R || e.ctrlKey || e.metaKey || e.altKey) return;
   if (/^\d$/.test(e.key)) toets(e.key);
   else if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); toets('wis'); } // i18n-ok: naam van een toets
@@ -313,7 +324,7 @@ function turboStart() {
     <div class="bord"><div class="startbord"><h2>🏎️ ${esc(tr('tafels.turbo.start'))}</h2><p>${esc(tr('tafels.turbo.uitleg'))}</p>
       <p>${esc(t.turbo ? tr('tafels.turbo.record', { tijd: tijd(t.turbo) }) : tr('tafels.turbo.geenRecord'))}</p>
       <button class="knop groen" id="knopStart">${esc(tr('tafels.turbo.ga'))}</button></div></div></div>`);
-  $('#knopTerug').onclick = () => kaart();
+  $('#knopTerug').onclick = () => kaart(R.tafel);
   $('#knopStart').onclick = () => {
     geluid.start(); R.fase = 'typ'; R.start = Date.now();
     toonTurbo();
@@ -371,7 +382,7 @@ function toonUit(k, uit) {
   // Wat nu? Na op volgorde: door elkaar. Daarna de volgende tafel; turbo mag, hoeft niet.
   const knoppen = [];
   if (!alles && k.stap === 'volgorde') knoppen.push(['geel', tr('tafels.uit.naarMix'), () => begin(n, 'mix')]);
-  else if (verder && verder !== n) knoppen.push(['geel', tr('tafels.uit.naarTafel', { n: verder }), () => { kaart(); kies(verder); }]);
+  else if (verder && verder !== n) knoppen.push(['geel', tr('tafels.uit.naarTafel', { n: verder }), () => kaart(verder)]);
   if (!alles && k.stap === 'mix' && t.mix) knoppen.push(['', tr('tafels.uit.naarTurbo'), () => begin(n, 'turbo')]);
   knoppen.push(['zacht', tr('tafels.uit.nogEens'), () => begin(n, k.stap)], ['zacht', tr('tafels.uit.naarKaart'), () => kaart()]);
   scherm('uit', `<div class="uit">

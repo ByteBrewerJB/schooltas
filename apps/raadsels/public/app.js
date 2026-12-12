@@ -56,6 +56,8 @@ function meld(tekst, soort = '') {
 })();
 
 /* ---------- bovenbalk ---------- */
+document.querySelectorAll('.top [data-icoon]').forEach(el => { el.innerHTML = Schooltas.icoon(el.dataset.icoon); });
+
 function balk() {
   if (!overzicht) return;
   $('#aantalSterren').textContent = overzicht.sterren;
@@ -64,25 +66,33 @@ function balk() {
   $('#meekijken').classList.toggle('hidden', !overzicht.meekijken);
 }
 const wereldNaam = id => tr('raadsels.wereld.' + id + '.naam');
+const wereldPlaatje = id => id === 'uil' ? '../schooltas/uil.svg' : 'werelden/' + encodeURIComponent(id) + '.svg';
 const sterrenRij = (n, max = 3) => '⭐'.repeat(n) + `<span class="uit">${'⭐'.repeat(Math.max(0, max - n))}</span>`;
 
 /* ---------- scherm 1: de werelden ---------- */
+function wereldKnop(w) {
+  const sterren = w.levels.reduce((a, l) => a + l.sterren, 0);
+  const totaal = w.levels.length, max = 3 * totaal;
+  const klaar = w.levels.filter(l => l.sterren > 0).length;
+  const uitleg = w.open ? tr('raadsels.werelden.voortgang', { klaar, totaal }) : tr('raadsels.werelden.openBij', { aantal: w.nodig });
+  return `<button class="wereld ${w.open ? '' : 'slot'}" data-w="${esc(w.id)}" ${w.open ? '' : 'aria-disabled="true"'}>
+    <span class="prenten" aria-hidden="true">
+      <img alt="" src="${wereldPlaatje(w.id)}">
+      <span class="badge">${w.open ? Schooltas.icoon('star') + sterren + '/' + max : Schooltas.icoon('lock')}</span>
+    </span>
+    <span class="nm">${esc(wereldNaam(w.id))}</span>
+    <span class="info">${esc(uitleg)}</span>
+    ${w.open ? `<span class="voorlezer">${esc(tr('raadsels.werelden.sterren', { aantal: sterren, max }))}</span>
+      <span class="vg" aria-hidden="true">${w.levels.map(l => `<i class="${l.sterren ? 'v' : ''}"></i>`).join('')}</span>` : ''}
+  </button>`;
+}
+
 async function werelden() {
   stopPuzzel();
   overzicht = await api('GET', 'api/overzicht');
   balk();
-  $('#scherm').innerHTML = `<h1>${esc(tr('raadsels.werelden.titel', { naam: overzicht.naam }))}</h1>
-    <p class="sub">${esc(tr('raadsels.werelden.sub'))}</p>
-    <div class="werelden">${overzicht.werelden.map(w => {
-      const s = w.levels.reduce((a, l) => a + l.sterren, 0);
-      return `<button class="wereld ${w.open ? '' : 'slot'}" data-w="${w.id}" style="--k1:${w.kleur[0]};--k2:${w.kleur[1]}" ${w.open ? '' : 'aria-disabled="true"'}>
-        <span class="badge">${w.open ? `⭐ ${s}/30` : '🔒'}</span>
-        <span class="ic">${esc(w.icoon)}</span>
-        <span class="nm">${esc(wereldNaam(w.id))}</span>
-        <span class="info">${esc(w.open ? tr('raadsels.wereld.' + w.id + '.uitleg') : tr('raadsels.werelden.slot', { aantal: w.nodig }))}</span>
-        ${w.open ? `<span class="vg">${w.levels.map(l => `<i class="${l.sterren ? 'v' : ''}"></i>`).join('')}</span>` : ''}
-      </button>`;
-    }).join('')}</div>`;
+  $('#scherm').innerHTML = `<h1 class="kies">${esc(tr('raadsels.werelden.titel'))}</h1>
+    <div class="werelden">${overzicht.werelden.map(wereldKnop).join('')}</div>`;
   $('#scherm').querySelectorAll('.wereld').forEach(b => b.onclick = () => {
     const w = overzicht.werelden.find(x => x.id === b.dataset.w);
     if (!w.open) { meld(tr('raadsels.werelden.slot', { aantal: w.nodig })); spreek(tr('raadsels.werelden.slot', { aantal: w.nodig })); return; }
@@ -91,21 +101,31 @@ async function werelden() {
 }
 
 /* ---------- scherm 2: de levels van een wereld ---------- */
+function levelKnop(l) {
+  const naam = tr('raadsels.levels.level', { nr: l.level });
+  const score = l.sterren ? ', ' + tr('raadsels.werelden.sterren', { aantal: l.sterren, max: 3 }) : '';
+  return `<button class="lvl ${l.open ? '' : 'dicht'} ${l.sterren ? 'klaar' : ''} ${l.bezig ? 'bezig' : ''}" data-l="${l.level}"
+      ${l.open ? '' : 'aria-disabled="true"'} aria-label="${esc(naam + score)}">
+      <span class="nr">${l.open ? l.level : Schooltas.icoon('lock')}</span>
+      ${l.sterren ? `<span class="st">${Schooltas.icoon('star').repeat(l.sterren)}</span>` : ''}
+    </button>`;
+}
+
 async function wereldScherm(id) {
   stopPuzzel();
   overzicht = await api('GET', 'api/overzicht');
   balk();
   const w = overzicht.werelden.find(x => x.id === id);
   if (!w || !w.open) { location.hash = ''; return; }
-  $('#scherm').innerHTML = `<div class="kop"><button class="knop klein" id="terug">${esc(tr('raadsels.knop.terug'))}</button>
-      <h1><span>${esc(w.icoon)}</span> ${esc(wereldNaam(w.id))}</h1></div>
+  const volgende = w.levels.find(l => l.open && !l.sterren);
+  $('#scherm').innerHTML = `<div class="levels">
+    <h1 class="kies">${esc(wereldNaam(w.id))}</h1>
     <p class="sub">${esc(tr('raadsels.wereld.' + w.id + '.uitleg'))}</p>
-    <div class="pad" style="--k1:${w.kleur[0]};--k2:${w.kleur[1]}">${w.levels.map(l => `
-      <button class="lvl ${l.open ? '' : 'dicht'} ${l.sterren ? 'klaar' : ''} ${l.bezig ? 'bezig' : ''}" data-l="${l.level}" ${l.open ? '' : 'aria-disabled="true"'}
-        aria-label="${esc(tr('raadsels.levels.level', { nr: l.level }))}">
-        <span class="nr">${l.open ? l.level : '🔒'}</span>
-        <span class="st">${l.open ? sterrenRij(l.sterren) : ''}</span>
-      </button>`).join('')}</div>`;
+    <img alt="" src="${wereldPlaatje(w.id)}">
+    <p class="volgende">${esc(volgende ? tr('raadsels.levels.verder', { nr: volgende.level }) : tr('raadsels.levels.allemaal'))}</p>
+    <div class="pad">${w.levels.map(levelKnop).join('')}</div>
+    <button class="knop klein" id="terug">${Schooltas.icoon('back')}${esc(tr('raadsels.knop.terug'))}</button>
+  </div>`;
   $('#terug').onclick = () => { location.hash = ''; };
   $('#scherm').querySelectorAll('.lvl').forEach(b => b.onclick = () => {
     if (b.classList.contains('dicht')) { meld(tr('raadsels.levels.dicht')); return; }

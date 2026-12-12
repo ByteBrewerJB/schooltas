@@ -37,7 +37,11 @@ execFileSync(process.execPath, [path.join(REPO, 'tools', 'test-anim.js')], { std
 const CONTROLES = [
   { pad: '/health', status: [200] },
   { pad: '/', status: [200], bevat: '<html' },
+  { pad: '/schooltas.js', status: [200], bevat: 'window.Schooltas' },
+  { pad: '/schooltas.css', status: [200], bevat: 'SchooltasKop' },
+  ...['dino', 'auto', 'nacht', 'uil', 'papier'].map(naam => ({ pad: '/schooltas/' + naam + '.svg', status: [200], bevat: '<svg' })),
   { pad: '/strip/', status: [200, 302, 401] }, // zonder inloggen: doorsturen of weigeren, nooit een fout
+  { pad: '/strip/api/laatste-strip', status: [401] },
   { pad: '/raadsels/', status: [200, 302, 401] },
   { pad: '/raadsels/api/overzicht', status: [401] }, // de API alleen na inloggen
   { pad: '/tafels/', status: [200, 302, 401] },

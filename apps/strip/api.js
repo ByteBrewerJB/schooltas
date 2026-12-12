@@ -57,13 +57,22 @@ function create({ dataDir, rootDataDir, legacyEigenaar, log = console.log }) {
         writeAtomic(file, JSON.stringify(uit)); return send(res, 200, uit);
       }
     }
-    if (parts[0] === 'strips' && parts.length === 1 && req.method === 'GET') {
+    if ((parts[0] === 'strips' || parts[0] === 'laatste-strip') && parts.length === 1 && req.method === 'GET') {
       const list = [];
       for (const f of fs.readdirSync(STRIPS)) {
         if (!f.endsWith('.meta.json')) continue;
         try { list.push(JSON.parse(fs.readFileSync(path.join(STRIPS, f), 'utf8'))); } catch { /* overslaan */ }
       }
       list.sort((a, b) => (b.updated || 0) - (a.updated || 0));
+      // Op het startscherm is één miniatuur genoeg. Geef ook het profiel mee,
+      // zodat een antwoord na een profielwissel niet bij het verkeerde kind verschijnt.
+      if (parts[0] === 'laatste-strip') {
+        const laatste = list[0];
+        return send(res, 200, {
+          gebruiker: ctx.gebruiker.id,
+          strip: laatste ? { id: laatste.id, title: laatste.title, thumb: laatste.thumb } : null,
+        });
+      }
       return send(res, 200, list);
     }
     if (parts[0] === 'strips' && parts.length === 2) {

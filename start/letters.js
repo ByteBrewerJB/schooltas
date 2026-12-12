@@ -86,7 +86,8 @@
   async function vanServer() {
     try { const r = await fetch(BASIS + 'api/instellingen', { cache: 'no-store' }); if (r.ok) { const j = await r.json(); if (j.letters) zet(j.letters); } } catch { }
   }
-  const klaar = vanServer();
+  // Het startscherm krijgt de leesletter al mee met /api/site, ook bij het inloggen.
+  const klaar = document.currentScript?.hasAttribute('data-via-site') ? Promise.resolve() : vanServer();
 
   // Zelf kiezen (voor wie ingelogd is): bewaart op de server en zet de letter meteen.
   async function kiesZelf() {

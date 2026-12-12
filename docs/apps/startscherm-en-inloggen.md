@@ -22,12 +22,17 @@ ouder). Er staan 12 plaatjes om uit te kiezen; de stipjes laten zien hoeveel er 
 
 ## De apps
 
-Na het inloggen staan de apps als grote tegels op het scherm. Een app komt erbij met één regel in
+Na het inloggen staan de apps als grote tegels op het scherm. Op een telefoon staan de prenten
+naast de titels. Op een breed scherm staan ze erboven. Een app komt erbij met één regel in
 `apps/apps.json` (zie [AGENTS.md](../../AGENTS.md), "Een nieuwe app toevoegen").
 
 ![Apps](../img/start-apps.png)
 
-Bovenaan staat 📣 **Wat is er nieuw?**: zie [Wat is er nieuw?](wat-is-er-nieuw.md).
+**Ga verder met je strip** opent direct de laatst bewerkte strip. De knop verschijnt alleen als
+Stripmaker aanstaat en het actieve profiel een strip heeft. Een ouder die meekijkt ziet de
+laatste strip van het kind. De gewone tegel opent altijd **Mijn strips**.
+
+Met de megafoon bovenaan open je [Nieuws](wat-is-er-nieuw.md).
 
 ## Letters kiezen
 
@@ -47,7 +52,8 @@ zinnetje "Sam zag een ufo in de tuin.". Ouders kunnen het per kind instellen op 
 | Rustige letter | Lexend | Veel ruimte tussen de letters |
 
 De keuze wordt per persoon op de server bewaard (`data/instellingen.json`), dus hij werkt op elk apparaat.
-Koppen en tegels gebruiken altijd Comic Neue. Alle letters staan op de eigen server (`start/fonts/`), dus
+De nieuwe navigatie en apptegels gebruiken Lexend voor de koppen. De profielkeuze gebruikt Comic Neue.
+Alle letters staan op de eigen server (`start/fonts/`), dus
 er gaat niets naar internet; ze hebben een vrije licentie (SIL Open Font License, zie `start/fonts/README.md`).
 
 ## Achter de schermen

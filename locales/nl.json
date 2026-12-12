@@ -7,12 +7,12 @@
   "_uitleg": "Teksten van School zelf (startscherm, ouderscherm, foutmeldingen van de server) in het Nederlands, de basistaal. Teksten van een app staan in apps/<app>/locales/. Zie docs/vertalen.md.",
   "school": {
     "apps": {
-      "binnenkort": "Binnenkort",
-      "groet": "{groet} {naam}! {avatar}",
+      "groet": "Hoi {naam}!",
+      "hoi": "Hoi!",
       "meekijken": "👀 Je kijkt mee bij {avatar} {naam}",
-      "meerApps": "Er komen nog meer apps!",
+      "verder": "Ga verder met je strip",
       "stoppen": "Stoppen",
-      "watGaanWeDoen": "Wat gaan we doen?"
+      "watGaanWeDoen": "Wat wil je doen?"
     },
     "code": {
       "geenCode": "Je hebt nog geen code. Vraag papa of mama om een code! 🙂",
@@ -42,14 +42,14 @@
     },
     "knop": {
       "codeTerug": "✖ Terug",
-      "letters": "🔤 Letters",
+      "letters": "Letters",
       "lettersTitel": "Kies je letters",
       "naarApps": "🏫 Naar de apps",
-      "nieuw": "📣 Wat is er nieuw?",
-      "ouderscherm": "👪 Ouderscherm",
+      "nieuw": "Nieuws",
+      "ouderscherm": "Ouderscherm",
       "terug": "⬅ Terug",
       "uitloggen": "🚪 Uitloggen",
-      "wisselen": "🔄 Wisselen",
+      "wisselen": "Wisselen",
       "wissen": "⌫ Wissen"
     },
     "letters": {

@@ -5,20 +5,20 @@
       "titel": "Tafel×Turbo"
     },
     "top": {
+      "start": "Start",
       "sterren": "Jouw sterren: 1 voor elke som die in één keer goed is",
       "geluid": "Geluid aan of uit",
       "naarSchool": "Terug naar het startscherm"
     },
     "meekijken": "👀 Je kijkt mee. Je mag oefenen, maar er wordt niets bewaard.",
     "kaart": {
-      "titel": "Welke tafel ga je trainen?",
-      "sub": "Eerst op volgorde, dan door elkaar. En wie durft: TURBO! 🏎️",
-      "tafelVan": "tafel van",
-      "nu": "NU!",
-      "kampioen": "🏆 KAMPIOEN",
-      "meer": "Klaar voor meer?",
-      "meerSub": "Deze mag je ook al proberen",
-      "alles": "🎲 Alles door elkaar",
+      "titel": "Welke tafel kies je?",
+      "nu": "Nu",
+      "kies": "Kies",
+      "klaar": "Klaar",
+      "kampioen": "Kampioen",
+      "meer": "Ook proberen?",
+      "alles": "Alles door elkaar",
       "allesDicht": "Doe eerst een tafel op volgorde. Daarna kun je alles door elkaar doen!"
     },
     "ding": {
@@ -34,9 +34,6 @@
       "10": "10 eieren per doos"
     },
     "stap": {
-      "volgorde": "1-2-3",
-      "mix": "Mix",
-      "turbo": "Turbo",
       "volgordeLang": "Op volgorde",
       "mixLang": "Door elkaar",
       "turboLang": "Turbo",
@@ -45,13 +42,12 @@
       "mixUitleg": "Dezelfde sommen, maar door elkaar",
       "turboUitleg": "Hoe snel kun jij ze alle tien? Race tegen jezelf!",
       "turboRecord": "Jouw record: {tijd}",
-      "mixDicht": "Doe eerst op volgorde",
-      "turboDicht": "Doe eerst door elkaar",
-      "extra": "extra"
+      "mixDicht": "Hierna mag je door elkaar.",
+      "turboDicht": "Daarna mag je Turbo proberen.",
+      "extra": "Turbo is extra. Race tegen jezelf!"
     },
     "kies": {
-      "titel": "Tafel van {n}",
-      "sluit": "Sluiten"
+      "titel": "Tafel van {n}"
     },
     "som": {
       "kop": "Tafel van {n} · {stap}",

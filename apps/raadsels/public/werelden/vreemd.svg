@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 105" stroke="#262143" stroke-width="3" stroke-linejoin="round">
+  <defs>
+    <g id="snoet">
+      <circle cx="-8" cy="-3" r="2" fill="#262143"/>
+      <circle cx="8" cy="-3" r="2" fill="#262143"/>
+      <circle cy="4" r="1.5" fill="#262143"/>
+      <path d="M-6 8 Q0 14 6 8" fill="none" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <g id="poes" fill="#ffce87">
+      <path d="M-20 -6 V-28 L-3 -18 H3 L20 -28 V-6Z" fill="#ffbb63"/>
+      <circle r="21"/>
+      <use href="#snoet"/>
+    </g>
+  </defs>
+  <use href="#poes" x="65" y="56"/>
+  <ellipse cx="98" cy="51" rx="9" ry="18" fill="#b27648"/>
+  <ellipse cx="136" cy="51" rx="9" ry="18" fill="#b27648"/>
+  <circle cx="117" cy="56" r="21" fill="#efaa75"/>
+  <use href="#snoet" x="117" y="56"/>
+  <use href="#poes" x="169" y="56"/>
+</svg>

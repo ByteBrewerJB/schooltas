@@ -4,23 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title data-tr="raadsels.app.titel">Raadsels</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+<link rel="icon" href="../schooltas/uil.svg">
 <link rel="preload" href="../fonts/Andika-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/ComicNeue-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../schooltas.css">
 <link rel="stylesheet" href="style.css">
 <script src="../taal.js"></script>
 <script src="../i18n.js"></script>
 <script src="../spraak.js"></script>
 <script src="../letters.js"></script>
+<script src="../schooltas.js"></script>
 </head>
 <body>
   <div id="sterrenhemel" aria-hidden="true"></div>
   <header class="top">
-    <a href="../" class="pil link" data-tr-title="raadsels.knop.naarSchool" title="Terug naar het startscherm">🏫</a>
-    <span class="logo" data-tr="raadsels.app.logo">🧩 Raadsels</span>
+    <a href="../" class="pil link" data-tr-title="raadsels.knop.naarSchool" data-tr-aria-label="raadsels.knop.naarSchool">
+      <span data-icoon="home" aria-hidden="true"></span><span class="starttekst" data-tr="raadsels.knop.start">Start</span>
+    </a>
+    <span class="logo" data-tr="raadsels.app.titel">Raadsels</span>
     <span class="sp"></span>
-    <span class="pil" id="pilSterren" data-tr-title="raadsels.top.sterren" title="Jouw sterren">⭐ <b id="aantalSterren">0</b></span>
-    <span class="pil geel" id="pilLampjes" data-tr-title="raadsels.top.lampjes" title="Lampjes: daarmee koop je een hint. Je verdient ze door een level zonder hint te halen">💡 <b id="aantalLampjes">0</b></span>
+    <span class="pil" id="pilSterren" data-tr-title="raadsels.top.sterren">
+      <span data-icoon="star" aria-hidden="true"></span><span class="voorlezer" data-tr="raadsels.top.sterren"></span><b id="aantalSterren">0</b>
+    </span>
+    <span class="pil" id="pilLampjes" data-tr-title="raadsels.top.lampjes">
+      <span data-icoon="bulb" aria-hidden="true"></span><span class="voorlezer" data-tr="raadsels.top.lampjes"></span><b id="aantalLampjes">0</b>
+    </span>
     <span class="pil wie" id="wie"></span>
   </header>
   <div id="meekijken" class="meekijken hidden" data-tr="raadsels.meekijken">👀 Je kijkt mee. Antwoorden kan alleen het kind zelf.</div>

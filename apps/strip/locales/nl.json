@@ -52,10 +52,10 @@
       "groepPlek": "Plek",
       "leeg": "⬜ Leeg maken",
       "ofKleur": "Of een kleur",
-      "voorVak": "Welke plek is vak {nr}?"
+      "voorVak": "Waar ben je?"
     },
     "app": {
-      "logo": "💥 Stripmaker",
+      "logo": "Stripmaker",
       "titel": "Stripmaker"
     },
     "balk": {
@@ -64,12 +64,12 @@
       "naarAchter": "Naar achter",
       "naarVoren": "Naar voren",
       "spiegel": "Spiegel",
-      "tekenen": "✏️ Je bent aan het tekenen in de vakjes. Kies rechts een kleur en dikte.",
-      "uitleg": "👉 Klik op een vakje en kies rechts wat je erin wilt zetten. Je kunt dingen ook naar een vakje <b>slepen</b>!",
-      "uitlegTel": "👉 Tik op een vakje en kies hieronder wat je erin wilt zetten.",
+      "tekenen": "Kies een kleur en teken in de vakjes.",
+      "uitleg": "Kies een vakje. Tik op een plaatje of <b>sleep</b> het naar je strip.",
+      "uitlegTel": "Tik op een vakje en kies hieronder een plaatje.",
       "weg": "Weg",
-      "gekozen": "👉 Sleep <b>{naam}</b> om het te verplaatsen. Met de bolletjes maak je het groter of draai je het.",
-      "gekozenTel": "👉 Sleep <b>{naam}</b> met je vinger. Bolletjes: groter of draaien."
+      "gekozen": "Sleep <b>{naam}</b> naar de juiste plek. Met de bolletjes kun je draaien of groter maken.",
+      "gekozenTel": "Sleep <b>{naam}</b>. Met de bolletjes kun je draaien of groter maken."
     },
     "bestandBlad": "blad{nr}",
     "bestandsnaam": "mijn-strip",
@@ -95,14 +95,17 @@
       "erbij": "Nieuw blad erbij!",
       "label": "Blad {nr} van {totaal}",
       "nieuw": "Nieuw blad",
+      "vorige": "Vorig blad",
+      "volgende": "Volgend blad",
       "weg": "Blad weg",
       "weggooien": "Blad {nr} weggooien?"
     },
     "dieren": {
-      "titel": "Welk dier zet je in vak {nr}?"
+      "titel": "Welk dier kies je?"
     },
     "editor": {
       "titel": "Titel van je strip",
+      "vak": "Vak {nr}",
       "auteurVraag": "Wie heeft deze strip gemaakt?"
     },
     "evenLaden": "Even laden…",
@@ -189,6 +192,7 @@
       "mailenTitel": "Mail je strip naar iemand",
       "naarSchoolTitel": "Terug naar het startscherm",
       "opnieuwTitel": "Opnieuw (Ctrl+Y)",
+      "opnieuw": "Opnieuw",
       "plaatje": "Plaatje",
       "plaatjeTitel": "Bewaar als plaatje",
       "printen": "Printen",
@@ -282,7 +286,7 @@
       "door": "gemaakt door {auteur}"
     },
     "personen": {
-      "kies": "Wie zet je in vak {nr}?"
+      "kies": "Wie komt erbij?"
     },
     "plaatjeKlaar": "Plaatje staat in je Downloads 🎉",
     "plaatjeMaken": "Plaatje maken…",
@@ -563,7 +567,7 @@
       "regen": "Regen",
       "sneeuw": "Sneeuw",
       "sterren": "Sterren",
-      "voorVak": "Welk weer is het in vak {nr}?"
+      "voorVak": "Wat voor weer is het?"
     },
     "plek": {
       "beweeg": "Laat de plek bewegen",

@@ -1,0 +1,15 @@
+/* De koppen horen bij de navigatie. De leesletter van het kind blijft apart instelbaar. */
+@font-face {
+  font-family: SchooltasKop;
+  src: url("fonts/Lexend.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+.school-icoon {
+  display: inline-block;
+  vertical-align: middle;
+  width: 1.3em;
+  height: 1.3em;
+  flex: none;
+  pointer-events: none;
+}

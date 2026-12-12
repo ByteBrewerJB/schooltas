@@ -23,7 +23,7 @@ Met 🔊 **Voorlezen** leest de browser het voor (met een Nederlandse stem als d
   apparaat.
 - Een open pagina kijkt elke 3 minuten (en als het tabblad weer in beeld komt) of er nieuws of een
   nieuwe versie is. Bij een nieuwe versie ververst de pagina zichzelf stilletjes, na eerst op te slaan.
-- Ouders zien alleen een rood stipje op 📣 **Wat is er nieuw?** en kunnen de lijst daar openen.
+- Ouders zien alleen een rood stipje bij de megafoon (**Nieuws**) en kunnen de lijst daar openen.
 
 ## Een berichtje schrijven
 

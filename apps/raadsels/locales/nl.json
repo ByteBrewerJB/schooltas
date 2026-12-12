@@ -2,8 +2,7 @@
   "_uitleg": "Teksten van Raadsels in het Nederlands (de basis). De raadsels van de uil en de groepen van 'Wie hoort er niet bij?' staan op de server in apps/raadsels/puzzels/ (met de antwoorden, dus niet hier). Zie docs/vertalen.md.",
   "raadsels": {
     "app": {
-      "titel": "Raadsels",
-      "logo": "🧩 Raadsels"
+      "titel": "Raadsels"
     },
     "top": {
       "sterren": "Jouw sterren",
@@ -11,8 +10,9 @@
     },
     "meekijken": "👀 Je kijkt mee. Antwoorden kan alleen het kind zelf.",
     "knop": {
+      "start": "Start",
       "naarSchool": "Terug naar het startscherm",
-      "terug": "⬅ Werelden",
+      "terug": "Alle werelden",
       "levels": "⬅ Levels",
       "voorlezen": "Lees voor",
       "opnieuw": "↩️ Opnieuw",
@@ -24,8 +24,10 @@
       "lampjesOp": "💡 Lampjes op"
     },
     "werelden": {
-      "titel": "Hoi {naam}! Welk raadsel ga je doen?",
-      "sub": "Elk level is een beetje moeilijker. Verdien sterren en lampjes!",
+      "titel": "Kies een wereld",
+      "voortgang": "{klaar} van {totaal} klaar",
+      "sterren": "{aantal} van {max} sterren",
+      "openBij": "Open bij {aantal} sterren",
       "slot": "Haal {aantal} sterren om hier te komen."
     },
     "wereld": {
@@ -56,6 +58,8 @@
     },
     "levels": {
       "level": "Level {nr}",
+      "verder": "Ga verder met level {nr}",
+      "allemaal": "Alle levels klaar! Kies er nog eens eentje.",
       "vanTien": "level {nr} van 10",
       "dicht": "Dit level is nog dicht. Maak eerst het level ervoor."
     },

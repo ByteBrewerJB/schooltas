@@ -132,6 +132,7 @@ async function main() {
     const doel = await (await fetch(`http://127.0.0.1:${DEBUG}/json/new?about:blank`, { method: 'PUT' })).json();
     const b = await cdp(doel.webSocketDebuggerUrl);
     await b.stuur('Page.enable');
+    await b.stuur('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
     await b.stuur('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
 
     console.log('Screenshots (demo-gegevens):');
@@ -140,14 +141,15 @@ async function main() {
     await b.js(`document.querySelector('[data-login="sam"]').click(); await new Promise(r => setTimeout(r, 300));
       for (const i of [1, 2]) document.querySelector('#codeGrid [data-i="' + i + '"]').click();`);
     await b.foto('start-plaatjescode');
-    await b.js(`await fetch('api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: 'sam', code: ${JSON.stringify(KINDCODE)} }) });`);
-    await b.ga(BASIS + '/');
+    // Test de overgang via de echte codekaart. Het nieuws moet zonder verversen openen.
+    await b.js(`document.querySelector('#codeGrid [data-i="${KINDCODE[2]}"]').click();
+      for (let i = 0; i < 50 && !document.querySelector('.nws-overlay'); i++) await new Promise(r => setTimeout(r, 100));`);
     await b.foto('wat-is-er-nieuw');
     await b.js(`document.querySelector('.nws-overlay [data-ok]').click();
       const { berichten } = await (await fetch('api/nieuws')).json();
       await fetch('api/nieuws/gezien', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: berichten.map(x => x.id) }) });`);
     await b.ga(BASIS + '/');
-    await b.foto('start-apps');
+    if (await b.js(`return !!document.querySelector('.verder');`)) throw new Error('Onverwachte strip bij een leeg profiel');
     await b.js(`document.querySelector('#letterKnop').click(); await new Promise(r => setTimeout(r, 400));`);
     await b.foto('letters-kiezen');
     await b.js(`document.querySelector('.ltr-overlay [data-ok]').click();`);
@@ -173,6 +175,10 @@ async function main() {
     await b.foto('stripmaker-mailen');
     await b.js(`closeMail(); await showGallery();`);
     await b.foto('stripmaker-mijn-strips');
+    await b.ga(BASIS + '/');
+    const verder = await b.js(`return document.querySelector('.verder')?.getAttribute('href');`);
+    if (verder !== 'strip/#strip=' + stripId) throw new Error('De laatst bewerkte strip ontbreekt op het startscherm');
+    await b.foto('start-apps');
     // de editor op een telefoon (rechtop)
     await b.stuur('Emulation.setDeviceMetricsOverride', { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
     await b.stuur('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });

@@ -1,6 +1,7 @@
 /* Stripmaker – de editor */
 'use strict';
 const $ = s => document.querySelector(s);
+const icoon = naam => Schooltas.icoon(naam);
 // Letters van de strip: elke strip onthoudt zijn eigen letter (strip.font), zodat een gemailde of
 // geprinte strip er hetzelfde uitziet. Oude strips (zonder font) krijgen de Stripletter.
 const OUDE_LETTER = 'comic';
@@ -131,7 +132,7 @@ function randGrepen(page, rects, z) {
     if (k === 'v') { x = a.x + a.w + GUTTER / 2; y = r.y + r.h / 2; } else { const boven = rects.find(q => q.ri === ri); x = r.x + r.w / 2; y = boven.y + boven.h + GUTTER / 2; [w, h] = [h, w]; }
     const pijl = k === 'v' ? `M${f(x - 6 * z)},${f(y)} h${f(12 * z)} M${f(x - 6 * z)},${f(y)} l${f(4 * z)},${f(-4 * z)} M${f(x - 6 * z)},${f(y)} l${f(4 * z)},${f(4 * z)} M${f(x + 6 * z)},${f(y)} l${f(-4 * z)},${f(-4 * z)} M${f(x + 6 * z)},${f(y)} l${f(-4 * z)},${f(4 * z)}`
       : `M${f(x)},${f(y - 6 * z)} v${f(12 * z)} M${f(x)},${f(y - 6 * z)} l${f(-4 * z)},${f(4 * z)} M${f(x)},${f(y - 6 * z)} l${f(4 * z)},${f(4 * z)} M${f(x)},${f(y + 6 * z)} l${f(-4 * z)},${f(-4 * z)} M${f(x)},${f(y + 6 * z)} l${f(4 * z)},${f(-4 * z)}`;
-    return `<g data-rand="${k}:${ri}:${ci == null ? 0 : ci}" style="cursor:${k === 'v' ? 'ew-resize' : 'ns-resize'}"><title>${esc(tr('strip.vakken.rand'))}</title><rect x="${f(x - w / 2)}" y="${f(y - h / 2)}" width="${f(w)}" height="${f(h)}" rx="${f(Math.min(w, h) / 2)}" fill="#7b61ff" stroke="#fff" stroke-width="${f(3 * z)}"/><path d="${pijl}" stroke="#fff" stroke-width="${f(2.5 * z)}" stroke-linecap="round" fill="none"/></g>`;
+    return `<g data-rand="${k}:${ri}:${ci == null ? 0 : ci}" style="cursor:${k === 'v' ? 'ew-resize' : 'ns-resize'}"><title>${esc(tr('strip.vakken.rand'))}</title><rect x="${f(x - w / 2)}" y="${f(y - h / 2)}" width="${f(w)}" height="${f(h)}" rx="${f(Math.min(w, h) / 2)}" fill="var(--paars)" stroke="#fff" stroke-width="${f(3 * z)}"/><path d="${pijl}" stroke="#fff" stroke-width="${f(2.5 * z)}" stroke-linecap="round" fill="none"/></g>`;
   }).join('');
 }
 function startRand(el, pt) {
@@ -303,13 +304,17 @@ function pageSVG(i, o = {}) {
     s += `<g data-panel="${j}" transform="translate(${f(r.x)} ${f(r.y)})"><g clip-path="url(#${o.idp || 'cp'}${j})">${bgSVG(p.bg, r, o.beweeg && p.leef ? (o.nu || 0) + 1 : 0)}${itemsMetWeer(p, r, j, o.beweeg ? { r, nu: o.nu || 0, stil: o.stil } : null)}`;
     if (ed && drawing && drawing.pi === j && drawing.pts.length) s += `<path d="${pathD(drawing.pts)}" fill="none" stroke="${drawOpts.color}" stroke-width="${drawOpts.width}" stroke-linecap="round" stroke-linejoin="round"/>`;
     s += `</g><rect width="${f(r.w)}" height="${f(r.h)}" rx="6" fill="none" stroke="${OL}" stroke-width="5"/>`;
-    if (ed) s += `<g pointer-events="none"><circle cx="22" cy="22" r="15" fill="${j === activePanel ? '#7b61ff' : '#fff'}" stroke="${OL}" stroke-width="2" opacity=".85"/><text x="22" y="28" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="bold" font-size="17" fill="${j === activePanel ? '#fff' : OL}">${j + 1}</text></g>`;
+    if (ed) {
+      // Vaknummers blijven leesbaar wanneer het blad op een telefoon klein wordt afgebeeld.
+      const z = clamp(0.78 / sc, 1, Math.min(r.w, r.h) / 46);
+      s += `<g pointer-events="none" transform="scale(${f(z)})"><circle cx="22" cy="22" r="15" fill="${j === activePanel ? 'var(--paars)' : '#fff'}" stroke="#fff" stroke-width="2"/><text x="22" y="28" text-anchor="middle" font-family="SchooltasKop, sans-serif" font-weight="bold" font-size="17" fill="${j === activePanel ? '#fff' : OL}">${j + 1}</text></g>`;
+    }
     if (ed && window.SFX && tab === 'geluid' && !sel) { const n = SFX.soundsFor(p).length, own = Array.isArray(p.sfx); if (n || own) s += `<g data-sfxbadge="${j}" style="cursor:pointer"><title>${esc(tr('strip.geluid.inDitVakje'))}</title><rect x="${f(r.w - 68)}" y="7" width="60" height="30" rx="15" fill="${own ? '#ffd84d' : '#fff'}" stroke="${OL}" stroke-width="2" opacity=".9"/><text x="${f(r.w - 38)}" y="29" text-anchor="middle" font-size="17" font-family="Segoe UI, sans-serif" font-weight="bold" fill="${OL}">${n ? '🔊' + n : '🔇'}</text></g>`; }
     s += `</g>`;
   });
   if (ed) {
     const r = rects[activePanel];
-    if (r && !sel && tool === 'select') s += `<rect x="${f(r.x - 7)}" y="${f(r.y - 7)}" width="${f(r.w + 14)}" height="${f(r.h + 14)}" rx="10" fill="none" stroke="#7b61ff" stroke-width="${f(4 / zoom)}" stroke-dasharray="${f(14 / zoom)} ${f(8 / zoom)}" pointer-events="none"/>`;
+    if (r && !sel && tool === 'select') s += `<rect x="${f(r.x - 7)}" y="${f(r.y - 7)}" width="${f(r.w + 14)}" height="${f(r.h + 14)}" rx="10" fill="none" stroke="var(--paars)" stroke-width="${f(4 / zoom)}" pointer-events="none"/>`;
     const it = selItem(); if (it && rects[sel.pi]) s += overlay(it, rects[sel.pi]);
     else if (tool === 'select' && !drawing) s += randGrepen(page, rects, 1 / zoom);
   }
@@ -317,12 +322,12 @@ function pageSVG(i, o = {}) {
 }
 function overlay(it, r) {
   const z = 1 / zoom, hw = it.w / 2, hh = it.h / 2, pad = 6 * z, hr = 11 * z;
-  const H = (x, y, h, fill = '#fff', rr = hr) => `<circle data-h="${h}" cx="${f(x)}" cy="${f(y)}" r="${f(rr)}" fill="${fill}" stroke="#7b61ff" stroke-width="${f(3 * z)}"/>`;
+  const H = (x, y, h, fill = '#fff', rr = hr) => `<circle data-h="${h}" cx="${f(x)}" cy="${f(y)}" r="${f(rr)}" fill="${fill}" stroke="var(--paars)" stroke-width="${f(3 * z)}"/>`;
   let s = `<g transform="translate(${f(r.x + it.x)} ${f(r.y + it.y)}) rotate(${f(it.rot || 0)})">`;
-  s += `<rect x="${f(-hw - pad)}" y="${f(-hh - pad)}" width="${f(it.w + 2 * pad)}" height="${f(it.h + 2 * pad)}" fill="none" stroke="#7b61ff" stroke-width="${f(2.5 * z)}" stroke-dasharray="${f(8 * z)} ${f(5 * z)}" pointer-events="none"/>`;
+  s += `<rect x="${f(-hw - pad)}" y="${f(-hh - pad)}" width="${f(it.w + 2 * pad)}" height="${f(it.h + 2 * pad)}" fill="none" stroke="var(--paars)" stroke-width="${f(2.5 * z)}" stroke-dasharray="${f(8 * z)} ${f(5 * z)}" pointer-events="none"/>`;
   const top = -hh - pad - 40 * z;
-  s += `<path d="M0,${f(-hh - pad)} V${f(top)}" stroke="#7b61ff" stroke-width="${f(2.5 * z)}" pointer-events="none"/>`;
-  for (const [x, y, h] of [[0, -hh - pad, 'n'], [0, hh + pad, 's'], [-hw - pad, 0, 'w'], [hw + pad, 0, 'e']]) s += `<rect data-h="${h}" x="${f(x - 8 * z)}" y="${f(y - 8 * z)}" width="${f(16 * z)}" height="${f(16 * z)}" rx="${f(3 * z)}" fill="#fff" stroke="#7b61ff" stroke-width="${f(3 * z)}"/>`;
+  s += `<path d="M0,${f(-hh - pad)} V${f(top)}" stroke="var(--paars)" stroke-width="${f(2.5 * z)}" pointer-events="none"/>`;
+  for (const [x, y, h] of [[0, -hh - pad, 'n'], [0, hh + pad, 's'], [-hw - pad, 0, 'w'], [hw + pad, 0, 'e']]) s += `<rect data-h="${h}" x="${f(x - 8 * z)}" y="${f(y - 8 * z)}" width="${f(16 * z)}" height="${f(16 * z)}" rx="${f(3 * z)}" fill="#fff" stroke="var(--paars)" stroke-width="${f(3 * z)}"/>`;
   for (const [x, y, h] of [[-hw - pad, -hh - pad, 'nw'], [hw + pad, -hh - pad, 'ne'], [-hw - pad, hh + pad, 'sw'], [hw + pad, hh + pad, 'se']]) s += H(x, y, h);
   s += H(0, top, 'rot', '#2ecc71', 13 * z) + `<text x="0" y="${f(top + 6 * z)}" text-anchor="middle" font-size="${f(17 * z)}" fill="#fff" pointer-events="none">⟳</text>`;
   if (it.type === 'bubble' && it.kind !== 'verteller' && it.tail) s += H(it.tail.x, it.tail.y, 'tail', '#ff8c42', 13 * z);
@@ -354,7 +359,9 @@ function renderPagebar() {
   $('#zoomFit').classList.toggle('passend', zoomFit);
   $('#pgVakjes').classList.toggle('on', tab === 'blad' && !sel);
   $('#pgLabel').textContent = tr('strip.blad.label', { nr: pageIdx + 1, totaal: strip.pages.length });
-  $('#pgPrev').disabled = pageIdx === 0; $('#pgNext').disabled = pageIdx >= strip.pages.length - 1; $('#pgDel').classList.toggle('hidden', strip.pages.length < 2);
+  const eenBlad = strip.pages.length === 1;
+  for (const id of ['#pgPrev', '#pgNext', '#pgDel']) $(id).classList.toggle('hidden', eenBlad);
+  $('#pgPrev').disabled = pageIdx === 0; $('#pgNext').disabled = pageIdx >= strip.pages.length - 1;
 }
 // De uitleg bovenaan heb je na een paar keer niet meer nodig: alleen in een lege strip en de eerste 5 keer.
 let uitlegKeren = null;
@@ -365,9 +372,9 @@ function uitlegNodig() {
 function renderSelbar() {
   const bar = $('#selbar'), it = selItem(), tel = document.body.classList.contains('tel-staand');
   bar.classList.toggle('hidden', tool !== 'draw' && !uitlegNodig());
-  if (tool === 'draw') { bar.innerHTML = `<span class="hint">${esc(tr('strip.balk.tekenen'))}</span><span class="spacer"></span><button class="sb on" data-act="stopdraw">✔️<small>${esc(tr('strip.balk.klaar'))}</small></button>`; return; }
+  if (tool === 'draw') { bar.innerHTML = `<span class="hint">${esc(tr('strip.balk.tekenen'))}</span><span class="spacer"></span><button class="sb on" data-act="stopdraw">${icoon('check')}<small>${esc(tr('strip.balk.klaar'))}</small></button>`; return; }
   const uitleg = tr(it ? (tel ? 'strip.balk.gekozenTel' : 'strip.balk.gekozen') : (tel ? 'strip.balk.uitlegTel' : 'strip.balk.uitleg'), { naam: it ? dingNaam(it) : '' });
-  bar.innerHTML = `<span class="hint">${uitleg}</span><button class="zeg" data-zeg="${esc(uitleg)}" title="${esc(tr('strip.voorlezen'))}">🗣️</button>`;
+  bar.innerHTML = `<span class="hint">${uitleg}</span><button class="zeg" data-zeg="${esc(uitleg)}" title="${esc(tr('strip.voorlezen'))}">${icoon('read')}</button>`;
 }
 
 /* ================= acties ================= */
@@ -634,24 +641,19 @@ function onUp(e) {
 }
 
 /* ================= zijbalk =================
-   Twee standen. Niets gekozen = Toevoegen: links (op de telefoon bovenaan) een rij grote knoppen met een plaatje,
-   rechts wat je in het gekozen vak kunt zetten. Iets gekozen = Aanpassen: bovenaan het ding zelf met 🔊 en Klaar,
+   Twee standen. Niets gekozen = Toevoegen: bovenaan twee rijen knoppen,
+   daaronder wat je in het gekozen vak kunt zetten. Iets gekozen = Aanpassen: bovenaan het ding zelf met 🔊 en Klaar,
    daaronder groepen (Houding, Gezicht, Kleren...) waarvan je er één tegelijk ziet. Elke soort heeft dezelfde volgorde. */
 // 'blad' (de vakjes en het blad) staat niet in de rij: die open je met ▦ Vakjes onder de strip.
-const TABS = [['achtergrond', '🏞️'], ['personen', '🧒'], ['dieren', '🐶'], ['spullen', '🌳'], ['praten', '💬'], ['tekenen', '✏️'],
-  ['geluid', '🔊']].map(([id, ic]) => [id, ic, tr('strip.tab.' + id)]);
+const TABS = [['achtergrond', 'map'], ['personen', 'users'], ['dieren', 'paw'], ['spullen', 'box'], ['praten', 'speech'], ['tekenen', 'pencil'],
+  ['geluid', 'volume']].map(([id, ic]) => [id, icoon(ic), tr('strip.tab.' + id)]);
 const OUDE_TABS = { vakken: 'blad', wolkjes: 'praten', tekst: 'praten', muziek: 'geluid', aanpassen: 'personen', plaatjes: 'spullen' };
 const bestaatTab = t => t === 'blad' || TABS.some(x => x[0] === t);
 const bewerken = () => !!selItem() && tool !== 'draw';
 function renderTabs() {
   const b = bewerken();
-  $('#tabs').innerHTML = TABS.map(([id, ic, n]) => `<button class="tab ${!b && tab === id ? 'active' : ''}" data-tab="${id}" data-zeg="${esc(n)}">${ic}<small>${esc(n)}</small></button>`).join('')
-    + `<button class="tab idee" data-idee="1" data-zeg="${esc(tr('strip.idee.knop'))}">💡<small>${esc(tr('strip.idee.knop'))}</small></button>`;
-  // op een telefoon schuift de rij met tabbladen: het gekozen tabblad in beeld houden
-  if (document.body.classList.contains('tel')) {
-    const a = $('#tabs .tab.active'), t = $('#tabs');
-    if (a) { const l = a.getBoundingClientRect().left - t.getBoundingClientRect().left + t.scrollLeft; t.scrollLeft = Math.max(0, Math.min(t.scrollLeft, l - 8), l + a.offsetWidth - t.clientWidth + 8); }
-  }
+  $('#tabs').innerHTML = TABS.map(([id, ic, n]) => `<button class="tab ${!b && tab === id ? 'active' : ''}" aria-pressed="${!b && tab === id}" data-tab="${id}" data-zeg="${esc(n)}">${ic}<small>${esc(n)}</small></button>`).join('')
+    + `<button class="tab idee" data-idee="1" data-zeg="${esc(tr('strip.idee.knop'))}">${icoon('bulb')}<small>${esc(tr('strip.idee.knop'))}</small></button>`;
 }
 // Een knop in de rij: naar Toevoegen, met dat onderwerp (wat gekozen was laat je los).
 function showTab(t) {
@@ -670,8 +672,13 @@ function swatches(list, cur, attr) { return `<div class="swatches">${list.map(c 
 function chips(list, cur, attr) { return `<div class="chips">${list.map(([v, n]) => `<button class="chip ${v === cur ? 'sel' : ''}" data-${attr}="${v}" data-zeg="${esc(n)}">${esc(n)}</button>`).join('')}</div>`; }
 // Een keuze als plaatje met een woord eronder (data = de data-* van de keuze, als [naam, waarde]).
 function keuze([attr, waarde], plaatje, label, aan) { return `<div class="pal ${aan ? 'sel' : ''}" data-${attr}='${esc(waarde)}' data-zeg="${esc(label)}">${plaatje}<span>${esc(label)}</span></div>`; }
-// Een vraag of kopje met een 🔊-knopje erachter.
-function vraag(tekst) { return `<h3 class="vraag">${esc(tekst)}<button class="zeg" data-zeg="${esc(tekst)}" title="${esc(tr('strip.voorlezen'))}">🗣️</button></h3>`; }
+// Het nummer in de vraag heeft dezelfde kleur als de rand om het gekozen vak.
+function vraag(tekst, nr) {
+  const vak = nr ? tr('strip.editor.vak', { nr }) : '';
+  const label = vak ? `<strong>${esc(vak)}</strong> · ` : '';
+  const voorlezen = vak ? vak + '. ' + tekst : tekst;
+  return `<h3 class="vraag"><span>${label}${esc(tekst)}</span><button class="zeg" data-zeg="${esc(voorlezen)}" title="${esc(tr('strip.voorlezen'))}">${icoon('read')}</button></h3>`;
+}
 function kopje(ic, tekst) { return `<h3 class="kopje"><b>${ic}</b>${esc(tekst)}</h3>`; }
 
 // Groepen: een rij knoppen met een plaatje; je ziet de inhoud van één groep tegelijk.
@@ -717,7 +724,7 @@ function toevoegHTML() {
         const n = tr(p.leef ? 'strip.plek.stil' : 'strip.plek.beweeg');
         return `<div class="pal plekleeft ${p.leef ? 'sel' : ''}" data-leef="1" data-zeg="${esc(n)}"><i class="a-plek">${mini('0 0 400 300', ART.scene(p.bg.id))}</i><span>✨ ${esc(n)}</span></div>`;
       };
-      const plek = () => vraag(tr('strip.achtergrond.voorVak', { nr: vakNr })) + `<div class="grid big">`
+      const plek = () => vraag(tr('strip.achtergrond.voorVak'), vakNr) + `<div class="grid big">`
         + ART.SCENES.map(sc => { const n = naam('s', sc.id, sc.n); return `<div class="pal" data-bg='${JSON.stringify({ type: 'scene', id: sc.id })}' data-zeg="${esc(n)}">${thumb('sc' + sc.id, () => mini('0 0 400 300', ART.scene(sc.id)))}<span>${esc(n)}</span></div>`; }).join('') + `</div>`
         + `<h3>${esc(tr('strip.achtergrond.ofKleur'))}</h3>` + `<div class="swatches">${ART.BGCOLORS.map(c => `<button class="sw" style="background:${c}" data-bg='${JSON.stringify({ type: 'color', color: c })}'></button>`).join('')}</div>`
         + `<button class="bigbtn yellow" data-act2="bgimg">${esc(tr('strip.achtergrond.eigenFoto'))}</button><div class="row"><button class="chip" data-act2="bgall">${esc(tr('strip.achtergrond.alleVakjes'))}</button><button class="chip" data-bg='null'>${esc(tr('strip.achtergrond.leeg'))}</button></div>`;
@@ -726,7 +733,7 @@ function toevoegHTML() {
         const p = curPage().panels[activePanel], nu = (p.weer || []).filter(w => ANIM.WEER.includes(w));
         const achter = p.bg && p.bg.type === 'scene' ? ART.scene(p.bg.id) : `<rect width="400" height="300" fill="${p.bg && p.bg.type === 'color' ? p.bg.color : '#bfe3ff'}"/>`;
         const tegel = (id, n, aan) => keuze(['weer', id], mini('0 0 400 300', achter + ANIM.weer(id ? [id] : [], 400, 300, { beweeg: true, zaad: 3, groot: 2.2 })), n, aan);
-        return leeft() + vraag(tr('strip.weer.voorVak', { nr: vakNr })) + `<div class="grid big weer">` + tegel('', tr('strip.weer.geen'), !nu.length)
+        return leeft() + vraag(tr('strip.weer.voorVak'), vakNr) + `<div class="grid big weer">` + tegel('', tr('strip.weer.geen'), !nu.length)
           + ANIM.WEER.map(id => tegel(id, tr('strip.weer.' + id), nu.includes(id))).join('') + '</div>';
       };
       const g = groepen('achtergrond', [{ id: 'plek', ic: '🏞️', n: tr('strip.achtergrond.groepPlek'), html: plek }, { id: 'weer', ic: '✨', n: tr('strip.weer.groep'), html: weer }]);
@@ -734,20 +741,20 @@ function toevoegHTML() {
       break;
     }
     case 'personen':
-      h += vraag(tr('strip.personen.kies', { nr: vakNr })) + `<div class="grid">`
+      h += vraag(tr('strip.personen.kies'), vakNr) + `<div class="grid">`
         + ART.PEOPLE.filter(toonPersoon).map(pp => pal({ type: 'person', preset: pp.id }, thumb('pp' + pp.id, () => { const a = ART.person(pp.p); return mini('0 0 200 320', a.svg); }), naam('p', pp.id, pp.n))).join('') + '</div>';
       break;
     case 'dieren':
-      h += vraag(tr('strip.dieren.titel', { nr: vakNr })) + `<div class="grid">` + ART.ANIMALS.map(a => pal({ type: 'animal', kind: a.id }, thumb('an' + a.id, () => mini('0 0 200 200', ART.animal(a.id).svg)), naam('a', a.id, a.n))).join('') + '</div>';
+      h += vraag(tr('strip.dieren.titel'), vakNr) + `<div class="grid">` + ART.ANIMALS.map(a => pal({ type: 'animal', kind: a.id }, thumb('an' + a.id, () => mini('0 0 200 200', ART.animal(a.id).svg)), naam('a', a.id, a.n))).join('') + '</div>';
       break;
     case 'spullen':
       h += bibliotheekHtml();
       break;
     case 'praten': {
       const g = groepen('praten', [
-        { id: 'wolkjes', ic: '💬', n: tr('strip.praten.wolkjes'), html: () => vraag(tr('strip.wolkjes.titel')) + `<div class="grid">` + BUBBLES.map(([k, n]) => pal({ type: 'bubble', kind: k }, bubbleThumb(k), n)).join('') + '</div>' },
-        { id: 'tekst', ic: '🔤', n: tr('strip.tab.tekst'), html: () => vraag(tr('strip.tekst.toevoegen')) + `<button class="bigbtn" data-act2="text-gewoon">${esc(tr('strip.tekst.gewoon'))}</button><button class="bigbtn" data-act2="text-vet" style="background:#2b2536">${esc(tr('strip.tekst.dik'))}</button>` },
-        { id: 'knal', ic: '💥', n: tr('strip.praten.knal'), html: () => vraag(tr('strip.tekst.knalwoorden')) + `<div class="grid small">` + POW_WORDS.map((w, i) => pal({ type: 'pow', text: w, color: POW_COLORS[i % POW_COLORS.length] }, thumb('pw' + w, () => mini('-80 -40 160 80', textSvg(w, 150, 70, 40, { bold: true, color: POW_COLORS[i % POW_COLORS.length], stroke: OL, strokeW: 0.2 }))), '')).join('') + '</div>' },
+        { id: 'wolkjes', ic: '💬', n: tr('strip.praten.wolkjes'), html: () => vraag(tr('strip.wolkjes.titel'), vakNr) + `<div class="grid">` + BUBBLES.map(([k, n]) => pal({ type: 'bubble', kind: k }, bubbleThumb(k), n)).join('') + '</div>' },
+        { id: 'tekst', ic: '🔤', n: tr('strip.tab.tekst'), html: () => vraag(tr('strip.tekst.toevoegen'), vakNr) + `<button class="bigbtn" data-act2="text-gewoon">${esc(tr('strip.tekst.gewoon'))}</button><button class="bigbtn" data-act2="text-vet" style="background:#2b2536">${esc(tr('strip.tekst.dik'))}</button>` },
+        { id: 'knal', ic: '💥', n: tr('strip.praten.knal'), html: () => vraag(tr('strip.tekst.knalwoorden'), vakNr) + `<div class="grid small">` + POW_WORDS.map((w, i) => pal({ type: 'pow', text: w, color: POW_COLORS[i % POW_COLORS.length] }, thumb('pw' + w, () => mini('-80 -40 160 80', textSvg(w, 150, 70, 40, { bold: true, color: POW_COLORS[i % POW_COLORS.length], stroke: OL, strokeW: 0.2 }))), '')).join('') + '</div>' },
       ]);
       h += g.rij + g.inhoud;
       break;
@@ -824,7 +831,7 @@ function bewerkHTML() {
   if (kleur) { const h = kleur.html; kleur.html = () => h() + doorzichtigHTML(it); }
   const g = groepen(groepSoort(it), [...lijst, beweegGroep(it)]);
   return `<div class="bewerkkop"><div class="kop"><div class="kopplaatje">${dingPlaatje(it)}</div><div class="kopnaam">${esc(n)}</div>`
-    + `<button class="zeg groot" data-zeg="${esc(n)}" title="${esc(tr('strip.voorlezen'))}">🗣️</button><button class="klaar" data-act2="klaar" data-zeg="${esc(tr('strip.balk.klaar'))}">✔️ ${esc(tr('strip.balk.klaar'))}</button></div>${g.rij}</div>`
+    + `<button class="zeg groot" data-zeg="${esc(n)}" title="${esc(tr('strip.voorlezen'))}">${icoon('read')}</button><button class="klaar" data-act2="klaar" data-zeg="${esc(tr('strip.balk.klaar'))}">${icoon('check')} ${esc(tr('strip.balk.klaar'))}</button></div>${g.rij}</div>`
     + `<div class="groepinhoud">${g.inhoud}</div>`;
 }
 /* ---- beweging: elk ding kan bewegen, het kind kiest het zelf (anim.js) ----
@@ -1227,7 +1234,7 @@ async function loadLibrary() {
 }
 
 /* ================= opslaan ================= */
-const OPSLAAN_IC = { klaar: '☁️✓', niet: '☁️…', bezig: '☁️⏳', mislukt: '⚠️' };
+const OPSLAAN_IC = { klaar: icoon('cloud'), niet: '…', bezig: '⏳', mislukt: '⚠️' };
 function setSaveState(k) {
   const el = $('#saveState'), t = k ? tr('strip.opslaan.' + k) : '';
   el.innerHTML = k ? `<b>${OPSLAAN_IC[k]}</b><span>${esc(t)}</span>` : ''; el.title = t; el.classList.toggle('mis', k === 'mislukt');
@@ -1420,34 +1427,29 @@ function herstelNaUpdate() {
   }
 }
 /* ================= telefoon ================= */
-// Op een telefoon (smal, of dwars met een laag scherm) verhuizen een paar knoppen: Ongedaan/Opnieuw naar
-// de balk onder de strip, en wat minder vaak nodig is naar het menu ⋯. Op tablet en laptop blijft alles staan.
-const TEL_STAAND = matchMedia('(max-width: 700px), (orientation: portrait) and (max-width: 1100px)'), TEL_LIGGEND = matchMedia('(max-height: 500px) and (orientation: landscape) and (max-width: 1000px)');
-const VERHUIS = [['btnBeweeg', 'meerMenu'], ['saveState', 'meerMenu'], ['btnPng', 'meerMenu'], ['btnPrint', 'meerMenu'], ['btnMail', 'meerMenu'],
-  ['pgAdd', 'meerMenu'], ['pgDel', 'meerMenu'], ['btnUndo', 'pagebar'], ['btnRedo', 'pagebar']];
+// Op de telefoon verhuizen enkele knoppen naar het menu ⋯. Dezelfde elementen behouden hun
+// acties en status wanneer het scherm van formaat verandert.
+const TEL_STAAND = matchMedia('(max-width: 700px), (orientation: portrait) and (max-width: 1100px)');
+const TEL_LIGGEND = matchMedia('(orientation: landscape) and (min-width: 470px) and (max-width: 1000px) and (max-height: 500px)');
+const VERHUIS = ['saveState', 'btnRedo', 'pgAdd', 'pgDel'];
 const plekVan = new Map();
 let wasTel = null;
 function telefoon() {
-  const staand = TEL_STAAND.matches, tel = staand || TEL_LIGGEND.matches;
+  // Ook bij een smalle telefoon dwars past het palet beter naast het blad dan eronder.
+  const staand = TEL_STAAND.matches && !TEL_LIGGEND.matches, tel = staand || TEL_LIGGEND.matches;
   document.body.classList.toggle('aanraak', matchMedia('(pointer: coarse)').matches);
   document.body.classList.toggle('tel', tel);
   document.body.classList.toggle('tel-staand', staand);
   document.body.classList.toggle('tel-liggend', tel && !staand);
   if (tel === wasTel) return; wasTel = tel;
-  meerMenu(false); delenMenu(false);
-  const balk = document.querySelector('#editor .pagebar');
-  for (const [id, waar] of VERHUIS) {
+  meerMenu(false);
+  for (const id of VERHUIS) {
     const el = document.getElementById(id);
     if (!plekVan.has(id)) { const m = document.createComment(id); el.before(m); plekVan.set(id, m); }
     if (!tel) plekVan.get(id).after(el);
-    else if (waar === 'meerMenu') $('#meerMenu').append(el);
-    else balk.insertBefore(el, $('#pgPrev'));
+    else $('#btnBeweeg').before(el);
   }
   render();
-}
-function delenMenu(open) {
-  $('#delenMenu').classList.toggle('hidden', !open);
-  $('#btnDelen').setAttribute('aria-expanded', String(!!open));
 }
 function meerMenu(open) {
   $('#meerMenu').classList.toggle('hidden', !open);
@@ -1460,14 +1462,18 @@ function paneel(open) {
 }
 
 function init() {
+  for (const el of document.querySelectorAll('[data-icoon]')) el.insertAdjacentHTML('afterbegin', icoon(el.dataset.icoon));
   showWho();
   telefoon();
   TEL_STAAND.addEventListener('change', telefoon); TEL_LIGGEND.addEventListener('change', telefoon);
   $('#btnMeer').onclick = e => { e.stopPropagation(); meerMenu($('#meerMenu').classList.contains('hidden')); };
   $('#meerMenu').addEventListener('click', e => { if (e.target.closest('button')) setTimeout(() => meerMenu(false), 0); });
-  document.addEventListener('pointerdown', e => { if (!e.target.closest('#meerMenu, #btnMeer')) meerMenu(false); if (!e.target.closest('#delenMenu, #btnDelen')) delenMenu(false); });
-  $('#btnDelen').onclick = e => { e.stopPropagation(); delenMenu($('#delenMenu').classList.contains('hidden')); };
-  $('#delenMenu').addEventListener('click', e => { if (e.target.closest('button')) setTimeout(() => delenMenu(false), 0); });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('#meerMenu, #btnMeer')) meerMenu(false); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('#meerMenu').classList.contains('hidden')) {
+      e.stopPropagation(); meerMenu(false); $('#btnMeer').focus();
+    }
+  });
   $('#sheetGreep').onclick = () => paneel(document.body.classList.contains('sheet-dicht'));
   $('#tabs').addEventListener('click', () => paneel(true), true);
   // het podium verandert van maat (paneel open/dicht, telefoon draaien): opnieuw passend maken

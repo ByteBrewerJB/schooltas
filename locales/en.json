@@ -4,8 +4,8 @@
   "school": {
     "groet": { "ochtend": "Good morning", "middag": "Hi", "avond": "Good evening" },
     "kies": { "wieBenJij": "Who are you?", "ouders": "👪 Parents" },
-    "apps": { "watGaanWeDoen": "What shall we do?", "binnenkort": "Coming soon", "meerApps": "More apps are on the way!" },
-    "knop": { "wisselen": "🔄 Switch", "nieuw": "📣 What's new?" }
+    "apps": { "groet": "Hi {naam}!", "hoi": "Hi!", "verder": "Continue your comic", "watGaanWeDoen": "What would you like to do?" },
+    "knop": { "wisselen": "Switch", "nieuw": "News" }
   },
   "apps": { "strip": { "naam": "Comic maker", "uitleg": "Draw and tell your own comic" }, "tafels": { "naam": "Times Table Turbo", "uitleg": "Practise your times tables and become a champion" } },
   "strip": {

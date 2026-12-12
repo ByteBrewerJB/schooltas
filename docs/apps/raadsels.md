@@ -9,8 +9,10 @@ Alles is zelf bedacht en getekend, werkt zonder internet, en op een telefoon, ta
 
 ## De werelden
 
-Elke wereld heeft 10 levels die steeds een beetje moeilijker worden. Een level gaat open als het level
-ervoor gelukt is.
+Elke wereld heeft een eigen prent en 10 levels die steeds een beetje moeilijker worden.
+De paarse streepjes tellen hoeveel levels al klaar zijn. Het sterretje laat zien hoeveel van de
+30 sterren je daar hebt verdiend. Een level gaat open als het level ervoor gelukt is.
+In de wereld zie je welke levels klaar zijn, waar je verder kunt en welke nog op slot zitten.
 
 | Wereld | Wat je doet |
 |--------|-------------|
