@@ -35,6 +35,7 @@ Er komen steeds meer apps bij, en jij kunt helpen (zie [Meedoen](#meedoen)).
 - **[Stripmaker](docs/apps/stripmaker.md)**: de strip-editor, bekijken en afspelen (wolkjes één voor één, voorgelezen), plaatjes die bewegen (zelf aan te zetten), printen, mailen
 - **[Raadsels](docs/apps/raadsels.md)**: puzzels in levels (lucifers, muntjes, rijtjes, raadsels die worden voorgelezen); eerst zelf denken, dan pas een hint; de antwoorden staan alleen op de server
 - **[Tafel×Turbo](docs/apps/tafels.md)**: tafels oefenen zoals op school (eerst 1, 2, 4, 5 en 10; eerst op volgorde, dan door elkaar), met een verhaal bij elke som (auto's met 4 wielen, handen met 5 vingers) en het antwoord zelf typen
+- **[Knikkerbaan](docs/apps/knikkerbaan.md)**: een knikkerbaan bouwen in het bos met planken, bochten, trampolines, loopings en een ventilator; vijftien opdrachten van makkelijk naar moeilijk, en zelf banen bouwen en bewaren
 - **[Ouderscherm](docs/apps/ouderscherm.md)**: codes instellen, meekijken bij een kind, kinderen toevoegen
 - **[Wat is er nieuw?](docs/apps/wat-is-er-nieuw.md)**: berichtjes over nieuwe dingen, met voorlezen
 
@@ -143,6 +144,7 @@ apps/apps.json          het app-register (één regel per tegel)
 apps/strip/             de Stripmaker: public/ (browser), api.js (server), mailer.js, webimages.js
 apps/raadsels/          Raadsels: public/ (browser), api.js (server), puzzels/ (puzzels en antwoorden, alleen op de server)
 apps/tafels/            Tafel×Turbo: public/ (browser, met de tekeningen), api.js (server: voortgang en sterren)
+apps/knikker/           Knikkerbaan: public/ (browser: natuurkunde, tekeningen, opdrachten), api.js (server: sterren en eigen banen)
 config/                 school.config.example.json (uitleg); je eigen school.config.json (niet in Git)
 data/                   NIET in Git: data per app, bijvoorbeeld data/strip/ (strips, plaatjes, prullenbak, mail.json)
 deploy/                 deploy.py, docker-compose.yml (Portainer-stack)

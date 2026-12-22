@@ -14,7 +14,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const UIT = path.join(ROOT, 'docs', 'img');
-const POORT = 8899, DEBUG = 9339;
+const POORT = Number(process.env.DEMO_POORT) || 8899, DEBUG = POORT + 440; // DEMO_POORT: een andere poort als 8899 al bezet is
 const BASIS = `http://127.0.0.1:${POORT}`;
 const W = 1280, H = 800;
 
@@ -236,6 +236,29 @@ async function main() {
     await b.js(`begin(5, 'volgorde'); R.i = 6; toonSom(); ${pauze}`);
     await b.foto('tafels-telefoon');
     await b.js(`kaart();`);
+    await b.stuur('Emulation.setTouchEmulationEnabled', { enabled: false, maxTouchPoints: 1 });
+    await b.stuur('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
+    // Knikkerbaan: de kaart, een opdracht, een rit door de looping, zelf bouwen en een telefoon
+    await b.ga(BASIS + '/knikker/');
+    await b.js(`for (const [id, sterren] of [[1, 3], [2, 2], [3, 3], [4, 3], [5, 1], [6, 3]]) await fetch('api/opdracht', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, sterren }) });
+      const stukken = [...Levels[12].oplossing, { s: 'bel', x: 570, y: 300, k: 2 }, { s: 'bel', x: 420, y: 450, k: 4 }];
+      await fetch('api/banen/demo1', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ naam: 'Mijn muziekbaan', start: { x: 150, y: 80 }, emmer: { x: 800, y: 764 }, stukken }) });`);
+    await b.ga(BASIS + '/knikker/?kaart');
+    await b.foto('knikker-kaart');
+    await naar('3');
+    await b.js(`V.stukken = [{ ...Levels[2].oplossing[0] }]; V.sel = 0; veranderd(); ${pauze}`);
+    await b.foto('knikker-bouwen');
+    await naar('5');
+    await b.js(`V.stukken = Levels[4].oplossing.map(s => ({ ...s })); veranderd(); losKnop(); await new Promise(r => setTimeout(r, 1500));`);
+    await b.foto('knikker-looping');
+    await naar('baan=demo1');
+    await b.js(`for (let i = 0; i < 4; i++) { losKnop(); await new Promise(r => setTimeout(r, 650)); }`);
+    await b.foto('knikker-zelf');
+    await b.stuur('Emulation.setDeviceMetricsOverride', { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
+    await b.stuur('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    await naar('7');
+    await b.js(`V.stukken = [{ ...Levels[6].oplossing[0] }]; V.sel = 0; veranderd(); ${pauze}`);
+    await b.foto('knikker-telefoon');
     await b.stuur('Emulation.setTouchEmulationEnabled', { enabled: false, maxTouchPoints: 1 });
     await b.stuur('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
     await b.ga(BASIS + '/');

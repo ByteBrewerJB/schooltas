@@ -15,9 +15,10 @@ node tools/screenshots.js --demo
 ```
 
 Laat dit op de achtergrond draaien. School staat dan op `http://127.0.0.1:8899/` (de Stripmaker op `/strip/`,
-Raadsels op `/raadsels/`, Tafel×Turbo op `/tafels/`). Wijzigingen in `public/` en `start/` zie je na herladen; na
-een wijziging in `server.js`, `lib/`, een `api.js` of een taalbestand start je de demo opnieuw. Elke start begint
-met een lege datamap, dus een strip maak je eerst zelf.
+Raadsels op `/raadsels/`, Tafel×Turbo op `/tafels/`, de Knikkerbaan op `/knikker/`). Is poort 8899 al bezet door een
+andere demo, zet dan de omgevingsvariabele `DEMO_POORT` op een ander getal. Wijzigingen in `public/` en `start/` zie je
+na herladen; na een wijziging in `server.js`, `lib/`, een `api.js` of een taalbestand start je de demo opnieuw. Elke
+start begint met een lege datamap, dus een strip maak je eerst zelf.
 
 Inloggen kan met de plaatjes, of sneller vanuit de pagina:
 

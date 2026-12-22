@@ -74,7 +74,7 @@ h2 { font-family: var(--comic); font-size: 28px; margin: 28px 0 12px; }
 /* "Wat is er nieuw?" zit in nieuws.js (gedeeld met de apps). */
 @media (max-width: 600px) { .top { height: auto; flex-wrap: wrap; } .topknop { padding: 8px 10px; font-size: 14px; } }
 
-/* Na inloggen: de drie prenten en de laatste strip. */
+/* Na inloggen: de prenten van de apps en de laatste strip. */
 .appkeuze {
   --ink: #242341; --rand: #292748; --papier: white; --zacht: #f2effc; --grijs: #575371; --link: #5940c7;
   --stippen: #ede5d3; --blad: #fffbef; --markering: #ffdb65;
@@ -125,6 +125,18 @@ h2 { font-family: var(--comic); font-size: 28px; margin: 28px 0 12px; }
 .welkom .sub { margin: 7px 0 0; font-size: clamp(17px,2.1vw,21px); color: var(--grijs); }
 .welkom.lang { background: none; }
 .appkaarten { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 190px),1fr)); gap: clamp(14px,2.2vw,26px); }
+/* Vier apps: naast elkaar als het past, anders twee aan twee. */
+@media (min-width: 701px) {
+  .appkeuze main:has(.appkaart:nth-child(4)) { max-width: 1280px; }
+  .appkaarten:has(> :nth-child(4)) { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .appkaarten:has(> :nth-child(4)) .kaartvoet { padding-inline: clamp(12px,1.4vw,18px); }
+  .appkaarten:has(> :nth-child(4)) strong { font-size: clamp(18px,1.85vw,25px); }
+  .appkaarten:has(> :nth-child(4)) .pijl { width: clamp(30px,3.1vw,40px); }
+}
+@media (min-width: 701px) and (max-width: 1000px) {
+  .appkaarten:has(> :nth-child(4)) { grid-template-columns: repeat(2,minmax(0,1fr)); max-width: 640px; margin-inline: auto; }
+  .appkaarten:has(> :nth-child(4)) strong { font-size: 25px; }
+}
 .appkaart, .verder { color: inherit; background: var(--papier); text-decoration: none; text-align: left; overflow-wrap: anywhere; }
 .appkaart {
   display: flex; flex-direction: column; min-width: 0; max-width: 340px; width: 100%; justify-self: center;

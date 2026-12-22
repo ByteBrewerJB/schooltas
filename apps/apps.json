@@ -22,5 +22,13 @@
     "kleur": "#b3237c",
     "uitleg": "Oefen de tafels",
     "aan": true
+  },
+  {
+    "id": "knikker",
+    "naam": "Knikkerbaan",
+    "icoon": "🔮",
+    "kleur": "#2f9e63",
+    "uitleg": "Bouw een knikkerbaan",
+    "aan": true
   }
 ]

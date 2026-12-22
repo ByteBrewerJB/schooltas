@@ -30,6 +30,9 @@ execFileSync(process.execPath, [path.join(REPO, 'tools', 'test-raadsels.js')], {
 // 2b2. Tafel×Turbo: de tekeningen, de verhaaltjes en de regels voor sterren en stappen.
 execFileSync(process.execPath, [path.join(REPO, 'tools', 'test-tafels.js')], { stdio: 'inherit' });
 
+// 2b3. Knikkerbaan: de natuurkunde, elke opdracht nagespeeld, de tekeningen en de regels van de server.
+execFileSync(process.execPath, [path.join(REPO, 'tools', 'test-knikker.js')], { stdio: 'inherit' });
+
 // 2c. Beweging en afspelen in de Stripmaker: leesvolgorde, wie er praat, en of elke tekening een regel heeft.
 execFileSync(process.execPath, [path.join(REPO, 'tools', 'test-anim.js')], { stdio: 'inherit' });
 
@@ -50,13 +53,15 @@ const CONTROLES = [
   { pad: '/', status: [200], bevat: '<html' },
   { pad: '/schooltas.js', status: [200], bevat: 'window.Schooltas' },
   { pad: '/schooltas.css', status: [200], bevat: 'SchooltasKop' },
-  ...['dino', 'auto', 'nacht', 'uil', 'papier'].map(naam => ({ pad: '/schooltas/' + naam + '.svg', status: [200], bevat: '<svg' })),
+  ...['dino', 'auto', 'nacht', 'uil', 'papier', 'bever'].map(naam => ({ pad: '/schooltas/' + naam + '.svg', status: [200], bevat: '<svg' })),
   { pad: '/strip/', status: [200, 302, 401] }, // zonder inloggen: doorsturen of weigeren, nooit een fout
   { pad: '/strip/api/laatste-strip', status: [401] },
   { pad: '/raadsels/', status: [200, 302, 401] },
   { pad: '/raadsels/api/overzicht', status: [401] }, // de API alleen na inloggen
   { pad: '/tafels/', status: [200, 302, 401] },
   { pad: '/tafels/api/overzicht', status: [401] },
+  { pad: '/knikker/', status: [200, 302, 401] },
+  { pad: '/knikker/api/overzicht', status: [401] },
   { pad: '/bestaat-niet-' + Date.now(), status: [302, 404] },
 ];
 

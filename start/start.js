@@ -134,7 +134,7 @@ function nieuweCode(u, url, uitleg, klaar) {
 
 /* ---------- apps ---------- */
 function appTegel(a) {
-  const tekening = { strip: 'dino', raadsels: 'nacht', tafels: 'auto' }[a.id];
+  const tekening = { strip: 'dino', raadsels: 'nacht', tafels: 'auto', knikker: 'bever' }[a.id];
   const plaat = tekening
     ? `<img src="schooltas/${tekening}.svg" alt="">`
     : `<span class="icoon">${esc(a.icoon)}</span>`;

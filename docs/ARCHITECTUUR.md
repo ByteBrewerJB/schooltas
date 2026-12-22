@@ -263,3 +263,26 @@ Per gebruiker `data/tafels/<gebruiker>/voortgang.json`:
 | `tafels` | Per tafel hoe vaak elke stap gedaan is en het turbo-record: `{ "4": { "volgorde": 2, "mix": 1, "turbo": 41200, "turboKeer": 3 } }` |
 | `lastig` | Sommen die fout gingen, met een teller (hoogstens 3): `{ "7x4": 2 }`. Gaat de som goed, dan gaat de teller omlaag |
 | `rondes`, `laatst` | Aantal rondjes en het tijdstip van het laatste |
+
+## Knikkerbaan (`apps/knikker/`)
+
+De browser rekent de rit van de knikker uit (`natuur.js`) en meldt hoeveel sterren er gepakt zijn. De server kijkt
+of de opdracht open is, en bewaart de beste score en de zelfgebouwde banen.
+
+| Methode | Pad | Doel |
+|---------|-----|------|
+| GET | `/knikker/api/overzicht` | `{ naam, avatar, meekijken, sterren: { "1": 3 }, open, totaal, banen: [{ id, naam, start, emmer, stukken, gemaakt, gewijzigd }] }` (`open` = de hoogste opdracht die mag; `banen` met de laatst veranderde eerst) |
+| POST | `/knikker/api/opdracht` | `{ id, sterren }` (0 tot en met 3) -> het nieuwe overzicht. Een opdracht die nog dicht is geeft `403`; een lagere score verandert niets |
+| PUT | `/knikker/api/banen/<id>` | Een eigen baan bewaren: `{ naam, start: { x, y }, emmer: { x, y }, stukken: [...] }` -> `{ baan }`. Alleen bekende stukken en velden blijven over (hoogstens 60 stukken, 40 banen per kind) |
+| DELETE | `/knikker/api/banen/<id>` | Een eigen baan naar de prullenbak -> het nieuwe overzicht |
+
+Bij meekijken geven `opdracht` en `banen` een `403`. Hoe een stuk eruitziet (`plank`, `bocht`, `veer`, `lus`, `molen`,
+`wind`, `bel`) staat bovenaan `apps/knikker/public/natuur.js`.
+
+### Opslag (`data/knikker/`)
+
+| Bestand | Inhoud |
+|---------|--------|
+| `<gebruiker>/voortgang.json` | `{ sterren: { "1": 3, "2": 0 }, laatst }`: beste score per gehaalde opdracht (0 = gehaald zonder sterren) |
+| `<gebruiker>/banen/<id>.json` | Eén eigen baan |
+| `<gebruiker>/prullenbak/` | Weggegooide banen, met het tijdstip voor de naam |

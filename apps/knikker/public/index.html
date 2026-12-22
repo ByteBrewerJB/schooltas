@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-tr="knikker.app.titel">Knikkerbaan</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔮</text></svg>">
+<link rel="preload" href="../fonts/Lexend.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/Andika-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../schooltas.css">
+<link rel="stylesheet" href="style.css">
+<script src="../taal.js"></script>
+<script src="../i18n.js"></script>
+<script src="../spraak.js"></script>
+<script src="../letters.js"></script>
+<script src="../schooltas.js"></script>
+</head>
+<body>
+  <svg id="verlopen" width="0" height="0" aria-hidden="true"></svg>
+  <svg id="bos" aria-hidden="true"></svg>
+  <header class="top">
+    <a href="../" class="pil link" id="naarSchool" data-tr-aria-label="knikker.top.naarSchool" data-tr-title="knikker.top.naarSchool"><span data-tr="knikker.top.start">Start</span></a>
+    <button class="pil link hidden" id="naarKaart" data-tr-aria-label="knikker.top.kaart" data-tr-title="knikker.top.kaart"><span data-tr="knikker.top.terug">Terug</span></button>
+    <span class="logo" id="titel" data-tr="knikker.app.titel">Knikkerbaan</span>
+    <span class="sp"></span>
+    <span class="pil wie" id="wie"></span>
+    <span class="pil" id="pilSterren" data-tr-title="knikker.top.sterren" title="Zoveel sterren heb je al"><b id="aantalSterren">0</b></span>
+    <button class="pil link" id="knopGeluid" data-tr-aria-label="knikker.top.geluid" data-tr-title="knikker.top.geluid"></button>
+  </header>
+  <div id="meekijken" class="meekijken hidden" data-tr="knikker.meekijken">👀 Je kijkt mee. Je mag spelen, maar er wordt niets bewaard.</div>
+  <main id="scherm"></main>
+  <div id="melding" class="melding hidden" role="status" aria-live="polite"></div>
+  <script src="natuur.js"></script>
+  <script src="teken.js"></script>
+  <script src="bos.js"></script>
+  <script src="levels.js"></script>
+  <script src="geluid.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

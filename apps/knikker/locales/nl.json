@@ -1,0 +1,87 @@
+{
+  "_uitleg": "Teksten van de Knikkerbaan in het Nederlands (de basis). De tips worden voorgelezen: korte zinnen. Zie docs/vertalen.md.",
+  "knikker": {
+    "app": { "titel": "Knikkerbaan" },
+    "top": {
+      "start": "Start",
+      "naarSchool": "Terug naar het startscherm",
+      "terug": "Terug",
+      "kaart": "Terug naar de opdrachten",
+      "sterren": "Zoveel sterren heb je al",
+      "geluid": "Geluid aan of uit"
+    },
+    "meekijken": "👀 Je kijkt mee. Je mag spelen, maar er wordt niets bewaard.",
+    "kaart": {
+      "opdrachten": "Opdrachten",
+      "level": "Opdracht {nr}: {naam}, {sterren} van de 3 sterren",
+      "dicht": "Opdracht {nr} is nog dicht",
+      "eerst": "Doe eerst opdracht {nr}!",
+      "bouwen": "Zelf bouwen",
+      "bouwUitleg": "Maak je eigen baan!",
+      "nieuw": "Nieuwe baan",
+      "mijn": "Mijn banen",
+      "open": "Open {naam}",
+      "weg": "Gooi {naam} weg"
+    },
+    "weg": { "vraag": "Wil je {naam} weggooien?", "ja": "Weggooien", "nee": "Bewaren" },
+    "bouw": {
+      "los": "Los!",
+      "stop": "Stop",
+      "nog": "Nog een!",
+      "terug": "Terug zetten",
+      "leeg": "Alles weg",
+      "hint": "Help!",
+      "lees": "Lees voor",
+      "doos": "Pak een onderdeel",
+      "over": "{naam}, nog {aantal}",
+      "bord": "Het bord met de knikkerbaan",
+      "naam": "Naam van je baan",
+      "baan": "Baan {nr}",
+      "tip": "Sleep onderdelen naar het bos. Tik op Los!",
+      "tipGrepen": "Sleep aan een rondje om te draaien.",
+      "tipPlank": "Sleep aan een rondje. Zo zet je de plank schuin.",
+      "tipBel": "Tik nog eens op de bel. Dan klinkt hij anders!"
+    },
+    "stuk": { "plank": "Plank", "bocht": "Bocht", "veer": "Trampoline", "lus": "Looping", "molen": "Molen", "wind": "Ventilator", "bel": "Belletje" },
+    "mis": {
+      "1": "Bijna! Kijk naar de stipjes. Verschuif iets en probeer het nog eens.",
+      "2": "Oei, mis! Waar moet de knikker heen?",
+      "3": "Goed geprobeerd! Maak het eens schuiner.",
+      "leeg": "Pak eerst een onderdeel. Sleep het naar het bos."
+    },
+    "hint": "Leg een onderdeel op de stippellijn.",
+    "klaar": {
+      "3": "Wauw, alle sterren!",
+      "2": "Raak! Twee sterren!",
+      "1": "Raak! Een ster!",
+      "0": "Raak!",
+      "meer": "Rol je de volgende keer ook langs de andere sterren?",
+      "volgende": "Volgende",
+      "nogeens": "Nog eens",
+      "alles": "Je hebt alle opdrachten gehaald! Nu zelf bouwen?"
+    },
+    "opdracht": {
+      "1": { "naam": "De schuine plank", "tip": "Sleep de plank onder de knikker. Rolt hij in de emmer?" },
+      "2": { "naam": "Heen en terug", "tip": "Je hebt twee planken. De knikker moet heen en weer terug." },
+      "3": { "naam": "Over de paal", "tip": "Een bocht geeft vaart. Kan de knikker over de paal?" },
+      "4": { "naam": "Boing!", "tip": "Zet de trampoline schuin. Dan springt de knikker opzij." },
+      "5": { "naam": "De looping", "tip": "Eerst vaart maken in de bocht. Dan over de kop!" },
+      "6": { "naam": "Harde wind", "tip": "De plank loopt omhoog. Blaas de knikker naar boven!" },
+      "7": { "naam": "De molen", "tip": "Laat de knikker tegen de molen rollen. Hij draait mee!" },
+      "8": { "naam": "Omhoog blazen", "tip": "De paal is hoog. Laat de wind de knikker optillen." },
+      "9": { "naam": "Zigzag", "tip": "Twee planken liggen er al. Wat mist er nog?" },
+      "10": { "naam": "Dubbele sprong", "tip": "De emmer staat hoog. Spring twee keer!" },
+      "11": { "naam": "Twee keer over de kop", "tip": "Kan de knikker door twee loopings? Begin hoog!" },
+      "12": { "naam": "Terugkaatsen", "tip": "Bocht, looping, trampoline. De emmer staat achter je!" },
+      "13": { "naam": "Muziekles", "tip": "Drie planken. Hoor je alle belletjes?" },
+      "14": { "naam": "Eerst de andere kant op", "tip": "De emmer staat rechts. Begin toch naar links!" },
+      "15": { "naam": "De grote baan", "tip": "Laatste opdracht! Bocht, looping en dan de molen." }
+    },
+    "fout": {
+      "algemeen": "Er ging iets mis. Probeer het nog eens.",
+      "meekijken": "Je kijkt mee: er wordt niets bewaard.",
+      "dicht": "Deze opdracht is nog dicht.",
+      "vol": "Je hebt al heel veel banen. Gooi er eerst een weg."
+    }
+  }
+}

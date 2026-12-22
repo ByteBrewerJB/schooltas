@@ -10,6 +10,7 @@
 | [Stripmaker](apps/stripmaker.md) | Strips maken: editor, personen, dieren, spullen met opties, bekijken en afspelen, bewegen, mailen |
 | [Raadsels](apps/raadsels.md) | Puzzels: lucifers, muntjes, rijtjes, wie hoort er niet bij, raadsels van de uil; slimme hints, niet valsspelen |
 | [Tafel×Turbo](apps/tafels.md) | Tafels oefenen: eerst 1, 2, 4, 5 en 10, op volgorde en door elkaar, met een verhaal bij elke som; antwoord typen |
+| [Knikkerbaan](apps/knikkerbaan.md) | Een knikkerbaan bouwen: vijftien opdrachten, zelf bouwen en bewaren; hoe de natuurkunde werkt en hoe je een opdracht toevoegt |
 | [Ouderscherm](apps/ouderscherm.md) | Codes instellen, meekijken, kinderen toevoegen |
 | [Wat is er nieuw?](apps/wat-is-er-nieuw.md) | Berichtjes voor de kinderen (één kaart per keer), met voorlezen |
 
@@ -34,6 +35,7 @@ node tools/screenshots.js
 
 Dat start een losse server op deze computer met een tijdelijke datamap en **verzonnen** gebruikers
 (Sam, Noor, Papa, Mama), maakt een demo-strip van de ingebouwde tekeningen en fotografeert de schermen
-met Chrome of Edge zonder venster. Met `--demo` erachter start alleen die server, om zelf rond te kijken; de
+met Chrome of Edge zonder venster. Is poort 8899 al bezet, kies dan een andere met de omgevingsvariabele
+`DEMO_POORT`. Met `--demo` erachter start alleen die server, om zelf rond te kijken; de
 codes staan dan in het venster. De echte configuratie en data worden nooit gebruikt. De publiek-check
 (`node tools/check-publiek.js`) keurt afbeeldingen in `docs/` af die niet door dit script gemaakt zijn.
