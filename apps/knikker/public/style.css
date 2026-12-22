@@ -182,3 +182,79 @@ body[data-stand="staat"] .acties { grid-column: 3; grid-row: 2; display: grid; g
 .hint { animation: lonkend 1.1s ease-in-out infinite; } @keyframes lonkend { 50% { opacity: .55; } }
 .kaart .schoep, .kaart .vlaag, .kaart .zweef, .pak .schoep, .pak .vlaag { animation: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ---------- twee fases op de kaart ---------- */
+.kop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; justify-content: space-between; }
+.fases { display: flex; gap: 8px; flex-wrap: wrap; }
+.fase { border: 3px solid var(--ink); border-radius: 16px; background: #fff; min-height: 46px; padding: 5px 14px; font: 750 17px var(--dik); display: inline-flex; align-items: center; gap: 7px; }
+.fase[aria-pressed="true"] { background: var(--geel); box-shadow: 0 4px 0 var(--ink); }
+.fase small { font: 700 14px var(--dik); opacity: .75; } .fase small:empty { display: none; }
+.fase.dicht { background: #e6e8f1; color: #4e5576; border-color: #8a90ad; } .fase svg { width: 20px; height: 20px; }
+
+/* ---------- de Werkplaats: kleinere knoppen, een groter bord ---------- */
+.werk .pak { border-width: 2.5px; border-radius: 14px; padding: 4px; box-shadow: 0 3px 0 var(--ink); }
+.werk .pak:disabled { opacity: 1; background: #d9dce8; border-color: #8a90ad; } .werk .pak:disabled .ding { opacity: .35; }
+.werk .pak b { min-width: 25px; height: 25px; font: 800 14px/21px var(--dik); right: -7px; top: -8px; }
+.werk .praat { font-size: 16px; padding: 7px 10px; border-width: 2.5px; border-radius: 16px; }
+.werk .lees { width: 40px; height: 40px; }
+.werk .rondje { width: 44px; height: 44px; border-width: 2.5px; font-size: 19px; }
+.werk .acties .knop { font-size: clamp(18px, 1.7vw, 23px); min-height: 50px; padding: 7px 8px; border-width: 3px; }
+.doelen { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.doelen span { position: relative; width: 50px; height: 50px; border: 2.5px solid var(--ink); border-radius: 13px; background: #fff; padding: 3px; }
+.doelen .ding { width: 100%; height: 100%; }
+.doelen .af { background: #bdf0cf; }
+.doelen .af::after { content: '✓'; position: absolute; right: -7px; top: -8px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--ink); background: var(--groen); font: 800 14px/18px var(--dik); text-align: center; }
+.laatjes { display: flex; gap: 5px; pointer-events: auto; }
+.la { border: 2.5px solid var(--ink); border-radius: 12px; background: #dfe4f7; width: 46px; height: 44px; padding: 3px; }
+.la[aria-pressed="true"] { background: var(--geel); } .la .ding { width: 100%; height: 100%; pointer-events: none; }
+body.werk[data-stand="ligt"] .pak { width: min(100%, 98px); height: clamp(44px, 11.5vh, 78px); }
+body.werk[data-stand="ligt"] .zij { width: min(var(--rechts), 260px); }
+body.werk[data-stand="ligt"] .zij .bever { max-height: 170px; }
+body.werk[data-stand="ligt"] .doelen { order: -1; }
+body.werk[data-stand="ligt"] .vrij .doos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: center; gap: 9px 8px; padding: 8px 4px; }
+body.werk[data-stand="ligt"] .vrij .pak { width: 100%; height: clamp(40px, calc((100dvh - 190px) / 5), 74px); }
+body.werk[data-stand="ligt"] .laatjes { grid-column: 1 / -1; } body.werk[data-stand="ligt"] .la { flex: 1; min-width: 0; }
+body.werk[data-stand="staat"] .pak { flex: 0 1 84px; height: clamp(50px, 8vw, 66px); }
+body.werk[data-stand="staat"] .vrij .doos { flex-wrap: wrap; } body.werk[data-stand="staat"] .laatjes { flex: 0 0 100%; justify-content: center; }
+body.werk[data-stand="staat"] .doelen { grid-column: 3; grid-row: 1; flex-wrap: nowrap; } body.werk[data-stand="staat"] .praat { grid-column: 2 / 3; }
+body.werk[data-stand="staat"] .zij:has(.doelen) .praat { grid-column: 2; grid-row: 1 / 3; } body.werk[data-stand="staat"] .zij:has(.doelen) .bever { grid-row: 1 / 3; }
+/* alles op één rij onder het bord */
+body.breed .onder { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; }
+body.breed .vrij .onder { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+body.breed.werk .vrij .doos { flex-wrap: nowrap; align-items: center; } body.breed.werk .laatjes { flex: 0 0 auto; margin-right: 14px; }
+body.breed.werk[data-stand="staat"] .pak { flex: 0 0 78px; height: 62px; } body.breed.werk[data-stand="staat"] .vrij .pak { height: 58px; }
+body.breed.werk[data-stand="staat"] .zij { grid-template-columns: 74px minmax(0, 1fr) auto auto; }
+body.breed.werk[data-stand="staat"] .zij > .bever { grid-column: 1; grid-row: 1; height: 82px; } body.breed.werk[data-stand="staat"] .zij > .praat { grid-column: 2; grid-row: 1; }
+body.breed.werk[data-stand="staat"] .zij > .doelen { grid-column: 3; grid-row: 1; } body.breed.werk[data-stand="staat"] .zij > .acties { grid-column: 4; grid-row: 1; display: flex; align-items: center; }
+body.breed.werk[data-stand="staat"] .hulp { flex-wrap: nowrap; }
+body.breed.werk[data-stand="staat"] #naam { grid-column: 3; grid-row: 1; width: 230px; }
+@media (max-height: 480px) {
+  body.werk[data-stand="ligt"] .doelen span { width: 36px; height: 36px; border-radius: 10px; } body.werk[data-stand="ligt"] .praat { font-size: 14px; }
+  body.werk[data-stand="ligt"] .vrij .doos { gap: 5px; padding: 6px 0; } body.werk[data-stand="ligt"] .vrij .pak { width: 100%; height: clamp(34px, calc((100dvh - 130px) / 5), 60px); padding: 2px; border-radius: 11px; }
+  body.werk[data-stand="ligt"] .la { height: 36px; padding: 2px; } body.werk[data-stand="ligt"] .rolt .praat { display: none; }
+}
+
+@media (max-width: 560px) {
+  body.werk[data-stand="staat"] .doelen { grid-column: 1 / -1; grid-row: 1; } body.werk[data-stand="staat"] .zij:has(.doelen) .praat, body.werk[data-stand="staat"] .zij:has(.doelen) .bever { grid-row: 2; }
+}
+@media (max-height: 480px) and (max-width: 700px) { body.werk[data-stand="ligt"] #naam { left: 206px; } }
+
+/* wat er in de Werkplaats beweegt */
+.greep.spiegel circle, .greep.kleur circle { fill: #bfe4ff; }
+.lontvuur, .vlam, .wakker, .gloei, .stroom { opacity: 0; }
+.dop { transition: transform .12s; } .in .dop { transform: translateY(8px); }
+.lont .lontvuur { opacity: 1; animation: flakker .12s linear infinite alternate; } @keyframes flakker { from { transform: scale(.98); fill: #ffe14d; } to { fill: #ff6a3d; } }
+.snoer.aan .stroom { opacity: 1; animation: stroom .5s linear infinite; } @keyframes stroom { to { stroke-dashoffset: -25; } }
+.pijlen { animation: band .105s linear infinite; } @keyframes band { to { transform: translateX(24px); } }
+.andersom .pijlen { animation-name: bandterug; } @keyframes bandterug { to { transform: translateX(-24px); } }
+.uit .pijlen, .uit .schoep, .pak .pijlen, .bordje .pijlen { animation: none; }
+.uit .vlaag { opacity: 0; } .uit .bereik { opacity: .12; }
+.veldlijn { animation: twinkel 1.4s ease-in-out infinite; } .uit .veldlijn { display: none; } .bordje .veldlijn, .pak .veldlijn, .doelen .veldlijn { display: none; }
+.gedaan .gloei { opacity: 1; } .gedaan .bol { fill: #fff27a; } .gedaan .draadje { stroke: #ff9b3d; }
+.gedaan .slaapt { display: none; } .gedaan .wakker { opacity: 1; animation: hoera .5s ease-in-out infinite alternate; } @keyframes hoera { to { transform: translateY(-7px); } }
+.gedaan .vlam { opacity: 1; animation: vlam .1s linear infinite alternate; } @keyframes vlam { from { transform: scaleY(1); } to { transform: scaleY(1.25); } }
+.gedaan .raketlijf { animation: opstijgen 2.6s cubic-bezier(.6, 0, .9, .5) forwards; } @keyframes opstijgen { 0%, 12% { transform: none; } 4%, 9% { transform: translateX(3px); } 7% { transform: translateX(-3px); } 100% { transform: translateY(-1700px); } }
+.zzz { animation: zzz 2.1s ease-in-out infinite; } @keyframes zzz { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+.pak .zzz, .doelen .zzz, .bordje .zzz { animation: none; }
+.tandwiel { animation: draai 40s linear infinite; } .wijzer { animation: wijzer 3s ease-in-out infinite alternate; } @keyframes wijzer { to { transform: rotate(48deg); } }
+@media (prefers-reduced-motion: reduce) { .gedaan .raketlijf { transform: translateY(-130px); } }

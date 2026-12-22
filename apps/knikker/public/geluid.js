@@ -55,6 +55,19 @@ const Geluid = (() => {
     leg: met(() => { toon(250, 0, .09, .2, 'triangle', 170); plof(1100, 0, .05, .18); }),
     klik: met(() => { toon(980, 0, .06, .13, 'square'); toon(1480, .04, .06, .08); }),
     weg: met(() => toon(480, 0, .2, .14, 'triangle', 130)),
+    // De Werkplaats
+    knop: met(() => { toon(620, 0, .05, .16, 'square', 420); toon(880, .07, .16, .12, 'triangle'); }),
+    luik: met(() => { toon(240, 0, .28, .12, 'sawtooth', 110); plof(900, .1, .1, .22); }),
+    lont: met(() => { plof(5200, 0, .75, .16, 'highpass'); }),
+    schot: met(() => { plof(420, 0, .4, .9); toon(120, 0, .35, .42, 'sine', 42); plof(2200, 0, .12, .25); }),
+    buis: met(erin => { toon(erin ? 300 : 900, 0, .28, .13, 'sine', erin ? 1000 : 340); plof(1800, 0, .26, .14, 'bandpass'); }),
+    domino: met(j => { toon(760 + j * 70, 0, .05, .13, 'triangle', 520); plof(2400, 0, .04, .16); }),
+    wip: met(hard => { const h = Math.min(1, hard / 6); toon(170, 0, .14, .14 + h * .16, 'triangle', 90); plof(600, 0, .09, .15 + h * .2); }),
+    lift: met(() => { toon(520, 0, .09, .07, 'triangle', 700); toon(640, .1, .1, .07, 'triangle', 820); plof(700, .02, .08, .16); }),
+    knal: met(() => { plof(3200, 0, .09, .7, 'highpass'); plof(900, 0, .14, .6); toon(420, 0, .1, .2, 'square', 90); }),
+    raket: met(() => { plof(380, 0, .9, .9); plof(900, .15, .8, .5); toon(70, 0, 1.3, .3, 'sawtooth', 190); toon(300, .4, 1, .08, 'sine', 1300); }),
+    lamp: met(() => { toon(1318, 0, .12, .12, 'triangle'); toon(1760, .09, .5, .14, 'sine'); }),
+    wakker: met(() => { toon(392, 0, .16, .13, 'triangle', 523); toon(523, .18, .12, .14, 'triangle'); toon(784, .3, .28, .14, 'triangle'); }),
     start: met(() => { toon(392, 0, .1, .15, 'triangle'); toon(587, .08, .16, .15, 'triangle'); plof(1800, .1, .12, .16, 'bandpass'); }),
   };
 })();

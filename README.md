@@ -35,7 +35,7 @@ Er komen steeds meer apps bij, en jij kunt helpen (zie [Meedoen](#meedoen)).
 - **[Stripmaker](docs/apps/stripmaker.md)**: de strip-editor, bekijken en afspelen (wolkjes één voor één, voorgelezen), plaatjes die bewegen (zelf aan te zetten), printen, mailen
 - **[Raadsels](docs/apps/raadsels.md)**: puzzels in levels (lucifers, muntjes, rijtjes, raadsels die worden voorgelezen); eerst zelf denken, dan pas een hint; de antwoorden staan alleen op de server
 - **[Tafel×Turbo](docs/apps/tafels.md)**: tafels oefenen zoals op school (eerst 1, 2, 4, 5 en 10; eerst op volgorde, dan door elkaar), met een verhaal bij elke som (auto's met 4 wielen, handen met 5 vingers) en het antwoord zelf typen
-- **[Knikkerbaan](docs/apps/knikkerbaan.md)**: een knikkerbaan bouwen in het bos met planken, bochten, trampolines, loopings en een ventilator; vijftien opdrachten van makkelijk naar moeilijk, en zelf banen bouwen en bewaren
+- **[Knikkerbaan](docs/apps/knikkerbaan.md)**: een knikkerbaan bouwen in het bos met planken, bochten, trampolines, loopings en een ventilator, en daarna machines in de Werkplaats met wippen, dominostenen, kanonnen en een raket; dertig opdrachten van makkelijk naar moeilijk, en zelf banen en machines bouwen en bewaren
 - **[Ouderscherm](docs/apps/ouderscherm.md)**: codes instellen, meekijken bij een kind, kinderen toevoegen
 - **[Wat is er nieuw?](docs/apps/wat-is-er-nieuw.md)**: berichtjes over nieuwe dingen, met voorlezen
 

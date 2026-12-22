@@ -236,6 +236,6 @@ const Natuur = (() => {
     return { gelukt: b.klaar, sterren: r.gehad.size, tijd: r.tijd, pad, wat, bal: b };
   }
 
-  return { B, H, GROND, R, DIK, DT, BOCHT, LUS, LUSVOET, VEER, MOLEN, BLAAS, BLAASBREED, WINDKAST, BEL, STER, EMMER, rad, vormen, bochtMidden, punten, afstand, rit, speel };
+  return { B, H, GROND, R, DIK, DT, BOCHT, LUS, LUSVOET, VEER, MOLEN, BLAAS, BLAASBREED, WINDKAST, BEL, STER, EMMER, VEERKRACHT, rad, vormen, emmerVormen, dichtstbij, bochtMidden, punten, afstand, rit, speel };
 })();
 if (typeof module !== 'undefined') module.exports = Natuur;

@@ -33,13 +33,46 @@ van ongeveer 6 tot 9 jaar: weinig tekst, alles wordt op verzoek voorgelezen, en 
 
 ## Opdrachten
 
-Vijftien opdrachten, van één plank tot bocht, looping en molen samen. Ze liggen in drie werelden: overdag, 's avonds
-en 's nachts. Je krijgt per opdracht alleen de onderdelen die je nodig hebt; grijze stukken zitten vast.
+Het bos heeft vijftien opdrachten, van één plank tot bocht, looping en molen samen. Ze liggen in drie werelden: overdag,
+'s avonds en 's nachts. Daarna gaat [de Werkplaats](#de-werkplaats) open, met nog eens vijftien. Je krijgt per opdracht alleen de onderdelen die je nodig hebt; grijze stukken zitten vast.
 
 - **In de emmer** is gehaald, en dan gaat de volgende opdracht open. Dat telt ook zonder sterren.
 - **Sterren** pak je door erlangs te rollen, hoogstens drie. De beste keer telt; sterren raak je nooit kwijt.
 - **Mis?** Dan laten stipjes zien hoe de knikker rolde. Er komt een lampje bij: dat tekent een stippellijn waar een
   onderdeel kan liggen, elke keer één meer. Er zijn altijd meer goede manieren.
+
+## De Werkplaats
+
+![Een kettingreactie in de Werkplaats](../img/knikker-werkplaats.png)
+
+Wie opdracht 15 haalt, mag naar de Werkplaats van de bever: opdracht 16 tot en met 30, een stuk moeilijker. Op een groot
+bord bouw je **kettingreacties**: het ene ding zet het andere aan. Het bord is ruim twee keer zo groot en de knoppen zijn
+kleiner. Er rollen meer ballen tegelijk, en er zijn meer doelen dan de emmer.
+
+| Onderdeel | Wat het doet |
+|-----------|--------------|
+| Wip | Valt er iets zwaars op de hoge kant, dan vliegt de andere kant omhoog |
+| Dominostenen | Vallen om en duwen het volgende plankje om. De laatste kan op een knop vallen |
+| Lopende band | Neemt ballen mee. Met het pijltjesrondje draait hij de andere kant op |
+| Lift | Twee bakjes aan één touw: gaat het ene omlaag, dan gaat het andere omhoog en kiept het leeg |
+| Kanon | Slikt een bal in, telt af en schiet |
+| Glazen buis | Wat erin gaat, komt uit de buis met dezelfde kleur |
+| Magneet | Trekt alleen kogels aan |
+| Cactus | Prikt ballonnen kapot |
+| Knop | Zet alles met dezelfde kleur om: luik, raket, lamp, ventilator, band of magneet. Een snoer laat zien wat erbij hoort |
+| Luik | Gaat open met de knop van zijn kleur |
+
+- **Ballen:** knikker, zware kogel, stuiterbal, ballon (stijgt op) en luchtpost (een ballon met een knikker eraan).
+- **Doelen:** een bal in de emmer, de raket laten vertrekken, een lamp aan, de egel wakker maken (met een bel, een knal
+  of een kanon) of een ballon kapot. Soms moeten er een paar lukken; die staan als plaatjes naast de bever.
+- **Tik op een grijs onderdeel** en de bever vertelt wat het doet.
+- **Kleur en vorm:** elke kleur heeft ook een eigen vorm (rondje, driehoek, ster, vierkant), voor wie kleuren slecht
+  uit elkaar houdt.
+
+Bij **Zelf uitvinden** liggen alle onderdelen, ballen en doelen klaar in drie laatjes. Met het blauwe rondje geef je iets
+een andere kleur, zodat het bij een knop hoort. Een machine wordt vanzelf bewaard, net als een baan.
+
+![Zelf uitvinden](../img/knikker-machine.png)
 
 ## Zelf bouwen
 
@@ -63,9 +96,13 @@ Een **ouder die meekijkt** kan alles proberen, maar er wordt dan niets bewaard.
 | `apps/knikker/public/natuur.js` | De natuurkunde: vallen, rollen, stuiteren, loopings. Tekent niets |
 | `apps/knikker/public/teken.js` | De onderdelen, de knikker, de emmer en de bever (SVG, zelf getekend) |
 | `apps/knikker/public/bos.js` | Het bos eromheen, in drie werelden |
-| `apps/knikker/public/levels.js` | De opdrachten, met bij elke opdracht een oplossing |
+| `apps/knikker/public/werk.js` | De natuurkunde van de Werkplaats: meer ballen, machines en doelen. Gebruikt de vormen uit `natuur.js` |
+| `apps/knikker/public/werkteken.js` | De tekeningen van de Werkplaats, en wat er beweegt tijdens een rit |
+| `apps/knikker/public/werkplaats.js` | De Werkplaats zelf, in drie kamers |
+| `apps/knikker/public/levels.js` | De opdrachten van beide fases, met bij elke opdracht een oplossing |
 | `apps/knikker/public/geluid.js` | Alle geluiden, gemaakt met Web Audio |
 | `apps/knikker/public/bewaren.js` | De wachtrij voor banen en sterren: probeert het opnieuw als het internet weg is |
+| `apps/knikker/public/werkbord.js` | Het bord van de Werkplaats: welke onderdelen, draaien en omkeren, beeld en geluid als de machine loopt |
 | `apps/knikker/public/app.js` | De schermen: kaart, bouwbord, slepen, de rit |
 | `apps/knikker/api.js` | De server: sterren en eigen banen |
 
@@ -85,8 +122,10 @@ De API en de opslag staan in [ARCHITECTUUR.md](../ARCHITECTUUR.md#knikkerbaan-ap
 ## Een opdracht toevoegen
 
 1. Zet een regel onderaan `levels.js`: start, emmer, drie sterren, vaste stukken, de doos en een oplossing. Een `id`
-   verandert nooit, want de sterren van de kinderen horen erbij.
+   verandert nooit, want de sterren van de kinderen horen erbij. In de Werkplaats (`werk: true`) zijn de ballen en de
+   doelen ook vaste stukken, en staat bij `maak` hoe een onderdeel uit de doos komt, zoals zijn kleur.
 2. Zet de naam en de tip in `apps/knikker/locales/nl.json` (`knikker.opdracht.<id>`) en verhoog `AANTAL` in `api.js`.
-   De kaart heeft plek voor vijftien opdrachten; voor meer is er een rij bij nodig in `app.js` (`RIJEN`).
-3. Draai `node tools/test-knikker.js` (zit ook in de rooktest). Die speelt elke opdracht na: de oplossing haalt de
-   emmer met drie sterren, zonder onderdelen lukt het niet, en het lukt ook als alles een beetje scheef ligt.
+   Een kaart heeft plek voor vijftien opdrachten en ze zijn allebei vol; voor meer is er een derde fase nodig in `app.js`.
+3. Draai `node tools/test-knikker.js` (zit ook in de rooktest). Die speelt elke opdracht na: de oplossing haalt het
+   doel met drie sterren, zonder onderdelen lukt het niet, en het lukt ook als alles een beetje scheef ligt. In de
+   Werkplaats kijkt hij ook of elk onderdeel echt nodig is.

@@ -22,6 +22,7 @@ tegels, en achter elke tegel een app.
 - [x] Stripmaker: afspelen met voorlezen, plaatjes die bewegen, bewegende delen, mensen en dieren die
       bewegen (alles zelf aan te zetten, standaard uit)
 - [x] Knikkerbaan: vierde app, bouwen met planken, bochten en loopings; vijftien opdrachten en eigen banen
+- [x] Knikkerbaan fase 2: de Werkplaats, vijftien moeilijke opdrachten met kettingreacties en eigen machines
 - [x] Back-up vóór een deploy probeert het opnieuw als er net iemand opslaat
 
 ## To-do

@@ -254,6 +254,15 @@ async function main() {
     await naar('baan=demo1');
     await b.js(`for (let i = 0; i < 4; i++) { losKnop(); await new Promise(r => setTimeout(r, 650)); }`);
     await b.foto('knikker-zelf');
+    // De Werkplaats: een opdracht terwijl hij loopt, en zelf uitvinden
+    await b.js(`for (let id = 7; id <= 29; id++) await fetch('api/opdracht', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, sterren: 1 + id % 3 }) });`);
+    await b.ga(BASIS + '/knikker/');
+    await naar('30');
+    await b.js(`V.stukken = kopie(V.level.oplossing); veranderd(); losKnop(); await new Promise(r => setTimeout(r, 2900));`);
+    await b.foto('knikker-werkplaats');
+    await naar('machine');
+    await b.js(`stopRit(); V.la = 'machines'; vulDoos(); V.stukken = kopie([...Levels[24].vast.slice(1, 3), { s: 'bal', b: 'kogel', x: 330, y: 120 }, { s: 'plank', x1: 220, y1: 240, x2: 480, y2: 330 }, { s: 'kanon', x: 620, y: 640, h: -40 }, { s: 'katrol', x: 1330, y: 640, f: 1 }, { s: 'wip', x: 300, y: 830, f: 1 }, { s: 'bal', b: 'ballon', x: 900, y: 760 }, { s: 'cactus', x: 900, y: 160 }]); V.sel = 4; veranderd(); ${pauze}`);
+    await b.foto('knikker-machine');
     await b.stuur('Emulation.setDeviceMetricsOverride', { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
     await b.stuur('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     await naar('7');

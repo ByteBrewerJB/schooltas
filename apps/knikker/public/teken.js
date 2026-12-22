@@ -180,7 +180,7 @@ const Teken = (() => {
   }
 
   return {
-    INK, TONEN, KNIKKERS, deel, stuk, gloed, hint, omtrek, blok, HOUT, TURKOOIS, STEEN, ster, ster5, startAchter, startVoor, knikker, emmerAchter, emmerVoor, bever, bordje, verlopen, f, lijn, boogPad,
+    INK, TONEN, KNIKKERS, deel, stuk, gloed, hint, omtrek, blok, HOUT, TURKOOIS, PAARS, ROZE, GEEL, STEEN, STAPPEN, VOOR, ster, ster5, startAchter, startVoor, knikker, emmerAchter, emmerVoor, bever, bordje, verlopen, f, lijn, vlak, rond, ei, boogPad,
     icoon: soort => `<svg class="ding" viewBox="${VAK[soort].join(' ')}" aria-hidden="true">${stuk({ s: soort, ...VOORBEELD[soort] })}</svg>`,
   };
 })();

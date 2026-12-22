@@ -23,6 +23,13 @@
       "open": "Open {naam}",
       "weg": "Gooi {naam} weg"
     },
+    "fase": {
+      "1": "Het bos",
+      "2": "De werkplaats",
+      "eerst": "Haal eerst alle {aantal} opdrachten in het bos. Dan gaat de werkplaats open!",
+      "open": "Je hebt het bos uitgespeeld! Nu gaat de werkplaats open. Daar bouw je echte machines!",
+      "naar": "Naar de werkplaats"
+    },
     "weg": { "vraag": "Wil je {naam} weggooien?", "ja": "Weggooien", "nee": "Bewaren" },
     "bouw": {
       "los": "Los!",
@@ -42,7 +49,11 @@
       "tipPlank": "Sleep aan een rondje. Zo zet je de plank schuin.",
       "tipBel": "Tik nog eens op de bel. Dan klinkt hij anders!"
     },
-    "stuk": { "plank": "Plank", "bocht": "Bocht", "veer": "Trampoline", "lus": "Looping", "molen": "Molen", "wind": "Ventilator", "bel": "Belletje" },
+    "stuk": {
+      "plank": "Plank", "bocht": "Bocht", "veer": "Trampoline", "lus": "Looping", "molen": "Molen", "wind": "Ventilator", "bel": "Belletje",
+      "wip": "Wip", "domino": "Dominostenen", "band": "Lopende band", "katrol": "Lift", "kanon": "Kanon", "buis": "Glazen buis", "magneet": "Magneet", "cactus": "Cactus", "knop": "Knop", "luik": "Luik",
+      "knikker": "Knikker", "kogel": "Kogel", "stuiter": "Stuiterbal", "ballon": "Ballon", "post": "Ballon met knikker", "emmer": "Emmer", "raket": "Raket", "lamp": "Lamp", "egel": "Egel"
+    },
     "mis": {
       "1": "Bijna! Kijk naar de stipjes. Verschuif iets en probeer het nog eens.",
       "2": "Oei, mis! Waar moet de knikker heen?",
@@ -58,7 +69,7 @@
       "meer": "Rol je de volgende keer ook langs de andere sterren?",
       "volgende": "Volgende",
       "nogeens": "Nog eens",
-      "alles": "Je hebt alle opdrachten gehaald! Nu zelf bouwen?"
+      "alles": "Ongelooflijk! Je hebt alle opdrachten gehaald. Jij bent een echte uitvinder!"
     },
     "bewaren": {
       "straks": "Bewaren lukt nu even niet. Ik probeer het zo weer!",
@@ -79,7 +90,71 @@
       "12": { "naam": "Terugkaatsen", "tip": "Bocht, looping, trampoline. De emmer staat achter je!" },
       "13": { "naam": "Muziekles", "tip": "Drie planken. Hoor je alle belletjes?" },
       "14": { "naam": "Eerst de andere kant op", "tip": "De emmer staat rechts. Begin toch naar links!" },
-      "15": { "naam": "De grote baan", "tip": "Laatste opdracht! Bocht, looping en dan de molen." }
+      "15": { "naam": "De grote baan", "tip": "Laatste opdracht van het bos! Bocht, looping en dan de molen." },
+      "16": { "naam": "De wip", "tip": "Laat de zware kogel op de wip vallen. Dan vliegt de knikker omhoog!" },
+      "17": { "naam": "Omvallen maar", "tip": "Zet de dominostenen netjes achter elkaar. De laatste moet op de knop vallen." },
+      "18": { "naam": "De lopende band", "tip": "Een band brengt de knikker opzij. Spring dan over de hoge muur!" },
+      "19": { "naam": "Het luik", "tip": "De knikker moet op de rode knop. Dan gaat het luik open. Waar valt de kogel?" },
+      "20": { "naam": "Boem!", "tip": "Laat de knikker in het kanon rollen. Draai het kanon goed!" },
+      "21": { "naam": "Prik!", "tip": "Een ballon gaat altijd omhoog. Blaas hem naar de cactus." },
+      "22": { "naam": "De glazen buis", "tip": "De knikker kan door de buis reizen. Waar komt hij eruit?" },
+      "23": { "naam": "De lift", "tip": "Rol de kogel in het hoge bakje. Dan gaat de knikker omhoog!" },
+      "24": { "naam": "De magneet", "tip": "De magneet houdt de kogel vast. Druk op de knop, dan laat hij los." },
+      "25": { "naam": "Wakker worden!", "tip": "De egel slaapt. Hang de bel dichtbij, op de weg van de knikker." },
+      "26": { "naam": "Luchtpost", "tip": "De ballon draagt een knikker. Blaas hem over de muur. Prik hem kapot boven de emmer!" },
+      "27": { "naam": "Twee lampen", "tip": "Er zijn twee knoppen. De knikker drukt op de rode, de kogel op de gele." },
+      "28": { "naam": "De stuiterbal", "tip": "Een stuiterbal springt heel hoog. Laat hem in het kanon stuiteren!" },
+      "29": { "naam": "Alles tegelijk", "tip": "Drie dingen moeten lukken: de emmer, de ballon en de egel. Begin bij de knop." },
+      "30": { "naam": "Naar de maan!", "tip": "De grootste machine van allemaal. Alles zet iets anders aan. Laat de raket vertrekken!" }
+    },
+    "werk": {
+      "bouwen": "Zelf uitvinden",
+      "bouwUitleg": "Bedenk je eigen gekke machine!",
+      "nieuw": "Nieuwe machine",
+      "mijn": "Mijn machines",
+      "machine": "Machine {nr}",
+      "tip": "Pak ballen en onderdelen. Tik op Los! en kijk wat er gebeurt.",
+      "leeg": "Pak eerst een onderdeel. Sleep het naar het bord.",
+      "hint": "Kijk, hier kan een onderdeel staan!",
+      "verkeerd": "Dat is de verkeerde bal voor deze emmer!",
+      "vrijRaak": "Het werkt! Wat een machine!",
+      "doelen": "Dit moet er lukken",
+      "doel": { "emmer": "Een bal in de emmer", "raket": "De raket vertrekt", "lamp": "De lamp gaat aan", "egel": "De egel wordt wakker", "ballon": "De ballon gaat kapot" },
+      "la": { "rollen": "Rollen en springen", "machines": "Machines en knoppen", "ballen": "Ballen en doelen" },
+      "mis": {
+        "1": "Bijna! Kijk naar de stipjes. Waar ging het mis?",
+        "2": "Hmm, de machine stopt te vroeg. Verschuif eens iets.",
+        "3": "Uitvinders proberen het heel vaak. Nog een keer!",
+        "bijna": "Goed zo, een deel is gelukt! Nu de rest nog."
+      },
+      "uitleg": {
+        "plank": "Een plank. Zet hem schuin, dan rolt de bal eraf.",
+        "bocht": "Een bocht. De bal houdt zijn vaart en gaat een andere kant op.",
+        "veer": "Een trampoline. Boing!",
+        "lus": "Een looping. De bal heeft veel vaart nodig.",
+        "molen": "Een molen. Hij draait mee met de bal.",
+        "wind": "Een ventilator. Hij blaast ballen en ballonnen weg.",
+        "bel": "Een bel. Raakt een bal hem, dan klinkt hij hard!",
+        "wip": "Een wip. Valt er iets zwaars op de hoge kant, dan vliegt de andere kant omhoog.",
+        "domino": "Dominostenen. Valt er een om, dan vallen ze allemaal.",
+        "band": "Een lopende band. Hij neemt ballen mee.",
+        "katrol": "Een lift. Gaat het ene bakje naar beneden, dan gaat het andere omhoog.",
+        "kanon": "Een kanon. Er moet een bal in. Dan telt hij af en schiet!",
+        "buis": "Een glazen buis. Wat erin gaat, komt er aan de andere kant uit.",
+        "magneet": "Een magneet. Hij trekt alleen de zware kogel aan.",
+        "cactus": "Een cactus. Au! Ballonnen gaan ervan kapot.",
+        "knop": "Een knop. Druk erop, dan gebeurt er iets bij dezelfde kleur.",
+        "luik": "Een luik. Het gaat open met de knop van dezelfde kleur.",
+        "raket": "Een raket. Hij vertrekt met de knop van dezelfde kleur.",
+        "lamp": "Een lamp. Hij gaat aan met de knop van dezelfde kleur.",
+        "egel": "Een egel die slaapt. Hij wordt wakker van een bel, een knal of een kanon.",
+        "emmer": "De emmer. Hier moet een bal in. Staat er een bal op? Dan moet het die zijn.",
+        "knikker": "Een knikker.",
+        "kogel": "Een kogel van ijzer. Hij is heel zwaar!",
+        "stuiter": "Een stuiterbal. Hij springt bijna net zo hoog terug.",
+        "ballon": "Een ballon. Hij gaat vanzelf omhoog.",
+        "post": "Een ballon met een knikker eraan. Hij zweeft tot hij kapotgaat."
+      }
     },
     "fout": {
       "algemeen": "Er ging iets mis. Probeer het nog eens.",
