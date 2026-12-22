@@ -11,6 +11,7 @@ import os
 import runpy
 import shlex
 import subprocess
+import sys
 import urllib.request
 from pathlib import Path
 
@@ -33,6 +34,8 @@ def scope():
         beheer = Path(config()['server']['beheerMap'])
         if not (beheer / 'dashboard.py').exists():
             raise schoolconfig.ConfigFout(f'Geen dashboard.py in de beheermap uit de configuratie (server.beheerMap)')
+        # dashboard.py gebruikt modules die ernaast staan; achteraan, zodat ze niets van de deploy vervangen.
+        sys.path.append(str(beheer))
         _scope = runpy.run_path(str(beheer / 'dashboard.py'), run_name='school_deploy')
     return _scope
 
