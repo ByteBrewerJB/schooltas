@@ -12,6 +12,10 @@ desktop.ini
 .vscode/
 .idea/
 
+# Persoonlijke instellingen van Claude Code (de gedeelde staan in .claude/settings.json)
+.claude/settings.local.json
+.claude/worktrees/
+
 # Lokale omgevingsbestanden voor de server
 .env
 deploy/.env

@@ -1,4 +1,4 @@
-// ESLint (alleen de aanbevolen regels), zie "Lint" in docs/ARCHITECTUUR.md. Draait in CI; lokaal:
+// ESLint (alleen de aanbevolen regels), zie "Lint" in docs/DEPLOY.md. Draait in CI; lokaal:
 //   npm install --no-save --no-package-lock eslint@10.16.0 @eslint/js@10.0.1 globals@17.15.0
 //   npx eslint .
 // De app zelf gebruikt geen npm-pakketten: node_modules komt niet in Git en niet in de Docker-image.

@@ -3,6 +3,7 @@
 // en een demo-strip van de ingebouwde tekeningen. Jouw echte configuratie en data worden niet gebruikt.
 //
 //   node tools/screenshots.js            (Chrome of Edge nodig; geen npm-pakketten)
+//   node tools/screenshots.js --demo     alleen de demo-server, om zelf rond te kijken (stop met Ctrl+C)
 //
 // Werkt via het Chrome DevTools-protocol met de WebSocket die in Node 22+ zit.
 'use strict';
@@ -111,8 +112,11 @@ async function main() {
     SCHOOL_CONFIG: path.join(tmp, 'geen-config.json'), // nooit de echte configuratie
     SCHOOL_SITE_B64: Buffer.from(JSON.stringify(DEMO)).toString('base64'), SCHOOL_TITEL: 'School',
   };
-  const server = spawn(process.execPath, [path.join(ROOT, 'server.js')], { env, stdio: 'ignore' });
-  let browser = null;
+  // --demo draait de server in dit proces: stopt dit script, dan stopt de server ook.
+  const demo = process.argv.includes('--demo');
+  let server = null, browser = null;
+  if (demo) { Object.assign(process.env, env); require(path.join(ROOT, 'server.js')); }
+  else server = spawn(process.execPath, [path.join(ROOT, 'server.js')], { env, stdio: 'ignore' });
   try {
     await wachtOp(BASIS + '/health');
     // codes instellen via de API (als Papa)
@@ -125,6 +129,12 @@ async function main() {
     await api('POST', '/api/setup', { id: 'papa', code: OUDERCODE });
     await api('POST', '/api/login', { id: 'papa', code: OUDERCODE });
     for (const [id, code] of [['sam', KINDCODE], ['noor', KINDCODE], ['mama', OUDERCODE]]) await api('POST', '/api/ouders/code', { id, code });
+    if (demo) {
+      const nrs = c => c.map(i => i + 1).join(', ');
+      console.log(`\nDemo: ${BASIS}/  Sam en Noor: plaatje ${nrs(KINDCODE)}. Papa en Mama: plaatje ${nrs(OUDERCODE)}.`);
+      await new Promise(ok => process.once('SIGINT', ok));
+      return;
+    }
 
     browser = spawn(zoekBrowser(), [`--remote-debugging-port=${DEBUG}`, `--user-data-dir=${path.join(tmp, 'browser')}`, '--headless=new',
       '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--hide-scrollbars', '--mute-audio', `--window-size=${W},${H}`, 'about:blank'], { stdio: 'ignore' });
@@ -237,9 +247,9 @@ async function main() {
     b.sluit();
   } finally {
     if (browser) browser.kill();
-    server.kill();
+    if (server) server.kill();
     await wacht(800);
     try { fs.rmSync(tmp, { recursive: true, force: true }); } catch { }
   }
 }
-main().then(() => console.log('Klaar.'), e => { console.error('Mislukt:', e.message); process.exit(1); });
+main().then(() => { console.log('Klaar.'); process.exit(0); }, e => { console.error('Mislukt:', e.message); process.exit(1); });

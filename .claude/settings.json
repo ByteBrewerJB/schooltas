@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(/data/strip/mail.json)",
+      "Read(/data/gebruikers.json)",
+      "Read(/data/sessies.json)",
+      "Edit(/data/**)",
+      "Bash(git clean *)",
+      "PowerShell(git clean *)",
+      "Bash(git reset --hard*)",
+      "PowerShell(git reset --hard*)"
+    ]
+  }
+}

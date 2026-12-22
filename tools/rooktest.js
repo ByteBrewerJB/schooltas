@@ -30,8 +30,19 @@ execFileSync(process.execPath, [path.join(REPO, 'tools', 'test-raadsels.js')], {
 // 2b2. Tafel×Turbo: de tekeningen, de verhaaltjes en de regels voor sterren en stappen.
 execFileSync(process.execPath, [path.join(REPO, 'tools', 'test-tafels.js')], { stdio: 'inherit' });
 
-// 2c. Beweging en afspelen in de Stripmaker: leesvolgorde, wie er praat, en later of elke tekening een regel heeft.
+// 2c. Beweging en afspelen in de Stripmaker: leesvolgorde, wie er praat, en of elke tekening een regel heeft.
 execFileSync(process.execPath, [path.join(REPO, 'tools', 'test-anim.js')], { stdio: 'inherit' });
+
+// 2d. Twee afspraken uit AGENTS.md: de app gebruikt geen npm-pakketten, en voorlezen gaat via start/spraak.js.
+const { isBuiltin } = require('module');
+const overtredingen = jsonBestanden.filter(f => /(^|\/)package(-lock)?\.json$/.test(f)).map(f => `${f}: de app heeft geen npm-pakketten`);
+for (const f of jsBestanden.filter(b => /^(server\.js$|lib\/|start\/|apps\/)/.test(b))) {
+  const tekst = fs.readFileSync(path.join(REPO, f), 'utf8');
+  for (const [, naam] of tekst.matchAll(/\brequire\(\s*['"]([^'"]+)['"]\s*\)/g)) if (!naam.startsWith('.') && !isBuiltin(naam)) overtredingen.push(`${f}: npm-pakket "${naam}"`);
+  if (f !== 'start/spraak.js' && /speechSynthesis/i.test(tekst)) overtredingen.push(`${f}: gebruik Spraak (start/spraak.js) in plaats van speechSynthesis`);
+}
+if (overtredingen.length) { console.log('Afspraken:\n  ' + overtredingen.join('\n  ')); process.exit(1); }
+console.log('Afspraken: in orde (geen npm-pakketten, voorlezen via start/spraak.js).');
 
 // 3. Server starten en een paar adressen opvragen.
 const CONTROLES = [

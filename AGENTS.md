@@ -2,28 +2,37 @@
 
 - Doelgroep is een kind: eenvoudige, vrolijke, Nederlandstalige interface.
 - **Geen npm-dependencies** zonder overleg; alleen ingebouwde Node-modules.
-- **Doe alsof de repo openbaar is.** Geen namen, IP-adressen, domeinen, servernamen, lokale paden,
-  e-mailadressen of wachtwoorden in Git. Zulke waarden horen in `config/school.config.json`
-  (niet in Git; uitleg in `config/school.config.example.json`). Controleer met `node tools/check-publiek.js`;
-  de deploy draait die check ook en stopt als er iets gevonden wordt.
-- `data/` is gebruikersdata en bevat geheimen: nooit committen, nooit overschrijven zonder back-up.
-- Verwijderen = naar de `prullenbak/` van de app, nooit echt weg.
-- **Na elke commit op `main` direct deployen** met `python deploy/deploy.py --ja` (dat houdt ontwikkelen
-  eenvoudig). De publiek-check, een back-up vooraf en automatisch terugdraaien zitten erin. Mislukt de
-  deploy, stop dan en meld het aan de eigenaar. Geen git-hook hiervoor: de ontwikkelaar doet het zelf.
-  Credentials staan in de private beheermap uit de configuratie, nooit in deze repo.
-- De repo heet **Schooltas** en staat openbaar op GitHub (AGPL-3.0). Na de deploy ook `git push`;
-  GitHub draait dan de publiek-check, `node tools/rooktest.js` en een Docker-build. Draai de rooktest
-  ook zelf vóór een commit. GitHub draait ook **ESLint** (alleen de aanbevolen regels, `eslint.config.js`);
-  lokaal: zie "Lint" in `docs/DEPLOY.md`. ESLint is alleen gereedschap: de app blijft zonder npm-pakketten.
-  Zie `CONTRIBUTING.md` voor de afspraken met andere bijdragers
-  (eigen werk, geen namaak van bestaande apps, zelf hosten).
+- **De repo is openbaar** (Schooltas op GitHub, AGPL-3.0). Geen namen, IP-adressen, domeinen, servernamen,
+  lokale paden, e-mailadressen of wachtwoorden in Git, ook niet in een commitbericht. Zulke waarden horen in
+  `config/school.config.json` (niet in Git; uitleg in `config/school.config.example.json`).
+- `data/` is gebruikersdata en bevat geheimen: nooit committen, nooit overschrijven zonder back-up. Testen doe
+  je met verzonnen gebruikers en een tijdelijke datamap: `node tools/screenshots.js --demo`.
+- Verwijderen = naar de `prullenbak/` van de app, nooit echt weg, zodat een kind geen werk kwijtraakt.
 - Meldingen van GitHub (code scanning, Dependabot, secret scanning): zie de tabel in `SECURITY.md`.
   Echte problemen oplossen; een melding sluiten alleen met reden en na akkoord van de eigenaar.
+- Afspraken met andere bijdragers (eigen werk, geen namaak van bestaande apps, zelf hosten): `CONTRIBUTING.md`.
 - Documentatie bijwerken bij elke wijziging aan API, opslag, configuratie of deploy (`docs/`).
 - **Geen vaste tekst in de code.** Nieuwe tekst voor gebruikers is een sleutel in `locales/nl.json` (School)
   of `apps/<id>/locales/nl.json` (een app), gebruikt met `tr('...')`, `data-tr="..."` of `Fout(status, '...')`.
-  Controleer met `node tools/check-i18n.js` (de deploy en GitHub draaien die ook). Zie `docs/vertalen.md`.
+  Zie `docs/vertalen.md`.
+
+## Controleren, committen en deployen
+
+Eén keer, vlak vóór de commit (samen een paar tellen; GitHub draait ze ook, met ESLint en een Docker-build erbij):
+
+```bash
+node tools/check-publiek.js && node tools/check-i18n.js && node tools/rooktest.js
+```
+
+De rooktest draait ook de losse tests (`tools/test-*.js`). Werk je aan één onderdeel, dan is de test daarvan
+tussendoor genoeg. ESLint lokaal draaien: zie "Lint" in `docs/DEPLOY.md`.
+
+Op de computer van de eigenaar (daar staat `config/school.config.json`) gaat elke commit op `main` meteen live,
+zodat `main` altijd is wat de kinderen gebruiken: `python deploy/deploy.py --ja` en daarna `git push`. De deploy
+maakt zelf een back-up en draait terug als er iets misgaat. Mislukt hij, stop dan en meld het aan de eigenaar.
+Maak er geen git-hook van. Op een andere branch, in een cloudsessie of als bijdrager deploy je niet: push je
+branch, dan gaat het live na de merge. De inloggegevens voor de server staan in de private beheermap uit de
+configuratie, nooit in deze repo.
 
 ## Wat is er nieuw?
 
@@ -67,12 +76,16 @@ Na elke wijziging `node tools/test-raadsels.js` draaien. Stappen en voorbeelden:
 1. Maak een map `apps/<id>/` (`<id>` = kleine letters, bijvoorbeeld `rekenen`).
 2. Zet de browserkant in `apps/<id>/public/` (met `index.html`). Gebruik **relatieve** paden
    (`api/...`, `style.css`), want de app draait onder `/<id>/`.
-3. Server-kant nodig? Maak `apps/<id>/api.js` met `create({ dataDir, log })` die
+3. Zet de teksten in `apps/<id>/locales/nl.json` (zie `docs/vertalen.md`).
+4. Server-kant nodig? Maak `apps/<id>/api.js` met `create({ dataDir, log })` die
    `{ handle(req, res, rel, ctx), healthy() }` teruggeeft; `rel` is het pad na `/<id>`. Geef `true` terug
    als de app het verzoek heeft afgehandeld. Apps zijn alleen bereikbaar na inloggen:
    `ctx.gebruiker` is voor wie je werkt (`id`, `naam`, `rol`), `ctx.meekijken` is `true` als een ouder
    bij een kind meekijkt. Bewaar werk **per gebruiker** in `dataDir/<ctx.gebruiker.id>/`; gedeelde
-   instellingen mogen in `dataDir`. Gedeelde hulpjes staan in `lib/http.js`. Voorbeeld: `apps/strip/api.js`.
-4. Voeg één regel toe aan `apps/apps.json` (id, naam, icoon, kleur, uitleg): dan staat de tegel
+   instellingen mogen in `dataDir`. Gedeelde hulpjes staan in `lib/http.js`. Klein voorbeeld: `apps/tafels/api.js`.
+5. Voeg één regel toe aan `apps/apps.json` (id, naam, icoon, kleur, uitleg): dan staat de tegel
    op het startscherm.
-5. Lokaal testen via het School-menu, committen, en deployen.
+6. Laat de controles de app kennen: de pagina in `PAGINAS` (`eslint.config.js`), de adressen in `CONTROLES`
+   (`tools/rooktest.js`) en een eigen `tools/test-<id>.js` als er iets te rekenen of na te kijken valt.
+7. Schrijf `docs/apps/<id>.md` (met een regel in `docs/README.md`), voeg schermen toe aan `tools/screenshots.js`
+   en zet een berichtje in `apps/nieuws.json`.

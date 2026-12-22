@@ -41,10 +41,11 @@ staat stap voor stap in [AGENTS.md](AGENTS.md).
 
 ```bash
 node tools/check-publiek.js   # geen privégegevens
-node tools/rooktest.js        # alles te parsen, server start
+node tools/check-i18n.js      # alle teksten in de taalbestanden
+node tools/rooktest.js        # alles te parsen, tests, server start
 ```
 
-Dezelfde controles draaien automatisch op GitHub (en bouwen ook het Docker-image). De publiek-check kijkt
+Dezelfde controles draaien automatisch op GitHub (met ESLint en een Docker-build erbij). De publiek-check kijkt
 ook naar de e-mailadressen in je commits: gebruik je GitHub-noreply-adres
 (`<id>+<naam>@users.noreply.github.com`, te vinden bij *Settings → Emails*).
 
@@ -72,6 +73,6 @@ Lees ook de [gedragscode](CODE_OF_CONDUCT.md).
 
 *In English:* contributions are welcome! The app is Dutch and aimed at children aged roughly 6 to 9. Rules:
 original work only (no clones of existing apps or games), no npm dependencies, never commit personal data,
-self-hosted (no SaaS, no tracking). Run `node tools/check-publiek.js` and `node tools/rooktest.js` before
-opening a pull request. AI-assisted contributions are fine if you say so and review them yourself.
+self-hosted (no SaaS, no tracking). Run `node tools/check-publiek.js`, `node tools/check-i18n.js` and
+`node tools/rooktest.js` before opening a pull request. AI-assisted contributions are fine if you say so and review them yourself.
 Contributions are licensed under AGPL-3.0.

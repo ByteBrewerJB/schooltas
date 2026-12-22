@@ -34,5 +34,6 @@ node tools/screenshots.js
 
 Dat start een losse server op deze computer met een tijdelijke datamap en **verzonnen** gebruikers
 (Sam, Noor, Papa, Mama), maakt een demo-strip van de ingebouwde tekeningen en fotografeert de schermen
-met Chrome of Edge zonder venster. De echte configuratie en data worden nooit gebruikt. De publiek-check
+met Chrome of Edge zonder venster. Met `--demo` erachter start alleen die server, om zelf rond te kijken; de
+codes staan dan in het venster. De echte configuratie en data worden nooit gebruikt. De publiek-check
 (`node tools/check-publiek.js`) keurt afbeeldingen in `docs/` af die niet door dit script gemaakt zijn.

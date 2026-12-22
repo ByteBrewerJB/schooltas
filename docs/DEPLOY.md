@@ -22,8 +22,8 @@ De code staat openbaar op GitHub (repo `schooltas`, remote `origin`). Na elke co
 en `git push` (ook via het School-menu: **Naar GitHub pushen**). Op GitHub draait dan:
 
 - **CI** (`.github/workflows/ci.yml`, bij elke push en pull request): de publiek-check inclusief de hele
-  geschiedenis, de vertaal-check (`tools/check-i18n.js`), `tools/rooktest.js` (syntax van alle JS, geldige JSON, server starten met de
-  voorbeeldconfiguratie), lint met ESLint (zie hieronder) en een Docker-build met gezondheidscontrole. Op GitHub is er geen
+  geschiedenis, de vertaal-check (`tools/check-i18n.js`), `tools/rooktest.js` (syntax van alle JS, geldige JSON, de losse
+  tests, geen npm-pakketten in de app, server starten met de voorbeeldconfiguratie), lint met ESLint (zie hieronder) en een Docker-build met gezondheidscontrole. Op GitHub is er geen
   `school.config.json`, dus daar controleert de publiek-check alleen de algemene patronen; de check met je
   eigen privéwoorden draait lokaal en in `deploy.py`.
 - **Release** (`.github/workflows/release.yml`, bij een tag `v*`): bouwt de image en zet die op
