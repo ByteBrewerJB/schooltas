@@ -60,6 +60,10 @@
       "nogeens": "Nog eens",
       "alles": "Je hebt alle opdrachten gehaald! Nu zelf bouwen?"
     },
+    "bewaren": {
+      "straks": "Bewaren lukt nu even niet. Ik probeer het zo weer!",
+      "gelukt": "Alles is weer bewaard!"
+    },
     "opdracht": {
       "1": { "naam": "De schuine plank", "tip": "Sleep de plank onder de knikker. Rolt hij in de emmer?" },
       "2": { "naam": "Heen en terug", "tip": "Je hebt twee planken. De knikker moet heen en weer terug." },
@@ -79,6 +83,7 @@
     },
     "fout": {
       "algemeen": "Er ging iets mis. Probeer het nog eens.",
+      "internet": "Geen internet. Probeer het zo nog eens.",
       "meekijken": "Je kijkt mee: er wordt niets bewaard.",
       "dicht": "Deze opdracht is nog dicht.",
       "vol": "Je hebt al heel veel banen. Gooi er eerst een weg."

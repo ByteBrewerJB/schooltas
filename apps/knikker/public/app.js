@@ -18,7 +18,9 @@ let K = { s: 1, ox: 0, oy: 0 }; // schaal en plek van het speelveld op het scher
 const onthouden = {}; // wat je bij een opdracht had neergelegd, zolang de pagina open is
 
 async function api(method, url, body, extra) {
-  const r = await fetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined, ...extra });
+  let r;
+  // Na een kwart minuut zonder antwoord geven we het op: dan is er wel wifi, maar geen internet.
+  try { r = await fetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined, ...extra }); } catch { throw new Error(tr('knikker.fout.internet')); }
   let j = {}; try { j = await r.json(); } catch { }
   if (r.status === 401) { location.href = '../'; throw new Error('401'); }
   if (!r.ok) { const e = new Error(j.error || tr('knikker.fout.algemeen')); e.status = r.status; throw e; }
@@ -59,7 +61,7 @@ function meet() {
     ox = (W - s * Natuur.B) / 2; oy = Math.max(4, (H - onder - s * Natuur.H) * .5);
   } else {
     s = Math.min((W - (V ? 250 : 0)) / Natuur.B, (H - 4) / Natuur.H);
-    const over = W - s * Natuur.B, links = V ? klem(over * .4, laag ? 96 : 100, 230) : over / 2;
+    const over = W - s * Natuur.B, links = V ? klem(over * .4, laag && V.vrij ? 112 : laag ? 96 : 100, 230) : over / 2; // laag en vrij: twee rijtjes onderdelen
     ox = links; oy = H - s * Natuur.H;
     document.body.style.setProperty('--links', Math.max(0, links - 14) + 'px');
     document.body.style.setProperty('--rechts', Math.max(0, over - links - 14) + 'px');
@@ -129,14 +131,19 @@ function vraagWeg(b) {
   const d = venster(`<h2>${esc(tr('knikker.weg.vraag', { naam: b.naam }))}</h2><div class="klein">${Teken.bordje(b)}</div><div class="knoppen"><button class="knop groen" data-eerst data-nee>${esc(tr('knikker.weg.nee'))}</button><button class="knop rood" data-ja>${esc(tr('knikker.weg.ja'))}</button></div>`);
   d.querySelector('[data-nee]').onclick = d.sluit;
   d.onkeydown = e => { if (e.key === 'Escape') d.sluit(); };
-  d.querySelector('[data-ja]').onclick = async () => { d.sluit(); try { O = { ...O, ...await api('DELETE', 'api/banen/' + b.id) }; Geluid.weg(); kaart(); } catch (e) { meld(e.message); } };
+  d.querySelector('[data-ja]').onclick = async () => {
+    d.sluit(); const wachtte = wachtrij.vergeet(b.id);
+    try { neemOver(await api('DELETE', 'api/banen/' + b.id)); Geluid.weg(); kaart(); } catch (e) { meld(e.message); if (wachtte) wachtrij.baan(b.id, wachtte); }
+  };
 }
 
 /* ---------- knoppen op het bord ---------- */
 // Vlak na het slepen maakt een aanraakscherm van een tik soms geen klik: dan moet een kind twee keer drukken.
 // Daarom reageren deze knoppen meteen op het loslaten van de vinger. Een muis en het toetsenbord geven een gewone klik.
+// De klik die de browser na zo'n tik nog stuurt, telt nergens: er kan intussen een andere knop onder de vinger staan.
+let net = -1e9;
 function opTik(k, doe) {
-  let neer = null, net = -1e9;
+  let neer = null;
   k.addEventListener('pointerdown', e => { neer = e.pointerType === 'mouse' ? null : e.pointerId; });
   k.addEventListener('pointercancel', () => { neer = null; });
   k.addEventListener('pointerup', e => { if (neer !== e.pointerId) return; neer = null; if (k.disabled || !boven(k, e)) return; net = performance.now(); doe(); });
@@ -164,7 +171,7 @@ function openBord(v) {
         <div class="praat"><p id="ballon" aria-live="polite"></p><button class="lees" id="lees" aria-label="${esc(tr('knikker.bouw.lees'))}" title="${esc(tr('knikker.bouw.lees'))}">${Schooltas.icoon('volume')}</button></div>
         <div class="bever" id="bever"></div>
         <div class="acties"><div class="hulp">${knop('hint', Schooltas.icoon('bulb'), tr('knikker.bouw.hint'), 'geel hidden')}${knop('terug', Schooltas.icoon('undo'), tr('knikker.bouw.terug'))}${knop('leeg', '🧹', tr('knikker.bouw.leeg'))}</div>
-        <button class="knop groen los" id="los"></button>${V.vrij ? `<button class="knop rood stop hidden" id="stop">${esc(tr('knikker.bouw.stop'))}</button>` : ''}</div>
+        ${V.vrij ? `<button class="knop rood stop hidden" id="stop">${esc(tr('knikker.bouw.stop'))}</button>` : ''}<button class="knop groen los" id="los"></button></div>
       </div></div></div>`;
   opTik($('#los'), losKnop); opTik($('#hint'), geefHint); opTik($('#terug'), zetTerug); opTik($('#leeg'), maakLeeg);
   if (V.vrij) { opTik($('#stop'), stopRit); $('#naam').onchange = $('#naam').oninput = () => { V.naam = $('#naam').value; bewaarStraks(); }; }
@@ -192,19 +199,34 @@ function sluitBord() {
   document.querySelectorAll('.waas').forEach(w => w.remove());
 }
 
-/* ---------- eigen baan bewaren (gaat vanzelf) ---------- */
+/* ---------- bewaren (gaat vanzelf) ---------- */
+const wachtrij = Bewaren.maak({
+  stuurBaan: (id, baan) => api('PUT', 'api/banen/' + id, baan),
+  stuurSterren: (id, sterren) => api('POST', 'api/opdracht', { id, sterren }, { keepalive: true }).then(neemOver),
+  geweigerd: e => meld(e.message),
+  weg: () => meld(tr('knikker.bewaren.straks')),
+  terug: () => meld(tr('knikker.bewaren.gelukt')),
+  aantal: Levels.length,
+});
+function neemOver(j) { O = wachtrij.over({ ...O, ...j }); $('#aantalSterren').textContent = O.totaal; }
+
 let bewaarTimer = null;
 function bewaarStraks() { if (!V || !V.vrij || O.meekijken) return; V.vuil = true; clearTimeout(bewaarTimer); bewaarTimer = setTimeout(bewaarNu, 700); }
-async function bewaarNu(weg) {
+function bewaarNu() {
   clearTimeout(bewaarTimer);
   if (!V || !V.vrij || !V.vuil || O.meekijken || (!V.stukken.length && !O.banen.some(b => b.id === V.id))) return;
   V.vuil = false;
-  const { id, start, emmer } = V, naam = V.naam.trim() || tr('knikker.bouw.baan', { nr: 1 }), baan = { naam, start, emmer, stukken: kopie(V.stukken) };
-  O.banen = [{ ...baan, id }, ...O.banen.filter(b => b.id !== id)]; // de kaart klopt meteen
-  try { await api('PUT', 'api/banen/' + id, baan, weg === true ? { keepalive: true } : {}); }
-  catch (e) { if (V && V.id === id) V.vuil = true; meld(e.message); }
+  const { id, start, emmer } = V, baan = kopie({ naam: V.naam.trim() || tr('knikker.bouw.baan', { nr: 1 }), start, emmer, stukken: V.stukken });
+  O = Bewaren.metBaan(O, id, baan); // de kaart klopt meteen
+  wachtrij.baan(id, baan);
 }
-addEventListener('pagehide', () => bewaarNu(true));
+function bewaarLevel(id, n) {
+  O = Bewaren.metSterren(O, id, n, Levels.length); $('#aantalSterren').textContent = O.totaal;
+  if (!O.meekijken) wachtrij.sterren(id, n);
+}
+addEventListener('online', wachtrij.stuur);
+// Gaat de pagina dicht, dan nog snel de banen versturen; keepalive mag dat ook als de pagina al weg is.
+addEventListener('pagehide', () => { bewaarNu(); for (const [id, baan] of wachtrij.wachtend()) api('PUT', 'api/banen/' + id, baan, { keepalive: true, signal: undefined }).catch(() => {}); });
 
 /* ---------- tekenen ---------- */
 function teken() {
@@ -280,6 +302,7 @@ function knoppen() {
   $('#los').classList.toggle('rood', loopt && !V.vrij); $('#los').classList.toggle('groen', !loopt || V.vrij);
   $('#los').classList.toggle('lonk', !loopt && !V.vrij && V.stukken.length > 0 && Object.keys(V.level.doos).every(s => over(s) <= 0));
   if (V.vrij) $('#stop').classList.toggle('hidden', !loopt);
+  $('.spel').classList.toggle('rolt', loopt);
   $('#terug').disabled = !V.terug.length; $('#leeg').disabled = !V.stukken.length;
   $('#hint').classList.toggle('hidden', V.vrij || !V.missers);
 }
@@ -515,12 +538,8 @@ function raak(b) {
   if (V.vrij) { Geluid.ster(b.soort % 3); return; }
   V.klaar = true; const n = V.rit.gehad.size, bord = V;
   zegt(tr('knikker.klaar.' + n), 'blij'); Geluid.feest();
-  const klaar = bewaarLevel(V.level.id, n);
-  V.klok = setTimeout(async () => { await klaar; if (V === bord) uitslag(n); }, 1300);
-}
-async function bewaarLevel(id, n) {
-  if (O.meekijken) { O.sterren = { ...O.sterren, [id]: Math.max(n, O.sterren[id] || 0) }; O.open = Math.max(O.open, Math.min(Levels.length, id + 1)); return; }
-  try { O = { ...O, ...await api('POST', 'api/opdracht', { id, sterren: n }) }; $('#aantalSterren').textContent = O.totaal; } catch (e) { meld(e.message); }
+  bewaarLevel(V.level.id, n);
+  V.klok = setTimeout(() => { if (V === bord) uitslag(n); }, 1300);
 }
 function uitslag(n) {
   stopRit();

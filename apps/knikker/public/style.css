@@ -135,7 +135,25 @@ body[data-stand="staat"] .acties { grid-column: 3; grid-row: 2; display: grid; g
   body[data-stand="staat"] .lees { display: grid; width: 38px; }
 }
 @media (max-height: 620px) { body[data-stand="ligt"] .zij { gap: 7px; } body[data-stand="ligt"] .praat { font-size: 16px; padding: 6px 9px; } body[data-stand="ligt"] .acties { gap: 9px; } }
-@media (max-height: 430px) { body[data-stand="ligt"] .zij .bever { display: none; } body[data-stand="ligt"] .rondje { width: 42px; height: 42px; } body[data-stand="ligt"] .acties { margin-top: auto; } }
+/* Een liggende telefoon is laag. De knoppen moeten altijd in beeld blijven: de naam van de baan gaat naar de bovenbalk,
+   de onderdelen staan in twee rijtjes, en de tekst van de bever krimpt of maakt tijdens het rollen plaats voor Stop. */
+@media (max-height: 480px) {
+  body[data-stand="ligt"] .zij { top: 9px; bottom: 12px; }
+  body[data-stand="ligt"] .zij .bever { display: none; }
+  body[data-stand="ligt"] .praat { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 0; padding: 5px 9px; flex: 0 1 auto; min-height: 0; font-size: 15px; line-height: 1.25; }
+  body[data-stand="ligt"] .praat p { overflow-y: auto; min-height: 0; max-height: 100%; width: 100%; padding-bottom: 4px; }
+  body[data-stand="ligt"] .praat .lees { height: 38px; }
+  body[data-stand="ligt"] .acties { flex: none; margin-top: auto; gap: 8px; }
+  body[data-stand="ligt"] .hulp { gap: 5px; }
+  body[data-stand="ligt"] .rondje { width: 41px; height: 41px; }
+  body[data-stand="ligt"] .acties .knop { min-height: 46px; padding: 6px 4px; font-size: 18px; gap: 5px; }
+  body[data-stand="ligt"] .rolt.vrij .praat { display: none; }
+  body[data-stand="ligt"] .vrij .doos { padding: 10px 0; gap: 8px; }
+  body[data-stand="ligt"] .vrij .pak { width: calc((100% - 8px) / 2); height: min(76px, calc((100% - 24px) / 4)); padding: 3px; border-radius: 14px; }
+  body[data-stand="ligt"] #naam { position: fixed; top: 4px; left: 186px; right: 156px; width: auto; min-height: 40px; padding-block: 3px; z-index: 2; }
+}
+@media (max-height: 480px) and (min-width: 701px) { body[data-stand="ligt"] #naam { left: 290px; right: 262px; max-width: 320px; } }
+@media (max-height: 340px) { body[data-stand="ligt"] .praat { line-height: 1.15; } body[data-stand="ligt"] .praat .lees { height: 32px; } }
 
 /* vensters */
 .waas { position: fixed; inset: 0; background: rgba(38, 33, 67, .42); display: grid; place-items: center; padding: 14px; z-index: 50; animation: op .2s; }

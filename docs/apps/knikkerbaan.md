@@ -49,6 +49,9 @@ Alle onderdelen, zoveel als je wilt (tot 60). Het startbuisje en de emmer kun je
 je meer knikkers los (tot acht), en je mag bouwen terwijl ze rollen. Een baan wordt vanzelf bewaard, per kind, en
 staat bij **Mijn banen**. Weggooien vraagt eerst of je het zeker weet, en gaat naar de prullenbak van de app.
 
+Valt het **internet** weg, dan kan het kind gewoon doorspelen: banen en sterren wachten in de pagina en gaan vanzelf
+alsnog naar de server. Alleen wie de pagina sluit voordat het internet terug is, raakt dat laatste stukje kwijt.
+
 Een **ouder die meekijkt** kan alles proberen, maar er wordt dan niets bewaard.
 
 ![Op een telefoon](../img/knikker-telefoon.png)
@@ -62,13 +65,17 @@ Een **ouder die meekijkt** kan alles proberen, maar er wordt dan niets bewaard.
 | `apps/knikker/public/bos.js` | Het bos eromheen, in drie werelden |
 | `apps/knikker/public/levels.js` | De opdrachten, met bij elke opdracht een oplossing |
 | `apps/knikker/public/geluid.js` | Alle geluiden, gemaakt met Web Audio |
-| `apps/knikker/public/app.js` | De schermen: kaart, bouwbord, slepen, de rit, bewaren |
+| `apps/knikker/public/bewaren.js` | De wachtrij voor banen en sterren: probeert het opnieuw als het internet weg is |
+| `apps/knikker/public/app.js` | De schermen: kaart, bouwbord, slepen, de rit |
 | `apps/knikker/api.js` | De server: sterren en eigen banen |
 
 **De natuurkunde** rekent met vaste stapjes van 1/480 tel, dus dezelfde baan geeft altijd dezelfde rit. De knikker rolt
 echt (een massieve bol versnelt met 5/7 van glijden) en haalt een looping alleen met genoeg hoogte. Een paar dingen
 zijn met opzet speelser dan in het echt: een trampoline geeft altijd minstens dezelfde sprong en een bocht kost geen
 snelheid. Een baan die op het scherm lukt, lukt dus niet vanzelf met een echte knikker.
+
+**Knoppen op het bord** gaan via `opTik` in `app.js`, niet via `onclick`. Na het slepen maakt een aanraakscherm van een
+tik soms geen klik, en soms komt de klik terecht op een knop die net onder de vinger verschenen is.
 
 **Diepte:** elk onderdeel heeft twee lagen, `achter` en `voor`. De knikker wordt ertussen getekend, zodat hij in de
 baan lijkt te liggen en echt door de looping gaat.

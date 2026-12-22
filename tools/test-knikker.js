@@ -10,6 +10,7 @@ const APP = path.join(__dirname, '..', 'apps', 'knikker');
 const N = require(path.join(APP, 'public', 'natuur.js'));
 const Teken = require(path.join(APP, 'public', 'teken.js'));
 const Levels = require(path.join(APP, 'public', 'levels.js'));
+const Bewaren = require(path.join(APP, 'public', 'bewaren.js'));
 const { create, netteBaan, AANTAL, MAX_BANEN } = require(path.join(APP, 'api.js'));
 const nl = JSON.parse(fs.readFileSync(path.join(APP, 'locales', 'nl.json'), 'utf8')).knikker;
 
@@ -133,6 +134,28 @@ for (const st of ['kijk', 'blij', 'oei']) check(!/undefined|NaN/.test(Teken.beve
     check((await vraag('PUT', '/api/banen/teveel', goed)).status === 400, `niet meer dan ${MAX_BANEN} banen`);
     check((await vraag('PUT', '/api/banen/vol3', goed)).status === 200, 'een baan die er al is kan altijd bewaard worden');
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
+
+  // 5. Bewaren als het internet even weg is: niets raakt kwijt, en alles gaat in de goede volgorde.
+  {
+    const wacht = ms => new Promise(ok => setTimeout(ok, ms));
+    let net = false, server = {}, volgorde = [], meldingen = [], nee = null;
+    const post = (sleutel, wat) => { if (nee) throw Object.assign(new Error('nee'), { status: nee }); if (!net) throw new TypeError('Failed to fetch'); server[sleutel] = wat; volgorde.push(sleutel); };
+    const q = Bewaren.maak({ stuurBaan: async (id, b) => { await wacht(2); post(id, b); }, stuurSterren: async (id, n) => { await wacht(2); post(id, n); }, geweigerd: e => meldingen.push('nee ' + e.status), weg: () => meldingen.push('weg'), terug: () => meldingen.push('terug'), aantal: 15, pauze: 10 });
+    q.baan('b1', { naam: 'oud', stukken: [] }); q.sterren(2, 3); q.sterren(1, 2); q.sterren(1, 1);
+    await wacht(40);
+    check(!Object.keys(server).length && meldingen.join() === 'weg', 'zonder internet komt er één melding, niet steeds weer');
+    q.baan('b1', { naam: 'nieuw', stukken: [] });
+    const o = q.over({ sterren: {}, open: 1, totaal: 0, banen: [{ id: 'b1', naam: 'van de server', stukken: [] }, { id: 'b2', naam: 'ander', stukken: [] }] });
+    check(o.banen.map(b => b.naam).join() === 'nieuw,ander' && o.open === 3 && o.totaal === 5, 'wat nog wacht staat gewoon op het scherm');
+    net = true; await wacht(60);
+    check(volgorde.join() === '1,2,b1' && server.b1.naam === 'nieuw' && server['1'] === 2, 'met internet gaat alles alsnog mee, opdracht 1 voor 2, en de nieuwste baan wint');
+    check(meldingen.join() === 'weg,terug' && !q.wachtend().length, 'daarna is de wachtrij leeg');
+    q.baan('b3', { naam: 'a' }); q.baan('b3', { naam: 'b' }); await wacht(30);
+    check(server.b3.naam === 'b', 'wie doorbouwt tijdens het versturen raakt niets kwijt');
+    nee = 503; q.baan('b4', { naam: 'x' }); await wacht(15); check(q.wachtend().length === 1, 'een storing op de server is geen nee');
+    nee = null; await wacht(40); check(server.b4 && !q.wachtend().length, 'na de storing is de baan er toch');
+    nee = 400; q.baan('b5', { naam: 'x' }); await wacht(30); check(!q.wachtend().length && meldingen.at(-1) === 'nee 400', 'een echt nee blijft niet eindeloos terugkomen');
+  }
 
   if (fouten) { console.log(`Knikkerbaan: ${fouten} fout(en).`); process.exit(1); }
   console.log(`Knikkerbaan: in orde (${Levels.length} opdrachten nagespeeld, krapste ${Math.round(krapst * 100)}% raak bij scheef leggen).`);
