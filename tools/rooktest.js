@@ -31,6 +31,7 @@ execFileSync(process.execPath, [path.join(REPO, 'tools', 'test-raadsels.js')], {
 execFileSync(process.execPath, [path.join(REPO, 'tools', 'test-tafels.js')], { stdio: 'inherit' });
 
 // 2b3. Knikkerbaan: de natuurkunde, elke opdracht nagespeeld, de tekeningen en de regels van de server.
+execFileSync(process.execPath, [path.join(REPO, 'tools', 'test-knikker-eiland.js')], { stdio: 'inherit' });
 execFileSync(process.execPath, [path.join(REPO, 'tools', 'test-knikker.js')], { stdio: 'inherit' });
 
 // 2c. Beweging en afspelen in de Stripmaker: leesvolgorde, wie er praat, en of elke tekening een regel heeft.

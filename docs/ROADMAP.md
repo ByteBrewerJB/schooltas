@@ -24,6 +24,7 @@ tegels, en achter elke tegel een app.
 - [x] Knikkerbaan: vierde app, bouwen met planken, bochten en loopings; vijftien opdrachten en eigen banen
 - [x] Knikkerbaan fase 2: de Werkplaats, vijftien moeilijke opdrachten met kettingreacties en eigen machines
 - [x] Knikkerbaan fase 3: de ruimte, twintig opdrachten in vier werelden, weetjes, een maanbasis en "Verras me!"
+- [x] Knikkerbaan fase 4: het Vulkaaneiland (vanaf 75 sterren), 25 heel moeilijke opdrachten met water, vuur, stoom en stroom, een uitvindersboek en een machinedraak
 - [x] Back-up vóór een deploy probeert het opnieuw als er net iemand opslaat
 
 ## To-do

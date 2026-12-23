@@ -266,26 +266,28 @@ Per gebruiker `data/tafels/<gebruiker>/voortgang.json`:
 
 ## Knikkerbaan (`apps/knikker/`)
 
-De browser rekent de rit van de knikker uit (`natuur.js`, voor de Werkplaats `werk.js`, met `ruimte.js` erbij voor de ruimte) en meldt hoeveel sterren er gepakt zijn. De server kijkt
+De browser rekent de rit van de knikker uit (`natuur.js`, voor de Werkplaats `werk.js`, met `ruimte.js` erbij voor de ruimte en `eiland.js` voor het Vulkaaneiland) en meldt hoeveel sterren er gepakt zijn. De server kijkt
 of de opdracht open is, en bewaart de beste score en de zelfgebouwde banen.
 
 | Methode | Pad | Doel |
 |---------|-----|------|
-| GET | `/knikker/api/overzicht` | `{ naam, avatar, meekijken, sterren: { "1": 3 }, open, totaal, banen: [{ id, naam, start, emmer, stukken, gemaakt, gewijzigd }] }` (`open` = de hoogste opdracht die mag; `banen` met de laatst veranderde eerst) |
+| GET | `/knikker/api/overzicht` | `{ naam, avatar, meekijken, sterren: { "1": 3 }, open, openEiland, ontdekt, totaal, banen: [{ id, naam, start, emmer, stukken, gemaakt, gewijzigd }] }` (`open` = de hoogste opdracht tot en met 50 die mag; `openEiland` = hetzelfde voor 51 en verder, en `0` zolang er nog geen 75 sterren zijn; `ontdekt` = wat het kind over de materialen gezien heeft, zoals `hout.drijft`; `banen` met de laatst veranderde eerst) |
 | POST | `/knikker/api/opdracht` | `{ id, sterren }` (0 tot en met 3) -> het nieuwe overzicht. Een opdracht die nog dicht is geeft `403`; een lagere score verandert niets |
-| PUT | `/knikker/api/banen/<id>` | Een eigen baan bewaren: `{ naam, start: { x, y }, emmer: { x, y }, stukken: [...] }` -> `{ baan }`. Alleen bekende stukken en velden blijven over (hoogstens 60 stukken, 40 banen per kind). Een machine uit de Werkplaats heeft `werk: true` en geen `start` en `emmer`: `{ naam, werk: true, stukken }`, met hoogstens 12 ballen op een veld van 1600 bij 1000. Een ruimtemachine heeft ook `wereld` (`maan`, `ijs`, `blub` of `heelal`); alleen dan mogen er ruimtespullen in. Een bal in een ijsblok telt mee |
+| POST | `/knikker/api/ontdekt` | `{ ontdekt: ['hout.drijft', ...] }` -> `{ ontdekt }`. Komt bij wat er al stond; iets onbekends geeft `400` |
+| PUT | `/knikker/api/banen/<id>` | Een eigen baan bewaren: `{ naam, start: { x, y }, emmer: { x, y }, stukken: [...] }` -> `{ baan }`. Alleen bekende stukken en velden blijven over (hoogstens 60 stukken, 40 banen per kind). Een machine uit de Werkplaats heeft `werk: true` en geen `start` en `emmer`: `{ naam, werk: true, stukken }`, met hoogstens 12 ballen op een veld van 1600 bij 1000. Een ruimtemachine heeft ook `wereld` (`maan`, `ijs`, `blub` of `heelal`); alleen dan mogen er ruimtespullen in. Een bal in een ijsblok telt mee. Een eilandmachine heeft `eiland`: `1` (1600 bij 1000) of `2` (2400 bij 1500), met de onderdelen en materialen uit `eiland.js` |
 | DELETE | `/knikker/api/banen/<id>` | Een eigen baan naar de prullenbak -> het nieuwe overzicht |
 
-Bij meekijken geven `opdracht` en `banen` een `403`. Hoe een stuk eruitziet (`plank`, `bocht`, `veer`, `lus`, `molen`,
+Bij meekijken geven `opdracht`, `ontdekt` en `banen` een `403`. Hoe een stuk eruitziet (`plank`, `bocht`, `veer`, `lus`, `molen`,
 `wind`, `bel`) staat bovenaan `apps/knikker/public/natuur.js`; de onderdelen, ballen en doelen van de Werkplaats staan
-bovenaan `apps/knikker/public/werk.js`, die van de ruimte bovenaan `apps/knikker/public/ruimte.js`. Er zijn vijftig opdrachten:
-1 tot en met 15 in het bos, 16 tot en met 30 in de Werkplaats en 31 tot en met 50 in de ruimte. Wie er op de maanbasis woont en
-welke spullen er staan, volgt uit de sterren; daar is geen eigen opslag voor.
+bovenaan `apps/knikker/public/werk.js`, die van de ruimte bovenaan `apps/knikker/public/ruimte.js` en die van het eiland bovenaan `apps/knikker/public/eiland.js`. Er zijn 75
+opdrachten: 1 tot en met 15 in het bos, 16 tot en met 30 in de Werkplaats, 31 tot en met 50 in de ruimte en 51 tot en met 75 op het
+Vulkaaneiland. Wie er op de maanbasis woont, welke spullen er staan en welke delen de draak heeft, volgt uit de sterren; daar is geen
+eigen opslag voor.
 
 ### Opslag (`data/knikker/`)
 
 | Bestand | Inhoud |
 |---------|--------|
-| `<gebruiker>/voortgang.json` | `{ sterren: { "1": 3, "2": 0 }, laatst }`: beste score per gehaalde opdracht (0 = gehaald zonder sterren) |
+| `<gebruiker>/voortgang.json` | `{ sterren: { "1": 3, "2": 0 }, ontdekt: ['hout.drijft'], laatst }`: beste score per gehaalde opdracht (0 = gehaald zonder sterren), en wat er in het uitvindersboek staat |
 | `<gebruiker>/banen/<id>.json` | Eén eigen baan of machine (`werk: true`) |
 | `<gebruiker>/prullenbak/` | Weggegooide banen, met het tijdstip voor de naam |

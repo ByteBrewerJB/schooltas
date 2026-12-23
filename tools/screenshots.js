@@ -276,6 +276,19 @@ async function main() {
     await naar('basis');
     await b.js(`document.querySelector('[data-vriend="4"]').click(); Spraak.stop(); ${pauze}`);
     await b.foto('knikker-maanbasis');
+    // Het Vulkaaneiland: de kaart, het grote bord terwijl alles loopt, en het uitvindersboek
+    await b.js(`for (let id = 51; id <= 66; id++) await fetch('api/opdracht', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, sterren: 2 + id % 2 }) });
+      await fetch('api/ontdekt', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ontdekt: ['hout.drijft', 'hout.heet', 'steen.drijft', 'steen.heet', 'steen.zwaar', 'klei.heet', 'goud.stroom', 'goud.zwaar', 'spons.drijft', 'knikker.breekt'] }) });`);
+    await b.ga(BASIS + '/knikker/?eiland');
+    await b.foto('knikker-eiland');
+    await naar('boek');
+    await b.js(`document.querySelector('.ruggen button:last-child').click(); ${pauze}`);
+    await b.foto('knikker-boek');
+    await b.js(`for (let id = 67; id <= 74; id++) await fetch('api/opdracht', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, sterren: 3 }) });`);
+    await b.ga(BASIS + '/knikker/?draak');
+    await naar('75');
+    await b.js(`V.stukken = kopie(V.level.oplossing); V.volg = V.wilVolgen = false; volgKnop(); veranderd(); losKnop(); await new Promise(r => setTimeout(r, 2300));`);
+    await b.foto('knikker-draak');
     await b.stuur('Emulation.setDeviceMetricsOverride', { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
     await b.stuur('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     await naar('7');

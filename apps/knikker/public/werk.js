@@ -21,10 +21,12 @@
 // k = kleur (0 t/m 3). Een band, ventilator of magneet zonder kleur staat altijd aan; met een kleur begint een band of
 // ventilator uit, en gaat een magneet juist uit als de knop wordt ingedrukt.
 // Met een `wereld` erbij is het fase 3, de ruimte: dan doet ruimte.js mee (X), met andere zwaartekracht en meer onderdelen.
+// Met een `eiland` is het fase 4, het Vulkaaneiland: dan doet eiland.js mee, en eiland = 2 geeft een groter veld (zie maat()).
 'use strict';
 const Werk = (() => {
   const N = typeof Natuur !== 'undefined' ? Natuur : require('./natuur.js');
   const R = typeof Ruimte !== 'undefined' ? Ruimte : require('./ruimte.js');
+  const E = typeof Eiland !== 'undefined' ? Eiland : require('./eiland.js');
   const B = 1600, H = 1000, GROND = 960, G = 1000, DT = N.DT, rad = N.rad;
   const BAL = {
     knikker: { r: 18, m: 1, e: .28, wind: 1 },
@@ -34,6 +36,7 @@ const Werk = (() => {
     post: { r: 30, m: 1.1, e: .3, wind: .3, stijgt: 0, rem: 1.1 },
     robot: { r: 27, m: 4, e: 0, wind: .3, loopt: true }, // alleen in de ruimte
     koe: { r: 31, m: 5, e: .22, wind: .25 },
+    ...E.BALLEN, // alleen op het eiland
   };
   const WIP = 125, WIPHOEK = rad(21), LIP = 24;
   const STEEN = 64, STENEN = 5, TUSSEN = 36, RIJ = 95;
@@ -44,14 +47,16 @@ const Werk = (() => {
   const MAGNEET = 26, TREK = 250;
   const KNOP = 26, LUIK = 65, OOR = 330;
   const WRIJVING = .55, MAXSNEL = 1700;
-  const DOELEN = new Set(['emmer', 'raket', 'lamp', 'egel', 'vriend']);
-  const isDoel = s => DOELEN.has(s.s) || !!s.doel;
+  const DOELEN = new Set(['emmer', 'raket', 'lamp', 'egel', 'vriend', 'draak']);
+  const isDoel = s => DOELEN.has(s.s) || !!s.doel || (s.s === 'samenslot' && s.k === undefined); // met een kleur geeft een slot alleen een teken
+  const maat = eiland => E.MAAT[eiland] || { B, H, GROND };
   const lijn = (x1, y1, x2, y2, extra) => ({ t: 'lijn', x1, y1, x2, y2, d: N.DIK, ...extra });
   const schuin = (s, half) => { const c = Math.cos(rad(s.h || 0)), z = Math.sin(rad(s.h || 0)); return [s.x - half * c, s.y - half * z, s.x + half * c, s.y + half * z]; };
 
   // ---------- vormen die stilstaan ----------
   function vormen(s, nr) {
     if (R.eigen.has(s.s)) return R.vormen(s, nr);
+    if (E.eigen.has(s.s)) return E.vormen(s, nr);
     switch (s.s) {
       case 'domino': return [lijn(s.x - RIJ, s.y, s.x + RIJ, s.y)];
       case 'band': return [lijn(s.x - BAND, s.y, s.x + BAND, s.y, { d: BANDDIK, band: nr })];
@@ -67,6 +72,7 @@ const Werk = (() => {
   }
   function punten(s) {
     if (R.eigen.has(s.s)) return R.punten(s);
+    if (E.eigen.has(s.s)) return E.punten(s);
     if (s.s === 'band') return [[s.x - BAND, s.y], [s.x + BAND, s.y]];
     if (s.s === 'domino') return [[s.x - RIJ, s.y], [s.x + RIJ, s.y]];
     if (s.s === 'luik') { const [a, b, c, d] = schuin(s, LUIK); return [[a, b], [c, d]]; }
@@ -75,8 +81,8 @@ const Werk = (() => {
 
   // ---------- een rit ----------
   // op(wat, gegevens): zie gebeurt() in app.js en werkbord.js
-  function rit({ stukken, sterren = [], wereld }, op = () => {}) {
-    const vast = [
+  function rit({ stukken, sterren = [], wereld, eiland }, op = () => {}) {
+    const { B, H, GROND } = maat(eiland), vast = [
       { t: 'lijn', x1: -200, y1: GROND + 40, x2: B + 200, y2: GROND + 40, d: 40, vloer: true }, { t: 'lijn', x1: -200, y1: -40, x2: B + 200, y2: -40, d: 40 },
       { t: 'lijn', x1: -40, y1: -400, x2: -40, y2: H + 100, d: 40 }, { t: 'lijn', x1: B + 40, y1: -400, x2: B + 40, y2: H + 100, d: 40 }];
     const soort = wat => stukken.map((s, nr) => ({ ...s, nr })).filter(s => s.s === wat);
@@ -108,7 +114,7 @@ const Werk = (() => {
     }
     for (const s of soort('bal')) erbij(s.x, s.y, s.b, s.nr);
 
-    function lawaai(x, y) { for (const e of egels) if (Math.hypot(e.x - x, e.y - 30 - y) < OOR) gehaald(e.nr, 'wakker', { x: e.x, y: e.y }); }
+    function lawaai(x, y, ver = OOR) { for (const e of egels) if (Math.hypot(e.x - x, e.y - 30 - y) < ver) gehaald(e.nr, 'wakker', { x: e.x, y: e.y }); }
     function drukOp(k, nr) {
       if (aan.has(k)) return;
       aan.add(k); meld('knop', { k, nr });
@@ -126,7 +132,9 @@ const Werk = (() => {
       if (b.nr !== undefined && stukken[b.nr] && stukken[b.nr].doel) gehaald(b.nr, 'prik', { x: b.x, y: b.y });
       if (b.b === 'post') erbij(b.x, b.y + 54, 'knikker', b.nr, { vx: b.vx * .5, vy: b.vy * .5 });
     }
-    if (wereld) X = R.maak({ stukken, vast, lijven, wereld, BAL, aan, open, weg, meld, gehaald, lawaai, drukOp, knal, erbij, tijd: () => tijd, ballen: () => ballen });
+    const deelt = { stukken, vast, lijven, BAL, aan, open, weg, meld, gehaald, lawaai, drukOp, knal, erbij, tijd: () => tijd, ballen: () => ballen };
+    if (wereld) X = R.maak({ ...deelt, wereld });
+    else if (eiland) X = E.maak({ ...deelt, eiland, bots, op });
     const glad = X && X.glad;
 
     // Botsing van bal b met een punt (qx, qy). `mee` = snelheid van dat punt, en hoe het ding zelf meegeeft.
@@ -163,9 +171,9 @@ const Werk = (() => {
         const snel1 = Math.hypot(b.vx, b.vy); if (snel1 > 1) { b.vx *= snel0 / snel1; b.vy *= snel0 / snel1; }
       }
       const tx = -ny, ty = nx, vt = (b.vx - mvx) * tx + (b.vy - mvy) * ty - b.w * b.r;
-      const wr = glad && v.band === undefined ? glad : WRIJVING, jt = Math.max(-wr * jn, Math.min(wr * jn, -vt * 2 / 7 * b.m));
+      const gl = glad || soort.glad || v.glad, wr = gl && v.band === undefined ? gl : WRIJVING, jt = Math.max(-wr * jn, Math.min(wr * jn, -vt * 2 / 7 * b.m));
       b.vx += jt * im * tx; b.vy += jt * im * ty; b.w -= jt * im * 2.5 / b.r;
-      const rem = 1 - (v.zacht ? 6 : v.vloer && !glad ? .35 : .05) * DT;
+      const rem = 1 - (v.zacht ? 6 : v.vloer && !gl ? .35 : .05) * DT;
       b.vx *= rem; b.vy *= rem; b.w *= rem;
     }
     const lijf = { vx: 0, vy: 0, k: null, zet: null }; // steeds hetzelfde doosje, dat scheelt opruimen
@@ -260,11 +268,11 @@ const Werk = (() => {
             Object.assign(b, { in: null, x: u.x + 14 * c, y: u.y + 14 * z, vx: BUISSNEL * c, vy: BUISSNEL * z, w: 0, uit: { nr: u.nr, tot: tijd + .5 }, lus: {} });
             meld('buisuit', { nr: u.nr, x: b.x, y: b.y });
           }
-          if (b.in && b.in.ufo !== undefined) pakSter(b); // onder een ufo hangt hij in de open lucht
+          if (b.in && (b.in.ufo !== undefined || b.in.open)) pakSter(b); // onder een ufo of in een mandje hangt hij in de open lucht
           continue;
         }
         const e = BAL[b.b];
-        let ax = 0, ay = e.rem ? -e.stijgt : G; const wi = b.bubbel ? .35 : e.wind;
+        let ax = 0, ay = e.rem ? -e.stijgt : G; const wi = b.bubbel ? .35 : b.nat ? .3 : e.wind; // een natte spons waait niet weg
         if (X) { const t = X.trek(b, e); ax = t.x; ay = t.y; }
         for (const w of winden) {
           if (w.k !== undefined && !aan.has(w.k)) continue;
@@ -306,7 +314,7 @@ const Werk = (() => {
           b.bel[s.nr] = binnen;
         }
         pakSter(b);
-        if (X) { X.bal(b); if (b.in) continue; }
+        if (X) { X.bal(b); if (b.in || b.weg) continue; }
         if (e.rem || b.bubbel) continue; // een ballon past nergens in
         for (const k of kanonnen) if (!k.vol && tijd > k.slot && Math.hypot(b.x - k.x, b.y - k.y) < KANON) { k.vol = b; k.tot = tijd + LONT; b.in = { kanon: k.nr }; b.x = k.x; b.y = k.y; meld('lont', { nr: k.nr }); break; }
         if (b.in) continue;
@@ -347,12 +355,12 @@ const Werk = (() => {
     }
 
     return {
-      lijven, liften, open, aan, gedaan, gehad, kanonnen, doelen, weg, ruimte: X,
+      lijven, liften, open, aan, gedaan, gehad, kanonnen, doelen, weg, ruimte: wereld ? X : null, eiland: eiland ? X : null,
       get ballen() { return ballen; },
       get tijd() { return tijd; },
       get klaar() { return doelen.length > 0 && gedaan.size === doelen.length; },
       // Alles ligt stil en er gebeurt niets nieuws meer.
-      get stil() { return tijd - nieuws > 1.6 && ballen.every(b => b.stil > 1.4); },
+      get stil() { return tijd - nieuws > 1.6 && ballen.every(b => b.stil > 1.4) && !(X && X.bezig); },
       get rust() { return this.stil || (!!X && tijd - vers > 9); },
       stap,
     };
@@ -361,6 +369,7 @@ const Werk = (() => {
   // Hoe ver ligt (x, y) van een stuk af? 0 = erop.
   function afstand(s, x, y) {
     if (R.eigen.has(s.s)) return R.afstand(s, x, y);
+    if (E.eigen.has(s.s)) return E.afstand(s, x, y);
     const blok = (x1, y1, x2, y2) => Math.hypot(Math.max(x1 - x, 0, x - x2), Math.max(y1 - y, 0, y - y2));
     if (s.s === 'bal') return Math.min(Math.max(0, Math.hypot(x - s.x, y - s.y) - BAL[s.b].r), s.b === 'post' ? Math.max(0, Math.hypot(x - s.x, y - s.y - 54) - 18) : Infinity);
     if (s.s === 'wip') { const a = (s.f || 1) * WIPHOEK, c = Math.cos(a), z = Math.sin(a), [qx, qy] = N.dichtstbij({ t: 'lijn', x1: s.x - WIP * c, y1: s.y - WIP * z, x2: s.x + WIP * c, y2: s.y + WIP * z }, x, y); return Math.min(Math.max(0, Math.hypot(x - qx, y - qy) - N.DIK), blok(s.x - 26, s.y, s.x + 26, s.y + 56)); }
@@ -377,9 +386,9 @@ const Werk = (() => {
   }
 
   // Speelt een opdracht in één keer na. Voor de test, niet voor het scherm.
-  function speel({ stukken, sterren, wereld }, seconden = 45, volg) {
+  function speel({ stukken, sterren, wereld, eiland }, seconden = eiland ? 90 : 45, volg) {
     const wat = [], paden = {};
-    const r = rit({ stukken, sterren, wereld }, (soort, g) => { if (soort !== 'tik') wat.push([+r_tijd().toFixed(2), soort, g.nr]); });
+    const r = rit({ stukken, sterren, wereld, eiland }, (soort, g) => { if (soort !== 'tik') wat.push([+r_tijd().toFixed(2), soort, g.nr]); });
     function r_tijd() { return r ? r.tijd : 0; }
     for (let i = 0; i < seconden * 480 && !r.klaar && !r.rust; i++) {
       r.stap();
@@ -388,6 +397,6 @@ const Werk = (() => {
     return { gelukt: r.klaar, sterren: r.gehad.size, tijd: r.tijd, wat, paden, gedaan: r.gedaan, doelen: r.doelen, ballen: r.ballen };
   }
 
-  return { B, H, GROND, DT, BAL, WIP, WIPHOEK, LIP, STEEN, STENEN, TUSSEN, RIJ, BAND, BANDDIK, KATROL, BAK, HEF, KIEP, KANON, LOOP, BUIS, MAGNEET, TREK, KNOP, LUIK, OOR, isDoel, vormen, punten, afstand, rit, speel };
+  return { B, H, GROND, maat, DT, BAL, WIP, WIPHOEK, LIP, STEEN, STENEN, TUSSEN, RIJ, BAND, BANDDIK, KATROL, BAK, HEF, KIEP, KANON, LOOP, BUIS, MAGNEET, TREK, KNOP, LUIK, OOR, isDoel, vormen, punten, afstand, rit, speel };
 })();
 if (typeof module !== 'undefined') module.exports = Werk;

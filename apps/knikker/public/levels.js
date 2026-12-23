@@ -335,4 +335,6 @@ const Levels = [
       { s: 'plank', x1: 360, y1: 560, x2: 620, y2: 560 },
       { s: 'kussen', x: 1210, y: 780, h: 35 }] },
 ];
+// Opdracht 51 en verder horen bij het Vulkaaneiland en staan in een eigen bestand.
+Levels.push(...(typeof EilandLevels !== 'undefined' ? EilandLevels : require('./eilandlevels.js')));
 if (typeof module !== 'undefined') module.exports = Levels;

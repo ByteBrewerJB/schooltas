@@ -3,7 +3,7 @@
 // De natuurkunde staat in ruimte.js, de tekeningen in ruimteteken.js en heelal.js, de maanbasis in basis.js.
 'use strict';
 const LICHT = new Set(['laser', 'spiegel', 'paneel']); // die draaien met een klik naar recht of precies schuin
-const FASE2 = 30, WERELDEN = Object.keys(Heelal.WERELD);
+const FASE2 = 30, FASE3 = 50, WERELDEN = Object.keys(Heelal.WERELD);
 const RUIMTEDOOS = { // bij vrij bouwen, in vijf laatjes
   rollen: ['plank', 'bocht', 'band', 'veer', 'lus', 'buis', 'wip', 'katrol', 'molen'],
   machines: ['domino', 'kanon', 'wind', 'magneet', 'cactus', 'bel', 'knop', 'luik', 'raket', 'lamp'],
@@ -14,8 +14,8 @@ const RUIMTEDOOS = { // bij vrij bouwen, in vijf laatjes
 const LAICOON = { rollen: 'wip', machines: 'kanon', ballen: 'kogel', licht: 'laser', ruimte: 'planeet' };
 const ruimteVan = id => WERELDEN[Math.floor((id - FASE2 - 1) / 5)] || 'heelal';
 const vriendVan = id => id - FASE2 - 1;                            // opdracht 31 redt vriendje 0
-const faseVan = id => (id > FASE2 ? 3 : id > FASE1 ? 2 : 1);
-const faseBegin = nr => [0, FASE1, FASE2][nr - 1], faseEind = nr => [FASE1, FASE2, Levels.length][nr - 1];
+const faseVan = id => (id > FASE3 ? 4 : id > FASE2 ? 3 : id > FASE1 ? 2 : 1);
+const faseBegin = nr => [0, FASE1, FASE2, FASE3][nr - 1], faseEind = nr => [FASE1, FASE2, FASE3, Levels.length][nr - 1];
 let traag = false;
 
 // Een nieuw onderdeel dat alleen in de ruimte bestaat
@@ -78,10 +78,13 @@ function ruimteBal(b, r) {
 
 /* ---------- roepjes: kleine tekstballonnetjes op het bord ---------- */
 function roep(wat, x, y, kans = 1) {
-  if (Math.random() > kans || !V || !V.wereld) return;
-  const laag = $('#lRoep'), keus = tr('knikker.ruimte.roep.' + wat).split('|'), tekst = keus[Math.floor(Math.random() * keus.length)].trim();
+  if (Math.random() > kans || !V || !(V.wereld || V.eiland)) return;
+  const keus = (V.eiland ? tr('knikker.eiland.roep.' + wat) : tr('knikker.ruimte.roep.' + wat)).split('|'); roepTekst(keus[Math.floor(Math.random() * keus.length)].trim(), x, y);
+}
+function roepTekst(tekst, x, y) {
+  const laag = $('#lRoep'), F = veld(); if (!laag) return;
   if (laag.childElementCount > 3) laag.firstChild.remove();
-  const b = tekst.length * 9.5 + 26, px = klem(x, b + 10, Werk.B - b - 10), py = klem(y - 78, 60, Werk.GROND - 70), g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  const b = tekst.length * 9.5 + 26, px = klem(x, b + 10, F.B - b - 10), py = klem(y - 78, 60, F.GROND - 70), g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   g.setAttribute('transform', `translate(${Teken.f(px)} ${Teken.f(py)})`);
   g.innerHTML = `<g class="roep"><path d="M${-b} -30Q${-b} -42 ${-b + 14} -42H${b - 14}Q${b} -42 ${b} -30V4Q${b} 16 ${b - 14} 16H16L0 38L-10 16H${-b + 14}Q${-b} 16 ${-b} 4Z"/><text y="-2">${esc(tekst)}</text></g>`;
   laag.append(g); setTimeout(() => g.remove(), traag ? 2400 : 1500);
@@ -122,10 +125,10 @@ function vuurpijlen(x, y) {
 
 /* ---------- de sterrenkaart ---------- */
 function sterrenKaart() {
-  const plaats = Levels.length > FASE2 ? O.open - FASE2 - 1 : 0;
+  const plaats = O.open - FASE2 - 1;
   const planeten = WERELDEN.map((w, i) => { const [x, y] = Heelal.PLANETEN[i]; return `<button class="planeet" data-wereld="${w}" style="left:${x / 10}%;top:${y / 6.4}%"><span>${esc(tr('knikker.ruimte.wereld.' + w + '.naam'))}</span></button>`; }).join('');
   return Heelal.kaart(plaats, STIL) + planeten;
 }
 const ruimtePlek = l => { const [x, y] = Heelal.plek(l.id - FASE2 - 1); return `left:${Teken.f(x / 10)}%;top:${Teken.f(y / 6.4)}%;order:${2 + 2 * Math.floor((l.id - FASE2 - 1) / 5)}`; };
 const vriendPlaatje = (n, hoed) => `<svg class="vriendje" viewBox="-60 -126 120 134" aria-hidden="true">${RuimteTeken.vriend(n, { hoed })}</svg>`;
-const ruimteSterren = () => Levels.filter(l => l.id > FASE2).reduce((a, l) => a + (O.sterren[l.id] || 0), 0);
+const ruimteSterren = () => Levels.filter(l => l.id > FASE2 && l.id <= FASE3).reduce((a, l) => a + (O.sterren[l.id] || 0), 0);

@@ -16,16 +16,19 @@ const Werkplaats = require(path.join(APP, 'public', 'werkplaats.js'));
 const Ruimte = require(path.join(APP, 'public', 'ruimte.js'));
 const RuimteTeken = require(path.join(APP, 'public', 'ruimteteken.js'));
 const Heelal = require(path.join(APP, 'public', 'heelal.js'));
+const Eiland = require(path.join(APP, 'public', 'eiland.js'));
+const EilandTeken = require(path.join(APP, 'public', 'eilandteken.js'));
+const EilandDecor = require(path.join(APP, 'public', 'eilanddecor.js'));
 const Verras = require(path.join(APP, 'public', 'verras.js'));
 const Levels = require(path.join(APP, 'public', 'levels.js'));
 const Bewaren = require(path.join(APP, 'public', 'bewaren.js'));
-const { create, netteBaan, AANTAL, MAX_BANEN } = require(path.join(APP, 'api.js'));
+const { create, netteBaan, AANTAL, LAATSTE, BRUG, MAX_BANEN } = require(path.join(APP, 'api.js'));
 const nl = JSON.parse(fs.readFileSync(path.join(APP, 'locales', 'nl.json'), 'utf8')).knikker;
 
 let fouten = 0;
 const check = (ok, wat) => { if (!ok) { fouten++; console.log('  FOUT: ' + wat); } };
 const SOORTEN = ['plank', 'bocht', 'veer', 'lus', 'molen', 'wind', 'bel'];
-const WERKSOORTEN = ['wip', 'domino', 'band', 'katrol', 'kanon', 'buis', 'magneet', 'cactus', 'knop', 'luik', 'emmer', 'raket', 'lamp', 'egel'], BALLEN = Object.keys(W.BAL);
+const WERKSOORTEN = ['wip', 'domino', 'band', 'katrol', 'kanon', 'buis', 'magneet', 'cactus', 'knop', 'luik', 'emmer', 'raket', 'lamp', 'egel'], NIEUWE_BALLEN = [...Eiland.STOFFEN, 'hart'].filter(b => !['knikker', 'kogel', 'stuiter'].includes(b)), BALLEN = Object.keys(W.BAL).filter(b => !NIEUWE_BALLEN.includes(b));
 const RUIMTESOORTEN = Ruimte.SOORTEN, WERELDEN = Object.keys(Ruimte.WERELD), VRIENDEN = 20;
 const lang = b => Math.hypot(b.vx, b.vy);
 
@@ -132,6 +135,18 @@ const lang = b => Math.hypot(b.vx, b.vy);
   }
 }
 
+// 1d. Het Vulkaaneiland. Wat elk onderdeel hoort te doen, staat in test-knikker-eiland.js; hier: blijft alles in beeld?
+{
+  let zaad = 5151; const rnd = () => (zaad = (zaad * 16807) % 2147483647) / 2147483647, alle = [...SOORTEN, ...WERKSOORTEN, ...Eiland.SOORTEN], stof = () => Eiland.STOFFEN[Math.floor(rnd() * Eiland.STOFFEN.length)];
+  for (let n = 0; n < 20; n++) {
+    const eiland = 1 + n % 2, { B, H } = Eiland.MAAT[eiland];
+    const stukken = Array.from({ length: 26 }, (_, i) => { const s = i < 8 ? 'bal' : alle[Math.floor(rnd() * alle.length)], x = 60 + rnd() * (B - 120), y = 60 + rnd() * (H - 140); return s === 'plank' ? { s, x1: x, y1: y, x2: x + rnd() * 300 - 150, y2: y + rnd() * 300 - 150 } : { s, x, y, h: rnd() * 360, k: rnd() < .4 ? undefined : Math.floor(rnd() * 4), f: rnd() < .5 ? 1 : -1, b: s === 'bal' ? stof() : undefined, m: stof(), n: 1 + Math.floor(rnd() * 3), ks: s === 'samenslot' ? [0, 1] : undefined }; });
+    const r = W.rit({ stukken, eiland }); let goed = true;
+    for (let i = 0; i < 480 * 4; i++) { r.stap(); for (const q of r.ballen) if (!(q.x > -40 && q.x < B + 40 && q.y < H + 40 && q.y > -80)) goed = false; }
+    if (!goed) { check(false, `een bal uit beeld bij willekeurige eilandmachine ${n}`); break; }
+  }
+}
+
 // 2. De opdrachten.
 check(Levels.length === AANTAL && Levels.every((l, i) => l.id === i + 1), `er zijn ${AANTAL} opdrachten, op volgorde genummerd`);
 // Elke opdracht naspelen kost het meeste rekenwerk: dat doen een paar threads tegelijk (zie test-knikker-opdrachten.js).
@@ -157,6 +172,16 @@ for (const s of RUIMTESOORTEN) {
   check(svg.length > 400 && !/undefined|NaN/.test(svg), `tekening van ${s}`);
   check(typeof nl.stuk[s] === 'string', `naam van ${s} in nl.json`);
 }
+for (const s of [...Eiland.SOORTEN, 'mal', ...NIEUWE_BALLEN]) {
+  const stuk = NIEUWE_BALLEN.includes(s) ? { s: 'bal', b: s, x: 200, y: 200 } : { s, x: 200, y: 200, h: 0, k: 2, f: -1, m: 'goud', n: 2, ks: [0, 1, 2] }, svg = (s === 'mal' ? EilandTeken.malIcoon('goud') : WerkTeken.icoon(s)) + WerkTeken.stuk(stuk) + WerkTeken.gloed(stuk);
+  check(svg.length > 400 && !/undefined|NaN/.test(svg), `tekening van ${s}`);
+  check(typeof nl.stuk[s] === 'string' && (typeof nl.werk.uitleg[s] === 'string' || (nl.stof[s] && nl.stof[s].zegt)), `naam en uitleg van ${s} in nl.json`);
+}
+for (const m of Eiland.STOFFEN) check(nl.stof[m] && nl.stof[m].naam && nl.stof[m].zegt, `naam en raadsel van het materiaal ${m} in nl.json`);
+for (const k of Object.keys(EilandDecor.KAMER)) check(nl.eiland.kamer[k].naam && nl.eiland.kamer[k].uitleg && [1, 2].every(e => !/undefined|NaN/.test(EilandDecor.bord(e, k))), `de kamer ${k} op het eiland`);
+for (let i = 0; i < 25; i++) check(nl.draak.deel[i] && nl.eiland.weetje[51 + i] && !/undefined|NaN/.test(EilandDecor.deelIcoon(i)), `deel ${i} van de draak, met een weetje`);
+for (const n of [0, 1, 74, 75]) check((EilandDecor.brug(n).match(/e-plank[^"]*e-ligt/g) || []).length === n, `een brug met ${n} planken`);
+check([0, 12, 25].every(n => !/undefined|NaN/.test(EilandDecor.draak(n) + EilandDecor.kaart(n))), 'de draak en de kaart van het eiland');
 for (let i = 0; i < VRIENDEN; i++) {
   check(!/undefined|NaN/.test(RuimteTeken.vriend(i, {}) + RuimteTeken.vriend(i, { hoed: true, zit: true })), `tekening van vriendje ${i}`);
   check(['naam', 'zegt', 'weetje'].every(k => nl.vriend[i] && nl.vriend[i][k]), `naam, grapje en weetje van vriendje ${i} in nl.json`);
@@ -190,6 +215,13 @@ for (const k of Object.keys(Werkplaats.KAMER)) check(!/undefined|NaN/.test(Werkp
   weiger({ ...ruimte, stukken: [{ s: 'vriend', x: 1, y: 1 }] }, 'een vriendje zonder nummer');
   weiger({ ...ruimte, stukken: Array.from({ length: 13 }, () => ({ s: 'ijs', b: 'koe', x: 1, y: 1 })) }, 'te veel ballen in ijs');
 
+  const eiland = { naam: 'Mijn eilandmachine', werk: true, eiland: 2, stukken: [{ s: 'bal', x: 2300, y: 90, b: 'goud' }, { s: 'gietoven', x: 500, y: 1400, m: 'steen' }, { s: 'teller', x: 900, y: 500, k: 3, n: 4 }, { s: 'samenslot', x: 700, y: 300, k: 1, ks: [0, 2] }, { s: 'bak', x: 20, y: 30, vol: 1 }] };
+  check(JSON.stringify(netteBaan({ ...eiland, stukken: eiland.stukken.map(s => ({ ...s, rommel: 1 })) })) === JSON.stringify(eiland), 'een machine op het grote bord van het eiland blijft heel, zonder rommel');
+  weiger({ ...eiland, eiland: 3 }, 'een eiland dat niet bestaat');
+  weiger({ ...eiland, eiland: undefined }, 'eilandspullen in de Werkplaats');
+  weiger({ ...eiland, stukken: [{ s: 'gietoven', x: 1, y: 1, m: 'kaas' }] }, 'een materiaal dat niet bestaat');
+  weiger({ ...eiland, stukken: [{ s: 'samenslot', x: 1, y: 1, ks: [0, 1, 2, 3, 0] }] }, 'een slot met te veel lampjes');
+
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'schooltas-knikker-'));
   try {
     const app = create({ dataDir: map, log: () => {} });
@@ -216,7 +248,24 @@ for (const k of Object.keys(Werkplaats.KAMER)) check(!/undefined|NaN/.test(Werkp
     r = await vraag('GET', '/api/overzicht'); check(r.j.open === 16, 'na opdracht 15 gaat de Werkplaats open');
     for (let i = 16; i <= 30; i++) await vraag('POST', '/api/opdracht', { id: i, sterren: 1 });
     r = await vraag('GET', '/api/overzicht'); check(r.j.open === 31, 'na opdracht 30 vlieg je de ruimte in');
-    check((await vraag('POST', '/api/opdracht', { id: 32, sterren: 3 })).status === 403 && (await vraag('POST', '/api/opdracht', { id: 51, sterren: 3 })).status >= 400, 'verder vooruit mag niet, en opdracht 51 bestaat niet');
+    check((await vraag('POST', '/api/opdracht', { id: 32, sterren: 3 })).status === 403 && (await vraag('POST', '/api/opdracht', { id: 76, sterren: 3 })).status === 400, 'verder vooruit mag niet, en opdracht 76 bestaat niet');
+    // Het eiland gaat open bij 75 sterren, waar je verder ook bent.
+    check(r.j.totaal === 30 && r.j.openEiland === 0 && (await vraag('POST', '/api/opdracht', { id: 51, sterren: 3 })).status === 403, 'met 30 sterren is de brug naar het eiland nog niet af');
+    for (let i = 1; i <= 22; i++) r = await vraag('POST', '/api/opdracht', { id: i, sterren: 3 });
+    check(r.j.totaal === 74 && r.j.openEiland === 0 && (await vraag('POST', '/api/opdracht', { id: 51, sterren: 3 })).status === 403, 'met 74 sterren mist er nog één plank');
+    const voor = r.j; r = await vraag('POST', '/api/opdracht', { id: 23, sterren: 2 });
+    check(r.j.totaal === BRUG && r.j.openEiland === 51 && r.j.open === 31, 'met 75 sterren gaat het eiland open, en de ruimte blijft waar hij was');
+    check(JSON.stringify(Bewaren.metSterren({ ...voor }, 23, 2, AANTAL)) === JSON.stringify({ ...r.j, sterren: { ...voor.sterren, 23: 2 } }), 'de browser rekent met sterren precies als de server');
+    check((await vraag('POST', '/api/opdracht', { id: 52, sterren: 3 })).status === 403, 'ook op het eiland gaan de opdrachten om de beurt open');
+    const eilandje = r.j; r = await vraag('POST', '/api/opdracht', { id: 51, sterren: 3 });
+    check(r.j.openEiland === 52 && r.j.open === 31 && JSON.stringify(Bewaren.metSterren(eilandje, 51, 3, AANTAL)) === JSON.stringify(r.j), 'na opdracht 51 gaat 52 open, en in de ruimte verandert er niets');
+    r = await vraag('POST', '/api/ontdekt', { ontdekt: ['hout.drijft', 'steen.heet'] });
+    check(r.status === 200 && (await vraag('POST', '/api/ontdekt', { ontdekt: ['hout.drijft', 'goud.stroom'] })).j.ontdekt.length === 3, 'wat je ontdekt, blijft in het uitvindersboek staan');
+    check((await vraag('POST', '/api/ontdekt', { ontdekt: ['hout.praat'] })).status === 400 && (await vraag('POST', '/api/ontdekt', { ontdekt: 'hout.drijft' })).status === 400, 'een ontdekking die niet bestaat wordt geweigerd');
+    check((await vraag('POST', '/api/ontdekt', { ontdekt: ['klei.heet'] }, { meekijken: true })).status === 403, 'wie meekijkt ontdekt niets voor het kind');
+    r = await vraag('POST', '/api/opdracht', { id: 52, sterren: 0 });
+    check(r.j.ontdekt.length === 3 && (await vraag('GET', '/api/overzicht')).j.ontdekt.length === 3, 'een nieuwe score veegt het boek niet leeg');
+    check(LAATSTE === Bewaren.LAATSTE && BRUG === Bewaren.BRUG && Levels.filter(l => l.eiland).length === AANTAL - LAATSTE, 'server en browser denken hetzelfde over de brug');
 
     r = await vraag('PUT', '/api/banen/b1abc', goed);
     check(r.status === 200 && r.j.baan.naam === 'Mijn baan', 'een baan bewaren');
@@ -238,7 +287,7 @@ for (const k of Object.keys(Werkplaats.KAMER)) check(!/undefined|NaN/.test(Werkp
     const wacht = ms => new Promise(ok => setTimeout(ok, ms));
     let net = false, server = {}, volgorde = [], meldingen = [], nee = null;
     const post = (sleutel, wat) => { if (nee) throw Object.assign(new Error('nee'), { status: nee }); if (!net) throw new TypeError('Failed to fetch'); server[sleutel] = wat; volgorde.push(sleutel); };
-    const q = Bewaren.maak({ stuurBaan: async (id, b) => { await wacht(2); post(id, b); }, stuurSterren: async (id, n) => { await wacht(2); post(id, n); }, geweigerd: e => meldingen.push('nee ' + e.status), weg: () => meldingen.push('weg'), terug: () => meldingen.push('terug'), aantal: 15, pauze: 10 });
+    const q = Bewaren.maak({ stuurBaan: async (id, b) => { await wacht(2); post(id, b); }, stuurSterren: async (id, n) => { await wacht(2); post(id, n); }, stuurOntdekt: async lijst => { await wacht(2); post('boek', lijst); }, geweigerd: e => meldingen.push('nee ' + e.status), weg: () => meldingen.push('weg'), terug: () => meldingen.push('terug'), aantal: 15, pauze: 10 });
     q.baan('b1', { naam: 'oud', stukken: [] }); q.sterren(2, 3); q.sterren(1, 2); q.sterren(1, 1);
     await wacht(40);
     check(!Object.keys(server).length && meldingen.join() === 'weg', 'zonder internet komt er één melding, niet steeds weer');
@@ -251,7 +300,9 @@ for (const k of Object.keys(Werkplaats.KAMER)) check(!/undefined|NaN/.test(Werkp
     q.baan('b3', { naam: 'a' }); q.baan('b3', { naam: 'b' }); await wacht(30);
     check(server.b3.naam === 'b', 'wie doorbouwt tijdens het versturen raakt niets kwijt');
     nee = 503; q.baan('b4', { naam: 'x' }); await wacht(15); check(q.wachtend().length === 1, 'een storing op de server is geen nee');
-    nee = null; await wacht(40); check(server.b4 && !q.wachtend().length, 'na de storing is de baan er toch');
+    q.ontdekt('hout.drijft'); q.ontdekt('steen.heet'); check(q.over({ sterren: {}, ontdekt: ['klei.heet'], banen: [] }).ontdekt.length === 3, 'een ontdekking die nog wacht staat al in het boek');
+    await wacht(15); nee = null; await wacht(60); check(String(server.boek) === 'hout.drijft,steen.heet', 'ontdekkingen gaan na de storing alsnog mee');
+    check(server.b4 && !q.wachtend().length, 'na de storing is de baan er toch');
     nee = 400; q.baan('b5', { naam: 'x' }); await wacht(30); check(!q.wachtend().length && meldingen.at(-1) === 'nee 400', 'een echt nee blijft niet eindeloos terugkomen');
   }
 

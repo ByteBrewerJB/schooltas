@@ -257,6 +257,6 @@ const Ruimte = (() => {
     return licht({ stukken, schermen: schermen(vast), ballen, brandt: s => s.k === undefined });
   }
 
-  return { WERELD, SOORTEN, eigen, LASER, SPIEGEL, PANEEL, KRISTAL, POORT, PLANEET, BEREIK, TURBO, UFOVER, STRAAL, BUBBEL, BEL, KUSSEN, STOLP, vormen, punten, afstand, maak, voorbeeld, licht, schermen };
+  return { WERELD, SOORTEN, eigen, LASER, SPIEGEL, PANEEL, KRISTAL, POORT, PLANEET, BEREIK, TURBO, UFOVER, STRAAL, BUBBEL, BEL, KUSSEN, STOLP, vormen, punten, afstand, maak, voorbeeld, licht, schermen, straalScherm };
 })();
 if (typeof module !== 'undefined') module.exports = Ruimte;

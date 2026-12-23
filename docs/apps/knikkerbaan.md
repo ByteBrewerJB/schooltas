@@ -124,16 +124,76 @@ spullen bij, van een vlag (3 sterren) tot een gouden bever (alle 60).
 
 ![De maanbasis](../img/knikker-maanbasis.png)
 
+## Het Vulkaaneiland
+
+![De kaart in de vulkaan](../img/knikker-eiland.png)
+
+Opdracht 51 tot en met 75, de moeilijkste van allemaal. Het eiland heeft een eigen regel: het gaat open bij **75 sterren in
+totaal**, ook als de ruimte nog niet uit is. Elke ster is een plank van de **sterrenbrug** (`#brug`): tik op het tabblad
+met het slotje om te zien hoeveel planken er nog missen.
+
+| Kamer | Opdrachten | Waar het over gaat |
+|-------|------------|--------------------|
+| De Watergrot | 51-55 | Drijven, zinken en overlopen |
+| De Smeltoven | 56-60 | Een bal wordt van ander materiaal |
+| Het Stoomhuis | 61-65 | Water en vuur maken stoom, en stoom duwt |
+| De Bliksemkamer | 66-70 | Stroom, tellen en sorteren |
+| Het Drakennest | 71-75 | Reuzenmachines op een bord van ruim twee keer zo groot |
+
+**Materialen.** Wat een bal doet, hangt af van waar hij van gemaakt is.
+
+| Materiaal | Drijft | Zwaar | Stroom | In de lava | Breekt |
+|-----------|--------|-------|--------|------------|--------|
+| Hout | ja | licht | nee | verbrandt | nee |
+| IJs | ja | licht | nee | smelt | ja |
+| Glas | nee | licht | nee | kan ertegen | ja |
+| Rubber | ja | licht | nee | smelt | nee |
+| Spons | ja | licht, en zwaar als hij nat is | nee | verbrandt | nee |
+| Klei | nee | zwaar | nee | wordt steen | nee |
+| Steen | nee | zwaar | nee | kan ertegen | nee |
+| IJzer | nee | zwaar | ja | kan ertegen | nee |
+| Goud | nee | loodzwaar | ja | kan ertegen | nee |
+
+| Onderdeel | Wat het doet |
+|-----------|--------------|
+| Kraan, waterbak | De bak loopt vol; wat drijft gaat mee omhoog en spoelt over de lage kant |
+| Waterrad, tandwielen | Water laat het rad draaien, en tandwielen geven het draaien door |
+| Sluisdeur, takel, dynamo | Doen iets als er een draaiend wiel tegenaan zit: open, hijsen, stroom maken |
+| Geiser | Spuit om de paar tellen omhoog |
+| Lava, gietoven | Lava verbrandt, smelt of bakt. Een oven giet er een nieuwe bal van, met de mal die in het raampje past |
+| Niesdraakje, vriesblazer | Een bal kietelt het draakje, en dan niest het vuur. De vriesblazer maakt van water een ijsbaan |
+| Stoomketel, zuiger, stoomfluit | Water erin en vuur eronder geeft stoom door de pijp: die duwt, of toetert iedereen wakker |
+| Luchtballon | Stijgt met een bal in het mandje op boven iets heets |
+| Brokkelmuur, sloopkogel | De muur breekt alleen van een harde klap |
+| Grijparm, katapult | Pakt een bal en zet hem verderop neer; schiet verder als er iets zwaarders op valt |
+| Stroomplaatjes, samenslot | De stroom loopt alleen door een bal van metaal. Het slot wil alle lampjes tegelijk |
+| Wissel, teller, zandloper | Om en om links en rechts; pas bij het goede aantal; een bal drie tellen vasthouden |
+| Weegschaal, sorteerder, kopieermachine | Pas bij genoeg gewicht; alleen één materiaal mag erdoor; één erin, twee eruit |
+
+- **Minder hulp, met opzet.** De tips zijn raadsels. Het lampje komt pas na twee keer missen (zelf op Stop drukken telt ook),
+  en laat alleen een plek gloeien: wat daar hoort, bedenkt het kind zelf.
+- **Het uitvindersboek** (`#boek`) vertelt per onderdeel een raadselzinnetje. Bij de materialen staan vraagtekens. Zo'n
+  vraagteken verdwijnt pas als het kind het zelf heeft zien gebeuren.
+- **De machinedraak** (`#draak`): bij elke opdracht hoort één deel, van linkervoorpoot tot hart. Met alle 25 wordt hij wakker,
+  en dan kun je op hem tikken. Ook hier is er na elke opdracht een **weetje** dat echt waar is.
+- **Het grote bord** (71-75): het vergrootglas brengt je dichterbij. Daarna schuif je met één vinger, zoom je met twee vingers
+  of het wieltje, of tik je op het kaartje. Tijdens een rit kijkt de camera mee; met het cameraatje zet je dat uit.
+- **Zelf uitvinden** kan ook hier, op het gewone bord of op het reuzenbord, met alle onderdelen in negen laatjes.
+
+| | |
+|---|---|
+| ![Een machine op het grote bord](../img/knikker-draak.png) | ![Het uitvindersboek](../img/knikker-boek.png) |
+
 ## Zelf bouwen
 
 ![Zelf bouwen](../img/knikker-zelf.png)
 
-Alle onderdelen, zoveel als je wilt (tot 60). Het startbuisje en de emmer kun je ook verslepen. Met **Nog een!** laat
+Dit is Zelf bouwen in het bos. Alle onderdelen, zoveel als je wilt (tot 60). Het startbuisje en de emmer kun je ook verslepen. Met **Nog een!** laat
 je meer knikkers los (tot acht), en je mag bouwen terwijl ze rollen. Een baan wordt vanzelf bewaard, per kind, en
 staat bij **Mijn banen**. Weggooien vraagt eerst of je het zeker weet, en gaat naar de prullenbak van de app.
 
 Valt het **internet** weg, dan kan het kind gewoon doorspelen: banen en sterren wachten in de pagina en gaan vanzelf
-alsnog naar de server. Alleen wie de pagina sluit voordat het internet terug is, raakt dat laatste stukje kwijt.
+alsnog naar de server, en ook wat het kind ontdekt heeft. Alleen wie de pagina sluit voordat het internet terug is, raakt dat laatste stukje kwijt.
 
 Een **ouder die meekijkt** kan alles proberen, maar er wordt dan niets bewaard.
 
@@ -155,12 +215,18 @@ Een **ouder die meekijkt** kan alles proberen, maar er wordt dan niets bewaard.
 | `apps/knikker/public/ruimtebord.js` | Wat op het bord anders is in de ruimte: laatjes, wereld wisselen, lichtstralen, tekstballonnetjes, geluid |
 | `apps/knikker/public/verras.js` | De machines achter de dobbelsteen |
 | `apps/knikker/public/basis.js` | De maanbasis: wie er woont, de muziek en de spullen |
+| `apps/knikker/public/eiland.js` | De natuurkunde van het Vulkaaneiland: materialen, water, vuur, stoom, stroom en draaien. Haakt in op `werk.js` |
+| `apps/knikker/public/eilandteken.js` | De tekeningen van het eiland, en wat er beweegt tijdens een rit |
+| `apps/knikker/public/eilanddecor.js` | De vijf kamers, de vulkaankaart, de sterrenbrug en de draak in 25 delen |
+| `apps/knikker/public/eilandlevels.js` | Opdracht 51 tot en met 75 |
+| `apps/knikker/public/eilandbord.js` | Wat op het bord anders is op het eiland: laatjes, mallen, camera, overzicht, hints, geluid |
+| `apps/knikker/public/eilandschermen.js` | De brug, de kaart, het uitvindersboek en de draak |
 | `apps/knikker/public/levels.js` | De opdrachten van alle fases, met bij elke opdracht een oplossing |
 | `apps/knikker/public/geluid.js` | Alle geluiden, gemaakt met Web Audio |
-| `apps/knikker/public/bewaren.js` | De wachtrij voor banen en sterren: probeert het opnieuw als het internet weg is |
+| `apps/knikker/public/bewaren.js` | De wachtrij voor banen, sterren en ontdekkingen: probeert het opnieuw als het internet weg is |
 | `apps/knikker/public/werkbord.js` | Het bord van de Werkplaats: welke onderdelen, draaien en omkeren, beeld en geluid als de machine loopt |
 | `apps/knikker/public/app.js` | De schermen: kaart, bouwbord, slepen, de rit |
-| `apps/knikker/api.js` | De server: sterren en eigen banen |
+| `apps/knikker/api.js` | De server: sterren, ontdekkingen en eigen banen |
 
 **De natuurkunde** rekent met vaste stapjes van 1/480 tel, dus dezelfde baan geeft altijd dezelfde rit. De knikker rolt
 echt (een massieve bol versnelt met 5/7 van glijden) en haalt een looping alleen met genoeg hoogte. Een paar dingen
@@ -181,9 +247,12 @@ De API en de opslag staan in [ARCHITECTUUR.md](../ARCHITECTUUR.md#knikkerbaan-ap
    verandert nooit, want de sterren van de kinderen horen erbij. In de Werkplaats (`werk: true`) zijn de ballen en de
    doelen ook vaste stukken, en staat bij `maak` hoe een onderdeel uit de doos komt, zoals zijn kleur.
 2. Zet de naam en de tip in `apps/knikker/locales/nl.json` (`knikker.opdracht.<id>`) en verhoog `AANTAL` in `api.js`.
-   De drie kaarten zijn vol (15, 15 en 20); voor meer is er een nieuwe fase nodig in `app.js`. In de ruimte staat `wereld` in
+   De vier kaarten zijn vol (15, 15, 20 en 25); voor meer is er een nieuwe fase nodig in `app.js`. In de ruimte staat `wereld` in
    plaats van `kamer`, en hoort bij opdracht `n` vriendje `n - 31` (naam, grapje en weetje in `knikker.vriend`).
+   Op het eiland staat er `eiland` (1 = gewoon bord, 2 = groot) en `grot`, en hoort bij opdracht `n` deel `n - 51` van de draak
+   (`knikker.draak.deel`) en een weetje (`knikker.eiland.weetje`).
 3. Draai `node tools/test-knikker-opdrachten.js <id>` voor alleen jouw opdracht, en aan het eind `node tools/test-knikker.js`
    (zit ook in de rooktest). Die speelt elke opdracht na: de oplossing haalt het
    doel met drie sterren, zonder onderdelen lukt het niet, en het lukt ook als alles een beetje scheef ligt. In de
-   Werkplaats kijkt hij ook of elk onderdeel echt nodig is.
+   Werkplaats, de ruimte en op het eiland kijkt hij ook of elk onderdeel echt nodig is. Wat elk onderdeel van het eiland hoort te
+   doen, staat in `node tools/test-knikker-eiland.js`.

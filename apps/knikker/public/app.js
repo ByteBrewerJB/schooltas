@@ -2,9 +2,13 @@
 // natuur.js rekent uit hoe de knikker rolt, teken.js en bos.js tekenen, levels.js heeft de opdrachten.
 // Opdracht 16 en verder zijn fase 2, de Werkplaats: daar komen werk.js, werkteken.js, werkplaats.js en werkbord.js bij.
 // Opdracht 31 en verder zijn fase 3, de ruimte (ruimte.js, ruimteteken.js, heelal.js, ruimtebord.js) met de maanbasis (basis.js).
-// V.werk = dit bord hoort bij de Werkplaats of de ruimte; V.wereld = in welke ruimtewereld je bent; V.los = vrij bouwen in het bos, waar de knikkers blijven komen.
-// Adressen: #3 = opdracht 3, #bouw = nieuwe eigen baan, #machine = nieuwe machine, #ruimte = nieuwe
-// ruimtemachine, #basis = de maanbasis, #baan=<id> = bewaard werk, leeg = de kaart.
+// Opdracht 51 en verder zijn fase 4, het Vulkaaneiland (eiland.js, eilandteken.js, eilanddecor.js, eilandlevels.js, eilandbord.js,
+// eilandschermen.js). Dat gaat open bij 75 sterren in totaal.
+// V.werk = dit bord hoort bij de Werkplaats, de ruimte of het eiland; V.wereld = in welke ruimtewereld je bent; V.eiland = 1 (gewoon
+// bord) of 2 (het grote bord, met een camera); V.los = vrij bouwen in het bos, waar de knikkers blijven komen.
+// Adressen: #3 = opdracht 3, #bouw = nieuwe eigen baan, #machine = nieuwe machine, #ruimte = nieuwe ruimtemachine, #eiland en
+// #reus = nieuwe machine op het eiland (gewoon en groot bord), #basis = de maanbasis, #brug, #boek en #draak = de schermen van het
+// eiland, #baan=<id> = bewaard werk, leeg = de kaart.
 'use strict';
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -18,11 +22,12 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v));
 
 let O = null;      // overzicht van de server: sterren, welke opdracht open is, eigen banen
 let V = null;      // het bord dat nu open is (null op de kaart)
-let fase = 0;      // welke kaart je ziet: 1 = het bos, 2 = de Werkplaats, 3 = de ruimte
+let fase = 0;      // welke kaart je ziet: 1 = het bos, 2 = de Werkplaats, 3 = de ruimte, 4 = het eiland
 let K = { s: 1, ox: 0, oy: 0 }; // schaal en plek van het speelveld op het scherm
-const onthouden = {}; // wat je bij een opdracht had neergelegd, zolang de pagina open is
+const onthouden = {}, missers = {}; // wat je bij een opdracht had neergelegd (en hoe vaak het misging), zolang de pagina open is
 
-const veld = () => ((V ? V.werk : fase > 1) ? Werk : Natuur);
+const veld = () => (V && V.eiland ? EILANDVELD[V.eiland] : (V ? V.werk : fase > 1) ? Werk : Natuur);
+const magOp = id => id <= (id > FASE3 ? O.openEiland : O.open); // is deze opdracht al open?
 const doek = () => (V && V.werk ? WerkTeken : Teken);
 const bever = stand => ((V ? V.wereld : fase === 3) ? RuimteTeken : doek()).bever(stand);
 
@@ -41,7 +46,7 @@ $('#verlopen').innerHTML = Teken.verlopen + WerkTeken.verlopen;
 $('#naarSchool').insertAdjacentHTML('afterbegin', Schooltas.icoon('home'));
 $('#naarKaart').insertAdjacentHTML('afterbegin', Schooltas.icoon('back'));
 $('#pilSterren').insertAdjacentHTML('afterbegin', Schooltas.icoon('star'));
-$('#naarKaart').onclick = () => { location.hash = ''; };
+$('#naarKaart').onclick = () => { location.hash = document.body.dataset.scherm === 'boek' ? boekVan : ''; };
 function geluidKnop() { const k = $('#knopGeluid'); k.innerHTML = Schooltas.icoon(Geluid.aan ? 'volume' : 'mute'); k.setAttribute('aria-pressed', Geluid.aan); }
 $('#knopGeluid').onclick = () => { Geluid.wissel(); geluidKnop(); Geluid.klik(); };
 geluidKnop();
@@ -52,27 +57,29 @@ function balk(titel) {
   $('#aantalSterren').textContent = O.totaal;
   $('#wie').textContent = (O.avatar ? O.avatar + ' ' : '') + O.naam;
   $('#meekijken').classList.toggle('hidden', !O.meekijken);
-  const ergens = !!V || document.body.dataset.scherm === 'basis'; $('#naarSchool').classList.toggle('hidden', ergens); $('#naarKaart').classList.toggle('hidden', !ergens);
+  const ergens = !!V || document.body.dataset.scherm !== 'kaart'; $('#naarSchool').classList.toggle('hidden', ergens); $('#naarKaart').classList.toggle('hidden', !ergens);
 }
 let bosNu = '';
-function zetBos(naam) { if (naam === bosNu) return; bosNu = naam; const heelal = Heelal.WERELD[naam] || naam === 'basis' || naam === 'kaart'; $('#bos').innerHTML = heelal ? Heelal.maak(naam, STIL) : Werkplaats.KAMER[naam] ? Werkplaats.maak(naam, STIL) : Bos.maak(naam, STIL); document.body.dataset.wereld = naam; document.body.classList.toggle('ruimte', !!heelal); }
+function zetBos(naam) { if (naam === bosNu) return; bosNu = naam; const heelal = Heelal.WERELD[naam] || naam === 'basis' || naam === 'kaart', eiland = naam === 'vulkaan' || naam.startsWith('grot-'); $('#bos').innerHTML = eiland ? eilandDecor(naam) : heelal ? Heelal.maak(naam, STIL) : Werkplaats.KAMER[naam] ? Werkplaats.maak(naam, STIL) : Bos.maak(naam, STIL); document.body.dataset.wereld = naam; document.body.classList.toggle('ruimte', !!heelal); document.body.classList.toggle('vulkaan', eiland); }
 const wereldVan = id => (id > FASE1 ? kamerVan(id) : ['dag', 'avond', 'nacht'][Math.floor((id - 1) / 5)] || 'dag');
 
 // Past het speelveld (1000 x 800) in het scherm, met ruimte voor de doos en de bever. Het bos loopt overal door.
 function meet() {
   const m = $('#scherm').getBoundingClientRect(), W = m.width, H = m.height;
-  const werk = V && V.werk, laag = H < 430;
+  const werk = V && V.werk, laag = H < 430, B = veld().B, HO = veld().H;
   // De Werkplaats heeft een groot veld. Daar staan de knoppen op de plek waar het bord het grootst kan zijn: ernaast of eronder.
-  const RAND = 84, LAT = 46, smal = !(V && V.wereld) ? (V && V.vrij ? 262 : 240) : V.vrij ? klem(W * .27, 262, 340) : klem(W * .235, 240, 300), naast = Math.min((W - smal) / (Werk.B + RAND), (H - 4) / (Werk.H + LAT)), eronder = Math.min((W - 8) / (Werk.B + RAND), (H - (W > 900 ? (V && V.vrij ? 172 : 104) : 178)) / (Werk.H + LAT));
+  const RAND = 84, LAT = 46, smal = !(V && (V.wereld || V.eiland)) ? (V && V.vrij ? 262 : 240) : V.vrij ? klem(W * .27, 262, 340) : klem(W * .235, 240, 300), naast = Math.min((W - smal) / (B + RAND), (H - 4) / (HO + LAT)), eronder = Math.min((W - 8) / (B + RAND), (H - (W > 900 ? (V && (V.vrij || V.eiland) ? 172 : 104) : 178)) / (HO + LAT));
   const staat = werk ? eronder > naast : W / H < 1.22;
   document.body.dataset.stand = staat ? 'staat' : 'ligt';
   document.body.classList.toggle('breed', !!werk && staat && W > 900);
-  let s, ox, oy;
+  let s, ox, oy, vak = null;
   if (werk) {
     const onder = staat ? $('.onder').offsetHeight + 8 : 0;
-    s = staat ? Math.min((W - 8) / (Werk.B + RAND), (H - onder - 4) / (Werk.H + LAT)) : naast;
-    const over = W - s * (Werk.B + RAND), links = staat ? over / 2 : klem(over * .42, V.vrij ? 112 : 92, V.vrij ? 236 : 210);
-    ox = links + s * RAND / 2; oy = s * 42 + Math.max(0, H - onder - 4 - s * (Werk.H + LAT)) * (staat ? .4 : .5);
+    s = staat ? Math.min((W - 8) / (B + RAND), (H - onder - 4) / (HO + LAT)) : naast;
+    const over = W - s * (B + RAND), links = staat ? over / 2 : klem(over * .42, V.vrij ? 112 : 92, V.vrij ? 236 : 210);
+    ox = links + s * RAND / 2; oy = s * 42 + Math.max(0, H - onder - 4 - s * (HO + LAT)) * (staat ? .4 : .5);
+    document.body.style.setProperty('--onder', onder + 'px');
+    vak = staat ? [W, H - onder - 4] : [W - over, H]; // zoveel plek is er voor het bord
     document.body.style.setProperty('--links', Math.max(0, links - 14) + 'px');
     document.body.style.setProperty('--rechts', Math.max(0, over - links - 14) + 'px');
   } else if (V && staat) {
@@ -87,21 +94,25 @@ function meet() {
     document.body.style.setProperty('--links', Math.max(0, links - 14) + 'px');
     document.body.style.setProperty('--rechts', Math.max(0, over - links - 14) + 'px');
   }
-  if (!V && fase === 3) { s = Math.max(W / 2300, H / 1500); ox = (W - s * Werk.B) / 2; oy = H * (document.body.dataset.scherm === 'basis' ? .4 : .5) - s * Werk.GROND * (document.body.dataset.scherm === 'basis' ? 1 : .5); }
-  K = { s, ox, oy, W, H };
-  $('#bos').setAttribute('viewBox', `${-ox / s} ${-(oy + m.top) / s} ${innerWidth / s} ${innerHeight / s}`);
+  if (!V && document.body.dataset.wereld === 'vulkaan') { s = Math.max(innerWidth / 1600, innerHeight / 1000); ox = (W - s * 1600) / 2; oy = innerHeight - m.top - s * 1000; } else if (!V && fase === 3) { s = Math.max(W / 2300, H / 1500); ox = (W - s * Werk.B) / 2; oy = H * (document.body.dataset.scherm === 'basis' ? .4 : .5) - s * Werk.GROND * (document.body.dataset.scherm === 'basis' ? 1 : .5); }
+  if (V) { const c = $('#vonken'), p = Math.min(1.5, devicePixelRatio || 1); c.width = W * p; c.height = H * p; }
+  if (groot()) { V.basis = { s, W, H, top: m.top, R: { x: ox + s * B / 2 - vak[0] / 2, y: oy + s * HO / 2 - vak[1] / 2, b: vak[0], h: vak[1] } }; camera(); } else { K = { s, ox, oy, W, H, top: m.top }; zetBeeld(); }
+  if (V) teken();
+}
+// Zet alles op de plek die in K staat: de grot of het bos erachter, het bord, en de vonken ervoor.
+function zetBeeld() {
+  const { s, ox, oy, W, H, top } = K, p = Math.min(1.5, devicePixelRatio || 1);
+  $('#bos').setAttribute('viewBox', `${-ox / s} ${-(oy + top) / s} ${innerWidth / s} ${innerHeight / s}`);
   if (!V) return;
   $('#veld').setAttribute('viewBox', `${-ox / s} ${-oy / s} ${W / s} ${H / s}`);
-  const c = $('#vonken'), p = Math.min(1.5, devicePixelRatio || 1);
-  c.width = W * p; c.height = H * p;
-  c.getContext('2d').setTransform(s * p, 0, 0, s * p, ox * p, oy * p);
-  teken();
+  $('#vonken').getContext('2d').setTransform(s * p, 0, 0, s * p, ox * p, oy * p);
 }
 
 /* ---------- de kaart ---------- */
 // De opdrachten liggen als knikkers op één lange baan van linksboven naar rechtsonder.
 const RIJEN = [{ van: [70, 132], tot: [880, 172] }, { van: [900, 318], tot: [110, 358] }, { van: [84, 504], tot: [905, 544] }];
 function kaartTekening() {
+  if (fase === 4) return eilandKaart();
   if (fase === 3) return sterrenKaart();
   if (fase === 2) return werkKaart();
   const D = Teken, recht = r => `M${r.van.join(' ')}L${r.tot.join(' ')}`;
@@ -118,46 +129,48 @@ function werkKaart() {
 }
 const sterRij = n => `<span class="sr">${[0, 1, 2].map(i => `<svg viewBox="-14 -14 28 28" aria-hidden="true"><path d="${Teken.ster5(0, 0, 12.5, 6.2)}" class="${i < n ? 'vol' : ''}"/></svg>`).join('')}</span>`;
 
-const bordje = b => (b.wereld ? WerkTeken.bordje(b, [...Heelal.WERELD[b.wereld].bord, Heelal.WERELD[b.wereld].grond[0]]) : (b.werk ? WerkTeken : Teken).bordje(b));
-const baanFase = b => (b.wereld ? 3 : b.werk ? 2 : 1);
+const bordje = b => (b.eiland ? WerkTeken.bordje(b, eilandBordje(b.eiland)) : b.wereld ? WerkTeken.bordje(b, [...Heelal.WERELD[b.wereld].bord, Heelal.WERELD[b.wereld].grond[0]]) : (b.werk ? WerkTeken : Teken).bordje(b));
+const baanFase = b => (b.eiland ? 4 : b.wereld ? 3 : b.werk ? 2 : 1);
 function kaart() {
   sluitBord(); Basis.sluit();
-  const mag = nr => O.open > faseBegin(nr); // zijn de Werkplaats en de ruimte al open?
-  if (!fase || !mag(fase)) fase = mag(3) ? 3 : mag(2) ? 2 : 1;
-  const van = faseBegin(fase), dezeFase = Levels.filter(l => faseVan(l.id) === fase), T = k => tr({ 1: 'knikker.kaart', 2: 'knikker.werk', 3: 'knikker.ruimte' }[fase] + '.' + k);
-  zetBos(fase === 3 ? 'kaart' : wereldVan(Math.min(faseEind(fase), O.open)));
+  const mag = nr => (nr === 4 ? O.openEiland > 0 : O.open > faseBegin(nr)); // zijn de Werkplaats, de ruimte en het eiland al open?
+  if (!fase || !mag(fase)) fase = mag(4) && deelTel() ? 4 : mag(3) ? 3 : mag(2) ? 2 : 1;
+  const van = faseBegin(fase), dezeFase = Levels.filter(l => faseVan(l.id) === fase), T = k => tr({ 1: 'knikker.kaart', 2: 'knikker.werk', 3: 'knikker.ruimte', 4: 'knikker.eiland' }[fase] + '.' + k);
+  zetBos(fase === 4 ? 'vulkaan' : fase === 3 ? 'kaart' : wereldVan(Math.min(faseEind(fase), O.open)));
   const bal = l => {
     const rij = Math.floor((l.id - van - 1) / 5), i = (l.id - 1) % 5, r = RIJEN[rij % 3], t = [.13, .315, .5, .685, .87][i];
-    const plek = fase === 3 ? ruimtePlek(l) : `left:${(r.van[0] + (r.tot[0] - r.van[0]) * t) / 10}%;top:${(r.van[1] + (r.tot[1] - r.van[1]) * t - 47) / 6.1}%`;
-    const n = O.sterren[l.id], dicht = l.id > O.open, naam = tr('knikker.opdracht.' + l.id + '.naam');
+    const plek = fase === 4 ? eilandPlek(l) : fase === 3 ? ruimtePlek(l) : `left:${(r.van[0] + (r.tot[0] - r.van[0]) * t) / 10}%;top:${(r.van[1] + (r.tot[1] - r.van[1]) * t - 47) / 6.1}%`;
+    const n = O.sterren[l.id], dicht = !magOp(l.id), nu = l.id === (fase === 4 ? O.openEiland : O.open) && n === undefined, naam = tr('knikker.opdracht.' + l.id + '.naam');
     const label = dicht ? tr('knikker.kaart.dicht', { nr: l.id }) : tr('knikker.kaart.level', { nr: l.id, naam, sterren: n || 0 });
-    return `<button class="bal${dicht ? ' dicht' : ''}${l.id === O.open && n === undefined ? ' nu' : ''}" data-op="${l.id}" style="${plek};--c:${Teken.KNIKKERS[(l.id - 1) % 6][0]}" aria-label="${esc(label)}" title="${esc(label)}">
-      <span class="glas">${dicht ? Schooltas.icoon('lock') : fase === 3 && n !== undefined ? vriendPlaatje(vriendVan(l.id), n === 3) : `<b>${l.id}</b>`}</span>${n === undefined ? '' : sterRij(n)}</button>`;
+    return `<button class="bal${dicht ? ' dicht' : ''}${nu ? ' nu' : ''}" data-op="${l.id}" style="${plek};--c:${Teken.KNIKKERS[(l.id - 1) % 6][0]}" aria-label="${esc(label)}" title="${esc(label)}">
+      <span class="glas">${dicht ? Schooltas.icoon('lock') : fase === 4 && n !== undefined ? EilandDecor.deelIcoon(l.id - FASE3 - 1) : fase === 3 && n !== undefined ? vriendPlaatje(vriendVan(l.id), n === 3) : `<b>${l.id}</b>`}</span>${n === undefined ? '' : sterRij(n)}</button>`;
   };
   const tab = nr => { const vol = Levels.filter(l => faseVan(l.id) === nr), n = vol.reduce((a, l) => a + (O.sterren[l.id] || 0), 0), dicht = !mag(nr);
-    return `<button class="fase${dicht ? ' dicht' : ''}" data-fase="${nr}" aria-pressed="${fase === nr}">${dicht ? Schooltas.icoon('lock') : ['🌳', '🔧', '🚀'][nr - 1]} <span>${esc(tr('knikker.fase.' + nr))}</span><small>${dicht ? '' : `${n}/${vol.length * 3}`}</small></button>`; };
+    return `<button class="fase${dicht ? ' dicht' : ''}" data-fase="${nr}" aria-pressed="${fase === nr}">${dicht ? Schooltas.icoon('lock') : ['🌳', '🔧', '🚀', '🌋'][nr - 1]} <span>${esc(tr('knikker.fase.' + nr))}</span><small>${!dicht ? `${n}/${vol.length * 3}` : nr === 4 ? esc(tr('knikker.fase.nog', { aantal: Bewaren.BRUG - O.totaal })) : ''}</small></button>`; }; // i18n-ok
   const banen = O.banen.filter(b => baanFase(b) === fase).map(b => `<div class="baan"><button class="open" data-baan="${b.id}" aria-label="${esc(tr('knikker.kaart.open', { naam: b.naam }))}">${bordje(b)}<span>${esc(b.naam)}</span></button>
     <button class="wegknop" data-weg="${b.id}" aria-label="${esc(tr('knikker.kaart.weg', { naam: b.naam }))}">✕</button></div>`).join('');
   document.body.dataset.scherm = 'kaart';
   $('#scherm').innerHTML = `<div class="kaart">
-    <section class="opdrachten" aria-label="${esc(tr('knikker.kaart.opdrachten'))}"><div class="kop"><h1>${esc(tr('knikker.kaart.opdrachten'))}</h1><div class="fases">${tab(1)}${tab(2)}${tab(3)}</div></div>
-      <div class="route${fase === 3 ? ' heelal' : ''}">${kaartTekening()}${dezeFase.map(bal).join('')}</div></section>
-    <section class="zelf">${fase === 3 ? `<button class="naarbasis" id="naarBasis"><svg viewBox="-230 -214 460 236" aria-hidden="true">${Heelal.koepel}${O.open > FASE2 + 1 ? `<g transform="translate(-34 -8) scale(1.05)">${RuimteTeken.vriend(0)}</g>` : ''}</svg><span class="knop geel">${esc(tr('knikker.basis.titel'))}</span></button>` : ''}<h2>${esc(T('bouwen'))}</h2>
-      <button class="nieuw" id="nieuw"><svg viewBox="-92 -166 262 176" aria-hidden="true"><g transform="translate(46 -46) scale(.6)">${fase === 3 ? WerkTeken.stuk({ s: 'ufo', x: 104, y: -60, f: 1 }) : fase === 2 ? WerkTeken.stuk({ s: 'raket', x: 104, y: 58, k: 1 }) : Teken.stuk({ s: 'lus', x: 104, y: -92 })}</g>${(fase === 3 ? RuimteTeken : fase === 2 ? WerkTeken : Teken).bever('kijk')}</svg><span class="knop groen">${Schooltas.icoon('plus')} ${esc(T('nieuw'))}</span></button>
+    <section class="opdrachten" aria-label="${esc(tr('knikker.kaart.opdrachten'))}"><div class="kop"><h1>${esc(tr('knikker.kaart.opdrachten'))}</h1><div class="fases">${tab(1)}${tab(2)}${tab(3)}${tab(4)}</div></div>
+      ${fase === 4 ? '<div class="routebak">' : ''}<div class="route${['', '', ' heelal', ' vulkaanroute'][fase - 1]}">${kaartTekening()}${dezeFase.map(bal).join('')}</div>${fase === 4 ? '</div>' : ''}</section>
+    <section class="zelf">${fase === 4 ? draakKnop() : ''}${fase === 3 ? `<button class="naarbasis" id="naarBasis"><svg viewBox="-230 -214 460 236" aria-hidden="true">${Heelal.koepel}${O.open > FASE2 + 1 ? `<g transform="translate(-34 -8) scale(1.05)">${RuimteTeken.vriend(0)}</g>` : ''}</svg><span class="knop geel">${esc(tr('knikker.basis.titel'))}</span></button>` : ''}<h2>${esc(T('bouwen'))}</h2>
+      <button class="nieuw" id="nieuw"><svg viewBox="-92 -166 262 176" aria-hidden="true"><g transform="translate(46 -46) scale(.6)">${fase === 4 ? EilandDecor.los('ketel', { x: 104, y: -16 }) : fase === 3 ? WerkTeken.stuk({ s: 'ufo', x: 104, y: -60, f: 1 }) : fase === 2 ? WerkTeken.stuk({ s: 'raket', x: 104, y: 58, k: 1 }) : Teken.stuk({ s: 'lus', x: 104, y: -92 })}</g>${(fase === 3 ? RuimteTeken : fase === 2 ? WerkTeken : Teken).bever('kijk')}</svg><span class="knop groen">${Schooltas.icoon('plus')} ${esc(T('nieuw'))}</span></button>${fase === 4 ? `<button class="knop reus" id="reus">${Schooltas.icoon('plus')} ${esc(T('groot'))}</button>` : ''}
       ${banen ? `<h3>${esc(T('mijn'))}</h3><div class="banen">${banen}</div>` : `<p>${esc(T('bouwUitleg'))}</p>`}</section></div>`;
-  $('#nieuw').onclick = () => { Geluid.klik(); location.hash = ['bouw', 'machine', 'ruimte'][fase - 1]; };
+  $('#nieuw').onclick = () => { Geluid.klik(); location.hash = ['bouw', 'machine', 'ruimte', 'eiland'][fase - 1]; };
+  if (fase === 4) eilandKaartKnoppen();
   if (fase === 3) {
     $('#naarBasis').onclick = () => { Geluid.klik(); location.hash = 'basis'; };
     document.querySelectorAll('.planeet').forEach(k => { k.onclick = () => { const t = tr('knikker.ruimte.wereld.' + k.dataset.wereld + '.uitleg'); Geluid.poort(); meld(t); Spraak.zeg(t, { rate: .9 }); }; });
   }
   document.querySelectorAll('[data-fase]').forEach(k => { k.onclick = () => {
     const nr = +k.dataset.fase;
+    if (nr === 4 && nr !== fase && (!mag(nr) || (!deelTel() && !brugGezien))) { Geluid.klik(); location.hash = 'brug'; return; } // de eerste keer loop je over de brug
     if (!mag(nr)) { Geluid.tik(200); meld(tr(nr === 3 ? 'knikker.fase.eerst3' : 'knikker.fase.eerst', { aantal: FASE1 })); return; }
     if (nr !== fase) { Geluid.klik(); fase = nr; kaart(); $(`[data-fase="${nr}"]`).focus({ preventScroll: true }); }
   }; });
   document.querySelectorAll('[data-op]').forEach(k => { k.onclick = () => {
     const id = +k.dataset.op;
-    if (id > O.open) { Geluid.tik(200); meld(tr('knikker.kaart.eerst', { nr: O.open })); if (!STIL) k.animate([{ transform: 'translate(-50%,-50%) rotate(-7deg)' }, { transform: 'translate(-50%,-50%) rotate(7deg)' }, { transform: 'translate(-50%,-50%)' }], 240); return; }
+    if (!magOp(id)) { Geluid.tik(200); meld(tr('knikker.kaart.eerst', { nr: id > FASE3 ? O.openEiland : O.open })); if (!STIL) k.animate([{ transform: 'translate(-50%,-50%) rotate(-7deg)' }, { transform: 'translate(-50%,-50%) rotate(7deg)' }, { transform: 'translate(-50%,-50%)' }], 240); return; }
     Geluid.klik(); location.hash = id;
   }; });
   document.querySelectorAll('[data-baan]').forEach(k => { k.onclick = () => { Geluid.klik(); location.hash = 'baan=' + k.dataset.baan; }; });
@@ -201,62 +214,66 @@ function opTik(k, doe) {
 const alles = () => [...V.vast, ...V.stukken];
 const telBallen = st => st.filter(s => s.s === 'bal' || (s.s === 'ijs' && s.b)).length; // in een ijsblok kan er ook een zitten
 const over = soort => (V.vrij ? (V.stukken.length < MAX_STUKKEN && !(Werk.BAL[soort] && telBallen(V.stukken) >= MAX_BALLEN) ? Infinity : 0) : (V.level.doos[soort] || 0) - V.stukken.filter(s => sleutel(s) === soort).length);
-// Welke onderdelen liggen er in de doos? Bij Zelf uitvinden zijn het er zoveel dat ze in drie laatjes zitten.
-const inDoos = () => (V.vrij ? (V.wereld ? RUIMTEDOOS[V.la] : V.werk ? WERKDOOS[V.la] : SOORTEN) : Object.keys(V.level.doos));
+// Welke onderdelen liggen er in de doos? Bij Zelf uitvinden zijn het er zoveel dat ze in laatjes zitten.
+const inDoos = () => (V.vrij ? (V.werk ? laatjes()[V.la] : SOORTEN) : Object.keys(V.level.doos));
+const laatjes = () => (V.eiland ? EILANDDOOS : V.wereld ? RUIMTEDOOS : WERKDOOS);
 function vulDoos() {
-  const laatjes = V.vrij && V.werk ? `<div class="laatjes">${Object.keys(V.wereld ? RUIMTEDOOS : WERKDOOS).map(l => `<button class="la" data-la="${l}" aria-pressed="${l === V.la}" aria-label="${esc(tr('knikker.werk.la.' + l))}" title="${esc(tr('knikker.werk.la.' + l))}">${WerkTeken.icoon(LAICOON[l])}</button>`).join('')}</div>` : '';
-  $('#doos').innerHTML = laatjes + inDoos().map(s => `<button class="pak" data-pak="${s}">${doek().icoon(s, V.level && V.level.maak && V.level.maak[s])}<b></b></button>`).join('');
+  const rij = V.vrij && V.werk ? `<div class="laatjes">${Object.keys(laatjes()).map(l => `<button class="la" data-la="${l}" aria-pressed="${l === V.la}" aria-label="${esc(tr('knikker.werk.la.' + l))}" title="${esc(tr('knikker.werk.la.' + l))}">${WerkTeken.icoon((V.eiland ? EILANDLA : LAICOON)[l])}</button>`).join('')}</div>` : '';
+  $('#doos').innerHTML = rij + inDoos().map(s => `<button class="pak" data-pak="${s}">${(V.werk ? doosIcoon : Teken.icoon)(s, V.level && V.level.maak && V.level.maak[s])}<b></b></button>`).join('');
   document.querySelectorAll('[data-pak]').forEach(k => { k.addEventListener('pointerdown', e => pakDoos(e, k.dataset.pak)); k.addEventListener('click', e => { if (e.detail === 0) legNeer(k.dataset.pak); }); });
   document.querySelectorAll('[data-la]').forEach(k => { k.onclick = () => { V.la = k.dataset.la; Geluid.pak(); vulDoos(); knoppen(); $(`[data-la="${V.la}"]`).focus({ preventScroll: true }); }; });
 }
 
 function openBord(v) {
   sluitBord();
-  V = { vast: [], stukken: [], sterren: [], sel: null, sleep: null, rit: null, ballen: [], spoor: [], terug: [], missers: 0, hint: 0, volgnr: 0, inEmmer: 0, stand: 'kijk', la: 'rollen', gezien: new Set(), ...v };
-  V.los = V.vrij && !V.werk; fase = V.wereld ? 3 : V.werk ? 2 : 1;
-  zetBos(V.wereld || (V.vrij ? (V.werk ? 'atelier' : 'dag') : V.level.kamer || wereldVan(V.level.id)));
+  V = { vast: [], stukken: [], sterren: [], sel: null, sleep: null, rit: null, ballen: [], spoor: [], terug: [], missers: 0, hint: 0, volgnr: 0, inEmmer: 0, stand: 'kijk', la: 'rollen', gezien: new Set(), kijk: { x: 0, y: 0, w: 0 }, nieuws: [], volg: true, ...v };
+  V.los = V.vrij && !V.werk; fase = baanFase(V);
+  zetBos(V.eiland ? `grot-${V.grot}-${V.eiland}` : V.wereld || (V.vrij ? (V.werk ? 'atelier' : 'dag') : V.level.kamer || wereldVan(V.level.id)));
   document.body.classList.toggle('werk', !!V.werk);
   document.body.dataset.scherm = 'bord';
+  document.body.classList.toggle('reus', groot());
   const knop = (id, icoon, tekst, klas = '') => `<button class="rondje ${klas}" id="${id}" aria-label="${esc(tekst)}" title="${esc(tekst)}">${icoon}</button>`;
-  $('#scherm').innerHTML = `<div class="spel${V.vrij ? ' vrij' : ''}">
-    <svg id="veld" tabindex="0" role="application" aria-label="${esc(tr('knikker.bouw.bord'))}"><g id="lAchter"></g><g id="lSpoor"></g><g id="lStaart"></g>${V.wereld ? '<g id="lLicht"></g>' : ''}<g id="lBal"></g><g id="lVoor"></g><g id="lSter"></g><g id="lHint"></g><g id="lGreep"></g>${V.wereld ? '<g id="lRoep"></g>' : ''}</svg>
+  $('#scherm').innerHTML = `<div class="spel${V.vrij ? ' vrij' : ''}${groot() ? ' reuzenbord' : ''}">
+    <svg id="veld" tabindex="0" role="application" aria-label="${esc(tr('knikker.bouw.bord'))}"><g id="lAchter"></g>${V.eiland ? '<g id="lWater"></g>' : ''}<g id="lSpoor"></g><g id="lStaart"></g>${V.wereld ? '<g id="lLicht"></g>' : ''}<g id="lBal"></g><g id="lVoor"></g><g id="lSter"></g><g id="lHint"></g><g id="lGreep"></g>${V.wereld || V.eiland ? '<g id="lRoep"></g>' : ''}</svg>
     <canvas id="vonken" aria-hidden="true"></canvas>
     <div class="onder">
-      <div class="doos" id="doos" role="group" aria-label="${esc(tr('knikker.bouw.doos'))}"></div>
+      <div class="doos${V.eiland && !V.vrij ? ' n' + Object.keys(V.level.doos).length : ''}" id="doos" role="group" aria-label="${esc(tr('knikker.bouw.doos'))}"></div>
       <div class="zij">
         ${V.vrij ? `<input id="naam" maxlength="40" value="${esc(V.naam)}" aria-label="${esc(tr('knikker.bouw.naam'))}">` : ''}
         <div class="praat"><p id="ballon" aria-live="polite"></p><button class="lees" id="lees" aria-label="${esc(tr('knikker.bouw.lees'))}" title="${esc(tr('knikker.bouw.lees'))}">${Schooltas.icoon('volume')}</button></div>
         ${V.werk && !V.vrij ? `<div class="doelen" role="img" aria-label="${esc(tr('knikker.werk.doelen'))}">${werkDoelen()}</div>` : ''}
-        <div class="bever" id="bever"></div>
-        <div class="acties"><div class="hulp">${knop('hint', Schooltas.icoon('bulb'), tr('knikker.bouw.hint'), 'geel hidden')}${knop('terug', Schooltas.icoon('undo'), tr('knikker.bouw.terug'))}${knop('leeg', '🧹', tr('knikker.bouw.leeg'))}${V.wereld ? knop('traag', '🐢', tr('knikker.ruimte.traag'), 'traag') : ''}${V.wereld && V.vrij ? knop('wereld', wereldIcoon(V.wereld), tr('knikker.ruimte.anders')) + knop('verras', '🎲', tr('knikker.ruimte.verras.knop')) : ''}</div>
+        ${groot() ? miniHtml() : ''}<div class="bever" id="bever"></div>
+        <div class="acties"><div class="hulp">${knop('hint', Schooltas.icoon('bulb'), tr('knikker.bouw.hint'), 'geel hidden')}${knop('terug', Schooltas.icoon('undo'), tr('knikker.bouw.terug'))}${knop('leeg', '🧹', tr('knikker.bouw.leeg'))}${V.wereld || V.eiland ? knop('traag', '🐢', tr('knikker.ruimte.traag'), 'traag') : ''}${V.eiland ? knop('boek', BOEKICOON, tr('knikker.boek.titel'), 'boekknop') : ''}${groot() ? knop('volg', '🎥', tr('knikker.eiland.volg')) + knop('heel', '🔍', tr('knikker.eiland.dichtbij')) : ''}${V.wereld && V.vrij ? knop('wereld', wereldIcoon(V.wereld), tr('knikker.ruimte.anders')) + knop('verras', '🎲', tr('knikker.ruimte.verras.knop')) : ''}</div>
         ${V.los ? `<button class="knop rood stop hidden" id="stop">${esc(tr('knikker.bouw.stop'))}</button>` : ''}<button class="knop groen los" id="los"></button></div>
       </div></div></div>`;
   opTik($('#los'), losKnop); opTik($('#hint'), geefHint); opTik($('#terug'), zetTerug); opTik($('#leeg'), maakLeeg);
   if (V.los) opTik($('#stop'), stopRit);
+  if (V.eiland) { opTik($('#boek'), naarBoek); boekStip(); opTik($('#traag'), zetTraag); $('#traag').setAttribute('aria-pressed', traag); }
+  if (groot()) { opTik($('#volg'), () => { V.volg = V.wilVolgen = !V.volg; volgKnop(); Geluid.klik(); }); opTik($('#heel'), wisselHeel); volgKnop(); miniLuister(); kijkLuister($('#veld')); }
   if (V.wereld) { opTik($('#traag'), zetTraag); $('#traag').setAttribute('aria-pressed', traag); if (V.vrij) { opTik($('#wereld'), kiesWereld); opTik($('#verras'), verrasMij); } }
   if (V.vrij) { $('#naam').onchange = $('#naam').oninput = () => { V.naam = $('#naam').value; bewaarStraks(); }; }
   opTik($('#lees'), () => { if (Spraak.bezig()) Spraak.stop(); else Spraak.zeg($('#ballon').textContent, { rate: .9 }); });
   const veld = $('#veld');
   veld.addEventListener('pointerdown', pakVeld); veld.addEventListener('keydown', toets);
   vulDoos();
-  zegt(V.vrij ? tr(V.wereld ? 'knikker.ruimte.tip' : V.werk ? 'knikker.werk.tip' : 'knikker.bouw.tip') : tr('knikker.opdracht.' + V.level.id + '.tip'));
-  balk(V.vrij ? tr(V.wereld ? 'knikker.ruimte.bouwen' : V.werk ? 'knikker.werk.bouwen' : 'knikker.kaart.bouwen') : V.level.id + '. ' + tr('knikker.opdracht.' + V.level.id + '.naam'));
-  meet(); knoppen();
+  zegt(V.vrij ? tr(V.eiland ? 'knikker.eiland.tip' : V.wereld ? 'knikker.ruimte.tip' : V.werk ? 'knikker.werk.tip' : 'knikker.bouw.tip') : tr('knikker.opdracht.' + V.level.id + '.tip'));
+  balk(V.vrij ? tr(V.eiland ? 'knikker.eiland.bouwen' : V.wereld ? 'knikker.ruimte.bouwen' : V.werk ? 'knikker.werk.bouwen' : 'knikker.kaart.bouwen') : V.level.id + '. ' + tr('knikker.opdracht.' + V.level.id + '.naam'));
+  meet(); knoppen(); if (groot()) legReusUit();
 }
 function openLevel(l) {
-  openBord({ vrij: false, werk: !!l.werk, wereld: l.wereld, level: l, vast: (l.vast || []).map(s => ({ ...s, vast: true })), start: l.start, emmer: l.emmer, sterren: l.sterren, stukken: kopie(onthouden[l.id] || []) });
+  openBord({ vrij: false, werk: !!l.werk, wereld: l.wereld, eiland: l.eiland, grot: l.grot, ...missers[l.id], level: l, vast: (l.vast || []).map(s => ({ ...s, vast: true })), start: l.start, emmer: l.emmer, sterren: l.sterren, stukken: kopie(onthouden[l.id] || []) });
 }
-function openBaan(b, werk, wereld) {
-  let nr = O.banen.filter(x => baanFase(x) === baanFase({ werk, wereld })).length + 1; const nieuw = wereld ? 'knikker.ruimte.machine' : werk ? 'knikker.werk.machine' : 'knikker.bouw.baan';
+function openBaan(b, werk, wereld, eiland) {
+  let nr = O.banen.filter(x => baanFase(x) === baanFase({ werk, wereld, eiland })).length + 1; const nieuw = eiland ? 'knikker.eiland.machine' : wereld ? 'knikker.ruimte.machine' : werk ? 'knikker.werk.machine' : 'knikker.bouw.baan';
   while (O.banen.some(x => x.naam === tr(nieuw, { nr }))) nr++;
   const id = b ? b.id : 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  if (werk) { openBord({ vrij: true, werk, wereld, la: wereld ? 'ruimte' : 'rollen', id, naam: b ? b.naam : tr(nieuw, { nr }), stukken: b ? kopie(b.stukken) : [] }); return; }
+  if (werk) { openBord({ vrij: true, werk, wereld, eiland, grot: eiland === 2 ? 'nest' : 'smelt', la: eiland ? 'water' : wereld ? 'ruimte' : 'rollen', id, naam: b ? b.naam : tr(nieuw, { nr }), stukken: b ? kopie(b.stukken) : [] }); return; }
   openBord({ vrij: true, id, naam: b ? b.naam : tr(nieuw, { nr }), start: b ? { ...b.start } : { x: 200, y: 80 }, emmer: b ? { ...b.emmer } : { x: 760, y: Natuur.GROND }, stukken: b ? kopie(b.stukken) : [] });
 }
 function sluitBord() {
   if (!V) return;
-  if (V.vrij) bewaarNu(); else onthouden[V.level.id] = kopie(V.stukken);
-  Spraak.stop(); Geluid.rol(0); clearTimeout(V.klok); V.sleep = null; V = null; vonken = []; document.body.classList.remove('werk', 'breed');
+  if (V.vrij) bewaarNu(); else { onthouden[V.level.id] = kopie(V.stukken); if (V.eiland) missers[V.level.id] = { missers: V.missers, hint: V.hint }; }
+  Spraak.stop(); Geluid.rol(0); clearTimeout(V.klok); V.sleep = null; V = null; vonken = []; document.body.classList.remove('werk', 'breed', 'reus');
   document.querySelectorAll('.waas').forEach(w => w.remove());
 }
 
@@ -264,6 +281,7 @@ function sluitBord() {
 const wachtrij = Bewaren.maak({
   stuurBaan: (id, baan) => api('PUT', 'api/banen/' + id, baan),
   stuurSterren: (id, sterren) => api('POST', 'api/opdracht', { id, sterren }, { keepalive: true }).then(neemOver),
+  stuurOntdekt: ontdekt => api('POST', 'api/ontdekt', { ontdekt }),
   geweigerd: e => meld(e.message),
   weg: () => meld(tr('knikker.bewaren.straks')),
   terug: () => meld(tr('knikker.bewaren.gelukt')),
@@ -277,12 +295,13 @@ function bewaarNu() {
   clearTimeout(bewaarTimer);
   if (!V || !V.vrij || !V.vuil || O.meekijken || (!V.stukken.length && !O.banen.some(b => b.id === V.id))) return;
   V.vuil = false;
-  const { id, start, emmer } = V, naam = V.naam.trim() || tr(V.wereld ? 'knikker.ruimte.machine' : V.werk ? 'knikker.werk.machine' : 'knikker.bouw.baan', { nr: 1 });
-  const baan = kopie(V.werk ? { naam, werk: true, ...(V.wereld ? { wereld: V.wereld } : {}), stukken: V.stukken } : { naam, start, emmer, stukken: V.stukken });
+  const { id, start, emmer } = V, naam = V.naam.trim() || tr(V.eiland ? 'knikker.eiland.machine' : V.wereld ? 'knikker.ruimte.machine' : V.werk ? 'knikker.werk.machine' : 'knikker.bouw.baan', { nr: 1 });
+  const baan = kopie(V.werk ? { naam, werk: true, ...(V.wereld ? { wereld: V.wereld } : {}), ...(V.eiland ? { eiland: V.eiland } : {}), stukken: V.stukken } : { naam, start, emmer, stukken: V.stukken });
   O = Bewaren.metBaan(O, id, baan); // de kaart klopt meteen
   wachtrij.baan(id, baan);
 }
 function bewaarLevel(id, n) {
+  if (V.totaalVoor === undefined) V.totaalVoor = O.totaal; // om te zien of de brug nu af is
   O = Bewaren.metSterren(O, id, n, Levels.length); $('#aantalSterren').textContent = O.totaal;
   if (!O.meekijken) wachtrij.sterren(id, n);
 }
@@ -311,6 +330,7 @@ let tekenStraks = 0;
 const tekenGauw = () => { if (!tekenStraks) tekenStraks = requestAnimationFrame(() => { tekenStraks = 0; teken(); }); };
 
 function hintTekening() {
+  if (V.eiland) return plekTekening();
   if (V.vrij || !V.hint) return '';
   return V.level.oplossing.slice(0, V.hint).map(doek().hint).join('');
 }
@@ -340,7 +360,7 @@ function tekenGrepen() {
   const m = greepMaat(), s = V.stukken[V.sel];
   $('#lGreep').innerHTML = (V.sleep && V.sleep.wat === 'stuk' && V.sleep.bewogen) || (V.rit && !V.los) ? '' : grepen().map(g => {
     const stok = g.wat === 'draai' ? `<path d="M${s.x} ${s.y}L${g.x} ${g.y}" stroke="#fff" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round"/>` : '';
-    const teken = g.wat === 'spiegel' ? '<path d="M-10 0H10M-6 -5L-11 0L-6 5M6 -5L11 0L6 5" stroke-width="3.4"/>' : g.wat === 'kleur' ? (s.k === undefined ? '<path d="M-7 0H7M0 -7V7" stroke-width="3" opacity=".45"/>' : `<circle r="12.5" style="fill:${WerkTeken.KLEUREN[s.k].c};stroke-width:2"/>${WerkTeken.merk(s.k, 0, 0, 6)}`) : g.wat === 'weg' ? '<path d="M-7 -7L7 7M7 -7L-7 7" stroke-width="4.5"/>' : g.wat === 'draai' ? '<path d="M8 -4A9 9 0 1 0 8 5M10 -11V-3H2" stroke-width="3.6"/>' : '<path d="M0 -10V10M-5 -6L0 -11L5 -6M-5 6L0 11L5 6" stroke-width="3.4"/>';
+    const teken = g.wat === 'stand' ? standTeken(s) : g.wat === 'spiegel' ? '<path d="M-10 0H10M-6 -5L-11 0L-6 5M6 -5L11 0L6 5" stroke-width="3.4"/>' : g.wat === 'kleur' ? (s.k === undefined ? '<path d="M-7 0H7M0 -7V7" stroke-width="3" opacity=".45"/>' : `<circle r="12.5" style="fill:${WerkTeken.KLEUREN[s.k].c};stroke-width:2"/>${WerkTeken.merk(s.k, 0, 0, 6)}`) : g.wat === 'weg' ? '<path d="M-7 -7L7 7M7 -7L-7 7" stroke-width="4.5"/>' : g.wat === 'draai' ? '<path d="M8 -4A9 9 0 1 0 8 5M10 -11V-3H2" stroke-width="3.6"/>' : '<path d="M0 -10V10M-5 -6L0 -11L5 -6M-5 6L0 11L5 6" stroke-width="3.4"/>';
     return `${stok}<g transform="translate(${g.x} ${g.y}) scale(${m / 18})" class="greep ${g.wat}"><circle r="17"/>${teken}</g>`;
   }).join('');
 }
@@ -359,7 +379,7 @@ function kijkNaar(x, y) {
 function knoppen() {
   if (!V) return;
   document.querySelectorAll('[data-pak]').forEach(k => {
-    const s = k.dataset.pak, n = over(s), naam = tr('knikker.stuk.' + s);
+    const s = k.dataset.pak, n = over(s), naam = naamVan(s);
     k.disabled = n <= 0; k.querySelector('b').textContent = n === Infinity ? '' : n > 0 ? n : '';
     const label = n === Infinity ? naam : tr('knikker.bouw.over', { naam, aantal: Math.max(0, n) }); k.setAttribute('aria-label', label); k.title = label;
   });
@@ -370,9 +390,10 @@ function knoppen() {
   if (V.los) $('#stop').classList.toggle('hidden', !loopt);
   $('.spel').classList.toggle('rolt', loopt);
   $('#terug').disabled = !V.terug.length; $('#leeg').disabled = !V.stukken.length;
-  $('#hint').classList.toggle('hidden', V.vrij || !V.missers);
+  $('#hint').classList.toggle('hidden', V.vrij || V.missers < (V.eiland ? 2 : 1)); // op het eiland komt het lampje pas na twee keer missen
 }
 function geefHint() {
+  if (V.eiland) { eilandHint(); return; }
   stopRit(); V.hint = Math.min(V.level.oplossing.length, V.hint + 1); Geluid.ster(0);
   zegt(tr(V.werk ? 'knikker.werk.hint' : 'knikker.hint')); teken();
 }
@@ -404,6 +425,7 @@ function zetOp(s, x, y) {
 }
 // Dicht bij het eind van een ander stuk? Dan klikt het vast, zodat er geen kiertje blijft.
 function klikVast(s, alleen) {
+  if (s.s === 'mal') return malKlik(s);
   const { punten } = veld(), eigen = punten(s), ander = alles().filter(q => q !== s).flatMap(punten); let best = null;
   eigen.forEach((p, i) => { if (alleen !== undefined && i !== alleen) return; for (const q of ander) { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < 20 && (!best || d < best.d)) best = { d, dx: q[0] - p[0], dy: q[1] - p[1] }; } });
   return best;
@@ -414,12 +436,13 @@ const wereld = e => { const m = $('#scherm').getBoundingClientRect(); return { x
 function legNeer(soort) {
   if (over(soort) <= 0) return;
   if (V.rit && !V.los) stopRit();
-  onthoud(); const n = V.stukken.length, F = veld(), s = maakStuk(soort, F.B / 2 - 60 + (n * 70) % 210, F.H * .4 + 10 + (n * 50) % 160);
+  onthoud(); const n = V.stukken.length, F = veld(), kijk = groot() && V.kijk.w, s = maakStuk(soort, (kijk ? V.cx : F.B / 2) - 60 + (n * 70) % 210, (kijk ? V.cy - 100 : F.H * .4 + 10) + (n * 50) % 160);
+  if (s.s === 'mal') malNeer(s);
   V.stukken.push(s); V.sel = V.stukken.length - 1; Geluid.leg(); tipBij(s); veranderd();
 }
 // In de eerste opdrachten en bij vrij bouwen vertelt de bever hoe je iets draait; daarna komt de tip van de opdracht terug.
 const tipLevel = () => { if (!V.vrij) zegt(tr('knikker.opdracht.' + V.level.id + '.tip')); };
-function tipBij(s) { if (V.werk) { const w = sleutel(s); if (!V.gezien.has(w)) { V.gezien.add(w); zegt(tr('knikker.werk.uitleg.' + w)); } return; } if (V.vrij || (V.level.id <= 6 && V.stukken.length === 1)) { if (s.s === 'plank') zegt(tr('knikker.bouw.tipPlank')); else if (s.s === 'bel') zegt(tr('knikker.bouw.tipBel')); else if (DRAAIVER[s.s]) zegt(tr('knikker.bouw.tipGrepen')); } }
+function tipBij(s) { if (V.werk) { const w = sleutel(s); if (!V.gezien.has(w)) { V.gezien.add(w); zegt(uitlegVan(w)); } return; } if (V.vrij || (V.level.id <= 6 && V.stukken.length === 1)) { if (s.s === 'plank') zegt(tr('knikker.bouw.tipPlank')); else if (s.s === 'bel') zegt(tr('knikker.bouw.tipBel')); else if (DRAAIVER[s.s]) zegt(tr('knikker.bouw.tipGrepen')); } }
 
 function volg(e, los) {
   // De vinger of muis volgen tot hij loslaat, ook buiten het bord.
@@ -442,11 +465,12 @@ function pakDoos(e, soort) {
 function pakVeld(e) {
   if (e.button > 0 || V.sleep || document.querySelector('.waas')) return;
   e.preventDefault(); $('#veld').dataset.muis = 1; $('#veld').focus({ preventScroll: true });
-  const p = wereld(e), m = greepMaat() * 1.35;
+  const p = wereld(e), m = greepMaat() * 1.35, schuiven = laat => { V.sleep = kijkSleep(e); volg(e, () => { const sl = V.sleep; V.sleep = null; if (!sl.bewogen) laat(); }); };
+  if (groot() && V.rit) { schuiven(() => { if (V.rit && (!V.klaar || V.vrij)) stopRit(); }); return; } // op het grote bord kun je rondkijken terwijl de machine loopt; een tik stopt hem
   if (V.rit && !V.los) { if (V.klaar && !V.vrij) return; stopRit(); }
   const g = grepen().map(q => ({ ...q, d: Math.hypot(q.x - p.x, q.y - p.y) })).filter(q => q.d < m).sort((a, b) => a.d - b.d)[0];
   if (g && g.wat === 'weg') { doeWeg(V.sel); return; }
-  if (g && (g.wat === 'spiegel' || g.wat === 'kleur')) { const s = V.stukken[V.sel]; onthoud(); if (g.wat === 'kleur') werkKleur(s); else s.f = -s.f; Geluid.klik(); veranderd(); return; }
+  if (g && (g.wat === 'spiegel' || g.wat === 'kleur' || g.wat === 'stand')) { const s = V.stukken[V.sel]; onthoud(); if (g.wat === 'kleur') werkKleur(s); else if (g.wat === 'stand') eilandStand(s); else s.f = -s.f; Geluid.klik(); veranderd(); return; }
   if (g) { V.sleep = { wat: g.wat, i: V.sel, dx: g.x - p.x, dy: g.y - p.y, oud: stand(), bewogen: false }; volg(e, laatLosGreep); return; }
   const ruim = Math.max(16, 20 / K.s); let best = null;
   V.stukken.forEach((s, i) => { const d = veld().afstand(s, p.x, p.y) - (i === V.sel ? 6 : 0); if (d < ruim && (!best || d <= best.d)) best = { i, d }; });
@@ -455,8 +479,8 @@ function pakVeld(e) {
     else if (Math.abs(p.x - V.emmer.x) < 72 && p.y > V.emmer.y - 130 && p.y < V.emmer.y + 14) best = { i: 'emmer' };
   }
   // Tik op een grijs onderdeel: dan vertelt de bever wat het doet.
-  if (!best && V.werk) { const w = V.vast.map(s => ({ s, d: Werk.afstand(s, p.x, p.y) })).filter(q => q.d < ruim).sort((a, b) => a.d - b.d)[0]; if (w) { zegt(tr('knikker.werk.uitleg.' + sleutel(w.s))); Geluid.pak(); } }
-  if (!best) { if (V.sel !== null) { V.sel = null; teken(); } return; }
+  if (!best && V.werk) { const w = V.vast.map(s => ({ s, d: Werk.afstand(s, p.x, p.y) })).filter(q => q.d < ruim).sort((a, b) => a.d - b.d)[0]; if (w) { zegt(uitlegVan(sleutel(w.s))); Geluid.pak(); } }
+  if (!best) { if (V.sel !== null) { V.sel = null; teken(); } if (groot()) schuiven(() => {}); return; }
   const al = best.i === V.sel; V.sel = best.i;
   const c = best.i === 'start' ? V.start : best.i === 'emmer' ? V.emmer : midden(V.stukken[best.i]);
   V.sleep = { wat: typeof best.i === 'number' ? 'stuk' : best.i, i: best.i, dx: c.x - p.x, dy: c.y - p.y, oud: stand(), al, x0: e.clientX, y0: e.clientY, bewogen: false };
@@ -466,6 +490,8 @@ function sleepNaar(e) {
   const sl = V.sleep, p = wereld(e);
   if (!sl.bewogen && sl.x0 !== undefined) { if (Math.hypot(e.clientX - sl.x0, e.clientY - sl.y0) < 7) return; }
   sl.bewogen = true;
+  if (sl.wat === 'kijk') { kijkNaarSleep(e, sl); return; }
+  if (groot()) randSchuif(e);
   if (sl.wat === 'doos') {
     if (V.rit && !V.los) stopRit();
     sl.oud = stand(); sl.nieuw = true; sl.wat = 'stuk'; sl.dx = 0; sl.dy = sl.vinger ? -46 / K.s : 0;
@@ -474,14 +500,17 @@ function sleepNaar(e) {
   if (sl.wat === 'start') { V.start = { x: Math.round(klem(p.x + sl.dx, 50, 950)), y: Math.round(klem(p.y + sl.dy, 70, 480)) }; } else if (sl.wat === 'emmer') { V.emmer = { x: Math.round(klem(p.x + sl.dx, 80, 920)), y: Natuur.GROND }; } else {
     const s = V.stukken[sl.i];
     if (sl.wat === 'stuk') {
+      const mal = V.eiland && malVan(s), van = midden(s);
       zetOp(s, p.x + sl.dx, p.y + sl.dy);
       const v = klikVast(s); if (v) schuif(s, v.dx, v.dy);
+      if (mal) { const nu = midden(s); schuif(mal, nu.x - van.x, nu.y - van.y); } // wat er in de oven zit, gaat mee
       klikGeluid(sl, v);
       $('#doos').classList.toggle('gooi', boven($('#doos'), e));
     } else if (sl.wat === 'draai') {
       const a = Math.atan2(p.y + sl.dy - s.y, p.x + sl.dx - s.x) * 180 / Math.PI - (V.werk ? WERKDRAAI[s.s][0] : DRAAIBAAR[s.s]);
       const recht = Math.round(a / 45) * 45;
-      let h = LICHT.has(s.s) && Math.abs(a - recht) < 12 ? recht : Math.round(a / 5) * 5; // een spiegel klikt vast als hij recht of precies schuin staat h = ((h + 180) % 360 + 360) % 360 - 180;
+      let h = LICHT.has(s.s) && Math.abs(a - recht) < 12 ? recht : Math.round(a / 5) * 5; // een spiegel klikt vast als hij recht of precies schuin staat
+      h = ((h + 180) % 360 + 360) % 360 - 180;
       if (h !== s.h) s.h = h;
     } else {
       const [ex, ey, vx, vy] = sl.wat === 'eind1' ? ['x1', 'y1', s.x2, s.y2] : ['x2', 'y2', s.x1, s.y1];
@@ -504,7 +533,7 @@ function laatVallen(e, sl) {
   if (!sl.bewogen) {
     const s = V.stukken[sl.i];
     if (s && s.s === 'bel') { if (sl.al) { onthoud(sl.oud); s.k = ((s.k || 0) + 1) % 6; veranderd(); } Geluid.bel(s.k || 0); }
-    if (s && V.werk) zegt(tr('knikker.werk.uitleg.' + sleutel(s)));
+    if (s && V.werk) zegt(uitlegVan(sleutel(s)));
     teken(); return;
   }
   // terug in de doos of helemaal buiten het bord: weg ermee
@@ -559,7 +588,7 @@ function losKnop() {
   if (!V.vrij) { V.sel = null; zegt($('#ballon').textContent); }
   V.klaar = false; Geluid.start(); teken(); knoppen(); draai();
 }
-function stopRit() { if (!V || !V.rit) return; clearTimeout(V.klok); V.rit = null; V.klaar = false; Geluid.rol(0); teken(); knoppen(); }
+function stopRit() { if (!V || !V.rit) return; clearTimeout(V.klok); V.rit = null; V.klaar = false; Geluid.rol(0); if (V.eiland) eilandStop(); teken(); knoppen(); }
 
 let loopt = false, vonken = [];
 function draai() { if (loopt) return; loopt = true; let voor = performance.now(); const beeld = nu => { const dt = Math.min(.05, (nu - voor) / 1000); voor = nu; if (V && (V.rit || vonken.length)) { try { if (V.rit) rijd(dt); tekenVonken(dt); } catch (e) { console.error(e); stopRit(); } requestAnimationFrame(beeld); } else { loopt = false; if (V) tekenVonken(0); } }; requestAnimationFrame(beeld); }
@@ -623,13 +652,17 @@ function raak(b) {
 }
 function uitslag(n) {
   stopRit();
-  const id = V.level.id, laatste = id >= Levels.length, open = id === FASE1 || (id === FASE2 && !laatste); // na opdracht 15 gaat de Werkplaats open, na 30 de ruimte
+  if (V.eiland) { eilandUitslag(n); return; }
+  const id = V.level.id, laatste = id === FASE3, open = id === FASE1 || id === FASE2; // na opdracht 15 gaat de Werkplaats open, na 30 de ruimte
+  const brug = V.totaalVoor < Bewaren.BRUG && O.totaal >= Bewaren.BRUG; V.totaalVoor = undefined; // net genoeg sterren voor het eiland
   const erbij = id === FASE2 ? '3' : '', vr = id > FASE2 ? vriendVan(id) : -1, vriend = vr < 0 ? null : k => tr('knikker.vriend.' + vr + '.' + k), titel = vriend ? tr('knikker.ruimte.vrij', { naam: vriend('naam') }) : tr('knikker.klaar.' + n);
   const ster = i => `<svg viewBox="-30 -30 60 60" class="${i < n ? 'vol' : ''}" style="animation-delay:${.15 + i * .18}s" aria-hidden="true"><path d="${Teken.ster5(0, 0, 27, 13.5)}"/></svg>`;
   const d = venster(`<div class="bever">${vriend ? vriendPlaatje(vr, n === 3) : `<svg viewBox="-78 -164 156 170" aria-hidden="true">${(erbij ? RuimteTeken : open ? WerkTeken : doek()).bever('blij')}</svg>`}</div><h2>${esc(titel)}</h2>${vriend ? `<p class="zegt">„${esc(vriend('zegt'))}”</p>` : ''}<div class="sterren">${[0, 1, 2].map(ster).join('')}</div>
     ${vriend ? `<p class="weetje"><span><b>💡 ${esc(tr('knikker.ruimte.wist'))}</b> ${esc(vriend('weetje'))}</span><button class="lees" data-lees aria-label="${esc(tr('knikker.bouw.lees'))}">${Schooltas.icoon('volume')}</button></p>` : ''}
     ${laatste ? `<p>${esc(tr(vriend ? 'knikker.ruimte.alles' : 'knikker.klaar.alles'))}</p>` : open ? `<p>${esc(tr('knikker.fase.open' + erbij))}</p>` : n < 3 ? `<p>${esc(tr('knikker.klaar.meer'))}</p>` : ''}
-    <div class="knoppen"><button class="knop" data-nog>${Schooltas.icoon('undo')} ${esc(tr('knikker.klaar.nogeens'))}</button><button class="knop groen" data-eerst data-verder>${esc(tr(laatste ? 'knikker.basis.naar' : open ? 'knikker.fase.naar' + erbij : 'knikker.klaar.volgende'))} ${Schooltas.icoon('next')}</button></div>`, 'uitslag');
+    ${brug ? `<p class="brugaf"><b>🌋 ${esc(tr('knikker.brug.net'))}</b></p>` : ''}
+    <div class="knoppen"><button class="knop" data-nog>${Schooltas.icoon('undo')} ${esc(tr('knikker.klaar.nogeens'))}</button><button class="knop${brug ? '' : ' groen'}"${brug ? '' : ' data-eerst'} data-verder>${esc(tr(laatste ? 'knikker.basis.naar' : open ? 'knikker.fase.naar' + erbij : 'knikker.klaar.volgende'))} ${Schooltas.icoon('next')}</button>${brug ? `<button class="knop groen" data-eerst data-brug>${esc(tr('knikker.brug.kijk'))} ${Schooltas.icoon('next')}</button>` : ''}</div>`, 'uitslag');
+  if (brug) d.querySelector('[data-brug]').onclick = () => { d.sluit(); Geluid.klik(); location.hash = 'brug'; };
   d.querySelector('[data-nog]').onclick = () => { Spraak.stop(); d.sluit(); tipLevel(); };
   if (vriend) { Geluid.stem(vr); d.querySelector('[data-lees]').onclick = () => { if (Spraak.bezig()) Spraak.stop(); else Spraak.zeg(`${vriend('zegt')} ${tr('knikker.ruimte.wist')} ${vriend('weetje')}`, { rate: .9 }); }; }
   d.querySelector('[data-verder]').onclick = () => { d.sluit(); Geluid.klik(); location.hash = laatste ? 'basis' : id + 1; };
@@ -657,12 +690,17 @@ function route() {
   Basis.sluit();
   const h = location.hash.slice(1), nr = +h, baan = h.startsWith('baan=') && O.banen.find(b => b.id === h.slice(5));
   const l = Levels.find(q => q.id === nr);
-  if (l && nr <= O.open) openLevel(l);
+  if (h !== 'boek') boekVan = '';
+  if (l && magOp(nr)) openLevel(l);
   else if (h === 'bouw') openBaan(null, false);
   else if (h === 'machine' && O.open > FASE1) openBaan(null, true);
   else if (h === 'ruimte' && O.open > FASE2) openBaan(null, true, 'maan');
+  else if ((h === 'eiland' || h === 'reus') && O.openEiland) openBaan(null, true, undefined, h === 'reus' ? 2 : 1);
   else if (h === 'basis' && O.open > FASE2) Basis.open();
-  else if (baan) openBaan(baan, !!baan.werk, baan.wereld);
+  else if (h === 'brug') openBrug();
+  else if (h === 'boek' && O.openEiland) openBoek();
+  else if (h === 'draak' && O.openEiland) openDraak();
+  else if (baan) openBaan(baan, !!baan.werk, baan.wereld, baan.eiland);
   else kaart();
 }
 addEventListener('hashchange', route);

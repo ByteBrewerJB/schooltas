@@ -11,9 +11,10 @@ const N = require(path.join(APP, 'public', 'natuur.js'));
 const W = require(path.join(APP, 'public', 'werk.js'));
 const Werkplaats = require(path.join(APP, 'public', 'werkplaats.js'));
 const Ruimte = require(path.join(APP, 'public', 'ruimte.js'));
+const EilandDecor = require(path.join(APP, 'public', 'eilanddecor.js'));
 const Levels = require(path.join(APP, 'public', 'levels.js'));
 const nl = JSON.parse(fs.readFileSync(path.join(APP, 'locales', 'nl.json'), 'utf8')).knikker;
-const sleutel = s => (s.s === 'bal' ? s.b : s.s);
+const sleutel = s => (s.s === 'bal' ? s.b : s.s === 'mal' ? 'mal_' + s.m : s.s);
 
 function speelNa(l) {
   const fouten = [], check = (ok, wat) => { if (!ok) fouten.push(wat); };
@@ -26,8 +27,9 @@ function speelNa(l) {
   check(u.gelukt && u.sterren === 3, `opdracht ${l.id}: de oplossing haalt het doel met ${u.sterren} sterren (gelukt: ${u.gelukt})`);
   if (l.werk) {
     check(l.oplossing.every((_, i) => !W.speel(baan(l.oplossing.filter((q, j) => j !== i))).gelukt), `opdracht ${l.id}: elk onderdeel is echt nodig`);
-    check((l.wereld ? Ruimte.WERELD[l.wereld] : Werkplaats.KAMER[l.kamer]) && vast.some(W.isDoel), `opdracht ${l.id}: een kamer of wereld, en een doel`);
+    check((l.eiland ? EilandDecor.KAMER[l.grot] : l.wereld ? Ruimte.WERELD[l.wereld] : Werkplaats.KAMER[l.kamer]) && vast.some(W.isDoel), `opdracht ${l.id}: een kamer of wereld, en een doel`);
     if (l.wereld) check(vast.filter(s => s.s === 'vriend').map(s => s.n).join() === String(l.id - 31), `opdracht ${l.id}: precies één vriendje om te redden, het juiste`);
+    if (l.eiland) check((l.eiland === 2) === (l.id > 70) && l.grot === ['water', 'smelt', 'stoom', 'bliksem', 'nest'][Math.floor((l.id - 51) / 5)], `opdracht ${l.id}: in de goede kamer, en alleen de laatste vijf op het grote bord`);
     for (const [soort, eigen] of Object.entries(l.maak || {})) check(l.oplossing.filter(s => s.s === soort).every(s => Object.keys(eigen).every(k => s[k] === eigen[k])), `opdracht ${l.id}: ${soort} komt uit de doos zoals in de oplossing`);
   }
   check(!E.speel(baan([])).gelukt, `opdracht ${l.id}: zonder iets te leggen gaat het niet vanzelf goed`);
