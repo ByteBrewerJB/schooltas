@@ -6,12 +6,17 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { Worker } = require('worker_threads');
 const APP = path.join(__dirname, '..', 'apps', 'knikker');
 const N = require(path.join(APP, 'public', 'natuur.js'));
 const Teken = require(path.join(APP, 'public', 'teken.js'));
 const W = require(path.join(APP, 'public', 'werk.js'));
 const WerkTeken = require(path.join(APP, 'public', 'werkteken.js'));
 const Werkplaats = require(path.join(APP, 'public', 'werkplaats.js'));
+const Ruimte = require(path.join(APP, 'public', 'ruimte.js'));
+const RuimteTeken = require(path.join(APP, 'public', 'ruimteteken.js'));
+const Heelal = require(path.join(APP, 'public', 'heelal.js'));
+const Verras = require(path.join(APP, 'public', 'verras.js'));
 const Levels = require(path.join(APP, 'public', 'levels.js'));
 const Bewaren = require(path.join(APP, 'public', 'bewaren.js'));
 const { create, netteBaan, AANTAL, MAX_BANEN } = require(path.join(APP, 'api.js'));
@@ -21,7 +26,7 @@ let fouten = 0;
 const check = (ok, wat) => { if (!ok) { fouten++; console.log('  FOUT: ' + wat); } };
 const SOORTEN = ['plank', 'bocht', 'veer', 'lus', 'molen', 'wind', 'bel'];
 const WERKSOORTEN = ['wip', 'domino', 'band', 'katrol', 'kanon', 'buis', 'magneet', 'cactus', 'knop', 'luik', 'emmer', 'raket', 'lamp', 'egel'], BALLEN = Object.keys(W.BAL);
-const sleutel = s => (s.s === 'bal' ? s.b : s.s);
+const RUIMTESOORTEN = Ruimte.SOORTEN, WERELDEN = Object.keys(Ruimte.WERELD), VRIENDEN = 20;
 const lang = b => Math.hypot(b.vx, b.vy);
 
 // 1. De natuurkunde.
@@ -92,30 +97,49 @@ const lang = b => Math.hypot(b.vx, b.vy);
   }
 }
 
+// 1c. De ruimte: licht, werelden en de onderdelen die alleen daar bestaan.
+{
+  const bal = (b, x, y, extra) => ({ s: 'bal', b, x, y, ...extra });
+  const loop = (wereld, stukken, tellen) => { const wat = [], r = W.rit({ stukken, wereld }, (soort, g) => wat.push(soort + (g.nr === undefined ? '' : g.nr))); for (let i = 0; i < 480 * tellen; i++) r.stap(); return { r, wat, bal: nr => r.ballen.find(b => b.nr === nr), zag: (...q) => q.every(w => wat.includes(w)) }; };
+  const na = wereld => loop(wereld, [bal('knikker', 800, 100)], .8).bal(0).y - 100;
+  check(na('maan') > 100 && na('maan') < na('ijs') * .6 && Math.abs(na('heelal')) < 1, `op de maan val je langzaam en in het grote niks helemaal niet (${WERELDEN.map(w => w + ' ' + na(w).toFixed(0)).join(', ')})`);
+  check(loop('maan', [{ s: 'laser', x: 100, y: 500, h: 0 }, { s: 'spiegel', x: 800, y: 500, h: 45 }, { s: 'paneel', x: 800, y: 900, h: 0, k: 1 }, { s: 'vriend', x: 1200, y: 960, n: 3, k: 1 }], 2).zag('laadt2', 'knop2', 'vrij3'), 'een spiegel stuurt de laser naar het zonnepaneel, en dan gaat de kooi open');
+  check(!loop('maan', [{ s: 'laser', x: 100, y: 500, h: 0 }, { s: 'plank', x1: 400, y1: 400, x2: 400, y2: 600 }, { s: 'paneel', x: 800, y: 500, h: 90, k: 1 }], 2).wat.length, 'door een plank gaat geen licht');
+  check(loop('maan', [{ s: 'laser', x: 100, y: 500, h: 0 }, { s: 'kristal', x: 600, y: 500 }], .1).r.ruimte.stralen.length >= 3, 'een kristal splitst het licht');
+  { const d = loop('ijs', [{ s: 'laser', x: 100, y: 500, h: 0 }, { s: 'ijs', x: 800, y: 500, b: 'kogel' }], 3); check(d.zag('gesmolten1') && d.r.ballen.length === 1 && d.r.ballen[0].b === 'kogel' && d.r.ballen[0].y > 800, 'de laser smelt het ijs, en dan valt de kogel eruit'); }
+  check(loop('ijs', [{ s: 'laser', x: 100, y: 500, h: 0 }, { s: 'vriend', x: 800, y: 524, n: 6, b: 'ijs' }], 3).zag('vrij1'), 'een bevroren vriendje ontdooit');
+  { const los = loop('maan', [bal('robot', 300, 930, { f: 1 })], 3), slot = loop('maan', [bal('robot', 300, 930, { f: 1, k: 2 })], 3); check(los.bal(0).x > 600 && Math.abs(slot.bal(0).x - 300) < 5, 'een robotje loopt zelf, maar met een slot wacht het op zijn kleur'); }
+  { const d = loop('maan', [{ s: 'ufo', x: 300, y: 600, f: 1 }, bal('koe', 300, 300)], 6); check(d.zag('ufo0', 'ufolos0') && d.bal(1).x > 700, 'een ufo tilt een koe op en zet haar verderop neer'); }
+  { const d = loop('blub', [{ s: 'bubbel', x: 400, y: 800 }, bal('kogel', 400, 500), { s: 'cactus', x: 400, y: 200 }], 8); check(d.zag('blaas0', 'bubbel0') && d.wat.some(w => w.startsWith('plop')), 'in een bel zweeft zelfs een kogel, tot hij plopt'); }
+  { const d = loop('blub', [{ s: 'poort', x: 400, y: 700, h: 0, k: 0 }, { s: 'poort', x: 1000, y: 500, h: 90, k: 0 }, { s: 'poort', x: 700, y: 300, h: 0, k: 3 }, bal('knikker', 400, 200)], 1.2); check(d.zag('poortin0', 'poortuit1') && d.bal(3).x > 900, 'een sterrenpoort brengt je naar de poort met dezelfde kleur'); }
+  { const d = loop('heelal', [{ s: 'laser', x: 100, y: 300, h: 0 }, { s: 'paneel', x: 600, y: 300, h: 90, k: 0 }, { s: 'omkeer', x: 800, y: 200, h: 90, k: 0 }, bal('knikker', 300, 600)], 4); check(d.zag('omkeer2') && d.bal(3).y > 850, 'de omkeerpijl zet beneden aan'); }
+  { const d = loop('heelal', [{ s: 'planeet', x: 800, y: 500 }, { s: 'turbo', x: 300, y: 300, h: 0 }, bal('knikker', 310, 300)], .9); check(d.zag('turbo1') && d.bal(2).vy > 60, 'een turboring geeft vaart en een planeet buigt de weg'); }
+  check(loop('maan', [{ s: 'kussen', x: 300, y: 900, h: 20 }, bal('koe', 300, 500), { s: 'egel', x: 500, y: 960 }], 4).zag('scheet0', 'wakker2'), 'van een scheetkussen word je wakker');
+  { const wat = [], r = W.rit({ wereld: 'maan', stukken: [bal('robot', 300, 930, { f: 1 }), bal('robot', 700, 930, { f: -1 })] }, (s, g) => wat.push(s)); for (let i = 0; i < 480 * 3; i++) r.stap(); check(wat.filter(w => w === 'draai').length >= 2 && r.ballen[0].x < r.ballen[1].x, 'twee robotjes die botsen draaien allebei om'); }
+  // De machines van "Verras me!": er gebeurt van alles, en de server wil ze bewaren.
+  for (const m of Verras) {
+    const wat = new Set(); let n = 0; const r = W.rit({ stukken: m.stukken, wereld: m.wereld }, s => { if (s !== 'tik') { n++; wat.add(s); } });
+    for (let i = 0; i < 480 * 8; i++) r.stap();
+    let bewaard = null; try { bewaard = netteBaan({ naam: m.naam, werk: true, wereld: m.wereld, stukken: m.stukken }); } catch { /* dan is hij null */ }
+    check(n >= 8 && wat.size >= 2 && bewaard && bewaard.stukken.length === m.stukken.length && nl.ruimte.verras[m.naam], `verrassing ${m.naam}: leuk om te zien (${n} keer iets, ${wat.size} soorten), te bewaren en met tekst`);
+  }
+  let zaad = 815; const rnd = () => (zaad = (zaad * 16807) % 2147483647) / 2147483647, alle = [...SOORTEN, ...WERKSOORTEN, ...RUIMTESOORTEN];
+  for (let n = 0; n < 24; n++) {
+    const stukken = Array.from({ length: 24 }, (_, i) => { const s = i < 8 ? 'bal' : alle[Math.floor(rnd() * alle.length)], x = 60 + rnd() * 1480, y = 60 + rnd() * 860; return s === 'plank' ? { s, x1: x, y1: y, x2: x + rnd() * 300 - 150, y2: y + rnd() * 300 - 150 } : { s, x, y, h: rnd() * 360, k: Math.floor(rnd() * 4), f: rnd() < .5 ? -1 : 1, ...(s === 'vriend' ? { n: n % VRIENDEN } : {}), ...(s === 'bal' ? { b: BALLEN[Math.floor(rnd() * BALLEN.length)] } : {}) }; });
+    const r = W.rit({ stukken, wereld: WERELDEN[n % 4] }); let goed = true;
+    for (let i = 0; i < 480 * 4; i++) { r.stap(); for (const q of r.ballen) if (!(q.x > -40 && q.x < W.B + 40 && q.y < W.H + 40 && q.y > -80)) goed = false; }
+    if (!goed) { check(false, `een bal uit beeld bij willekeurige ruimtemachine ${n}`); break; }
+  }
+}
+
 // 2. De opdrachten.
 check(Levels.length === AANTAL && Levels.every((l, i) => l.id === i + 1), `er zijn ${AANTAL} opdrachten, op volgorde genummerd`);
-let krapst = 1;
-for (const l of Levels) {
-  const E = l.werk ? W : N; // fase 2 heeft zijn eigen natuurkunde
-  const vast = (l.vast || []).map(s => ({ ...s, vast: true })), baan = o => ({ ...l, stukken: [...vast, ...o] });
-  const telt = {}; for (const s of l.oplossing) telt[sleutel(s)] = (telt[sleutel(s)] || 0) + 1;
-  check(Object.entries(telt).every(([s, n]) => (l.doos[s] || 0) >= n), `opdracht ${l.id}: de oplossing past in de doos`);
-  check(l.sterren.length === 3, `opdracht ${l.id}: drie sterren`);
-  const u = E.speel(baan(l.oplossing));
-  check(u.gelukt && u.sterren === 3, `opdracht ${l.id}: de oplossing haalt het doel met ${u.sterren} sterren (gelukt: ${u.gelukt})`);
-  if (l.werk) {
-    check(l.oplossing.every((_, i) => !W.speel(baan(l.oplossing.filter((q, j) => j !== i))).gelukt), `opdracht ${l.id}: elk onderdeel is echt nodig`);
-    check(Werkplaats.KAMER[l.kamer] && vast.some(W.isDoel), `opdracht ${l.id}: een kamer en een doel`);
-    for (const [soort, eigen] of Object.entries(l.maak || {})) check(l.oplossing.filter(s => s.s === soort).every(s => Object.keys(eigen).every(k => s[k] === eigen[k])), `opdracht ${l.id}: ${soort} komt uit de doos zoals in de oplossing`);
-  }
-  check(!E.speel(baan([])).gelukt, `opdracht ${l.id}: zonder iets te leggen gaat het niet vanzelf goed`);
-  let zaad = 97 + l.id; const j = a => { zaad = (zaad * 16807) % 2147483647; return (zaad / 2147483647 * 2 - 1) * a; };
-  let raak = 0; const keer = 40;
-  for (let i = 0; i < keer; i++) if (E.speel(baan(l.oplossing.map(s => { const t = { ...s }; for (const k of ['x', 'y', 'x1', 'y1', 'x2', 'y2']) if (k in t) t[k] += j(5); if ('h' in t) t.h += j(2); return t; }))).gelukt) raak++;
-  krapst = Math.min(krapst, raak / keer);
-  check(raak / keer >= 0.7, `opdracht ${l.id}: genoeg speling (${raak} van ${keer} keer raak als alles een beetje scheef ligt)`);
-  check(nl.opdracht[l.id] && nl.opdracht[l.id].naam && nl.opdracht[l.id].tip, `opdracht ${l.id}: naam en tip in nl.json`);
-}
+// Elke opdracht naspelen kost het meeste rekenwerk: dat doen een paar threads tegelijk (zie test-knikker-opdrachten.js).
+const DRADEN = Math.min(6, Math.max(2, os.cpus().length - 1));
+const nagespeeld = Promise.all(Array.from({ length: DRADEN }, (_, i) => new Promise((ok, nee) => {
+  const w = new Worker(path.join(__dirname, 'test-knikker-opdrachten.js'), { workerData: Levels.filter((l, j) => j % DRADEN === i).map(l => l.id) });
+  w.on('message', ok); w.on('error', nee);
+}))).then(delen => delen.flat());
 
 // 3. Tekeningen en namen.
 for (const s of SOORTEN) {
@@ -128,7 +152,19 @@ for (const s of [...WERKSOORTEN, ...BALLEN]) {
   check(svg.length > 400 && !/undefined|NaN/.test(svg), `tekening van ${s}`);
   check(typeof nl.stuk[s] === 'string', `naam van ${s} in nl.json`);
 }
-for (const s of [...SOORTEN, ...WERKSOORTEN, ...BALLEN]) check(typeof nl.werk.uitleg[s] === 'string', `uitleg van ${s} in nl.json`);
+for (const s of RUIMTESOORTEN) {
+  const stuk = { s, x: 200, y: 200, h: 30, k: 2, f: -1, n: 4 }, svg = WerkTeken.icoon(s) + WerkTeken.stuk(stuk) + WerkTeken.gloed(stuk) + WerkTeken.hint(stuk);
+  check(svg.length > 400 && !/undefined|NaN/.test(svg), `tekening van ${s}`);
+  check(typeof nl.stuk[s] === 'string', `naam van ${s} in nl.json`);
+}
+for (let i = 0; i < VRIENDEN; i++) {
+  check(!/undefined|NaN/.test(RuimteTeken.vriend(i, {}) + RuimteTeken.vriend(i, { hoed: true, zit: true })), `tekening van vriendje ${i}`);
+  check(['naam', 'zegt', 'weetje'].every(k => nl.vriend[i] && nl.vriend[i][k]), `naam, grapje en weetje van vriendje ${i} in nl.json`);
+}
+for (const w of WERELDEN) check(nl.ruimte.wereld[w].naam && nl.ruimte.wereld[w].uitleg && !/undefined|NaN/.test(Heelal.maak(w) + Heelal.maak(w, true)), `de wereld ${w}`);
+for (const k of ['basis', 'kaart']) check(!/undefined|NaN/.test(Heelal.maak(k)), `het decor ${k}`);
+check(!/undefined|NaN/.test(Heelal.kaart(31) + Heelal.kaart(50)), 'de sterrenkaart');
+for (const s of [...SOORTEN, ...WERKSOORTEN, ...RUIMTESOORTEN, ...BALLEN]) check(typeof nl.werk.uitleg[s] === 'string', `uitleg van ${s} in nl.json`);
 for (const st of ['kijk', 'blij', 'oei']) check(!/undefined|NaN/.test(Teken.bever(st) + WerkTeken.bever(st)), `de bever (${st})`);
 for (const k of Object.keys(Werkplaats.KAMER)) check(!/undefined|NaN/.test(Werkplaats.maak(k)), `de kamer ${k}`);
 
@@ -146,6 +182,13 @@ for (const k of Object.keys(Werkplaats.KAMER)) check(!/undefined|NaN/.test(Werkp
   check(JSON.stringify(netteBaan(machine)) === JSON.stringify({ ...machine, stukken: [{ s: 'bal', x: 1500, y: 90, b: 'kogel' }, { s: 'wip', x: 1400, y: 950, f: -1 }, { s: 'knop', x: 20, y: 30, h: 90, k: 3 }] }), 'een machine uit de Werkplaats blijft heel, zonder rommel');
   weiger({ ...machine, stukken: [{ s: 'bal', b: 'olifant', x: 1, y: 1 }] }, 'een bal die niet bestaat');
   weiger({ ...machine, stukken: Array.from({ length: 13 }, () => ({ s: 'bal', b: 'knikker', x: 1, y: 1 })) }, 'te veel ballen');
+
+  const ruimte = { naam: 'Mijn planeet', werk: true, wereld: 'blub', stukken: [{ s: 'bal', b: 'koe', x: 300, y: 90, rommel: 1 }, { s: 'ijs', x: 500, y: 500, b: 'robot' }, { s: 'vriend', x: 1400, y: 950, n: 7, b: 'ijs' }, { s: 'poort', x: 20, y: 30, h: 90, k: 3 }] };
+  check(JSON.stringify(netteBaan(ruimte).stukken) === JSON.stringify([{ s: 'bal', x: 300, y: 90, b: 'koe' }, { s: 'ijs', x: 500, y: 500, b: 'robot' }, { s: 'vriend', x: 1400, y: 950, n: 7, b: 'ijs' }, { s: 'poort', x: 20, y: 30, h: 90, k: 3 }]) && netteBaan(ruimte).wereld === 'blub', 'een machine uit de ruimte blijft heel, met zijn wereld');
+  weiger({ ...ruimte, wereld: 'jupiter' }, 'een wereld die niet bestaat');
+  weiger({ ...ruimte, wereld: undefined }, 'ruimtespullen in de Werkplaats');
+  weiger({ ...ruimte, stukken: [{ s: 'vriend', x: 1, y: 1 }] }, 'een vriendje zonder nummer');
+  weiger({ ...ruimte, stukken: Array.from({ length: 13 }, () => ({ s: 'ijs', b: 'koe', x: 1, y: 1 })) }, 'te veel ballen in ijs');
 
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'schooltas-knikker-'));
   try {
@@ -171,6 +214,9 @@ for (const k of Object.keys(Werkplaats.KAMER)) check(!/undefined|NaN/.test(Werkp
 
     for (let i = 3; i <= 15; i++) await vraag('POST', '/api/opdracht', { id: i, sterren: 1 });
     r = await vraag('GET', '/api/overzicht'); check(r.j.open === 16, 'na opdracht 15 gaat de Werkplaats open');
+    for (let i = 16; i <= 30; i++) await vraag('POST', '/api/opdracht', { id: i, sterren: 1 });
+    r = await vraag('GET', '/api/overzicht'); check(r.j.open === 31, 'na opdracht 30 vlieg je de ruimte in');
+    check((await vraag('POST', '/api/opdracht', { id: 32, sterren: 3 })).status === 403 && (await vraag('POST', '/api/opdracht', { id: 51, sterren: 3 })).status >= 400, 'verder vooruit mag niet, en opdracht 51 bestaat niet');
 
     r = await vraag('PUT', '/api/banen/b1abc', goed);
     check(r.status === 200 && r.j.baan.naam === 'Mijn baan', 'een baan bewaren');
@@ -208,6 +254,11 @@ for (const k of Object.keys(Werkplaats.KAMER)) check(!/undefined|NaN/.test(Werkp
     nee = null; await wacht(40); check(server.b4 && !q.wachtend().length, 'na de storing is de baan er toch');
     nee = 400; q.baan('b5', { naam: 'x' }); await wacht(30); check(!q.wachtend().length && meldingen.at(-1) === 'nee 400', 'een echt nee blijft niet eindeloos terugkomen');
   }
+
+  const rij = await nagespeeld;
+  check(rij.length === Levels.length, 'elke opdracht is nagespeeld');
+  for (const r of rij) for (const f of r.fouten) check(false, f);
+  const krapst = Math.min(...rij.map(r => r.raak));
 
   if (fouten) { console.log(`Knikkerbaan: ${fouten} fout(en).`); process.exit(1); }
   console.log(`Knikkerbaan: in orde (${Levels.length} opdrachten nagespeeld, krapste ${Math.round(krapst * 100)}% raak bij scheef leggen).`);

@@ -20,9 +20,11 @@
 //           en elke bal met `doel: true` (een ballon die kapot moet)
 // k = kleur (0 t/m 3). Een band, ventilator of magneet zonder kleur staat altijd aan; met een kleur begint een band of
 // ventilator uit, en gaat een magneet juist uit als de knop wordt ingedrukt.
+// Met een `wereld` erbij is het fase 3, de ruimte: dan doet ruimte.js mee (X), met andere zwaartekracht en meer onderdelen.
 'use strict';
 const Werk = (() => {
   const N = typeof Natuur !== 'undefined' ? Natuur : require('./natuur.js');
+  const R = typeof Ruimte !== 'undefined' ? Ruimte : require('./ruimte.js');
   const B = 1600, H = 1000, GROND = 960, G = 1000, DT = N.DT, rad = N.rad;
   const BAL = {
     knikker: { r: 18, m: 1, e: .28, wind: 1 },
@@ -30,6 +32,8 @@ const Werk = (() => {
     stuiter: { r: 20, m: .7, e: .82, wind: 1 },
     ballon: { r: 30, m: .15, e: .3, wind: .3, stijgt: 250, rem: 1.7 },
     post: { r: 30, m: 1.1, e: .3, wind: .3, stijgt: 0, rem: 1.1 },
+    robot: { r: 27, m: 4, e: 0, wind: .3, loopt: true }, // alleen in de ruimte
+    koe: { r: 31, m: 5, e: .22, wind: .25 },
   };
   const WIP = 125, WIPHOEK = rad(21), LIP = 24;
   const STEEN = 64, STENEN = 5, TUSSEN = 36, RIJ = 95;
@@ -40,13 +44,14 @@ const Werk = (() => {
   const MAGNEET = 26, TREK = 250;
   const KNOP = 26, LUIK = 65, OOR = 330;
   const WRIJVING = .55, MAXSNEL = 1700;
-  const DOELEN = new Set(['emmer', 'raket', 'lamp', 'egel']);
+  const DOELEN = new Set(['emmer', 'raket', 'lamp', 'egel', 'vriend']);
   const isDoel = s => DOELEN.has(s.s) || !!s.doel;
   const lijn = (x1, y1, x2, y2, extra) => ({ t: 'lijn', x1, y1, x2, y2, d: N.DIK, ...extra });
   const schuin = (s, half) => { const c = Math.cos(rad(s.h || 0)), z = Math.sin(rad(s.h || 0)); return [s.x - half * c, s.y - half * z, s.x + half * c, s.y + half * z]; };
 
   // ---------- vormen die stilstaan ----------
   function vormen(s, nr) {
+    if (R.eigen.has(s.s)) return R.vormen(s, nr);
     switch (s.s) {
       case 'domino': return [lijn(s.x - RIJ, s.y, s.x + RIJ, s.y)];
       case 'band': return [lijn(s.x - BAND, s.y, s.x + BAND, s.y, { d: BANDDIK, band: nr })];
@@ -61,6 +66,7 @@ const Werk = (() => {
     }
   }
   function punten(s) {
+    if (R.eigen.has(s.s)) return R.punten(s);
     if (s.s === 'band') return [[s.x - BAND, s.y], [s.x + BAND, s.y]];
     if (s.s === 'domino') return [[s.x - RIJ, s.y], [s.x + RIJ, s.y]];
     if (s.s === 'luik') { const [a, b, c, d] = schuin(s, LUIK); return [[a, b], [c, d]]; }
@@ -69,7 +75,7 @@ const Werk = (() => {
 
   // ---------- een rit ----------
   // op(wat, gegevens): zie gebeurt() in app.js en werkbord.js
-  function rit({ stukken, sterren = [] }, op = () => {}) {
+  function rit({ stukken, sterren = [], wereld }, op = () => {}) {
     const vast = [
       { t: 'lijn', x1: -200, y1: GROND + 40, x2: B + 200, y2: GROND + 40, d: 40, vloer: true }, { t: 'lijn', x1: -200, y1: -40, x2: B + 200, y2: -40, d: 40 },
       { t: 'lijn', x1: -40, y1: -400, x2: -40, y2: H + 100, d: 40 }, { t: 'lijn', x1: B + 40, y1: -400, x2: B + 40, y2: H + 100, d: 40 }];
@@ -90,12 +96,14 @@ const Werk = (() => {
 
     const aan = new Set(), open = new Map(), gedaan = new Set(), gehad = new Set(), weg = new Set();
     const doelen = stukken.map((s, i) => i).filter(i => isDoel(stukken[i]));
-    let ballen = [], tijd = 0, volgnr = 0, nieuws = 0;
-    const meld = (wat, g) => { nieuws = tijd; op(wat, g); };
+    let ballen = [], tijd = 0, volgnr = 0, nieuws = 0, vers = 0, X = null;
+    const ooit = new Set(); // in de ruimte kan iets eeuwig rondjes draaien: dan telt alleen wat voor het eerst gebeurt
+    const meld = (wat, g) => { nieuws = tijd; if (X && !ooit.has(wat + g.nr)) { ooit.add(wat + g.nr); vers = tijd; } op(wat, g); };
     const gehaald = (nr, wat, g) => { if (gedaan.has(nr)) return; gedaan.add(nr); meld(wat, { nr, ...g }); };
 
     function erbij(x, y, b, van, extra) {
       const e = BAL[b], bal = { id: volgnr++, nr: van, b, x, y, r: e.r, m: e.m, vx: 0, vy: 0, w: 0, hoek: 0, lus: {}, bel: {}, binnen: {}, tik: -1, raakt: 0, klaar: false, stil: 0, ax: x, ay: y, ...extra };
+      if (e.loopt) { const s = stukken[van]; bal.kant = s.f || 1; if (s.s === 'bal') bal.k = s.k; }
       ballen.push(bal); return bal;
     }
     for (const s of soort('bal')) erbij(s.x, s.y, s.b, s.nr);
@@ -110,6 +118,7 @@ const Werk = (() => {
         if (s.s === 'raket') { weg.add(i); gehaald(i, 'raket', { x: s.x, y: s.y }); }
         if (s.s === 'lamp') gehaald(i, 'lamp', { x: s.x, y: s.y });
       });
+      if (X) X.kleur(k);
     }
     function knal(b) {
       if (b.weg) return;
@@ -117,6 +126,8 @@ const Werk = (() => {
       if (b.nr !== undefined && stukken[b.nr] && stukken[b.nr].doel) gehaald(b.nr, 'prik', { x: b.x, y: b.y });
       if (b.b === 'post') erbij(b.x, b.y + 54, 'knikker', b.nr, { vx: b.vx * .5, vy: b.vy * .5 });
     }
+    if (wereld) X = R.maak({ stukken, vast, lijven, wereld, BAL, aan, open, weg, meld, gehaald, lawaai, drukOp, knal, erbij, tijd: () => tijd, ballen: () => ballen });
+    const glad = X && X.glad;
 
     // Botsing van bal b met een punt (qx, qy). `mee` = snelheid van dat punt, en hoe het ding zelf meegeeft.
     function bots(b, qx, qy, dik, v, mee) {
@@ -125,6 +136,7 @@ const Werk = (() => {
       if (diep <= 0) return;
       if (af > 1e-6) { nx /= af; ny /= af; } else { nx = 0; ny = -1; }
       if (v.prik && (b.b === 'ballon' || b.b === 'post')) { knal(b); return; }
+      if (X && X.raakt(b, v, nx, ny, diep)) return;
       b.x += nx * diep; b.y += ny * diep;
       let mvx = mee ? mee.vx : 0, mvy = mee ? mee.vy : 0;
       if (v.band !== undefined && ny < -.5) { const s = stukken[v.band]; if (s.k === undefined || aan.has(s.k)) mvx = (s.f || 1) * BANDSNEL; }
@@ -145,14 +157,15 @@ const Werk = (() => {
       const snel0 = Math.hypot(b.vx, b.vy);
       b.vx += jn * im * nx; b.vy += jn * im * ny;
       if (mee) mee.zet(-jn * nx, -jn * ny);
+      if (soort.loopt && !b.bubbel) { X && X.voelt(b, nx, ny, mee, mvx); b.w = 0; return; } // een robotje loopt, het rolt niet
       // In een bocht verandert alleen de richting, niet de snelheid.
       if (v.t === 'boog' && v.r && !e && hard < snel0 * .12 && snel0 > 90) {
         const snel1 = Math.hypot(b.vx, b.vy); if (snel1 > 1) { b.vx *= snel0 / snel1; b.vy *= snel0 / snel1; }
       }
       const tx = -ny, ty = nx, vt = (b.vx - mvx) * tx + (b.vy - mvy) * ty - b.w * b.r;
-      const jt = Math.max(-WRIJVING * jn, Math.min(WRIJVING * jn, -vt * 2 / 7 * b.m));
+      const wr = glad && v.band === undefined ? glad : WRIJVING, jt = Math.max(-wr * jn, Math.min(wr * jn, -vt * 2 / 7 * b.m));
       b.vx += jt * im * tx; b.vy += jt * im * ty; b.w -= jt * im * 2.5 / b.r;
-      const rem = 1 - (v.zacht ? 6 : v.vloer ? .35 : .05) * DT;
+      const rem = 1 - (v.zacht ? 6 : v.vloer && !glad ? .35 : .05) * DT;
       b.vx *= rem; b.vy *= rem; b.w *= rem;
     }
     const lijf = { vx: 0, vy: 0, k: null, zet: null }; // steeds hetzelfde doosje, dat scheelt opruimen
@@ -234,9 +247,11 @@ const Werk = (() => {
       }
     }
 
+    function pakSter(b) { sterren.forEach((s, i) => { if (!gehad.has(i) && Math.hypot(b.x - s[0], b.y - s[1]) < N.STER + b.r) { gehad.add(i); meld('ster', { nr: i }); } }); }
+
     function stap() {
       tijd += DT;
-      machines();
+      machines(); if (X) X.stap();
       for (const b of ballen) {
         if (b.weg) continue;
         if (b.in) {
@@ -245,16 +260,18 @@ const Werk = (() => {
             Object.assign(b, { in: null, x: u.x + 14 * c, y: u.y + 14 * z, vx: BUISSNEL * c, vy: BUISSNEL * z, w: 0, uit: { nr: u.nr, tot: tijd + .5 }, lus: {} });
             meld('buisuit', { nr: u.nr, x: b.x, y: b.y });
           }
+          if (b.in && b.in.ufo !== undefined) pakSter(b); // onder een ufo hangt hij in de open lucht
           continue;
         }
         const e = BAL[b.b];
-        let ax = 0, ay = e.rem ? -e.stijgt : G;
+        let ax = 0, ay = e.rem ? -e.stijgt : G; const wi = b.bubbel ? .35 : e.wind;
+        if (X) { const t = X.trek(b, e); ax = t.x; ay = t.y; }
         for (const w of winden) {
           if (w.k !== undefined && !aan.has(w.k)) continue;
           const dx = b.x - w.x, dy = b.y - w.y, ver = dx * w.c + dy * w.z, naast = -dx * w.z + dy * w.c;
           if (ver > 0 && ver < N.BLAAS && Math.abs(naast) < N.BLAASBREED) {
             const kracht = 1900 * (1 - .65 * ver / N.BLAAS), midden = -14 * naast;
-            ax += (kracht * w.c - midden * w.z - 1.1 * b.vx) * e.wind; ay += (kracht * w.z + midden * w.c - 1.1 * b.vy) * e.wind;
+            ax += (kracht * w.c - midden * w.z - 1.1 * b.vx) * wi; ay += (kracht * w.z + midden * w.c - 1.1 * b.vy) * wi;
           }
         }
         if (b.b === 'kogel') for (const m of magneten) {
@@ -275,7 +292,7 @@ const Werk = (() => {
         }
         for (const v of vast) {
           if (v.lus !== undefined && b.lus[v.lus] !== 'dicht' && b.lus[v.lus] !== v.kant) continue;
-          if ((v.luik !== undefined && open.has(v.luik)) || (v.raket !== undefined && weg.has(v.raket))) continue;
+          if ((v.luik !== undefined && open.has(v.luik)) || (v.raket !== undefined && weg.has(v.raket)) || (v.tot !== undefined && weg.has(v.tot))) continue;
           const [qx, qy] = N.dichtstbij(v, b.x, b.y), dx = b.x - qx, dy = b.y - qy, m = b.r + v.d;
           if (dx * dx + dy * dy < m * m) { bots(b, qx, qy, v.d, v); if (b.weg) break; }
         }
@@ -288,8 +305,9 @@ const Werk = (() => {
           if (binnen && !b.bel[s.nr]) { meld('bel', { nr: s.nr, k: s.k || 0 }); lawaai(s.x, s.y); }
           b.bel[s.nr] = binnen;
         }
-        sterren.forEach((s, i) => { if (!gehad.has(i) && Math.hypot(b.x - s[0], b.y - s[1]) < N.STER + b.r) { gehad.add(i); meld('ster', { nr: i }); } });
-        if (e.rem) continue; // een ballon past nergens in
+        pakSter(b);
+        if (X) { X.bal(b); if (b.in) continue; }
+        if (e.rem || b.bubbel) continue; // een ballon past nergens in
         for (const k of kanonnen) if (!k.vol && tijd > k.slot && Math.hypot(b.x - k.x, b.y - k.y) < KANON) { k.vol = b; k.tot = tijd + LONT; b.in = { kanon: k.nr }; b.x = k.x; b.y = k.y; meld('lont', { nr: k.nr }); break; }
         if (b.in) continue;
         if (b.uit && tijd > b.uit.tot) b.uit = null;
@@ -313,6 +331,7 @@ const Werk = (() => {
         const af = Math.hypot(dx, dy); if (af >= som || af < 1e-6) continue;
         const nx = dx / af, ny = dy / af, ia = 1 / a.m, ib = 1 / b.m, diep = (som - af) / (ia + ib);
         a.x -= nx * diep * ia; a.y -= ny * diep * ia; b.x += nx * diep * ib; b.y += ny * diep * ib;
+        if (X) X.tegen(a, b, nx, ny);
         const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
         if (vn < 0) {
           const jn = -(1 + (vn < -40 ? .6 : 0)) * vn / (ia + ib);
@@ -322,22 +341,26 @@ const Werk = (() => {
       }
       // Is er nog beweging? Een bal die niet meer van zijn plek komt, telt als stil.
       for (const b of ballen) { if (b.in || Math.hypot(b.x - b.ax, b.y - b.ay) > 26) { b.ax = b.x; b.ay = b.y; b.stil = 0; } else b.stil += DT; }
+      // In de ruimte telt ook een plek waar een bal nog niet geweest is als nieuws: zo mag een robotje een lange wandeling maken.
+      if (X) for (const b of ballen) { const c = Math.floor(b.x / 100) * 100 + Math.floor(b.y / 100); if (c !== b.vak) { b.vak = c; const k = b.id + ':' + c; if (!ooit.has(k)) { ooit.add(k); vers = tijd; } } }
       if (ballen.some(b => b.weg)) ballen = ballen.filter(b => !b.weg);
     }
 
     return {
-      lijven, liften, open, aan, gedaan, gehad, kanonnen, doelen, weg,
+      lijven, liften, open, aan, gedaan, gehad, kanonnen, doelen, weg, ruimte: X,
       get ballen() { return ballen; },
       get tijd() { return tijd; },
       get klaar() { return doelen.length > 0 && gedaan.size === doelen.length; },
       // Alles ligt stil en er gebeurt niets nieuws meer.
-      get rust() { return tijd - nieuws > 1.6 && ballen.every(b => b.stil > 1.4); },
+      get stil() { return tijd - nieuws > 1.6 && ballen.every(b => b.stil > 1.4); },
+      get rust() { return this.stil || (!!X && tijd - vers > 9); },
       stap,
     };
   }
 
   // Hoe ver ligt (x, y) van een stuk af? 0 = erop.
   function afstand(s, x, y) {
+    if (R.eigen.has(s.s)) return R.afstand(s, x, y);
     const blok = (x1, y1, x2, y2) => Math.hypot(Math.max(x1 - x, 0, x - x2), Math.max(y1 - y, 0, y - y2));
     if (s.s === 'bal') return Math.min(Math.max(0, Math.hypot(x - s.x, y - s.y) - BAL[s.b].r), s.b === 'post' ? Math.max(0, Math.hypot(x - s.x, y - s.y - 54) - 18) : Infinity);
     if (s.s === 'wip') { const a = (s.f || 1) * WIPHOEK, c = Math.cos(a), z = Math.sin(a), [qx, qy] = N.dichtstbij({ t: 'lijn', x1: s.x - WIP * c, y1: s.y - WIP * z, x2: s.x + WIP * c, y2: s.y + WIP * z }, x, y); return Math.min(Math.max(0, Math.hypot(x - qx, y - qy) - N.DIK), blok(s.x - 26, s.y, s.x + 26, s.y + 56)); }
@@ -354,9 +377,9 @@ const Werk = (() => {
   }
 
   // Speelt een opdracht in één keer na. Voor de test, niet voor het scherm.
-  function speel({ stukken, sterren }, seconden = 45, volg) {
+  function speel({ stukken, sterren, wereld }, seconden = 45, volg) {
     const wat = [], paden = {};
-    const r = rit({ stukken, sterren }, (soort, g) => { if (soort !== 'tik') wat.push([+r_tijd().toFixed(2), soort, g.nr]); });
+    const r = rit({ stukken, sterren, wereld }, (soort, g) => { if (soort !== 'tik') wat.push([+r_tijd().toFixed(2), soort, g.nr]); });
     function r_tijd() { return r ? r.tijd : 0; }
     for (let i = 0; i < seconden * 480 && !r.klaar && !r.rust; i++) {
       r.stap();

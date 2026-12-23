@@ -45,7 +45,8 @@ Het bos heeft vijftien opdrachten, van één plank tot bocht, looping en molen s
 
 ![Een kettingreactie in de Werkplaats](../img/knikker-werkplaats.png)
 
-Wie opdracht 15 haalt, mag naar de Werkplaats van de bever: opdracht 16 tot en met 30, een stuk moeilijker. Op een groot
+Wie opdracht 15 haalt, mag naar de Werkplaats van de bever: opdracht 16 tot en met 30, een stuk moeilijker. Na opdracht 30
+vlieg je [de ruimte](#de-ruimte) in. Op een groot
 bord bouw je **kettingreacties**: het ene ding zet het andere aan. Het bord is ruim twee keer zo groot en de knoppen zijn
 kleiner. Er rollen meer ballen tegelijk, en er zijn meer doelen dan de emmer.
 
@@ -74,6 +75,55 @@ een andere kleur, zodat het bij een knop hoort. Een machine wordt vanzelf bewaar
 
 ![Zelf uitvinden](../img/knikker-machine.png)
 
+## De ruimte
+
+![De sterrenkaart](../img/knikker-ruimte.png)
+
+Opdracht 31 tot en met 50. Er zitten twintig ruimtevriendjes vast: in een glazen stolp (tik die stuk met een bal), in een
+kooi (gaat open met zijn kleur) of in het ijs (moet smelten). In elke opdracht red je er één. Daarna vertelt het iets geks,
+en iets wat echt waar is: een **weetje** dat past bij wat je net gedaan hebt, over licht, zwaartekracht of een hefboom.
+De opdrachten zijn een stuk pittiger: meer stappen achter elkaar, tips die niet alles verklappen, en soms een onderdeel in de
+doos dat je niet nodig hebt.
+
+![Licht om de hoek sturen](../img/knikker-laser.png)
+
+| Wereld | Wat is er anders |
+|--------|------------------|
+| De maan | Alles valt langzaam, dus je springt heel ver |
+| Glibberijs | Spekglad: bijna niets remt af |
+| Blubberbol | Een gewone zwaartekracht, met zeepbellen en sterrenpoorten |
+| Het grote niks | Niets valt, alles zweeft rechtdoor |
+
+| Onderdeel | Wat het doet |
+|-----------|--------------|
+| Laser | Een rechte lichtstraal. Je ziet hem ook tijdens het bouwen, dus je kunt mikken |
+| Spiegel | Kaatst het licht (en een bal). Draaien klikt vast op recht en precies schuin |
+| Kristal | Splitst het licht in tweeën |
+| Zonnepaneel | Krijgt het licht, dan gaat alles met zijn kleur aan, net als bij een knop |
+| IJsblok | Smelt in de laser. Er kan een bal in zitten |
+| Sterrenpoort | Ballen én licht gaan erin, en komen uit de poort met dezelfde kleur. Met dezelfde vaart |
+| Planeet | Trekt aan alles wat in de buurt komt |
+| Turboring | Geeft vaart in de richting van de pijlen |
+| Omkeerpijl | Bepaalt waar beneden is, als zijn kleur aangaat |
+| Bellenblazer | Doet een bal in een zeepbel: die zweeft omhoog tot hij prikt of te lang duurt |
+| Ufo | Tilt op wat eronder komt en zet het een eind verderop neer |
+| Scheetkussen | Doet precies wat je denkt. Alles vliegt weg en de egel wordt wakker |
+| Vuurwerk | Gaat af met de knop van zijn kleur |
+
+- **Ballen erbij:** een robotje dat zelf loopt (het draait om bij een muur, of wacht op zijn kleur) en een ruimtekoe.
+- **De schildpad** laat de machine langzaam lopen, om te zien waar het misgaat.
+- **Zelf uitvinden** kan in alle vier de werelden: tik op de planeet om te wisselen. De **dobbelsteen** legt een grappige
+  machine neer waar je zelf aan verder bouwt; met de pijl terug krijg je weer wat er lag. Een ruimtemachine mag vijf minuten
+  doorlopen.
+
+![Zelf uitvinden in de ruimte](../img/knikker-verras.png)
+
+**De maanbasis** (`#basis`): hier wonen de vriendjes die je gered hebt. Tik erop, dan danst het vriendje en speelt het zijn
+eigen stukje muziek. Alle deuntjes passen bij elkaar, dus samen zijn ze een bandje. Voor sterren uit de ruimte komen er
+spullen bij, van een vlag (3 sterren) tot een gouden bever (alle 60).
+
+![De maanbasis](../img/knikker-maanbasis.png)
+
 ## Zelf bouwen
 
 ![Zelf bouwen](../img/knikker-zelf.png)
@@ -99,7 +149,13 @@ Een **ouder die meekijkt** kan alles proberen, maar er wordt dan niets bewaard.
 | `apps/knikker/public/werk.js` | De natuurkunde van de Werkplaats: meer ballen, machines en doelen. Gebruikt de vormen uit `natuur.js` |
 | `apps/knikker/public/werkteken.js` | De tekeningen van de Werkplaats, en wat er beweegt tijdens een rit |
 | `apps/knikker/public/werkplaats.js` | De Werkplaats zelf, in drie kamers |
-| `apps/knikker/public/levels.js` | De opdrachten van beide fases, met bij elke opdracht een oplossing |
+| `apps/knikker/public/ruimte.js` | De natuurkunde van de ruimte: licht, vier werelden en de onderdelen die alleen daar bestaan. Haakt in op `werk.js` |
+| `apps/knikker/public/ruimteteken.js` | De tekeningen van de ruimte: onderdelen, vriendjes, robot en koe |
+| `apps/knikker/public/heelal.js` | De vier werelden zelf, de sterrenkaart en het decor van de maanbasis |
+| `apps/knikker/public/ruimtebord.js` | Wat op het bord anders is in de ruimte: laatjes, wereld wisselen, lichtstralen, tekstballonnetjes, geluid |
+| `apps/knikker/public/verras.js` | De machines achter de dobbelsteen |
+| `apps/knikker/public/basis.js` | De maanbasis: wie er woont, de muziek en de spullen |
+| `apps/knikker/public/levels.js` | De opdrachten van alle fases, met bij elke opdracht een oplossing |
 | `apps/knikker/public/geluid.js` | Alle geluiden, gemaakt met Web Audio |
 | `apps/knikker/public/bewaren.js` | De wachtrij voor banen en sterren: probeert het opnieuw als het internet weg is |
 | `apps/knikker/public/werkbord.js` | Het bord van de Werkplaats: welke onderdelen, draaien en omkeren, beeld en geluid als de machine loopt |
@@ -125,7 +181,9 @@ De API en de opslag staan in [ARCHITECTUUR.md](../ARCHITECTUUR.md#knikkerbaan-ap
    verandert nooit, want de sterren van de kinderen horen erbij. In de Werkplaats (`werk: true`) zijn de ballen en de
    doelen ook vaste stukken, en staat bij `maak` hoe een onderdeel uit de doos komt, zoals zijn kleur.
 2. Zet de naam en de tip in `apps/knikker/locales/nl.json` (`knikker.opdracht.<id>`) en verhoog `AANTAL` in `api.js`.
-   Een kaart heeft plek voor vijftien opdrachten en ze zijn allebei vol; voor meer is er een derde fase nodig in `app.js`.
-3. Draai `node tools/test-knikker.js` (zit ook in de rooktest). Die speelt elke opdracht na: de oplossing haalt het
+   De drie kaarten zijn vol (15, 15 en 20); voor meer is er een nieuwe fase nodig in `app.js`. In de ruimte staat `wereld` in
+   plaats van `kamer`, en hoort bij opdracht `n` vriendje `n - 31` (naam, grapje en weetje in `knikker.vriend`).
+3. Draai `node tools/test-knikker-opdrachten.js <id>` voor alleen jouw opdracht, en aan het eind `node tools/test-knikker.js`
+   (zit ook in de rooktest). Die speelt elke opdracht na: de oplossing haalt het
    doel met drie sterren, zonder onderdelen lukt het niet, en het lukt ook als alles een beetje scheef ligt. In de
    Werkplaats kijkt hij ook of elk onderdeel echt nodig is.

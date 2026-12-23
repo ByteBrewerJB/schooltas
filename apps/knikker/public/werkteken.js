@@ -7,6 +7,7 @@ const WerkTeken = (() => {
   const W = typeof Werk !== 'undefined' ? Werk : require('./werk.js');
   const N = typeof Natuur !== 'undefined' ? Natuur : require('./natuur.js');
   const T = typeof Teken !== 'undefined' ? Teken : require('./teken.js');
+  const RT = () => (typeof RuimteTeken !== 'undefined' ? RuimteTeken : require('./ruimteteken.js')); // de onderdelen van de ruimte (fase 3)
   const { INK, f, lijn, vlak, rond, ei, blok, ster5, STEEN, STAPPEN, VOOR } = T;
   const graden = r => f(r * 180 / Math.PI);
   const KLEUREN = [{ c: '#ff5a6e', d: '#c52b4f', l: '#ffb3bd' }, { c: '#38a9f0', d: '#1a6fae', l: '#b5e1ff' }, { c: '#ffcb2e', d: '#c98a10', l: '#fff0b3' }, { c: '#3ec97a', d: '#1f8f55', l: '#b9f2d0' }];
@@ -141,6 +142,8 @@ const WerkTeken = (() => {
 
   // ---------- ballen ----------
   function bol(b, kleur = 0) {
+    if (b === 'robot') return RT().robot();
+    if (b === 'koe') return RT().koe;
     if (b === 'kogel') return `<circle r="20.6" fill="#5a6080" stroke="${INK}" stroke-width="2.8"/><g class="draai"><path d="M-12 -7a14 14 0 0 1 8 -7M9 12a15 15 0 0 0 6 -8" stroke="#8b92b8" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="0" cy="0" r="4.500" fill="#3c4160"/></g><circle r="19.5" fill="url(#kbGlas)"/><ellipse cx="-7" cy="-9" rx="6" ry="3.8" transform="rotate(-38 -7 -9)" fill="#fff" opacity=".9"/>`;
     if (b === 'stuiter') return `<circle r="18.8" fill="#ff8a3d" stroke="${INK}" stroke-width="2.8"/><g class="draai"><path d="M-18.500 0Q0 -9 18.500 0M0 -18.500Q9 0 0 18.500" stroke="#fff" stroke-width="4.500" fill="none"/><circle r="4" fill="#ffd23f"/></g><circle r="18" fill="url(#kbGlas)" opacity=".8"/><ellipse cx="-6" cy="-9" rx="5" ry="3" transform="rotate(-38 -6 -9)" fill="#fff" opacity=".85"/>`;
     if (b === 'ballon' || b === 'post') {
@@ -149,10 +152,10 @@ const WerkTeken = (() => {
     }
     const m = T.knikker(0, 0, 0, kleur); return m.replace(/^<g class="knikker"[^>]*>/, '').replace(/<\/g>$/, '');
   }
-  const bal = s => ({ achter: '', voor: zet(s, bol(s.b, s.kleur || 0)) });
+  const bal = s => ({ achter: '', voor: zet(s, s.b === 'robot' ? `<g transform="scale(${s.f || 1} 1)">${RT().robot(s.k)}</g>` : bol(s.b, s.kleur || 0)) });
 
   // ---------- snoeren en buizen: die lopen achter alles langs ----------
-  const stopcontact = s => ({ luik: [s.x, s.y], raket: [s.x, s.y - 14], lamp: [s.x, s.y - 40], band: [s.x, s.y + 6], wind: [s.x, s.y], magneet: [s.x, s.y] }[s.s]);
+  const stopcontact = s => ({ luik: [s.x, s.y], raket: [s.x, s.y - 14], lamp: [s.x, s.y - 40], band: [s.x, s.y + 6], wind: [s.x, s.y], magneet: [s.x, s.y] }[s.s] || RT().stopcontact(s));
   function snoer(a, b, k) {
     const [x1, y1] = [a.x, a.y], [x2, y2] = b, hang = Math.min(150, 40 + Math.hypot(x2 - x1, y2 - y1) * .22), c = KLEUREN[k % 4];
     const d = `M${f(x1)} ${f(y1)}C${f(x1 + (x2 - x1) * .25)} ${f(Math.max(y1, y2) + hang * .6)} ${f(x1 + (x2 - x1) * .75)} ${f(Math.max(y1, y2) + hang * .6)} ${f(x2)} ${f(y2)}`;
@@ -171,7 +174,7 @@ const WerkTeken = (() => {
       const maten = buizen.filter(s => (s.k || 0) === k);
       maten.forEach((a, i) => { if (maten.length < 2 || (maten.length === 2 && i)) return; const p = buisPad(a, maten[(i + 1) % maten.length]).map(q => q.map(f).join(' ')), d = `M${p[0]}C${p.slice(1).join(' ')}`; uit += `<g class="glasbuis">${lijn(d, 50, INK, 'opacity=".34"')}${lijn(d, 44, '#f3fbff', 'opacity=".78"')}${lijn(d, 34, KLEUREN[k].l, 'opacity=".5"')}<g transform="translate(-9 -9)">${lijn(d, 5, '#fff', 'opacity=".9"')}</g></g>`; });
     }
-    for (const a of stukken.filter(s => s.s === 'knop')) for (const b of stukken) if (stopcontact(b) && (b.k === undefined ? ['luik', 'raket', 'lamp'].includes(b.s) ? 0 : -1 : b.k) === (a.k || 0)) uit += snoer(a, stopcontact(b), a.k || 0);
+    for (const a of stukken.filter(s => s.s === 'knop' || s.s === 'paneel')) for (const b of stukken) if (stopcontact(b) && (b.k === undefined ? ['luik', 'raket', 'lamp', 'omkeer', 'vuurwerk'].includes(b.s) ? 0 : -1 : b.k) === (a.k || 0)) uit += snoer(a, stopcontact(b), a.k || 0);
     return uit;
   }
 
@@ -198,19 +201,20 @@ const WerkTeken = (() => {
   // De bever met zijn uitvindersbril
   const bever = stand => T.bever(stand) + lijn('M-37 -124Q0 -139 37 -124', 6) + [-15, 15].map(x => rond(x, -134, 12.5, '#d9964a') + rond(x, -134, 8, '#bdeaff', 2.2) + lijn(`M${x - 4} -137q2 -4 6 -4`, 2.2, '#fff')).join('') + lijn('M-3 -134H3', 4);
   const EIGEN = { wind, wip, domino, band, katrol, kanon, buis, magneet, cactus, knop, luik, raket, lamp, egel, emmer, bal };
-  const deel = s => (EIGEN[s.s] ? EIGEN[s.s](s) : T.deel(s));
+  const deel = s => (EIGEN[s.s] ? EIGEN[s.s](s) : RT().EIGEN[s.s] ? RT().deel(s) : T.deel(s));
   const stuk = s => { const d = deel(s); return d.achter + d.voor; };
   // Hoe groot is iets? [links, boven, rechts, onder] vanaf het midden. Voor de icoontjes en de lichte rand.
   const DOOS = { wip: [-150, -92, 150, 78], domino: [-112, -94, 112, 26], band: [-146, -38, 146, 34], katrol: [-190, -218, 190, 120], kanon: [-62, -52, 98, 66], buis: [-48, -44, 34, 44], magneet: [-40, -42, 42, 40], cactus: [-48, -74, 48, 60], knop: [-48, -36, 48, 22], luik: [-88, -26, 82, 26], raket: [-54, -138, 58, 16], lamp: [-40, -90, 42, 40], egel: [-76, -112, 80, 18], emmer: [-78, -190, 82, 10] };
   const VOORBEELD = { wip: { f: -1 }, band: { f: 1 }, katrol: { f: 1 }, kanon: { h: -38 }, buis: { h: -35, k: 1 }, knop: { h: 0, k: 0 }, luik: { h: 0, k: 0 }, raket: { k: 1 }, lamp: { k: 2 } };
-  const BALDOOS = { knikker: [-26, -26, 28, 30], kogel: [-30, -30, 32, 34], stuiter: [-28, -28, 30, 32], ballon: [-40, -40, 42, 76], post: [-40, -40, 42, 82] };
+  const BALDOOS = { knikker: [-26, -26, 28, 30], kogel: [-30, -30, 32, 34], stuiter: [-28, -28, 30, 32], ballon: [-40, -40, 42, 76], post: [-40, -40, 42, 82], robot: [-36, -44, 38, 36], koe: [-38, -38, 40, 38] };
   function icoon(soort, extra) {
     if (BALDOOS[soort]) { const [a, b, c, d] = BALDOOS[soort]; return `<svg class="ding" viewBox="${a} ${b} ${c - a} ${d - b}" aria-hidden="true">${bol(soort, 0)}</svg>`; }
-    if (!DOOS[soort]) return T.icoon(soort);
-    const [a, b, c, d] = DOOS[soort];
-    return `<svg class="ding" viewBox="${a} ${b} ${c - a} ${d - b}" aria-hidden="true">${stuk({ s: soort, x: 0, y: 0, ...VOORBEELD[soort], ...extra })}</svg>`;
+    const doos = DOOS[soort] || RT().DOOS[soort]; if (!doos) return T.icoon(soort);
+    const [a, b, c, d] = doos;
+    return `<svg class="ding" viewBox="${a} ${b} ${c - a} ${d - b}" aria-hidden="true">${stuk({ s: soort, x: 0, y: 0, ...(VOORBEELD[soort] || RT().VOORBEELD[soort]), ...extra })}</svg>`;
   }
   function omtrek(s) {
+    if (RT().EIGEN[s.s]) return RT().omtrek(s);
     if (s.s === 'wip') { const c = W.WIP * Math.cos(W.WIPHOEK), z = W.WIP * Math.sin(W.WIPHOEK) * (s.f || 1); return `M${f(s.x - c)} ${f(s.y - z)}L${f(s.x + c)} ${f(s.y + z)}M${f(s.x)} ${f(s.y)}V${f(s.y + 50)}`; }
     if (s.s === 'domino') return `M${f(s.x - W.RIJ)} ${f(s.y)}H${f(s.x + W.RIJ)}V${f(s.y - W.STEEN)}H${f(s.x - W.RIJ)}Z`;
     if (s.s === 'band') return `M${f(s.x - W.BAND)} ${f(s.y)}H${f(s.x + W.BAND)}`;
@@ -219,7 +223,7 @@ const WerkTeken = (() => {
     if (DOOS[s.s]) { const [a, b, c, d] = DOOS[s.s].map(v => v * .8), r = 16; return `M${f(s.x + a + r)} ${f(s.y + b)}H${f(s.x + c - r)}q${r} 0 ${r} ${r}V${f(s.y + d - r)}q0 ${r} ${-r} ${r}H${f(s.x + a + r)}q${-r} 0 ${-r} ${-r}V${f(s.y + b + r)}q0 ${-r} ${r} ${-r}Z`; }
     return T.omtrek(s);
   }
-  const smal = s => !!DOOS[s.s] && !['wip', 'band', 'luik', 'knop'].includes(s.s) || s.s === 'bal' || s.s === 'bel' || s.s === 'wind';
+  const smal = s => !!DOOS[s.s] && !['wip', 'band', 'luik', 'knop'].includes(s.s) || s.s === 'bal' || s.s === 'bel' || s.s === 'wind' || (!!RT().DOOS[s.s] && !['spiegel', 'paneel', 'kussen'].includes(s.s));
   const gloed = s => lijn(omtrek(s), smal(s) ? 14 : 38, '#fff', 'opacity=".85"') + lijn(omtrek(s), smal(s) ? 8 : 30, '#ffe14d', 'opacity=".95"');
   // De hint laat het stuk zelf zien, doorzichtig: met zoveel soorten zegt een stippellijn alleen niet genoeg.
   const hint = s => `<g class="hint"><g opacity=".5">${stuk(s)}</g>${lijn(omtrek(s), 5, '#ff2f6a', 'stroke-dasharray="1 13"')}</g>`;
@@ -227,7 +231,7 @@ const WerkTeken = (() => {
   const verlopen = '<defs><radialGradient id="kbGloei"><stop offset="0" stop-color="#fff3a8" stop-opacity=".95"/><stop offset=".45" stop-color="#ffe14d" stop-opacity=".5"/><stop offset="1" stop-color="#ffe14d" stop-opacity="0"/></radialGradient></defs>';
   function bordje({ stukken = [] }, kleuren = ['#dff0ee', '#c9e2df']) {
     const d = stukken.map(deel);
-    return `<svg class="bordje" viewBox="0 0 ${W.B} ${W.H}" aria-hidden="true"><rect width="${W.B}" height="${W.H}" fill="${kleuren[0]}"/><path d="M0 ${W.GROND}H${W.B}V${W.H}H0Z" fill="#c98a50"/>${achtergrond(stukken)}${d.map(q => q.achter).join('')}${d.map(q => q.voor).join('')}</svg>`;
+    return `<svg class="bordje" viewBox="0 0 ${W.B} ${W.H}" aria-hidden="true"><rect width="${W.B}" height="${W.H}" fill="${kleuren[0]}"/><path d="M0 ${W.GROND}H${W.B}V${W.H}H0Z" fill="${kleuren[2] || '#c98a50'}"/>${achtergrond(stukken)}${d.map(q => q.achter).join('')}${d.map(q => q.voor).join('')}</svg>`;
   }
   return { KLEUREN, DOOS, bever, deel, stuk, icoon, bol, bal, gloed, hint, omtrek, merk, achtergrond, buisPad, opBuis, beweeg, bordje, verlopen };
 })();

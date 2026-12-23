@@ -263,6 +263,19 @@ async function main() {
     await naar('machine');
     await b.js(`stopRit(); V.la = 'machines'; vulDoos(); V.stukken = kopie([...Levels[24].vast.slice(1, 3), { s: 'bal', b: 'kogel', x: 330, y: 120 }, { s: 'plank', x1: 220, y1: 240, x2: 480, y2: 330 }, { s: 'kanon', x: 620, y: 640, h: -40 }, { s: 'katrol', x: 1330, y: 640, f: 1 }, { s: 'wip', x: 300, y: 830, f: 1 }, { s: 'bal', b: 'ballon', x: 900, y: 760 }, { s: 'cactus', x: 900, y: 160 }]); V.sel = 4; veranderd(); ${pauze}`);
     await b.foto('knikker-machine');
+    // De ruimte: de sterrenkaart, licht om de hoek, een verrassing en de maanbasis
+    await b.js(`for (let id = 30; id <= 44; id++) await fetch('api/opdracht', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, sterren: 2 + id % 2 }) });`);
+    await b.ga(BASIS + '/knikker/?ruimte');
+    await b.foto('knikker-ruimte');
+    await naar('34');
+    await b.js(`V.stukken = kopie(V.level.oplossing); V.sel = 0; veranderd(); ${pauze}`);
+    await b.foto('knikker-laser');
+    await naar('ruimte');
+    await b.js(`for (let i = 0; i < 2; i++) document.querySelector('#verras').click(); losKnop(); await new Promise(r => setTimeout(r, 2600));`);
+    await b.foto('knikker-verras');
+    await naar('basis');
+    await b.js(`document.querySelector('[data-vriend="4"]').click(); Spraak.stop(); ${pauze}`);
+    await b.foto('knikker-maanbasis');
     await b.stuur('Emulation.setDeviceMetricsOverride', { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
     await b.stuur('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     await naar('7');

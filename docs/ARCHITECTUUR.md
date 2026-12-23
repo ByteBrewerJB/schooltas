@@ -266,19 +266,21 @@ Per gebruiker `data/tafels/<gebruiker>/voortgang.json`:
 
 ## Knikkerbaan (`apps/knikker/`)
 
-De browser rekent de rit van de knikker uit (`natuur.js`, voor de Werkplaats `werk.js`) en meldt hoeveel sterren er gepakt zijn. De server kijkt
+De browser rekent de rit van de knikker uit (`natuur.js`, voor de Werkplaats `werk.js`, met `ruimte.js` erbij voor de ruimte) en meldt hoeveel sterren er gepakt zijn. De server kijkt
 of de opdracht open is, en bewaart de beste score en de zelfgebouwde banen.
 
 | Methode | Pad | Doel |
 |---------|-----|------|
 | GET | `/knikker/api/overzicht` | `{ naam, avatar, meekijken, sterren: { "1": 3 }, open, totaal, banen: [{ id, naam, start, emmer, stukken, gemaakt, gewijzigd }] }` (`open` = de hoogste opdracht die mag; `banen` met de laatst veranderde eerst) |
 | POST | `/knikker/api/opdracht` | `{ id, sterren }` (0 tot en met 3) -> het nieuwe overzicht. Een opdracht die nog dicht is geeft `403`; een lagere score verandert niets |
-| PUT | `/knikker/api/banen/<id>` | Een eigen baan bewaren: `{ naam, start: { x, y }, emmer: { x, y }, stukken: [...] }` -> `{ baan }`. Alleen bekende stukken en velden blijven over (hoogstens 60 stukken, 40 banen per kind). Een machine uit de Werkplaats heeft `werk: true` en geen `start` en `emmer`: `{ naam, werk: true, stukken }`, met hoogstens 12 ballen op een veld van 1600 bij 1000 |
+| PUT | `/knikker/api/banen/<id>` | Een eigen baan bewaren: `{ naam, start: { x, y }, emmer: { x, y }, stukken: [...] }` -> `{ baan }`. Alleen bekende stukken en velden blijven over (hoogstens 60 stukken, 40 banen per kind). Een machine uit de Werkplaats heeft `werk: true` en geen `start` en `emmer`: `{ naam, werk: true, stukken }`, met hoogstens 12 ballen op een veld van 1600 bij 1000. Een ruimtemachine heeft ook `wereld` (`maan`, `ijs`, `blub` of `heelal`); alleen dan mogen er ruimtespullen in. Een bal in een ijsblok telt mee |
 | DELETE | `/knikker/api/banen/<id>` | Een eigen baan naar de prullenbak -> het nieuwe overzicht |
 
 Bij meekijken geven `opdracht` en `banen` een `403`. Hoe een stuk eruitziet (`plank`, `bocht`, `veer`, `lus`, `molen`,
 `wind`, `bel`) staat bovenaan `apps/knikker/public/natuur.js`; de onderdelen, ballen en doelen van de Werkplaats staan
-bovenaan `apps/knikker/public/werk.js`. Er zijn dertig opdrachten: 1 tot en met 15 in het bos, 16 tot en met 30 in de Werkplaats.
+bovenaan `apps/knikker/public/werk.js`, die van de ruimte bovenaan `apps/knikker/public/ruimte.js`. Er zijn vijftig opdrachten:
+1 tot en met 15 in het bos, 16 tot en met 30 in de Werkplaats en 31 tot en met 50 in de ruimte. Wie er op de maanbasis woont en
+welke spullen er staan, volgt uit de sterren; daar is geen eigen opslag voor.
 
 ### Opslag (`data/knikker/`)
 

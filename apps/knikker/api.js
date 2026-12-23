@@ -12,12 +12,16 @@ const { send, readBody, writeAtomic } = require('../../lib/http');
 const { Fout } = require('../../lib/i18n');
 
 const USER_RE = /^[a-z][a-z0-9-]{1,30}$/, BAAN_RE = /^[a-z0-9]{3,24}$/;
-const AANTAL = 30;                   // zoveel opdrachten staan er in public/levels.js (1-15 het bos, 16-30 de Werkplaats)
+const AANTAL = 50;                   // zoveel opdrachten staan er in public/levels.js (1-15 het bos, 16-30 de Werkplaats, 31-50 de ruimte)
 const MAX_STUKKEN = 60, MAX_BANEN = 40;
 const PUNT = new Set(['bocht', 'veer', 'lus', 'molen', 'wind', 'bel']);
 // De Werkplaats kent nog meer onderdelen, en ook de ballen en de doelen zijn daar gewoon een stuk.
 const WERK = new Set([...PUNT, 'wip', 'domino', 'band', 'katrol', 'kanon', 'buis', 'magneet', 'cactus', 'knop', 'luik', 'emmer', 'raket', 'lamp', 'egel', 'bal']);
 const BALLEN = new Set(['knikker', 'kogel', 'stuiter', 'ballon', 'post']);
+// De ruimte heeft vier werelden, met weer meer onderdelen. In een ijsblok kan een bal zitten, en een vriendje kan bevroren zijn.
+const WERELDEN = new Set(['maan', 'ijs', 'blub', 'heelal']);
+const RUIMTE = new Set([...WERK, 'laser', 'spiegel', 'kristal', 'paneel', 'ijs', 'poort', 'planeet', 'turbo', 'omkeer', 'bubbel', 'ufo', 'kussen', 'vuurwerk', 'vriend']);
+const RUIMTEBALLEN = new Set([...BALLEN, 'robot', 'koe']);
 const MAX_BALLEN = 12;
 
 const getal = (v, van, tot) => { if (typeof v !== 'number' || !Number.isFinite(v)) throw Fout(400, 'server.fout.ongeldig'); return Math.round(Math.max(van, Math.min(tot, v)) * 10) / 10; };
@@ -26,20 +30,23 @@ const plek = (p, b = 1000, h = 800) => { if (!p || typeof p !== 'object') throw 
 // Alleen wat we kennen blijft over; iets onbekends wordt geweigerd.
 function netteBaan(j) {
   if (!j || !Array.isArray(j.stukken) || j.stukken.length > MAX_STUKKEN) throw Fout(400, 'server.fout.ongeldig');
-  const werk = j.werk === true, [b, h] = werk ? [1600, 1000] : [1000, 800];
+  const werk = j.werk === true, [b, h] = werk ? [1600, 1000] : [1000, 800], wereld = werk ? j.wereld : undefined;
+  if (wereld !== undefined && !WERELDEN.has(wereld)) throw Fout(400, 'server.fout.ongeldig');
+  const soorten = wereld ? RUIMTE : werk ? WERK : PUNT, ballen = wereld ? RUIMTEBALLEN : BALLEN;
   const stukken = j.stukken.map(s => {
     if (s && s.s === 'plank') return { s: 'plank', x1: getal(s.x1, -100, b + 100), y1: getal(s.y1, -100, h + 100), x2: getal(s.x2, -100, b + 100), y2: getal(s.y2, -100, h + 100) };
-    if (!s || !(werk ? WERK : PUNT).has(s.s)) throw Fout(400, 'server.fout.ongeldig');
+    if (!s || !soorten.has(s.s)) throw Fout(400, 'server.fout.ongeldig');
     const n = { s: s.s, ...plek(s, b, h) };
-    if (s.s === 'bal') { if (!BALLEN.has(s.b)) throw Fout(400, 'server.fout.ongeldig'); n.b = s.b; }
+    if (s.s === 'bal' || (s.s === 'ijs' && s.b !== undefined)) { if (!ballen.has(s.b)) throw Fout(400, 'server.fout.ongeldig'); n.b = s.b; }
+    if (s.s === 'vriend') { n.n = Math.round(getal(s.n, 0, 19)); if (s.b === 'ijs') n.b = 'ijs'; }
     if (werk && s.f !== undefined) n.f = s.f === -1 ? -1 : 1;
     if (s.h !== undefined) n.h = getal(s.h, -360, 360);
     if (s.k !== undefined) n.k = Math.round(getal(s.k, 0, 5));
     return n;
   });
-  if (stukken.filter(s => s.s === 'bal').length > MAX_BALLEN) throw Fout(400, 'server.fout.ongeldig');
+  if (stukken.filter(s => s.s === 'bal' || (s.s === 'ijs' && s.b)).length > MAX_BALLEN) throw Fout(400, 'server.fout.ongeldig');
   const naam = String(j.naam || '').replace(/\s+/g, ' ').trim().slice(0, 40);
-  return werk ? { naam, werk, stukken } : { naam, start: plek(j.start), emmer: plek(j.emmer), stukken };
+  return werk ? { naam, werk, ...(wereld ? { wereld } : {}), stukken } : { naam, start: plek(j.start), emmer: plek(j.emmer), stukken };
 }
 
 function create({ dataDir, log = console.log }) {

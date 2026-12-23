@@ -37,6 +37,10 @@ const Geluid = (() => {
     b.buffer = ruis; f.type = soort; f.frequency.value = freq; g.gain.setValueAtTime(hard, t); g.gain.exponentialRampToValueAtTime(.0001, t + duur);
     b.connect(f); f.connect(g); g.connect(uit); b.start(t, Math.random() * .5, duur + .05);
   }
+  // Grapjes: een koe, een eend en een scheetkussen
+  function boe(t) { toon(150, t, .75, .2, 'sawtooth', 105); toon(300, t + .03, .7, .09, 'triangle', 205); plof(420, t, .5, .1, 'bandpass'); }
+  function kwak(t) { toon(620, t, .12, .13, 'sawtooth', 330); plof(1400, t, .1, .3, 'bandpass'); }
+  function prrt(t, duur) { const n = Math.round(duur / .028); for (let i = 0; i < n; i++) toon(105 - 45 * i / n + Math.random() * 16, t + i * .028, .032, .3, 'sawtooth', 62); plof(300, t, duur, .35); }
   const met = f => (...a) => { if (klaar()) f(...a); };
   return {
     get aan() { return aan; },
@@ -68,6 +72,36 @@ const Geluid = (() => {
     raket: met(() => { plof(380, 0, .9, .9); plof(900, .15, .8, .5); toon(70, 0, 1.3, .3, 'sawtooth', 190); toon(300, .4, 1, .08, 'sine', 1300); }),
     lamp: met(() => { toon(1318, 0, .12, .12, 'triangle'); toon(1760, .09, .5, .14, 'sine'); }),
     wakker: met(() => { toon(392, 0, .16, .13, 'triangle', 523); toon(523, .18, .12, .14, 'triangle'); toon(784, .3, .28, .14, 'triangle'); }),
+    // De ruimte
+    laadt: met(() => toon(330, 0, .5, .07, 'triangle', 990)),
+    sis: met(() => { plof(6200, 0, .8, .2, 'highpass'); }),
+    smelt: met(() => { [900, 1300, 1100, 1700].forEach((f, i) => toon(f, i * .07, .1, .1, 'sine', f * .6)); plof(1400, 0, .3, .3); }),
+    glas: met(() => { [2600, 3400, 2900, 4100].forEach((f, i) => toon(f, i * .035, .2, .07)); plof(5000, 0, .18, .35, 'highpass'); }),
+    vrij: met(() => { [523, 659, 784, 1047].forEach((f, i) => toon(f, .1 + i * .08, .2, .12, 'triangle')); }),
+    plop: met(() => toon(240, 0, .1, .3, 'sine', 900)),
+    blaas: met(() => { [300, 380, 340, 460, 420, 560].forEach((f, i) => toon(f, i * .1, .1, .12, 'sine', f * 1.5)); }),
+    bubbel: met(() => toon(360, 0, .22, .2, 'sine', 1100)),
+    poort: met(() => { toon(180, 0, .45, .13, 'sawtooth', 1400); toon(1400, .1, .4, .1, 'sine', 260); plof(2400, 0, .4, .14, 'bandpass'); }),
+    turbo: met(() => { toon(140, 0, .4, .16, 'sawtooth', 900); plof(1500, 0, .35, .35, 'bandpass'); }),
+    omkeer: met(() => { toon(700, 0, .7, .16, 'sine', 90); toon(90, .25, .7, .16, 'triangle', 700); }),
+    ufo: met(() => { for (let i = 0; i < 9; i++) toon(i % 2 ? 820 : 560, i * .1, .12, .09, 'sine', i % 2 ? 560 : 820); }),
+    bliep: met(() => { toon(1200, 0, .06, .08, 'square'); toon(800, .09, .06, .08, 'square'); toon(1500, .18, .09, .08, 'square'); }),
+    boe: met(() => boe(0)),
+    kwak: met(() => { kwak(0); kwak(.17); }),
+    scheet: met(() => prrt(0, .5)),
+    vuurwerk: met(() => { toon(500, 0, .5, .08, 'sine', 2400); for (let i = 0; i < 4; i++) { plof(700, .35 + i * .23, .35, .8); plof(5200, .42 + i * .23, .45, .14, 'highpass'); } }),
+    // Elk vriendje heeft een eigen stemmetje: drie gekke lettergrepen.
+    stem: met(n => { const f = 260 + (n * 137) % 520, s = ['triangle', 'square', 'sawtooth'][n % 3]; [0, .13, .27].forEach((t, i) => toon(f * [1, 1.35, 1.12][(i + n) % 3], t, .13, s === 'triangle' ? .2 : .07, s, f * [1.4, .8, 1.25][(i + n) % 3])); }),
+    // Voor de band op de maanbasis: één noot precies op tijd. toon = 0 tot 9 (vijf tonen die altijd bij elkaar passen).
+    nu: () => (klaar() ? ctx.currentTime : 0),
+    noot: met((soort, nr, t) => {
+      const f = [261.6, 293.7, 329.6, 392, 440][nr % 5] * 2 ** Math.floor(nr / 5);
+      ({ bas: () => { toon(f / 4, t, .3, .26, 'triangle'); toon(f / 2, t, .2, .08); }, bel: () => { toon(f * 2, t, .9, .09); toon(f * 5.5, t, .25, .02); }, blok: () => { toon(f, t, .09, .13, 'triangle', f * .9); plof(2600, t, .03, .1); },
+        oeh: () => { toon(f / 2, t, .5, .13, 'sine', f / 2 * 1.02); toon(f, t, .5, .04); }, boem: () => { toon(130, t, .2, .5, 'sine', 45); }, drup: () => toon(f, t, .12, .15, 'sine', f * 2.1), tsj: () => plof(7000, t, .06, .17, 'highpass'),
+        prrt: () => prrt(t, .16), pling: () => { toon(f, t, .35, .1, 'triangle'); toon(f * 2, t, .2, .03); }, oeps: () => toon(f, t, .3, .13, 'triangle', f * .55), bubbel: () => toon(f / 2, t, .14, .16, 'sine', f * 1.4),
+        toeter: () => { toon(f / 2, t, .22, .06, 'sawtooth'); toon(f / 2 * 1.005, t, .22, .06, 'sawtooth'); }, klap: () => { plof(1700, t, .09, .5, 'bandpass'); plof(1900, t + .02, .12, .4, 'bandpass'); }, fluit: () => { toon(f, t, .24, .1); toon(f * 1.01, t + .02, .2, .05); },
+        miauw: () => { toon(f, t, .14, .07, 'sawtooth', f * 1.5); toon(f * 1.5, t + .13, .22, .07, 'sawtooth', f * .9); }, harp: () => toon(f, t, .4, .07, 'triangle'), orgel: () => { [1, 2, 3].forEach(q => toon(f / 2 * q, t, .45, .05 / q, 'square')); }, brom: () => toon(f / 4, t, 1, .13, 'sawtooth', f / 4 * 1.01) })[soort]();
+    }),
     start: met(() => { toon(392, 0, .1, .15, 'triangle'); toon(587, .08, .16, .15, 'triangle'); plof(1800, .1, .12, .16, 'bandpass'); }),
   };
 })();

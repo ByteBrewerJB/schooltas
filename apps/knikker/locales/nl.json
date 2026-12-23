@@ -26,9 +26,13 @@
     "fase": {
       "1": "Het bos",
       "2": "De werkplaats",
+      "3": "De ruimte",
       "eerst": "Haal eerst alle {aantal} opdrachten in het bos. Dan gaat de werkplaats open!",
       "open": "Je hebt het bos uitgespeeld! Nu gaat de werkplaats open. Daar bouw je echte machines!",
-      "naar": "Naar de werkplaats"
+      "naar": "Naar de werkplaats",
+      "eerst3": "Haal eerst alle {aantal} opdrachten in de werkplaats. Dan vlieg je de ruimte in!",
+      "open3": "De raket is geland! Op de maan zitten ruimtevriendjes vast. Ga jij ze redden?",
+      "naar3": "Naar de ruimte"
     },
     "weg": { "vraag": "Wil je {naam} weggooien?", "ja": "Weggooien", "nee": "Bewaren" },
     "bouw": {
@@ -52,7 +56,8 @@
     "stuk": {
       "plank": "Plank", "bocht": "Bocht", "veer": "Trampoline", "lus": "Looping", "molen": "Molen", "wind": "Ventilator", "bel": "Belletje",
       "wip": "Wip", "domino": "Dominostenen", "band": "Lopende band", "katrol": "Lift", "kanon": "Kanon", "buis": "Glazen buis", "magneet": "Magneet", "cactus": "Cactus", "knop": "Knop", "luik": "Luik",
-      "knikker": "Knikker", "kogel": "Kogel", "stuiter": "Stuiterbal", "ballon": "Ballon", "post": "Ballon met knikker", "emmer": "Emmer", "raket": "Raket", "lamp": "Lamp", "egel": "Egel"
+      "knikker": "Knikker", "kogel": "Kogel", "stuiter": "Stuiterbal", "ballon": "Ballon", "post": "Ballon met knikker", "emmer": "Emmer", "raket": "Raket", "lamp": "Lamp", "egel": "Egel",
+      "laser": "Laser", "spiegel": "Spiegel", "kristal": "Kristal", "paneel": "Zonnepaneel", "ijs": "IJsblok", "poort": "Sterrenpoort", "planeet": "Planeet", "turbo": "Turboring", "omkeer": "Omkeerpijl", "bubbel": "Bellenblazer", "ufo": "Ufo", "kussen": "Scheetkussen", "vuurwerk": "Vuurwerk", "vriend": "Ruimtevriendje", "robot": "Robotje", "koe": "Ruimtekoe"
     },
     "mis": {
       "1": "Bijna! Kijk naar de stipjes. Verschuif iets en probeer het nog eens.",
@@ -105,7 +110,27 @@
       "27": { "naam": "Twee lampen", "tip": "Er zijn twee knoppen. De knikker drukt op de rode, de kogel op de gele." },
       "28": { "naam": "De stuiterbal", "tip": "Een stuiterbal springt heel hoog. Laat hem in het kanon stuiteren!" },
       "29": { "naam": "Alles tegelijk", "tip": "Drie dingen moeten lukken: de emmer, de ballon en de egel. Begin bij de knop." },
-      "30": { "naam": "Naar de maan!", "tip": "De grootste machine van allemaal. Alles zet iets anders aan. Laat de raket vertrekken!" }
+      "30": { "naam": "Naar de maan!", "tip": "De grootste machine van allemaal. Alles zet iets anders aan. Laat de raket vertrekken!" },
+      "31": { "naam": "Hoger dan ooit", "tip": "Hier val je heel langzaam en spring je heel ver. Hoeveel sprongen heb je nodig?" },
+      "32": { "naam": "Licht om de hoek", "tip": "Een spiegel stuurt het licht een andere kant op. Lukt het om bij het zonnepaneel te komen?" },
+      "33": { "naam": "De kogel in het ijs", "tip": "Smelt het ijs met de laser. Wat zou er gebeuren als de kogel dan op de wip valt?" },
+      "34": { "naam": "Piep, piep, robot!", "tip": "Het robotje loopt pas als het zonnepaneel licht krijgt. Maar kijk uit: er zit een gat in zijn weg!" },
+      "35": { "naam": "Een koe in de lucht", "tip": "De ufo tilt op wat eronder komt. Breng de koe naar de goede plek!" },
+      "36": { "naam": "Over de kop op het ijs", "tip": "Op het ijs remt bijna niets. Met de turboring heb je genoeg vaart voor de looping." },
+      "37": { "naam": "Twee keer ontdooien", "tip": "De laser gaat verder als het eerste ijs weg is. Waar moet het licht dan naartoe?" },
+      "38": { "naam": "Prrrt!", "tip": "Een koe op een scheetkussen: wie heeft dat bedacht? De egel wordt er wakker van. Mooi zo!" },
+      "39": { "naam": "Alles in tweeën", "tip": "Het kristal splitst het licht. Je hebt twee zonnepanelen, dus dat komt goed uit!" },
+      "40": { "naam": "Post voor Oeps", "tip": "Blaas de ballon over de muur. Een laser kan heel goed prikken." },
+      "41": { "naam": "Koe in bad", "tip": "In een zeepbel zweeft zelfs een koe. Blaas haar naar de cactus, dan valt ze weer." },
+      "42": { "naam": "De sterrenpoort", "tip": "Je gaat de ene poort in en komt de andere weer uit. En je vaart? Die neem je mee!" },
+      "43": { "naam": "Licht door de poort", "tip": "Kan licht ook door een poort? Probeer het maar eens!" },
+      "44": { "naam": "De vliegende robot", "tip": "Het robotje kan niet vliegen. Of toch wel? Let op het gat in de vloer." },
+      "45": { "naam": "Alles valt omhoog", "tip": "De pijl zegt waar beneden is. Draai de pijl maar eens en kijk wat er gebeurt!" },
+      "46": { "naam": "Zweven", "tip": "Hier valt helemaal niets. De knikker gaat rechtdoor, tot hij ergens tegenaan komt." },
+      "47": { "naam": "Om de planeet heen", "tip": "Een planeet trekt aan de knikker. Schiet erlangs, dan maakt hij een mooie bocht." },
+      "48": { "naam": "De koe die wegvloog", "tip": "Een klein duwtje is genoeg, want niets houdt de koe tegen. Behalve misschien een planeet!" },
+      "49": { "naam": "Beneden aanzetten", "tip": "Er is hier geen beneden. Maar met wat licht zet je beneden gewoon aan!" },
+      "50": { "naam": "Feest voor Koning Krul", "tip": "De allergrootste machine van het heelal! Begin bij het licht en volg dan elk snoer." }
     },
     "werk": {
       "bouwen": "Zelf uitvinden",
@@ -119,8 +144,8 @@
       "verkeerd": "Dat is de verkeerde bal voor deze emmer!",
       "vrijRaak": "Het werkt! Wat een machine!",
       "doelen": "Dit moet er lukken",
-      "doel": { "emmer": "Een bal in de emmer", "raket": "De raket vertrekt", "lamp": "De lamp gaat aan", "egel": "De egel wordt wakker", "ballon": "De ballon gaat kapot" },
-      "la": { "rollen": "Rollen en springen", "machines": "Machines en knoppen", "ballen": "Ballen en doelen" },
+      "doel": { "emmer": "Een bal in de emmer", "raket": "De raket vertrekt", "lamp": "De lamp gaat aan", "egel": "De egel wordt wakker", "ballon": "De ballon gaat kapot", "vriend": "Het vriendje is vrij" },
+      "la": { "rollen": "Rollen en springen", "machines": "Machines en knoppen", "ballen": "Ballen en doelen", "licht": "Licht en vriendjes", "ruimte": "Ruimtespullen" },
       "mis": {
         "1": "Bijna! Kijk naar de stipjes. Waar ging het mis?",
         "2": "Hmm, de machine stopt te vroeg. Verschuif eens iets.",
@@ -153,8 +178,122 @@
         "kogel": "Een kogel van ijzer. Hij is heel zwaar!",
         "stuiter": "Een stuiterbal. Hij springt bijna net zo hoog terug.",
         "ballon": "Een ballon. Hij gaat vanzelf omhoog.",
-        "post": "Een ballon met een knikker eraan. Hij zweeft tot hij kapotgaat."
+        "post": "Een ballon met een knikker eraan. Hij zweeft tot hij kapotgaat.",
+        "laser": "Een laser. Zijn licht gaat altijd rechtdoor, tot het iets raakt.",
+        "spiegel": "Een spiegel. Draai hem, dan gaat het licht een andere kant op.",
+        "kristal": "Een kristal. Komt er licht in, dan komt het er aan twee kanten uit.",
+        "paneel": "Een zonnepaneel. Schijnt er licht op, dan gaat dezelfde kleur aan.",
+        "ijs": "Een ijsblok. Met het licht van de laser smelt het.",
+        "poort": "Een sterrenpoort. Erin bij de ene, eruit bij de andere met dezelfde kleur. Zoef!",
+        "planeet": "Een planeet. Hij trekt alles naar zich toe.",
+        "turbo": "Een turboring. Wie erdoor vliegt, krijgt heel veel vaart.",
+        "omkeer": "Een omkeerpijl. Gaat dezelfde kleur aan, dan valt alles naar waar de pijl wijst.",
+        "bubbel": "Een bellenblazer. Laat er iets in vallen, dan zweeft het weg in een bel.",
+        "ufo": "Een ufo. Hij pakt wat eronder komt en zet het verderop weer neer.",
+        "kussen": "Een scheetkussen. Prrrt! Daar word je flink van weggeblazen.",
+        "vuurwerk": "Vuurwerk. Het knalt als dezelfde kleur aangaat. Daar wordt iedereen wakker van!",
+        "vriend": "Een ruimtevriendje dat vastzit! Tik een glazen stolp stuk met een bal. Een kooi gaat open met zijn kleur. IJs moet smelten.",
+        "robot": "Een robotje. Hij loopt vanzelf en draait om bij een muur.",
+        "koe": "Een ruimtekoe. Boe! Ze is lekker zwaar."
       }
+    },
+    "ruimte": {
+      "bouwen": "Zelf uitvinden",
+      "bouwUitleg": "Bouw een machine op de maan. Met een koe!",
+      "nieuw": "Nieuwe ruimtemachine",
+      "mijn": "Mijn ruimtemachines",
+      "machine": "Ruimtemachine {nr}",
+      "tip": "Tik op de planeet om van wereld te wisselen. Overal valt een bal anders!",
+      "anders": "Andere wereld",
+      "verras": {
+        "knop": "Verras me!",
+        "koeienregen": "Pas op, het regent koeien! Zet jij er nog een kussen bij?",
+        "optocht": "De robotjes lopen in optocht. Wat gebeurt er als de eerste op de knop drukt?",
+        "dooi": "Alles is bevroren! Kijk maar wat het licht doet.",
+        "pingpong": "Pingpong op het ijs! Dit houdt nooit op.",
+        "bellenbad": "Iedereen in bad! Plop, en weer van voor af aan.",
+        "valkuil": "Onderin verdwijnen en bovenin weer verschijnen. Zo val je voor altijd!",
+        "rondjes": "Deze planeet laat niemand zomaar gaan. Wie bevrijdt de vriendjes?",
+        "flipperkast": "Een flipperkast in de ruimte! Zet er nog een ring bij."
+      },
+      "traag": "Heel langzaam, net als een schildpad",
+      "wist": "Wist je dat?",
+      "vrij": "{naam} is vrij!",
+      "alles": "Alle twintig vriendjes zijn vrij! Op de maanbasis maken ze muziek voor jou.",
+      "wereld": {
+        "maan": { "naam": "De maan", "uitleg": "De maan! Hier ben je licht. Alles valt heel langzaam." },
+        "ijs": { "naam": "Glibberijs", "uitleg": "De ijsplaneet! Hier is alles spekglad. Niets remt af." },
+        "blub": { "naam": "Blubberbol", "uitleg": "De blubberplaneet! Hier drijven bellen en staan sterrenpoorten." },
+        "heelal": { "naam": "Het grote niks", "uitleg": "Midden in de ruimte! Hier valt niets. Alles zweeft." }
+      },
+      "mis": {
+        "1": "Oei! Zelfs de ruimtekoe keek ervan op. Kijk eens naar de stipjes.",
+        "2": "Piep, puf, plof! De machine stopte. Waar ging het mis?",
+        "3": "Astronauten oefenen ook heel lang. Nog een keer!",
+        "4": "Hmm! Tik eens op een onderdeel. Dan vertel ik wat het doet.",
+        "5": "Mis! Maar het zag er wel heel grappig uit."
+      },
+      "roep": {
+        "vrij": "Joepie! | Vrij! | Hoera! | Dank je! | Eindelijk!",
+        "smelt": "Plons! | Nat! | Drup drup!",
+        "plop": "Plop! | Pats!",
+        "poort": "Zoef! | Huh? | Waar ben ik?",
+        "omkeer": "Oeioei! | Huh?! | Alles andersom!",
+        "ufo": "Hé! | Kom maar mee! | Zoem zoem!",
+        "ufokoe": "Boe?! | Boehoe! | Ik kan vliegen!",
+        "uforobot": "Bliep?! | Piep! Help!",
+        "ufolos": "Oeps! | Tot ziens! | Doei!",
+        "scheet": "Prrrt! | Pfffrrt! | Sorry! | Dat was ik niet!",
+        "robot": "Bliep! | Au. Muur. | Omdraaien!",
+        "vuurwerk": "Boem! | Oooh! | Aaah!",
+        "wakker": "Wie deed dat?! | Ik sliep net! | Huh, wat?",
+        "koe": "Boe! | Au, mijn uier! | Boeee!"
+      }
+    },
+    "basis": {
+      "titel": "De maanbasis",
+      "naar": "Naar de maanbasis",
+      "aantal": "{aantal} van de {van} vriendjes zijn er",
+      "band": "Muziek!",
+      "stil": "Stil!",
+      "leeg": "Nog niemand thuis! Red de ruimtevriendjes, dan komen ze hier wonen.",
+      "uitleg": "Tik op een vriendje. Dan danst het en speelt het muziek!",
+      "nogvast": "Dit vriendje zit nog vast. Red het in opdracht {nr}!",
+      "nogsterren": { "one": "Nog 1 ster uit de ruimte, dan komt er iets nieuws bij!", "other": "Nog {aantal} sterren uit de ruimte, dan komt er iets nieuws bij!" },
+      "onbekend": "Wie is dat?",
+      "naam": { "vlag": "Vlag", "eend": "Eend in bad", "disco": "Discobal", "koe": "Springende koe", "kijker": "Sterrenkijker", "orgel": "Orgel", "ufo": "Ufo", "bever": "Gouden bever" },
+      "ding": {
+        "vlag": "Onze eigen vlag! Op de maan waait het nooit. Daarom schudden we hem zelf.",
+        "eend": "Kwak! Ook een badeend wil weleens naar de ruimte.",
+        "disco": "Disco op de maan! Nu nog muziek.",
+        "koe": "De ruimtekoe traint voor de Olympische Spelen. Boe!",
+        "kijker": "Ik zie, ik zie wat jij niet ziet, en het is... heel ver weg.",
+        "orgel": "Een orgel! Mopper mag er niet aan komen.",
+        "ufo": "Hij doet alleen even een rondje. Beloofd!",
+        "bever": "Alle sterren! Daarom staat hier nu een gouden bever. Mooi, hè?"
+      }
+    },
+    "vriend": {
+      "0": { "naam": "Blurp", "zegt": "Ik zat hier al drie dagen. En ik moest zó nodig plassen!", "weetje": "Op de maan ben je zes keer zo licht als thuis. Daar spring je dus veel hoger!" },
+      "1": { "naam": "Twinkel", "zegt": "Ik ben geen echte ster. Niet doorvertellen, hoor!", "weetje": "Een spiegel kaatst licht terug, net zoals een muur een bal terugkaatst." },
+      "2": { "naam": "Blokkie", "zegt": "Drie ogen! Weet je hoe duur een bril dan is?", "weetje": "Met een wip til je iets zwaars makkelijk op. Zo'n slim hulpje heet een hefboom." },
+      "3": { "naam": "Oogje", "zegt": "Ik knipper nooit. Want dan zie ik niks!", "weetje": "Op de planeet Mars rijden echte robots rond. Ze zoeken uit hoe het daar is." },
+      "4": { "naam": "Gloep", "zegt": "Zijn dat jouw knikkers? Er lag er een in mijn soep.", "weetje": "Er zijn al honden, apen en zelfs kikkers in de ruimte geweest. Maar nog nooit een koe!" },
+      "5": { "naam": "Drup", "zegt": "Brrr! Mijn tong zat vast aan het ijs. Dom idee, hè?", "weetje": "Er is een maan die van buiten helemaal van ijs is. Hij heet Europa. Onder het ijs zit waarschijnlijk een zee!" },
+      "6": { "naam": "Bibber", "zegt": "B-b-bedankt! Heb jij m-m-misschien warme sokken?", "weetje": "IJs is bevroren water. Wordt het warm, dan wordt het weer gewoon water." },
+      "7": { "naam": "Meneer Snor", "zegt": "Die scheet kwam van het kussen. Echt waar!", "weetje": "In een scheetkussen zit lucht. Die perst zich door een smal gaatje, en dat gaat trillen. Prrrt!" },
+      "8": { "naam": "Ploing", "zegt": "Mijn mama zegt altijd: jij bent een ster! En dat klopt.", "weetje": "In zonlicht zitten alle kleuren van de regenboog. Met een stukje glas in de goede vorm kun je ze zien." },
+      "9": { "naam": "Oeps", "zegt": "Sorry, dat was ik. Geen idee wat, maar het was vast mijn schuld.", "weetje": "In een ballon wil de lucht er heel graag uit. Prik je erin, dan gaat dat zo snel dat het knalt." },
+      "10": { "naam": "Kwabbel", "zegt": "Ik heb geen botten. Handig, want dan breek je ook niks!", "weetje": "Een bel is een heel dun vliesje van water en zeep, met lucht erin." },
+      "11": { "naam": "Slungel", "zegt": "Kietelt dit? Nee? En dit dan? Ook niet? Jammer!", "weetje": "Sterrenpoorten bestaan alleen in verhalen. In het echt vlieg je in ongeveer drie dagen naar de maan." },
+      "12": { "naam": "Knipoog", "zegt": "Ik gaf je een knipoog. Of ik viel even in slaap. Dat weet ik niet meer.", "weetje": "Het licht van de zon is acht minuten onderweg voordat het bij ons is." },
+      "13": { "naam": "Zoem", "zegt": "Mijn propeller doet het niet. Maar hij staat wel leuk, toch?", "weetje": "Astronauten in de ruimte kunnen niet onder de douche. Ze wassen zich met een nat doekje." },
+      "14": { "naam": "Mauw", "zegt": "Ik ben geen kat, hoor. Miauw. Eh, ik bedoel: hallo!", "weetje": "Op aarde valt alles naar beneden. De aarde trekt namelijk aan alles. Dat heet zwaartekracht." },
+      "15": { "naam": "Kriebel", "zegt": "Ik heb vier sokken. En er is er altijd een kwijt!", "weetje": "In een ruimtestation zweeft alles. Astronauten slapen in een slaapzak die vastzit aan de muur." },
+      "16": { "naam": "Hoepel", "zegt": "Ik hoepel al honderd jaar. Nu ben ik een beetje duizelig.", "weetje": "De maan draait rondjes om de aarde. De aarde trekt aan de maan, dus hij vliegt niet weg." },
+      "17": { "naam": "Pluim", "zegt": "Vroeger rook ik naar aardbei. Nu ruik ik naar koe.", "weetje": "Jupiter is de grootste planeet bij onze zon. De aarde past er meer dan duizend keer in!" },
+      "18": { "naam": "Mopper", "zegt": "Hmpf. Ik ben helemaal niet blij. Nou ja, een klein beetje dan.", "weetje": "In de ruimte is geen lucht. Daar hoor je dus niks. Zelfs geen scheet!" },
+      "19": { "naam": "Koning Krul", "zegt": "Ik maak jou de baas van het heelal! Tot vrijdag.", "weetje": "Sterren zijn zonnen, net als die van ons. Ze lijken klein omdat ze heel ver weg zijn." }
     },
     "fout": {
       "algemeen": "Er ging iets mis. Probeer het nog eens.",

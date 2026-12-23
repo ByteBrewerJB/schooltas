@@ -23,6 +23,7 @@ tegels, en achter elke tegel een app.
       bewegen (alles zelf aan te zetten, standaard uit)
 - [x] Knikkerbaan: vierde app, bouwen met planken, bochten en loopings; vijftien opdrachten en eigen banen
 - [x] Knikkerbaan fase 2: de Werkplaats, vijftien moeilijke opdrachten met kettingreacties en eigen machines
+- [x] Knikkerbaan fase 3: de ruimte, twintig opdrachten in vier werelden, weetjes, een maanbasis en "Verras me!"
 - [x] Back-up vóór een deploy probeert het opnieuw als er net iemand opslaat
 
 ## To-do
