@@ -1,6 +1,6 @@
 # School – schoolapps voor een kind: startscherm op /, elke app onder /<id>/
 # Geen npm-pakketten nodig: alleen Node.js.
-FROM node:22-alpine
+FROM node:26-alpine
 
 ENV NODE_ENV=production \
     PORT=8800 \
