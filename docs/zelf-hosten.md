@@ -17,7 +17,7 @@ Liever `docker compose` dan `docker run`? Zet deze twee bestanden samen in een l
    services:
      schooltas:
        # Een vaste versie (zie de releases op GitHub) of :latest voor de nieuwste
-       image: ghcr.io/bytebrewerjb/schooltas:0.8.0
+       image: ghcr.io/bytebrewerjb/schooltas:0.9.0
        restart: unless-stopped
        ports:
          - "8800:8800"
@@ -53,7 +53,7 @@ Chrome dat niet toe; alleen `localhost` mag wel.
 
 1. Kijk bij de [releases](https://github.com/ByteBrewerJB/schooltas/releases) wat er nieuw is.
 2. Maak eerst een back-up van de data (zie hieronder).
-3. Zet het nieuwe versienummer in `compose.yaml` (bijvoorbeeld van `:0.7.0` naar `:0.8.0`). Gebruik je `:latest`, dan hoeft
+3. Zet het nieuwe versienummer in `compose.yaml` (bijvoorbeeld van `:0.8.0` naar `:0.9.0`). Gebruik je `:latest`, dan hoeft
    dat niet.
 4. Haal de nieuwe image op en start opnieuw:
 
