@@ -6,6 +6,7 @@
 Browser  ──HTTP──►  server.js (Node, poort 8800)
                       ├─ /                startscherm (start/): wie ben jij?, plaatjescode, apps, ouderscherm
                       ├─ /api/...         School zelf: site-info, inloggen, ouderscherm (lib/auth.js)
+                      ├─ /manifest.webmanifest, /sw.js, /offline.html   School als app (PWA)
                       ├─ /health          voor de Docker-healthcheck (met `versie`)
                       └─ /<id>/...        een app uit apps/<id>/ (alleen na inloggen)
                             ├─ public/    browserkant (statische bestanden)
@@ -74,6 +75,14 @@ Bewuste keuzes:
   slepen, tekenen of typen, geen venster open, een paar tellen niets gedaan of tabblad weg) en pas nadat
   de strip via de gewone weg is opgeslagen; mislukt dat, dan later opnieuw. Na het verversen staan strip,
   blad, vakje, tabblad en scrollplek weer goed (`sessionStorage`) en verschijnt het nieuws.
+- **School als app (PWA)**: `server.js` maakt `/manifest.webmanifest` (naam uit de configuratie, iconen uit
+  `start/icoon/`). Elke pagina verwijst ernaar met `crossorigin="use-credentials"`, zodat het ook werkt achter een
+  eigen login. `start/pwa.js` meldt de service worker aan en toont de installeerknop of uitleg in `#appTip`.
+  De service worker (`start/sw.js`) bewaart **alleen** `/offline.html` en bemoeit zich alleen met het openen van een
+  pagina: lukt dat niet, duurt het langer dan 10 tellen, of geeft de proxy 403, 502, 503 of 504, dan komt die
+  pagina. Scripts, plaatjes en de API gaan nooit via een cache, zodat niemand in een oude versie blijft hangen. De
+  `versie` staat in `sw.js`, dus na een deploy haalt de browser de offline-pagina opnieuw op. De iconen komen uit
+  `start/icoon/schooltas.svg` met `node tools/iconen.js`; `node tools/test-pwa.js` (ook in de rooktest) kijkt alles na.
 
 | Methode | Pad | Doel |
 |---------|-----|------|
@@ -90,6 +99,9 @@ Bewuste keuzes:
 | POST | `/api/ouders/letters` | (ouder) letters instellen voor iemand: `{ id, letters }` |
 | POST | `/api/ouders/taal` | (ouder) taal instellen voor iemand: `{ id, taal }` (leeg = standaard van de school) |
 | GET | `/taal.js` | `window.I18N_DATA`: alle teksten in de taal van wie er kijkt (aangevuld met Nederlands) |
+| GET | `/manifest.webmanifest` | Naam, kleuren en iconen om School als app te installeren |
+| GET | `/sw.js` | De service worker, met de versie die live staat erin |
+| GET | `/offline.html` | De pagina voor als er geen verbinding is, met de teksten er al in |
 | GET | `/api/nieuws` | `{ berichten, versie, rol, meekijken }`: berichtjes "Wat is er nieuw?" voor wie er ingelogd is (met `gezien` per berichtje) en de versie die live staat |
 | POST | `/api/nieuws/gezien` | `{ ids }` als gezien bewaren (per gebruiker, in `data/nieuws-gezien.json`) |
 

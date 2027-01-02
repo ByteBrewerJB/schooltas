@@ -26,6 +26,7 @@ tegels, en achter elke tegel een app.
 - [x] Knikkerbaan fase 3: de ruimte, twintig opdrachten in vier werelden, weetjes, een maanbasis en "Verras me!"
 - [x] Knikkerbaan fase 4: het Vulkaaneiland (vanaf 75 sterren), 25 heel moeilijke opdrachten met water, vuur, stoom en stroom, een uitvindersboek en een machinedraak
 - [x] Back-up vóór een deploy probeert het opnieuw als er net iemand opslaat
+- [x] School als app op tablet, telefoon en laptop (PWA): eigen icoon, heel scherm, pagina voor als er geen verbinding is
 
 ## To-do
 - [ ] Dagelijkse back-up van de datamap op de server instellen, met retentie
@@ -41,8 +42,7 @@ tegels, en achter elke tegel een app.
     een lokale server en opent de browser;
   - een installer per gebruiker met Inno Setup, zonder adminrechten;
   - gebouwd door GitHub Actions en als bestand bij de release gezet;
-  - eerst zonder handtekening, later gratis code signing voor open source aanvragen bij de SignPath Foundation;
-  - eventueel een PWA-manifest, zodat de app een eigen icoon krijgt.
+  - eerst zonder handtekening, later gratis code signing voor open source aanvragen bij de SignPath Foundation.
 
 ## Seizoenen in de Stripmaker
 Seizoenspakketten (zie "Seizoenen" in [stripmaker.md](apps/stripmaker.md)). Klaar: Kerst & Oud en Nieuw.

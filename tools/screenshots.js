@@ -148,6 +148,12 @@ async function main() {
     console.log('Screenshots (demo-gegevens):');
     await b.ga(BASIS + '/');
     await b.foto('start-wie-ben-jij');
+    // School als app: de browser zonder venster stuurt zelf geen installatievraag, dus die doen we na.
+    await b.js(`document.querySelector('#naarOuders').click(); dispatchEvent(new Event('beforeinstallprompt'));`);
+    await b.foto('start-als-app');
+    await b.ga(BASIS + '/offline.html');
+    await b.foto('start-offline');
+    await b.ga(BASIS + '/');
     await b.js(`document.querySelector('[data-login="sam"]').click(); await new Promise(r => setTimeout(r, 300));
       for (const i of [1, 2]) document.querySelector('#codeGrid [data-i="' + i + '"]').click();`);
     await b.foto('start-plaatjescode');
@@ -310,4 +316,5 @@ async function main() {
     try { fs.rmSync(tmp, { recursive: true, force: true }); } catch { }
   }
 }
-main().then(() => { console.log('Klaar.'); process.exit(0); }, e => { console.error('Mislukt:', e.message); process.exit(1); });
+if (require.main === module) main().then(() => { console.log('Klaar.'); process.exit(0); }, e => { console.error('Mislukt:', e.message); process.exit(1); });
+module.exports = { zoekBrowser }; // ook voor tools/iconen.js

@@ -37,6 +37,9 @@ execFileSync(process.execPath, [path.join(REPO, 'tools', 'test-knikker.js')], { 
 // 2c. Beweging en afspelen in de Stripmaker: leesvolgorde, wie er praat, en of elke tekening een regel heeft.
 execFileSync(process.execPath, [path.join(REPO, 'tools', 'test-anim.js')], { stdio: 'inherit' });
 
+// 2c2. School als app (PWA): de iconen, het manifest op elke pagina en de service worker.
+execFileSync(process.execPath, [path.join(REPO, 'tools', 'test-pwa.js')], { stdio: 'inherit' });
+
 // 2d. Twee afspraken uit AGENTS.md: de app gebruikt geen npm-pakketten, en voorlezen gaat via start/spraak.js.
 const { isBuiltin } = require('module');
 const overtredingen = jsonBestanden.filter(f => /(^|\/)package(-lock)?\.json$/.test(f)).map(f => `${f}: de app heeft geen npm-pakketten`);
@@ -55,6 +58,10 @@ const CONTROLES = [
   { pad: '/schooltas.js', status: [200], bevat: 'window.Schooltas' },
   { pad: '/schooltas.css', status: [200], bevat: 'SchooltasKop' },
   ...['dino', 'auto', 'nacht', 'uil', 'papier', 'bever'].map(naam => ({ pad: '/schooltas/' + naam + '.svg', status: [200], bevat: '<svg' })),
+  { pad: '/manifest.webmanifest', status: [200], bevat: '"display":"standalone"' },
+  { pad: '/sw.js', status: [200], bevat: "const OFFLINE = '/offline.html'" },
+  { pad: '/offline.html', status: [200], bevat: 'Even geen verbinding' },
+  { pad: '/icoon/tas-192.png', status: [200] },
   { pad: '/strip/', status: [200, 302, 401] }, // zonder inloggen: doorsturen of weigeren, nooit een fout
   { pad: '/strip/api/laatste-strip', status: [401] },
   { pad: '/raadsels/', status: [200, 302, 401] },

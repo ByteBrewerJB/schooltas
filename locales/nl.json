@@ -34,6 +34,15 @@
       "middag": "Hoi",
       "ochtend": "Goedemorgen"
     },
+    "installeren": {
+      "apple": "Tik in Safari op de knop Delen (het vierkantje met de pijl) en kies Zet op beginscherm.",
+      "gelukt": "Klaar! Het icoon staat nu op dit apparaat.",
+      "https": "Dit kan alleen als de site via https draait. Vraag het aan wie de server beheert.",
+      "knop": "Zet op dit apparaat",
+      "menu": "Open het menu van de browser en kies App installeren of Toevoegen aan startscherm. Staat dat er niet, probeer dan Chrome of Edge.",
+      "metKnop": "Dan krijg je een eigen icoon en opent het op het hele scherm, zonder adresbalk.",
+      "titel": "📲 {titel} als app"
+    },
     "kies": {
       "geenKinderen": "Er zijn nog geen kinderen. Vraag papa of mama!",
       "groet": "{groet}!",
@@ -79,6 +88,11 @@
       "stop": "⏹ Stop",
       "titel": "📣 Wat is er nieuw?",
       "voorlezen": "🔊 Voorlezen"
+    },
+    "offline": {
+      "opnieuw": "🔄 Probeer opnieuw",
+      "titel": "Even geen verbinding",
+      "uitleg": "Staat de wifi aan? Vraag anders een grote om hulp. Ik blijf zoeken, en dan ga je vanzelf verder."
     },
     "ouders": {
       "bedenkCode": "Bedenk jouw geheime code",

@@ -45,6 +45,10 @@ en volg [Eerste keer inloggen](../README.md#eerste-keer-inloggen).
 Zet Schooltas op je eigen netwerk of achter je eigen login (een reverse proxy met HTTPS, bijvoorbeeld op
 `school.example.com`), niet zomaar open op internet. Zie [SECURITY.md](../SECURITY.md).
 
+Met HTTPS kun je School ook als app op een tablet of laptop zetten, met een eigen icoon (zie
+[School als app](apps/startscherm-en-inloggen.md#school-als-app-op-het-apparaat)). Via een gewoon `http://`-adres laat
+Chrome dat niet toe; alleen `localhost` mag wel.
+
 ## Bijwerken naar een nieuwe versie
 
 1. Kijk bij de [releases](https://github.com/ByteBrewerJB/schooltas/releases) wat er nieuw is.

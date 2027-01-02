@@ -54,7 +54,8 @@ function oudersKiezen() {
   $('#scherm').innerHTML = `<h1>${esc(tr('school.ouders.titel'))}</h1>
     <p class="sub">${esc(tr(setup ? 'school.ouders.eersteKeer' : 'school.ouders.tikOpJezelf'))}</p>
     <div class="tegels">${ouders.map(u => `<button class="tegel klein" style="--kleur:${esc(u.kleur)}" data-ouder="${esc(u.id)}">
-      <span class="icoon">${esc(u.avatar)}</span><span class="naam">${esc(u.naam)}</span></button>`).join('') || `<p class="fout">${esc(tr('school.ouders.geenOuders'))}</p>`}</div>`;
+      <span class="icoon">${esc(u.avatar)}</span><span class="naam">${esc(u.naam)}</span></button>`).join('') || `<p class="fout">${esc(tr('school.ouders.geenOuders'))}</p>`}</div><div id="appTip"></div>`;
+  Pwa.toon();
   $('#scherm').querySelectorAll('[data-ouder]').forEach(b => b.onclick = () => {
     const u = site.gebruikers.find(x => x.id === b.dataset.ouder);
     if (setup) return nieuweCode(u, 'api/setup', tr('school.ouders.bedenkCode'), () => { ouderModus = true; laad(); });
@@ -209,8 +210,9 @@ function ouderScherm() {
     <div class="toevoegen"><input id="nieuwNaam" placeholder="${esc(tr('school.ouderscherm.naam'))}" maxlength="30">
       <div class="avkeuze" id="avKeuze">${AVATARS.map((a, i) => `<button data-av="${a}" class="${i ? '' : 'aan'}">${a}</button>`).join('')}</div>
       <button class="knop" id="toevoegen">${esc(tr('school.ouderscherm.toevoegen'))}</button></div>
-    <h2>${esc(tr('school.ouderscherm.ouders'))}</h2><div class="lijst">${ouders.map(rij).join('')}</div>`;
+    <h2>${esc(tr('school.ouderscherm.ouders'))}</h2><div class="lijst">${ouders.map(rij).join('')}</div><div id="appTip"></div>`;
   const s = $('#scherm');
+  Pwa.toon();
   // Voorlezen: werkt het niet op dit apparaat, of is er geen Nederlandse stem? Dan uitleg voor de ouder.
   const spraakTip = soort => {
     const el = $('#spraakTip'); if (!el) return;

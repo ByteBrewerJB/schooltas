@@ -70,6 +70,25 @@ function taalScript(taal) {
   return 'window.I18N_DATA = ' + JSON.stringify(data).replace(/</g, '\\u003c') + ';\n';
 }
 
+// School als app op het apparaat (PWA). De naam komt uit de configuratie, in de standaardtaal: het icoon is van
+// iedereen die het apparaat gebruikt. De versie in sw.js zorgt dat de browser na een deploy de nieuwe ophaalt.
+const startTekst = naam => fs.readFileSync(path.join(START, naam), 'utf8');
+const SW = startTekst('sw.js').replace('__VERSIE__', VERSIE);
+const OFFLINE = startTekst('offline.html');
+function manifest() {
+  const taal = I18N.kies(), naam = titel(taal);
+  const icoon = (bestand, maat, purpose) => ({ src: `/icoon/${bestand}.png`, sizes: `${maat}x${maat}`, type: 'image/png', purpose });
+  return {
+    id: '/', start_url: '/', scope: '/', display: 'standalone', lang: I18N.meta(taal).bcp47,
+    name: naam, short_name: naam.length <= 12 ? naam : I18N.tr(taal, 'school.titel'),
+    background_color: '#f6f3ff', theme_color: '#7b61ff',
+    icons: [icoon('tas-192', 192, 'any'), icoon('tas-512', 512, 'any'), icoon('tas-vol-512', 512, 'maskable')],
+  };
+}
+// offline.html met de teksten er al in: zonder verbinding kan de pagina ze niet meer ophalen.
+const offlinePagina = taal => OFFLINE.replace('<html lang="nl">', `<html lang="${taal}">`)
+  .replace(/(data-tr="([\w.-]+)"[^>]*>)[^<]*/g, (_, begin, sleutel) => begin + I18N.tr(taal, sleutel).replace(/&/g, '&amp;').replace(/</g, '&lt;'));
+
 function cookie(req, res, waarde, maxAge) {
   const https = (req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https';
   res.setHeader('Set-Cookie', `${auth.COOKIE}=${waarde}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}` + (https ? '; Secure' : ''));
@@ -171,6 +190,9 @@ const server = http.createServer(async (req, res) => {
     const s = auth.sessie(req);
     taal = taalVan(s);
     if (p === '/taal.js') return send(res, 200, taalScript(taal), 'text/javascript; charset=utf-8');
+    if (p === '/manifest.webmanifest') return send(res, 200, manifest(), 'application/manifest+json; charset=utf-8');
+    if (p === '/sw.js') return send(res, 200, SW, 'text/javascript; charset=utf-8');
+    if (p === '/offline.html') return send(res, 200, offlinePagina(taal), 'text/html; charset=utf-8');
     if (p.startsWith('/api/')) return await schoolApi(req, res, p.slice(5).split('/').filter(Boolean), s, taal);
     const seg = p.split('/')[1] || '';
     const app = apps.get(seg);

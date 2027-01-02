@@ -56,6 +56,29 @@ De nieuwe navigatie en apptegels gebruiken Lexend voor de koppen. De profielkeuz
 Alle letters staan op de eigen server (`start/fonts/`), dus
 er gaat niets naar internet; ze hebben een vrije licentie (SIL Open Font License, zie `start/fonts/README.md`).
 
+## School als app op het apparaat
+
+School kan als app (PWA) op een tablet, telefoon of laptop staan: een eigen icoon met een gele schooltas, en
+het hele scherm zonder adresbalk. Tik op het apparaat van het kind op **👪 Ouders**. Onder de ouders (en onderaan
+het [ouderscherm](ouderscherm.md)) staat **📲 School als app**:
+
+![School als app](../img/start-als-app.png)
+
+| Apparaat | Hoe |
+|----------|-----|
+| Android, Windows, Chromebook (Chrome of Edge) | Tik op **Zet op dit apparaat** |
+| iPad en iPhone (Safari) | **Delen** en dan **Zet op beginscherm** |
+| Andere browsers | Via het menu van de browser, als die het kan |
+
+- Het vak is weg als School al als app geopend is.
+- De site moet via **https** draaien (of op `localhost`), anders laat de browser het niet toe. Een iPad kan het
+  ook zonder https.
+- Op een iPad moet het kind in de app één keer opnieuw inloggen.
+- De app heeft de server nodig: zonder verbinding kun je niet werken. Je ziet dan een slapende schooltas met
+  **Even geen verbinding**. Die pagina blijft zoeken en gaat vanzelf verder als de server er weer is.
+
+![Even geen verbinding](../img/start-offline.png)
+
 ## Achter de schermen
 
 - Codes worden alleen als plaatjesnummers verstuurd en als hash bewaard (`data/gebruikers.json`),

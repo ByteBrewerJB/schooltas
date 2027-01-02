@@ -74,7 +74,8 @@ Na elke wijziging `node tools/test-raadsels.js` draaien. Stappen en voorbeelden:
 ## Een nieuwe app toevoegen
 
 1. Maak een map `apps/<id>/` (`<id>` = kleine letters, bijvoorbeeld `rekenen`).
-2. Zet de browserkant in `apps/<id>/public/` (met `index.html`). Gebruik **relatieve** paden
+2. Zet de browserkant in `apps/<id>/public/` (met `index.html`; neem de regels voor het icoon en het manifest in de
+   `<head>` over van een andere app). Gebruik **relatieve** paden
    (`api/...`, `style.css`), want de app draait onder `/<id>/`.
 3. Zet de teksten in `apps/<id>/locales/nl.json` (zie `docs/vertalen.md`).
 4. Server-kant nodig? Maak `apps/<id>/api.js` met `create({ dataDir, log })` die
