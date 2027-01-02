@@ -34,6 +34,9 @@ execFileSync(process.execPath, [path.join(REPO, 'tools', 'test-tafels.js')], { s
 execFileSync(process.execPath, [path.join(REPO, 'tools', 'test-knikker-eiland.js')], { stdio: 'inherit' });
 execFileSync(process.execPath, [path.join(REPO, 'tools', 'test-knikker.js')], { stdio: 'inherit' });
 
+// 2b4. Strips bewaren: server weg, trage wifi, twee apparaten en oudere versies.
+execFileSync(process.execPath, [path.join(REPO, 'tools', 'test-strip.js')], { stdio: 'inherit' });
+
 // 2c. Beweging en afspelen in de Stripmaker: leesvolgorde, wie er praat, en of elke tekening een regel heeft.
 execFileSync(process.execPath, [path.join(REPO, 'tools', 'test-anim.js')], { stdio: 'inherit' });
 

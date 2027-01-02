@@ -127,8 +127,9 @@ Zonder sessie geven de API's van apps `401` en gaat de app-pagina terug naar het
 | GET | `/strip/api/strips` | Lijst van strips (uit de `.meta.json`-bestanden), nieuwste eerst |
 | GET | `/strip/api/laatste-strip` | Voor de startpagina. Geeft `{ gebruiker, strip }` met de id van het actieve profiel en `{ id, title, thumb }` van de laatst bewerkte strip, of `strip: null` bij een lege lijst. Bij meekijken geldt het profiel van het kind. |
 | GET | `/strip/api/strips/:id` | Eén strip ophalen |
-| PUT | `/strip/api/strips/:id` | Strip opslaan (body: strip-JSON, max 80 MB) |
-| DELETE | `/strip/api/strips/:id` | Strip naar de prullenbak |
+| GET | `/strip/api/strips/:id/versie` | `{ updated }`: van wanneer de strip op de server is |
+| PUT | `/strip/api/strips/:id?basis=` | Strip opslaan (body: strip-JSON, max 80 MB). `basis` is de `updated` van de versie waar de browser op verder werkt. Staat er intussen iets anders, dan komt er `409` met `updated` en verandert er niets; de browser bewaart zijn strip dan als kopie. Zonder `basis` is er geen controle |
+| DELETE | `/strip/api/strips/:id` | Strip naar de prullenbak, met zijn oudere versies |
 | GET | `/strip/api/images` | Lijst van geüploade plaatjes (relatieve url's `plaatjes/<naam>`) |
 | POST | `/strip/api/images` | Plaatje uploaden als data-URL (max 30 MB) |
 | DELETE | `/strip/api/images/:naam` | Plaatje naar de prullenbak |
@@ -153,7 +154,8 @@ Per gebruiker een map `data/strip/<gebruiker>/` met:
 | `strips/<id>.meta.json` | Titel, auteur, datums, aantal pagina's, thumbnail |
 | `plaatjes/` | Geüploade plaatjes (de eigen verzameling) |
 | `bibliotheek.json` | ⭐ Favorieten en 🕘 laatst gebruikt in de spullen-kiezer |
-| `prullenbak/` | Verwijderde strips en plaatjes, met tijdstempel |
+| `versies/<id>/<tijd>.json` | Oudere versies van een strip (zie hieronder); `<tijd>` is wanneer die versie bewaard werd, in milliseconden |
+| `prullenbak/` | Verwijderde strips (met hun oudere versies in `<id>-<tijd>.versies/`) en plaatjes, met tijdstempel |
 
 Gedeeld in `data/strip/`:
 
@@ -161,6 +163,13 @@ Gedeeld in `data/strip/`:
 |-----|--------|
 | `mail.json` | SMTP-gegevens en ontvangers (**geheim**, niet in Git) |
 | `mail.log` | Verzonden mails (met de naam van het kind) |
+
+#### Oudere versies van een strip
+
+Vlak voor een strip overschreven wordt, zet de server de oude apart: als het kind na een pauze van 10 minuten verder gaat,
+en tijdens het werken hoogstens één keer per 10 minuten. De laatste 3 blijven staan, en van 3 eerdere dagen de laatste van
+die dag. Terugzetten: sluit de strip op alle apparaten en kopieer `versies/<id>/<tijd>.json` over `strips/<id>.json`.
+De miniatuur en de titel in de lijst kloppen weer na de eerste verandering in de strip.
 
 **Wat er in een strip staat:** `pages[].panels[].items[]`. Elk ding heeft een `type`; de tekening komt uit
 `apps/strip/public/art.js`.

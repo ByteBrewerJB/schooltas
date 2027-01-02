@@ -27,7 +27,7 @@ const DRAWCOLORS = [OL, '#ffffff', '#e74c3c', '#ff8c42', '#f4c542', '#7ed957', '
 
 let strip = null, pageIdx = 0, sel = null, activePanel = 0, zoom = 1, zoomFit = true, tab = 'personen', tool = 'select';
 let drawOpts = { color: OL, width: 6 }, drawing = null, drag = null, clipboard = null;
-let past = [], future = [], dirty = false, saveTimer = null, lastThumb = 0, saving = false;
+let past = [], future = [], lastThumb = 0;
 
 /* ================= hulpjes ================= */
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -54,10 +54,11 @@ function ask(text, yes = tr('strip.vraag.ja'), no = tr('strip.vraag.nee')) {
     $('#modalYes').onclick = () => done(true); $('#modalNo').onclick = () => done(false);
   });
 }
-async function api(method, url, body) {
-  const r = await fetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
-  if (r.status === 401) { location.href = '../'; throw new Error(tr('strip.fout.eerstInloggen')); }
-  if (!r.ok) { let m = ''; try { m = (await r.json()).error; } catch { } throw new Error(m || tr('strip.fout.serverZegt', { code: r.status })); }
+async function api(method, url, body, maxMs) {
+  const signal = maxMs && AbortSignal.timeout ? AbortSignal.timeout(maxMs) : undefined;
+  const r = await fetch(url, { method, signal, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 401) { location.href = '../'; throw Object.assign(new Error(tr('strip.fout.eerstInloggen')), { status: 401 }); }
+  if (!r.ok) { let j = {}; try { j = await r.json(); } catch { } throw Object.assign(new Error(j.error || tr('strip.fout.serverZegt', { code: r.status })), { status: r.status, updated: j.updated }); }
   return r.json();
 }
 
@@ -1293,19 +1294,36 @@ function setSaveState(k) {
   const el = $('#saveState'), t = k ? tr('strip.opslaan.' + k) : '';
   el.innerHTML = k ? `<b>${OPSLAAN_IC[k]}</b><span>${esc(t)}</span>` : ''; el.title = t; el.classList.toggle('mis', k === 'mislukt');
 }
-function markDirty() { if (!strip) return; dirty = true; setSaveState('niet'); clearTimeout(saveTimer); saveTimer = setTimeout(() => save(), 2500); }
-async function save(withThumb) {
-  if (!strip || saving) { if (saving) { clearTimeout(saveTimer); saveTimer = setTimeout(() => save(withThumb), 800); } return; }
-  saving = true; clearTimeout(saveTimer); setSaveState('bezig');
+// Wanneer er bewaard wordt, opnieuw proberen en botsen met een ander apparaat: zie bewaren.js.
+const bewaar = StripBewaren.maak({
+  stuur: (s, basis) => api('PUT', 'api/strips/' + s.id + (basis ? '?basis=' + basis : ''), s, 60000),
+  voorbereiden: async (s, metPlaatje) => { if (metPlaatje || Date.now() - lastThumb > 20000 || !s.thumb) { s.thumb = await makeThumb(); lastThumb = Date.now(); } },
+  toon: (stand, fout, nee) => { setSaveState(stand); if (fout) toast(nee ? fout.message : tr('strip.opslaan.misluktUitleg'), 5000); },
+  botsing: s => {
+    s.id = 's' + uid(); s.created = Date.now(); s.title = tr('strip.galerij.kopieTitel', { titel: s.title || tr('strip.galerij.strip') });
+    history.replaceState(null, '', '#strip=' + s.id);
+    syncInputs(); render(); toast(tr('strip.opslaan.kopie'), 9000);
+  },
+});
+const markDirty = () => bewaar.veranderd();
+// Voor de strip dichtgaat. Lukt bewaren niet, dan blijft hij open en probeert bewaren.js het steeds opnieuw.
+async function eerstBewaren() {
+  if (!strip || await bewaar.alles()) return true;
+  toast(tr('strip.opslaan.blijftOpen'), 6000);
+  return false;
+}
+// Is deze strip intussen op een ander apparaat veranderd en is hier niets nieuws? Dan halen we die versie op.
+async function kijkOfNieuwer() {
+  const s = strip, druk = () => strip !== s || bewaar.vuil() || bewaar.bezig() || drag || drawing || palDrag || dialoogOpen() || $('#routeVenster').open;
+  if (!s || document.hidden || druk()) return;
   try {
-    if (withThumb || Date.now() - lastThumb > 20000 || !strip.thumb) { try { strip.thumb = await makeThumb(); lastThumb = Date.now(); } catch { /* geen plaatje dan */ } }
-    strip.updated = Date.now(); const wasDirty = dirty; dirty = false;
-    await api('PUT', 'api/strips/' + strip.id, strip);
-    setSaveState(dirty ? 'niet' : 'klaar');
-    if (!wasDirty && withThumb) toast(tr('strip.opslaan.toast'));
-  } catch (err) {
-    dirty = true; setSaveState('mislukt'); toast(tr('strip.opslaan.misluktUitleg'), 4000);
-  } finally { saving = false; }
+    const { updated } = await api('GET', `api/strips/${s.id}/versie`);
+    if (bewaar.kent(updated)) return;
+    const nieuw = await api('GET', 'api/strips/' + s.id);
+    if (druk() || bewaar.kent(nieuw.updated)) return;
+    const blad = pageIdx;
+    openStrip(nieuw); gotoPage(blad); toast(tr('strip.opslaan.opgehaald'), 5000);
+  } catch { /* geen verbinding, of de strip is nog niet bewaard: later weer */ }
 }
 // Een plaatje van een SVG kan de letters van de pagina niet gebruiken: daarom gaan ze mee in de SVG.
 const letterCss = async () => window.Letters ? Letters.ingebakken([stripLetter()]).catch(() => '') : '';
@@ -1342,7 +1360,8 @@ async function printStrip() {
 
 /* ================= galerij ================= */
 async function showGallery() {
-  if (strip && dirty) await save(true);
+  if (!await eerstBewaren()) return;
+  bewaar.dicht();
   if (window.MUSIC) MUSIC.stop(); if (window.SFX) SFX.stop();
   strip = null; sel = null; tool = 'select';
   $('#editor').classList.add('hidden'); $('#gallery').classList.remove('hidden');
@@ -1372,7 +1391,7 @@ function openStrip(s, isNew) {
   if (isNew && !s.author && mijnNaam) s.author = mijnNaam;
   strip = s; strip.assets = strip.assets || {}; strip.orient = strip.orient || 'staand';
   strip.pages.forEach(p => { while (p.panels.length < MAXP) p.panels.push(newPanel()); });
-  pageIdx = 0; sel = null; activePanel = 0; past = []; future = []; dirty = false; zoomFit = true; tool = 'select'; lastThumb = 0;
+  pageIdx = 0; sel = null; activePanel = 0; past = []; future = []; bewaar.open(s, isNew); zoomFit = true; tool = 'select'; lastThumb = 0;
   $('#gallery').classList.add('hidden'); $('#editor').classList.remove('hidden');
   history.replaceState(null, '', '#strip=' + strip.id);
   syncInputs(); updateUndo(); setSaveState(isNew ? '' : 'klaar');
@@ -1392,7 +1411,7 @@ function onKey(e) {
   const ctrl = e.ctrlKey || e.metaKey;
   if (ctrl && e.key.toLowerCase() === 'z' && !inField) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if (ctrl && e.key.toLowerCase() === 'y' && !inField) { e.preventDefault(); redo(); return; }
-  if (ctrl && e.key.toLowerCase() === 's') { e.preventDefault(); save(true); return; }
+  if (ctrl && e.key.toLowerCase() === 's') { e.preventDefault(); bewaar.nu(true).then(ok => { if (ok) toast(tr('strip.opslaan.toast')); }); return; }
   if (inField) return;
   const it = selItem();
   if (ctrl && e.key.toLowerCase() === 'c' && it) { clipboard = clone(it); toast(tr('strip.gekopieerd')); return; }
@@ -1418,7 +1437,7 @@ async function showWho() {
     el.classList.toggle('meekijken', !!ik.meekijken);
   } catch { /* api() stuurt bij 401 al terug naar het startscherm */ }
   $('#btnWissel').onclick = async () => {
-    if (dirty) await save();
+    if (!await eerstBewaren()) return;
     await fetch('../api/logout', { method: 'POST' }).catch(() => { });
     location.href = '../';
   };
@@ -1443,7 +1462,7 @@ function koppelNieuws() {
 let nieuweVersie = false, laatsteActie = Date.now();
 ['pointerdown', 'pointermove', 'keydown', 'input', 'wheel'].forEach(t => window.addEventListener(t, () => { laatsteActie = Date.now(); }, { capture: true, passive: true }));
 function rustigMoment() {
-  if (drag || drawing || palDrag || saving || dialoogOpen() || webSearch.busy) return false;
+  if (drag || drawing || palDrag || bewaar.bezig() || dialoogOpen() || webSearch.busy) return false;
   const a = document.activeElement, typt = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
   const stil = Date.now() - laatsteActie;
   if (document.visibilityState === 'hidden') return !typt || stil > 3000;
@@ -1451,9 +1470,9 @@ function rustigMoment() {
 }
 async function probeerVerversen() {
   if (!rustigMoment()) { setTimeout(probeerVerversen, 2000); return; }
-  if (strip && dirty) {
-    await save();
-    if (dirty) { setTimeout(probeerVerversen, 10000); return; } // opslaan mislukt (of meteen weer iets veranderd): later opnieuw
+  if (strip && bewaar.vuil()) {
+    await bewaar.nu();
+    if (bewaar.vuil()) { setTimeout(probeerVerversen, 10000); return; } // opslaan mislukt (of meteen weer iets veranderd): later opnieuw
     if (!rustigMoment()) { setTimeout(probeerVerversen, 2000); return; }
   }
   if (strip) {
@@ -1585,7 +1604,11 @@ function init() {
   $('#stripList').addEventListener('click', onGalleryClick);
   window.addEventListener('resize', () => { if (strip && zoomFit) render(); });
   window.addEventListener('keydown', onKey);
-  window.addEventListener('beforeunload', e => { if (dirty) { save(); e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', e => { if (bewaar.vuil() || bewaar.bezig()) { bewaar.nu(); e.preventDefault(); e.returnValue = ''; } });
+  // Een tablet sluit een app zonder iets te vragen: bewaar meteen als het scherm weggaat, en kijk bij terugkomst (en af en toe).
+  document.addEventListener('visibilitychange', () => { if (document.hidden) bewaar.nu(); else kijkOfNieuwer(); });
+  window.addEventListener('focus', kijkOfNieuwer);
+  setInterval(kijkOfNieuwer, 30000);
   const m = /strip=([a-z0-9]+)/.exec(location.hash);
   const klaar = () => { herstelNaUpdate(); koppelNieuws(); };
   if (m) api('GET', 'api/strips/' + m[1]).then(s => { openStrip(s); klaar(); }).catch(() => showGallery().then(klaar));
@@ -1710,7 +1733,7 @@ async function maakFilmpje() { // vult mail.html: tekst, of '' als het niet lukt
 }
 async function openMail() {
   if (!strip) return;
-  if (dirty) save();
+  bewaar.nu();
   mail = { info: null, to: null, busy: false, done: false, soort: vorigeSoort(), html: null };
   $('#mailModal').classList.remove('hidden'); renderMail();
   try { mail.info = await api('GET', 'api/mail'); } catch { mail.info = { ingesteld: false, ontvangers: [] }; }

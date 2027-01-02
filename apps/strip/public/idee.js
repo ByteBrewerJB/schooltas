@@ -2,7 +2,7 @@
 // een korte zin die wordt voorgelezen, en met één tik een nieuwe strip met 4 vakken om verder te maken.
 // Alles zit in de app zelf: geen internet en geen AI. Alleen dingen die al getekend zijn; een id die (nog) niet
 // bestaat wordt overgeslagen. De zinnen staan in locales/nl.json onder strip.idee.
-// Draait in de Stripmaker en gebruikt daarvan tr, esc, naam, mini, zeg, openStrip, addFromPalette en layoutRects.
+// Draait in de Stripmaker en gebruikt daarvan tr, esc, naam, mini, zeg, openStrip, eerstBewaren, addFromPalette en layoutRects.
 'use strict';
 window.Idee = (() => {
   // Wie? Mensen (p:) en een paar dieren (a:).
@@ -74,7 +74,7 @@ window.Idee = (() => {
   function dicht() { $('#ideeModal').classList.add('hidden'); if (window.Spraak) Spraak.stop(); }
   async function maak() {
     const z = zinnen(), keus = toe; dicht();
-    if (strip && dirty) await save(true);
+    if (!await eerstBewaren()) return;
     openStrip(newStrip(), true); document.activeElement.blur();
     strip.title = z.titel; syncInputs();
     curPage().layout = '4'; syncPanels(curPage());

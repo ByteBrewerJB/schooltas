@@ -146,6 +146,7 @@
     "evenLaden": "Even laden…",
     "fout": {
       "alleenHttp": "Alleen http- of https-links",
+      "anderApparaat": "Deze strip is op een ander apparaat veranderd",
       "eerstInloggen": "Eerst inloggen",
       "geenGoedeLink": "Dat is geen goede link",
       "geenPlaatje": "Geen plaatje",
@@ -310,10 +311,13 @@
     },
     "opslaan": {
       "bezig": "Bezig met opslaan…",
+      "blijftOpen": "Je strip is nog niet opgeslagen. Laat hem even open, ik blijf het proberen!",
       "klaar": "Opgeslagen",
+      "kopie": "Deze strip is ook op een ander apparaat veranderd. Ik heb jouw strip als kopie opgeslagen. Zo heb je ze allebei!",
       "mislukt": "Opslaan mislukt",
-      "misluktUitleg": "Opslaan lukte niet. Staat de computer met de server aan?",
+      "misluktUitleg": "Opslaan lukt nog niet. Ga gerust verder, ik blijf het proberen!",
       "niet": "Nog niet opgeslagen",
+      "opgehaald": "Dit is je nieuwste versie, van je andere apparaat 👍",
       "toast": "Opgeslagen! 👍"
     },
     "pagina": {

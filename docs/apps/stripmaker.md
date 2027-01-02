@@ -411,6 +411,14 @@ De volgorde, wie er praat en de stemmen komen uit `anim.js` (`ANIM.beurten`), ge
 
 - **Opslaan** gaat vanzelf, een paar tellen na elke verandering; het wolkje ☁️✓ bovenin laat zien dat het
   bewaard is (Ctrl+S kan ook).
+- **Server even weg?** Dan staat er ⚠️ en probeert de Stripmaker het om de 5 tellen opnieuw. **Mijn strips**,
+  **Wisselen** en een nieuwe strip uit **Idee** wachten tot alles bewaard is; lukt dat niet, dan blijft de strip open.
+- **Dezelfde strip op twee apparaten?** Is er op dit apparaat niets nieuws, dan haalt de Stripmaker de nieuwste versie
+  op zodra je terugkomt (en elke halve minuut). Is er op allebei iets veranderd, dan wordt de strip van wie het laatst
+  bewaart een **(kopie)**. Zo verdwijnt er nooit werk van het andere apparaat.
+- **Oudere versies**: de server bewaart van elke strip hoogstens 6 oudere versies (de laatste 3, en één van elk van
+  3 eerdere dagen). Terugzetten kan alleen op de server: zie [ARCHITECTUUR.md](../ARCHITECTUUR.md#oudere-versies-van-een-strip).
+  De regels staan in `public/bewaren.js` en `api.js`, getest met `node tools/test-strip.js`.
 - Open **⋯** en kijk onder **Delen**. **Plaatje** bewaart de strip als PNG en **Printen** print alle bladen.
 - 📧 **Mailen**: het kind kiest een **plaatje** of een **filmpje** (een los bekijk-bestand met muziek en
   geluidjes dat zonder internet in elke browser werkt) en een ontvanger uit een vast lijstje. De laatste

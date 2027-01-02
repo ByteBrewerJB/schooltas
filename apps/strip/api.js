@@ -1,7 +1,7 @@
 // Stripmaker – server-kant. Wordt door server.js onder /strip/ gehangen.
 //   /strip/api/...        JSON-API
 //   /strip/plaatjes/<n>   geüploade plaatjes
-// Data per gebruiker in data/strip/<gebruiker>/ (strips, plaatjes, prullenbak);
+// Data per gebruiker in data/strip/<gebruiker>/ (strips, plaatjes, prullenbak, versies);
 // mail.json en mail.log zijn gedeeld in data/strip/.
 'use strict';
 const fs = require('fs');
@@ -20,6 +20,10 @@ const PER_GEBRUIKER = ['strips', 'plaatjes', 'prullenbak'];
 const GEDEELD = ['mail.json', 'mail.log', 'mail.voorbeeld.json'];
 const USER_RE = /^[a-z][a-z0-9-]{1,30}$/;
 
+// Oudere versies van een strip (versies/<id>/<tijd>.json): hoogstens één per 10 minuten werk. De laatste 3 blijven
+// staan, en van 3 eerdere dagen de laatste van die dag.
+const VERSIE_NA_MS = 10 * 60 * 1000, VERSIES_LAATST = 3, VERSIES_DAGEN = 3;
+
 function create({ dataDir, rootDataDir, legacyEigenaar, log = console.log }) {
   fs.mkdirSync(dataDir, { recursive: true });
   if (rootDataDir) migrate(rootDataDir, dataDir, GEDEELD, log, 'data/');
@@ -35,11 +39,11 @@ function create({ dataDir, rootDataDir, legacyEigenaar, log = console.log }) {
     const base = path.join(dataDir, id);
     const m = { STRIPS: path.join(base, 'strips'), TRASH: path.join(base, 'prullenbak'), IMGS: path.join(base, 'plaatjes') };
     for (const d of Object.values(m)) fs.mkdirSync(d, { recursive: true });
-    return m;
+    return { ...m, VERSIES: path.join(base, 'versies') }; // die map komt er pas bij de eerste oudere versie
   }
 
   async function api(req, res, parts, ctx) {
-    const { STRIPS, TRASH, IMGS } = mappen(ctx.gebruiker.id);
+    const { STRIPS, TRASH, IMGS, VERSIES } = mappen(ctx.gebruiker.id);
     if (parts[0] === 'ik' && req.method === 'GET') {
       return send(res, 200, { id: ctx.gebruiker.id, naam: ctx.gebruiker.naam, avatar: ctx.gebruiker.avatar, rol: ctx.gebruiker.rol,
         meekijken: ctx.meekijken, ingelogd: ctx.ingelogd.naam });
@@ -75,11 +79,19 @@ function create({ dataDir, rootDataDir, legacyEigenaar, log = console.log }) {
       }
       return send(res, 200, list);
     }
+    // Van wanneer is de strip op de server? Zo merkt een open strip dat hij op een ander apparaat veranderd is.
+    if (parts[0] === 'strips' && parts.length === 3 && parts[2] === 'versie' && req.method === 'GET') {
+      if (!ID_RE.test(parts[1])) throw Fout(400, 'server.fout.ongeldig');
+      const updated = vanWanneer(path.join(STRIPS, parts[1] + '.meta.json'));
+      if (!updated) throw Fout(404, 'server.fout.nietGevonden');
+      return send(res, 200, { updated });
+    }
     if (parts[0] === 'strips' && parts.length === 2) {
       const id = parts[1];
       if (!ID_RE.test(id)) throw Fout(400, 'server.fout.ongeldig');
       const file = path.join(STRIPS, id + '.json');
       const meta = path.join(STRIPS, id + '.meta.json');
+      const versies = path.join(VERSIES, id);
       if (req.method === 'GET') {
         if (!fs.existsSync(file)) throw Fout(404, 'server.fout.nietGevonden');
         return send(res, 200, fs.readFileSync(file, 'utf8'));
@@ -88,6 +100,17 @@ function create({ dataDir, rootDataDir, legacyEigenaar, log = console.log }) {
         const body = await readBody(req);
         let strip;
         try { strip = JSON.parse(body); } catch { throw Fout(400, 'server.fout.ongeldig'); }
+        if (!strip || !Array.isArray(strip.pages)) throw Fout(400, 'server.fout.ongeldig');
+        if (fs.existsSync(file)) {
+          // ?basis= is de `updated` van de versie waar de browser op verder werkt. Staat er intussen iets anders (van
+          // een ander apparaat), dan overschrijven we dat niet: de browser bewaart zijn werk dan als kopie.
+          const basis = Number(new URL(req.url, 'http://x').searchParams.get('basis')) || 0;
+          if (basis && vanWanneer(meta) !== basis) {
+            const updated = vanWanneer(file); // de strip zelf beslist, mocht de meta achterlopen
+            if (updated && updated !== basis) throw Fout(409, 'strip.fout.anderApparaat', undefined, { updated });
+          }
+          try { bewaarVersie(file, versies); } catch (e) { log('oudere versie niet bewaard: ' + e.message); } // i18n-ok: logboek
+        }
         strip.id = id;
         writeAtomic(file, JSON.stringify(strip));
         writeAtomic(meta, JSON.stringify({
@@ -101,6 +124,7 @@ function create({ dataDir, rootDataDir, legacyEigenaar, log = console.log }) {
         const stamp = Date.now();
         if (fs.existsSync(file)) fs.renameSync(file, path.join(TRASH, `${id}-${stamp}.json`));
         if (fs.existsSync(meta)) fs.renameSync(meta, path.join(TRASH, `${id}-${stamp}.meta.json`));
+        if (fs.existsSync(versies)) fs.renameSync(versies, path.join(TRASH, `${id}-${stamp}.versies`));
         return send(res, 200, { ok: true });
       }
     }
@@ -170,6 +194,25 @@ function create({ dataDir, rootDataDir, legacyEigenaar, log = console.log }) {
   return { handle, healthy };
 }
 
+// Het tijdstip (`updated`) in een strip of in zijn meta-bestand; 0 als het er niet is.
+function vanWanneer(bestand) { try { return Number(JSON.parse(fs.readFileSync(bestand, 'utf8')).updated) || 0; } catch { return 0; } }
+
+// Zet de strip zoals hij nu op de server staat apart, vlak voor hij overschreven wordt. Dat gebeurt als het kind
+// na een pauze verder gaat, of als de vorige oudere versie van meer dan 10 minuten eerder is.
+function bewaarVersie(file, map, nu = Date.now()) {
+  const tijd = Math.floor(fs.statSync(file).mtimeMs); // van toen dit bewaard werd
+  const er = fs.existsSync(map) ? fs.readdirSync(map).filter(f => /^\d+\.json$/.test(f)).map(f => Number(f.slice(0, -5))).sort((a, b) => b - a) : [];
+  if (er.includes(tijd) || (er.length && nu - tijd < VERSIE_NA_MS && tijd - er[0] < VERSIE_NA_MS)) return;
+  fs.mkdirSync(map, { recursive: true });
+  const doel = path.join(map, tijd + '.json');
+  fs.copyFileSync(file, doel + '.tmp'); fs.renameSync(doel + '.tmp', doel);
+  const dag = t => new Date(t).toDateString(), alle = [tijd, ...er].sort((a, b) => b - a), gehad = new Set(alle.slice(0, VERSIES_LAATST).map(dag));
+  let dagen = 0;
+  for (const t of alle.slice(VERSIES_LAATST)) {
+    if (!gehad.has(dag(t)) && dagen < VERSIES_DAGEN) { gehad.add(dag(t)); dagen++; } else fs.unlinkSync(path.join(map, t + '.json'));
+  }
+}
+
 // Eenmalige verhuizing van namen uit `van` naar `naar`. Overschrijft nooit iets; een tweede
 // start doet niets meer. Wat niet kan (doel bestaat al) blijft staan en wordt gemeld.
 function migrate(van, naar, namen, log, label) {
@@ -200,4 +243,4 @@ function migrate(van, naar, namen, log, label) {
   }
 }
 
-module.exports = { create, migrate };
+module.exports = { create, migrate, bewaarVersie };
